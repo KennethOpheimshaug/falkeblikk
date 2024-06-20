@@ -1,0 +1,12 @@
+database.ini
+connect.py
+config.py
+__pycache__
+.venv
+bin
+/database/__pycache__
+pyenc.cfg
+requirements.txt
+/lib
+/lib64
+pyvenv.cfg
