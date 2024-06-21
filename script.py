@@ -2,10 +2,19 @@ from FlightRadar24 import FlightRadar24API
 from datetime import datetime
 from dateutil import tz
 import json
+
 with open('Data/luftfartoyregister.json') as f:
     data = f.read()
 private_flights = json.loads(data)
-registreringsmerker = [flight['Registreringsmerke'] for flight in private_flights['data']]
+
+norske_registreringsmerker = [flight['Registreringsmerke'] for flight in private_flights['data']]
+
+
+with open('Data/formatted_mfr.txt', 'r') as file:
+    data = file.read()
+microflights = json.loads(data)
+print(microflights[0])
+mikro_registreringsmerker = [flight['registration'] for flight in microflights]
 
 print("Starting Geosint application...")
 fr_api = FlightRadar24API()
@@ -21,10 +30,40 @@ flights = fr_api.get_flights(bounds = norway_bounds)
 # http://data.caa.no/nlr/norgesluftfartoyregister.json // returnerer JSON
 
 
+# def get_microflights():
+#     microflights = []  
+#     for flight in flights:
+#         is_micro_registred = lambda flight: flight.registration in mikro_registreringsmerker # Check if the flight is Norwegian registered
+#         if is_micro_registred(flight):
+#             datetime_utc = datetime.fromtimestamp(flight.time)
+#             time = datetime_utc.astimezone(tz.tzlocal()).strftime("%H:%M:%S %d %B")
+#             reverse_heading = (flight.heading + 180) % 360
+
+#             # Find the flight in the dataset and get the "Eier(e)"
+#             for data_flight in microflights:
+#                 if data_flight['registration'] == flight.registration:
+#                     owner = data_flight['owner']
+#                     break
+
+#             flight_info = {
+#                 'flight_id': flight.id,
+#                 'coordinates': f"POINT({flight.longitude} {flight.latitude})",
+#                 'heading': flight.heading,
+#                 'reverse_heading': reverse_heading,
+#                 'altitude': flight.altitude,
+#                 'groundspeed': flight.ground_speed,
+#                 'registration': flight.registration,
+#                 'formated_time': time,
+#                 'owner': owner
+#             }
+#             microflights.append(flight_info)
+#     print(microflights[0])
+#     return microflights
+
 def get_norwegian_flights():
     norwegian_flights = []  
     for flight in flights:
-        is_norwegian_registred = lambda flight: flight.registration in registreringsmerker # Check if the flight is Norwegian registered
+        is_norwegian_registred = lambda flight: flight.registration in norske_registreringsmerker # Check if the flight is Norwegian registered
         if is_norwegian_registred(flight):
             datetime_utc = datetime.fromtimestamp(flight.time)
             time = datetime_utc.astimezone(tz.tzlocal()).strftime("%H:%M:%S %d %B")
@@ -54,14 +93,15 @@ def get_norwegian_flights():
 def get_flight_info():
     flight_info_list = []
     print("Getting flight info")
-    is_norwegian_registred = lambda flight: flight.registration in registreringsmerker # Check if the flight is Norwegian registered
-
+    is_norwegian_registred = lambda flight: flight.registration in norske_registreringsmerker # Check if the flight is Norwegian registered
+    # is_micro_registred = lambda flight: flight.registration in mikro_registreringsmerker # Check if the flight is micro registered
     for flight in flights:
 
         # if is_norwegian_registred(flight):
         #     break
         
         if flight.on_ground == False and flight.altitude > 0 and not is_norwegian_registred(flight):
+        # if flight.on_ground == False and flight.altitude > 0 and not is_norwegian_registred(flight) or not is_micro_registred(flight):
             datetime_utc = datetime.fromtimestamp(flight.time)
             # try:
             #     flight_details = fr_api.get_flight_details(flight)['aircraft']['model']['text'] # Error-handling!
@@ -93,14 +133,18 @@ def get_flight_info():
 
 get_flight_info()
 get_norwegian_flights()
+# get_microflights()
 
 
 len_flights = len(get_flight_info())
 len_norwegian_flights = len(get_norwegian_flights())
+# len_microflights = len(get_microflights())
 
 print("Flights: ", len_flights) 
 print("Norwegian flights: ", len_norwegian_flights)
-print("Total flights: ", len_flights + len_norwegian_flights)
+# print("Microflights: ", len_microflights)
+print("Total flights: ", len_flights + len_norwegian_flights )
+# print("Total flights: ", len_flights + len_norwegian_flights + len_microflights)
 
 # Write get_flight_info and get_norwegian_flights() to a .txt file
 with open('/home/kenneth/Desktop/prosjekt/geosint/output.txt', 'w') as file:
