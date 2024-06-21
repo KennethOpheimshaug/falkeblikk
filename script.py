@@ -54,29 +54,28 @@ def get_norwegian_flights():
 def get_flight_info():
     flight_info_list = []
     print("Getting flight info")
-    # is_norwegian_registred = lambda flight: flight.registration in registreringsmerker # Check if the flight is Norwegian registered
+    is_norwegian_registred = lambda flight: flight.registration in registreringsmerker # Check if the flight is Norwegian registered
 
     for flight in flights:
 
-    #     if is_norwegian_registred(flight):
-    #         return
+        # if is_norwegian_registred(flight):
+        #     break
         
-        if flight.on_ground == False and flight.altitude > 0:
+        if flight.on_ground == False and flight.altitude > 0 and not is_norwegian_registred(flight):
             datetime_utc = datetime.fromtimestamp(flight.time)
             # try:
             #     flight_details = fr_api.get_flight_details(flight)['aircraft']['model']['text'] # Error-handling!
             # except Exception as e:
             #     print(f"Error occurred while getting flight details: {e}")
             #     flight_details = "N/A"
-            time = datetime_utc.astimezone(tz.tzlocal()).strftime("%H:%M:%S %d %B")
             # trail = fr_api.get_flight_details(flight)['trail']
+            time = datetime_utc.astimezone(tz.tzlocal()).strftime("%H:%M:%S %d %B")
             reverse_heading = (flight.heading + 180) % 360
-            # uts_time = fr_api.get_flight_details(flight)['status']['generic']['eventTime']['local']
+            uts_time = int(datetime_utc.timestamp())
             
             
             flight_info = {
                 'flight_id': flight.id,
-                # 'model': flight_details,
                 'coordinates': f"POINT({flight.longitude} {flight.latitude})",
                 'heading': flight.heading,
                 'reverse_heading': reverse_heading,
@@ -84,18 +83,39 @@ def get_flight_info():
                 'groundspeed': flight.ground_speed,
                 'registration': flight.registration,
                 'formated_time': time,
-                'onGround': flight.on_ground
-                # 'uts_time': uts_time,
-                # 'trail': trail
+                'onGround': flight.on_ground,
+                'uts_time': uts_time,
             }
             flight_info_list.append(flight_info)
-    print(flight_info_list[1])
     print(len(flight_info_list))
     return flight_info_list
 
 
 get_flight_info()
 get_norwegian_flights()
+
+
+len_flights = len(get_flight_info())
+len_norwegian_flights = len(get_norwegian_flights())
+
+print("Flights: ", len_flights) 
+print("Norwegian flights: ", len_norwegian_flights)
+print("Total flights: ", len_flights + len_norwegian_flights)
+
+# Write get_flight_info and get_norwegian_flights() to a .txt file
+with open('/home/kenneth/Desktop/prosjekt/geosint/output.txt', 'w') as file:
+    file.write("Flight Info:\n")
+    flight_info_list = get_flight_info()
+    for flight_info in flight_info_list:
+        file.write(str(flight_info) + "\n")
+
+    file.write("\nNorwegian Flights:\n")
+    norwegian_flights = get_norwegian_flights()
+    for norwegian_flight in norwegian_flights:
+        file.write(str(norwegian_flight) + "\n")
+
+print("Data written to output.txt")
+
 
 # def private_or_helicopter(flight_info_list):
 #     private_aircraft = []
