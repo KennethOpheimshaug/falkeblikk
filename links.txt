@@ -1,11 +1,9 @@
 
 Helicopters:
-Registration: LN-OIB, https://www.jetphotos.com/photo/10028511
-Registration: LN-OXN, https://www.jetphotos.com/photo/10933997
-Registration: LN-OMM, N/A
-Registration: LN-ONC, https://www.jetphotos.com/photo/10835628
-Registration: LN-OFW, https://www.jetphotos.com/photo/11370294
+Registration: LN-OLK, https://www.jetphotos.com/photo/11257680
+Registration: LN-OQT, https://www.jetphotos.com/photo/9641910
+Registration: LN-OZY, https://www.jetphotos.com/photo/10307974
 Registration: LN-OIG, https://www.jetphotos.com/photo/11054201
-Registration: LN-ONA, https://www.jetphotos.com/photo/11249279
-Registration: LN-OQI, N/A
 Registration: LN-OIK, https://www.jetphotos.com/photo/11206047
+Registration: LN-ONW, https://www.jetphotos.com/photo/9672991
+Registration: LN-OOX, https://www.jetphotos.com/photo/9386304

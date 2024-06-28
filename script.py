@@ -4,11 +4,25 @@ from dateutil import tz
 import json
 import requests
 
-response = requests.get("http://data.caa.no/nlr/norgesluftfartoyregister.json")
-if response.status_code == 200:
-    norgesluftfartoyregister = response.json()
-else:
-    print("Failed to retrieve data from luftfartøysregisteret.")
+print("Starting Geosint application...")
+
+# TODO - trenger bare å kjøre denne daglig - ikke hver gang. Lagre den i fil: luftfartoyregister.json
+def update_luftfartoyregister():
+    response = requests.get("http://data.caa.no/nlr/norgesluftfartoyregister.json")
+    if response.status_code == 200:
+        norgesluftfartoyregister = response.json()
+        with open('Data/luftfartoyregister.json', 'w') as file:
+            json.dump(norgesluftfartoyregister, file)
+    else:
+        print("Failed to retrieve data from luftfartøysregisteret.")
+
+# update_luftfartoyregister()
+
+with open('Data/luftfartoyregister.json') as f:
+    private_flights = json.load(f)
+
+norske_registreringsmerker = [flight['Registreringsmerke'] for flight in private_flights['data']]
+
 
 luftambulanse_fartøy = [
     {
@@ -16,11 +30,10 @@ luftambulanse_fartøy = [
         'Type': flight.get('Type', None),
         'Registreringsmerke': flight.get('Registreringsmerke', None)
     }
-    for flight in norgesluftfartoyregister['data']
+    for flight in private_flights['data']
     if 'Norsk Luftambulanse AS' in flight.get('Operatør', '')
 ]
 
-norske_registreringsmerker = [flight['Registreringsmerke'] for flight in norgesluftfartoyregister['data']]
 
 with open('Data/new_mikroflyregister.json', 'r') as file:
     mikro_registreringsmerker = []
@@ -29,7 +42,6 @@ with open('Data/new_mikroflyregister.json', 'r') as file:
         if 'Registreringsmerke' in flight:
                 mikro_registreringsmerker.append(flight['Registreringsmerke'][:6])
 
-print("Starting Geosint application...")
 fr_api = FlightRadar24API()
 
 norway_bounds = fr_api.get_bounds({ "tl_y": 61.64, "tl_x": 3.58, "br_y": 58.08, "br_x": 12.66 })
@@ -49,7 +61,6 @@ is_norwegian_registred = lambda flight: flight.registration in norske_registreri
 
 def get_flight_info():
     luftambulanse_registreringsmerker = {fartøy['Registreringsmerke'] for fartøy in luftambulanse_fartøy}
-    # print("Getting flight info")
     for flight in flights:
 
         if is_glider(flight):
@@ -94,9 +105,9 @@ def get_flight_info():
                 print(f"Error occurred while getting flight details: {e}")
                 model = "N/A"
                 link = "N/A"
-
+            
             if flight.registration in luftambulanse_registreringsmerker:
-                print("Flight is a luftambulanse_fartøy")
+                print(f'{flight.registration} is a luftambulanse_fartøy')
 
             reverse_heading = (flight.heading + 180) % 360
             datetime_utc = datetime.fromtimestamp(flight.time)
@@ -125,7 +136,7 @@ def get_flight_info():
 
         if is_norwegian_registred(flight):
             if flight.registration in luftambulanse_registreringsmerker:
-                print("Flight is a luftambulanse_fartøy")
+                print(f'{flight.registration} is a luftambulanse_fartøy')
                 
             norwegian_flights.append(flight)
             continue
