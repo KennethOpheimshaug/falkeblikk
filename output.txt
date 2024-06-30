@@ -1,83 +1,53 @@
 Flight Info:
-{'registration': 'SE-RUB', 'flight_id': '35e49ad0', 'coordinates': 'POINT(8.265 58.261)', 'heading': 34, 'reverse_heading': 214, 'altitude': 39000, 'groundspeed': 500, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '4ACAA2', 'aircraft_code': 'A20N', 'model': 'Airbus A320-251N'}
-{'registration': 'EI-SCA', 'flight_id': '35e49261', 'coordinates': 'POINT(12.647 58.268)', 'heading': 56, 'reverse_heading': 236, 'altitude': 38025, 'groundspeed': 492, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '4CAD91', 'aircraft_code': 'A20N', 'model': 'Airbus A320-251N'}
-{'registration': 'OY-KBT', 'flight_id': '35e48381', 'coordinates': 'POINT(7.926 60.555)', 'heading': 98, 'reverse_heading': 278, 'altitude': 36350, 'groundspeed': 432, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '45AC54', 'aircraft_code': 'A319', 'model': 'Airbus A319-131'}
-{'registration': 'EC-NUP', 'flight_id': '35e4bf94', 'coordinates': 'POINT(9.671 58.136)', 'heading': 200, 'reverse_heading': 20, 'altitude': 36000, 'groundspeed': 386, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '3472C4', 'aircraft_code': 'A320', 'model': 'Airbus A320-232'}
-{'registration': 'OY-JZM', 'flight_id': '35e4aef9', 'coordinates': 'POINT(5.11 59.534)', 'heading': 305, 'reverse_heading': 125, 'altitude': 36000, 'groundspeed': 485, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '45AB4D', 'aircraft_code': 'B738', 'model': 'Boeing 737-8K5'}
-{'registration': 'A7-ANI', 'flight_id': '35e3fde1', 'coordinates': 'POINT(6.943 58.85)', 'heading': 304, 'reverse_heading': 124, 'altitude': 36000, 'groundspeed': 525, 'formated_time': '13:12:27 28 June', 'onGround': 0, 'uts_time': 1719573147, 'icao_24bit': '06A125', 'aircraft_code': 'A35K', 'model': 'Airbus A350-1041'}
-{'registration': 'SP-LRA', 'flight_id': '35e49440', 'coordinates': 'POINT(6.141 60.548)', 'heading': 306, 'reverse_heading': 126, 'altitude': 36000, 'groundspeed': 535, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '48AE00', 'aircraft_code': 'B788', 'model': 'Boeing 787-8 Dreamliner'}
-{'registration': 'OH-LZT', 'flight_id': '35e4906c', 'coordinates': 'POINT(12.128 59.401)', 'heading': 74, 'reverse_heading': 254, 'altitude': 35000, 'groundspeed': 458, 'formated_time': '13:12:27 28 June', 'onGround': 0, 'uts_time': 1719573147, 'icao_24bit': '461FA9', 'aircraft_code': 'A321', 'model': 'Airbus A321-231'}
-{'registration': 'D-CFAZ', 'flight_id': '35e4cd5a', 'coordinates': 'POINT(9.988 59.249)', 'heading': 215, 'reverse_heading': 35, 'altitude': 34625, 'groundspeed': 400, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '3CCD4D', 'aircraft_code': 'LJ60', 'model': 'Learjet 60'}
-{'registration': 'A6-EQL', 'flight_id': '35e3ed43', 'coordinates': 'POINT(7.289 59.74)', 'heading': 316, 'reverse_heading': 136, 'altitude': 32000, 'groundspeed': 560, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '8964A4', 'aircraft_code': 'B77W', 'model': 'Boeing 777-31H(ER)'}
-{'registration': 'F-GKXY', 'flight_id': '35e4b291', 'coordinates': 'POINT(5.163 58.541)', 'heading': 186, 'reverse_heading': 6, 'altitude': 29350, 'groundspeed': 422, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '392AF8', 'aircraft_code': 'A320', 'model': 'Airbus A320-214'}
-{'registration': 'PH-EXG', 'flight_id': '35e4afc3', 'coordinates': 'POINT(9.455 59.09)', 'heading': 23, 'reverse_heading': 203, 'altitude': 28575, 'groundspeed': 516, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '4852F4', 'aircraft_code': 'E75S', 'model': 'Embraer E175STD'}
-{'registration': 'TF-PPA', 'flight_id': '35e4c858', 'coordinates': 'POINT(11.277 58.239)', 'heading': 328, 'reverse_heading': 148, 'altitude': 27775, 'groundspeed': 474, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '4CC552', 'aircraft_code': 'A20N', 'model': 'Airbus A320-251N'}
-{'registration': 'SE-RXC', 'flight_id': '35e4c304', 'coordinates': 'POINT(10.763 61.542)', 'heading': 171, 'reverse_heading': 351, 'altitude': 26725, 'groundspeed': 369, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '4ACB03', 'aircraft_code': 'B738', 'model': 'Boeing 737-86N'}
-{'registration': 'SE-RVF', 'flight_id': '35e4b71d', 'coordinates': 'POINT(11.1 60.0)', 'heading': 163, 'reverse_heading': 343, 'altitude': 21900, 'groundspeed': 286, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '4ACAC6', 'aircraft_code': 'PC24', 'model': 'Pilatus PC-24'}
-{'registration': 'TC-LTM', 'flight_id': '35e4c26c', 'coordinates': 'POINT(11.535 59.389)', 'heading': 166, 'reverse_heading': 346, 'altitude': 20125, 'groundspeed': 386, 'formated_time': '13:12:27 28 June', 'onGround': 0, 'uts_time': 1719573147, 'icao_24bit': '4BB28D', 'aircraft_code': 'A21N', 'model': 'Airbus A321-271NX'}
-{'registration': 'SX-NEI', 'flight_id': '35e4cecc', 'coordinates': 'POINT(11.476 59.559)', 'heading': 166, 'reverse_heading': 346, 'altitude': 18550, 'groundspeed': 395, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '46B8A9', 'aircraft_code': 'A20N', 'model': 'Airbus A320-271N'}
-{'registration': 'F-HZFM', 'flight_id': '35e4c9c8', 'coordinates': 'POINT(10.822 59.728)', 'heading': 200, 'reverse_heading': 20, 'altitude': 17925, 'groundspeed': 283, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '39E4AC', 'aircraft_code': 'A320', 'model': 'Airbus A320-216'}
-{'registration': 'PH-BXS', 'flight_id': '35e4a8f5', 'coordinates': 'POINT(5.726 60.085)', 'heading': 349, 'reverse_heading': 169, 'altitude': 13800, 'groundspeed': 329, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '48418D', 'aircraft_code': 'B739', 'model': 'Boeing 737-9K2'}
-{'registration': 'SE-ROL', 'flight_id': '35e4c09f', 'coordinates': 'POINT(6.374 59.21)', 'heading': 243, 'reverse_heading': 63, 'altitude': 10175, 'groundspeed': 291, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '4AC9EC', 'aircraft_code': 'A20N', 'model': 'Airbus A320-251N'}
-{'registration': 'N228RM', 'flight_id': '35e475a9', 'coordinates': 'POINT(8.509 59.373)', 'heading': 162, 'reverse_heading': 342, 'altitude': 10025, 'groundspeed': 129, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': 'A2003C', 'aircraft_code': 'M20T', 'model': 'Mooney M20K'}
-{'registration': '', 'flight_id': '35e4cd88', 'coordinates': 'POINT(10.462 59.639)', 'heading': 204, 'reverse_heading': 24, 'altitude': 6500, 'groundspeed': 214, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '', 'aircraft_code': 'CL35', 'model': 'Bombardier Challenger 350'}
-{'registration': 'SE-LZE', 'flight_id': '35e4ba52', 'coordinates': 'POINT(9.504 58.875)', 'heading': 36, 'reverse_heading': 216, 'altitude': 6225, 'groundspeed': 130, 'formated_time': '13:12:27 28 June', 'onGround': 0, 'uts_time': 1719573147, 'icao_24bit': '4AB345', 'aircraft_code': 'C172', 'model': 'Cessna 172R Skyhawk'}
-{'registration': '9H-ILZ', 'flight_id': '35e4954c', 'coordinates': 'POINT(11.163 60.431)', 'heading': 141, 'reverse_heading': 321, 'altitude': 4775, 'groundspeed': 214, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '4D2110', 'aircraft_code': 'CRJ2', 'model': 'Mitsubishi Challenger 850'}
-{'registration': 'SE-LVZ', 'flight_id': '35e4a38b', 'coordinates': 'POINT(12.562 58.684)', 'heading': 54, 'reverse_heading': 234, 'altitude': 3800, 'groundspeed': 612, 'formated_time': '13:12:26 28 June', 'onGround': 0, 'uts_time': 1719573146, 'icao_24bit': '4AB2DA', 'aircraft_code': 'C172', 'model': 'Cessna 172B Skyhawk'}
-{'registration': 'G-SAJK', 'flight_id': '35e4d209', 'coordinates': 'POINT(5.638 58.83)', 'heading': 178, 'reverse_heading': 358, 'altitude': 3475, 'groundspeed': 170, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '4007DC', 'aircraft_code': 'E145', 'model': 'Embraer ERJ-145EP'}
-{'registration': 'SE-LZO', 'flight_id': '35e4c92b', 'coordinates': 'POINT(8.679 58.509)', 'heading': 278, 'reverse_heading': 98, 'altitude': 1200, 'groundspeed': 78, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '4AB34F', 'aircraft_code': 'C172', 'model': 'Cessna 172S Skyhawk SP'}
-{'registration': 'D-FLOC', 'flight_id': '35e4cc5c', 'coordinates': 'POINT(6.487 60.638)', 'heading': 82, 'reverse_heading': 262, 'altitude': 775, 'groundspeed': 81, 'formated_time': '13:12:20 28 June', 'onGround': 0, 'uts_time': 1719573140, 'icao_24bit': '3D67CA', 'aircraft_code': 'C208', 'model': 'Cessna 208B Grand Caravan'}
-{'registration': 'EI-FPV', 'flight_id': '35e4bb00', 'coordinates': 'POINT(5.217 60.298)', 'heading': 170, 'reverse_heading': 350, 'altitude': 525, 'groundspeed': 117, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '4CACCA', 'aircraft_code': 'CRJ9', 'model': 'Mitsubishi CRJ-900LR'}
+{'registration': 'TC-JJE', 'flight_id': '35eaf2db', 'coordinates': 'POINT(5.225 58.438)', 'heading': 136, 'reverse_heading': 316, 'altitude': 33000, 'groundspeed': 466, 'formated_time': '08:16:34 30 June', 'onGround': 0, 'uts_time': 1719728194, 'icao_24bit': '4BA945', 'aircraft_code': 'B77W', 'model': 'Boeing 777-3F2(ER)'}
+{'registration': 'SP-LRB', 'flight_id': '35eb60e4', 'coordinates': 'POINT(6.767 58.841)', 'heading': 125, 'reverse_heading': 305, 'altitude': 40975, 'groundspeed': 504, 'formated_time': '08:16:32 30 June', 'onGround': 0, 'uts_time': 1719728192, 'icao_24bit': '48AE01', 'aircraft_code': 'B788', 'model': 'Boeing 787-8 Dreamliner'}
+{'registration': 'OY-TCE', 'flight_id': '35ec0b24', 'coordinates': 'POINT(8.095 58.147)', 'heading': 141, 'reverse_heading': 321, 'altitude': 33000, 'groundspeed': 396, 'formated_time': '08:16:35 30 June', 'onGround': 0, 'uts_time': 1719728195, 'icao_24bit': '45D065', 'aircraft_code': 'A321', 'model': 'Airbus A321-211'}
+{'registration': 'D-AISQ', 'flight_id': '35ebf491', 'coordinates': 'POINT(9.041 58.633)', 'heading': 359, 'reverse_heading': 179, 'altitude': 34025, 'groundspeed': 548, 'formated_time': '08:16:34 30 June', 'onGround': 0, 'uts_time': 1719728194, 'icao_24bit': '3C6671', 'aircraft_code': 'A321', 'model': 'Airbus A321-231'}
+{'registration': 'G-EUUO', 'flight_id': '35ec08b4', 'coordinates': 'POINT(9.397 58.725)', 'heading': 216, 'reverse_heading': 36, 'altitude': 34350, 'groundspeed': 330, 'formated_time': '08:16:31 30 June', 'onGround': 0, 'uts_time': 1719728191, 'icao_24bit': '400A0E', 'aircraft_code': 'A320', 'model': 'Airbus A320-232'}
+{'registration': 'PH-EZE', 'flight_id': '35ebfba5', 'coordinates': 'POINT(10.047 59.676)', 'heading': 32, 'reverse_heading': 212, 'altitude': 24500, 'groundspeed': 499, 'formated_time': '08:16:32 30 June', 'onGround': 0, 'uts_time': 1719728192, 'icao_24bit': '484B32', 'aircraft_code': 'E190', 'model': 'Embraer E190STD'}
+{'registration': 'SE-RUP', 'flight_id': '35ec0d4d', 'coordinates': 'POINT(10.403 58.779)', 'heading': 185, 'reverse_heading': 5, 'altitude': 35050, 'groundspeed': 355, 'formated_time': '08:16:33 30 June', 'onGround': 0, 'uts_time': 1719728193, 'icao_24bit': '4ACAB0', 'aircraft_code': 'A20N', 'model': 'Airbus A320-251N'}
+{'registration': 'SE-RRJ', 'flight_id': '35ec0380', 'coordinates': 'POINT(10.655 59.832)', 'heading': 190, 'reverse_heading': 10, 'altitude': 20825, 'groundspeed': 292, 'formated_time': '08:16:34 30 June', 'onGround': 0, 'uts_time': 1719728194, 'icao_24bit': '4ACA4A', 'aircraft_code': 'B738', 'model': 'Boeing 737-8JP'}
+{'registration': 'EI-SIU', 'flight_id': '35ec119b', 'coordinates': 'POINT(11.053 60.165)', 'heading': 227, 'reverse_heading': 47, 'altitude': 2425, 'groundspeed': 183, 'formated_time': '08:16:33 30 June', 'onGround': 0, 'uts_time': 1719728193, 'icao_24bit': '4CAD88', 'aircraft_code': 'A20N', 'model': 'Airbus A320-251N'}
+{'registration': 'SE-ROM', 'flight_id': '35ec11fd', 'coordinates': 'POINT(11.273 59.991)', 'heading': 166, 'reverse_heading': 346, 'altitude': 10425, 'groundspeed': 290, 'formated_time': '08:16:32 30 June', 'onGround': 0, 'uts_time': 1719728192, 'icao_24bit': '4AC9ED', 'aircraft_code': 'A20N', 'model': 'Airbus A320-251N'}
+{'registration': 'EI-SID', 'flight_id': '35ec04b8', 'coordinates': 'POINT(11.638 59.09)', 'heading': 257, 'reverse_heading': 77, 'altitude': 36025, 'groundspeed': 346, 'formated_time': '08:16:33 30 June', 'onGround': 0, 'uts_time': 1719728193, 'icao_24bit': '4CAE8E', 'aircraft_code': 'A20N', 'model': 'Airbus A320-251N'}
+{'registration': 'SE-RTP', 'flight_id': '35ebf47d', 'coordinates': 'POINT(12.096 60.241)', 'heading': 298, 'reverse_heading': 118, 'altitude': 13475, 'groundspeed': 288, 'formated_time': '08:16:34 30 June', 'onGround': 0, 'uts_time': 1719728194, 'icao_24bit': '4ACA90', 'aircraft_code': 'B38M', 'model': 'Boeing 737 MAX 8'}
+{'registration': 'SE-ROY', 'flight_id': '35ec0b9f', 'coordinates': 'POINT(12.443 58.365)', 'heading': 156, 'reverse_heading': 336, 'altitude': 34975, 'groundspeed': 385, 'formated_time': '08:16:34 30 June', 'onGround': 0, 'uts_time': 1719728194, 'icao_24bit': '4AC9F9', 'aircraft_code': 'A20N', 'model': 'Airbus A320-251N'}
 
 Norwegian Flights:
-<(B738) LN-NGK - Altitude: 23050 - Ground Speed: 371 - Heading: 272>
-<(B738) LN-DYM - Altitude: 22500 - Ground Speed: 434 - Heading: 347>
-<(PC12) LN-BOG - Altitude: 19925 - Ground Speed: 221 - Heading: 71>
-<(B738) LN-ENO - Altitude: 16000 - Ground Speed: 436 - Heading: 340>
-<(DH8A) LN-WIR - Altitude: 10550 - Ground Speed: 249 - Heading: 99>
-<(DH8D) LN-WDJ - Altitude: 8375 - Ground Speed: 242 - Heading: 355>
-<(DH8D) LN-RDZ - Altitude: 7150 - Ground Speed: 219 - Heading: 288>
-<(DH8A) LN-WIE - Altitude: 5550 - Ground Speed: 161 - Heading: 321>
-<(BE20) LN-BSG - Altitude: 5200 - Ground Speed: 175 - Heading: 213>
-<(B738) LN-NGZ - Altitude: 2850 - Ground Speed: 159 - Heading: 146>
-<(B738) LN-NGD - Altitude: 2325 - Ground Speed: 139 - Heading: 195>
-<(DA42) LN-PFD - Altitude: 2275 - Ground Speed: 136 - Heading: 131>
-<(DH8D) LN-WDF - Altitude: 1750 - Ground Speed: 146 - Heading: 170>
+<(B738) LN-DYR - Altitude: 25575 - Ground Speed: 467 - Heading: 86>
+<(B738) LN-NHG - Altitude: 23200 - Ground Speed: 342 - Heading: 243>
+<(DH8D) LN-WDF - Altitude: 25000 - Ground Speed: 323 - Heading: 27>
+<(DH8D) LN-WDO - Altitude: 23325 - Ground Speed: 352 - Heading: 43>
+<(B738) LN-NIB - Altitude: 24600 - Ground Speed: 381 - Heading: 201>
+<(B738) LN-DYJ - Altitude: 32475 - Ground Speed: 342 - Heading: 206>
+<(B738) LN-NHA - Altitude: 32900 - Ground Speed: 344 - Heading: 196>
+<(B738) LN-DYM - Altitude: 11475 - Ground Speed: 298 - Heading: 135>
+<(B738) LN-NHE - Altitude: 21150 - Ground Speed: 361 - Heading: 196>
+<(B738) LN-NGK - Altitude: 18600 - Ground Speed: 316 - Heading: 199>
+<(B738) LN-NGD - Altitude: 23850 - Ground Speed: 486 - Heading: 9>
+<(A333) LN-RKO - Altitude: 4150 - Ground Speed: 175 - Heading: 172>
 
 Micro Flights:
 
 Helicopters:
-{'registration': 'LN-OLK', 'flight_id': '35e4c8c2', 'coordinates': 'POINT(4.569 60.511)', 'heading': 108, 'reverse_heading': 288, 'altitude': 3350, 'groundspeed': 98, 'formated_time': '13:12:26 28 June', 'onGround': 0, 'uts_time': 1719573146, 'icao_24bit': '47AA2B', 'aircraft_code': 'A139', 'model': 'Leonardo AW139', 'link': 'https://www.jetphotos.com/photo/11257680'}
-{'registration': 'LN-OQT', 'flight_id': '35e4c695', 'coordinates': 'POINT(4.463 58.758)', 'heading': 264, 'reverse_heading': 84, 'altitude': 2350, 'groundspeed': 120, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '479E29', 'aircraft_code': 'S92', 'model': 'Sikorsky S-92A', 'link': 'https://www.jetphotos.com/photo/9641910'}
-{'registration': 'LN-OZY', 'flight_id': '35e4b9bc', 'coordinates': 'POINT(9.41 59.033)', 'heading': 213, 'reverse_heading': 33, 'altitude': 2100, 'groundspeed': 56, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '4797EF', 'aircraft_code': 'R44', 'model': 'Robinson R44 Raven II', 'link': 'https://www.jetphotos.com/photo/10307974'}
-{'registration': 'LN-OIG', 'flight_id': '35e4c765', 'coordinates': 'POINT(5.365 58.884)', 'heading': 32, 'reverse_heading': 212, 'altitude': 1475, 'groundspeed': 162, 'formated_time': '13:12:28 28 June', 'onGround': 0, 'uts_time': 1719573148, 'icao_24bit': '47C11B', 'aircraft_code': 'S92', 'model': 'Sikorsky S-92A', 'link': 'https://www.jetphotos.com/photo/11054201'}
-{'registration': 'LN-OIK', 'flight_id': '35e49519', 'coordinates': 'POINT(5.156 60.185)', 'heading': 16, 'reverse_heading': 196, 'altitude': 1375, 'groundspeed': 151, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '47BFA2', 'aircraft_code': 'S92', 'model': 'Sikorsky S-92A', 'link': 'https://www.jetphotos.com/photo/11206047'}
-{'registration': 'LN-ONW', 'flight_id': '35e4b39b', 'coordinates': 'POINT(5.555 58.89)', 'heading': 107, 'reverse_heading': 287, 'altitude': 975, 'groundspeed': 119, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '478757', 'aircraft_code': 'S92', 'model': 'Sikorsky S-92A', 'link': 'https://www.jetphotos.com/photo/9672991'}
-{'registration': 'LN-OOX', 'flight_id': '35e4d742', 'coordinates': 'POINT(8.904 58.519)', 'heading': 37, 'reverse_heading': 217, 'altitude': 900, 'groundspeed': 141, 'formated_time': '13:12:29 28 June', 'onGround': 0, 'uts_time': 1719573149, 'icao_24bit': '4786E7', 'aircraft_code': 'EC45', 'model': 'Airbus Helicopters H145', 'link': 'https://www.jetphotos.com/photo/9386304'}
 
 Ground Units:
-<(B738) LN-ENS - Altitude: 0 - Ground Speed: 15 - Heading: 351>
-<(A320) EC-IZR - Altitude: 0 - Ground Speed: 0 - Heading: 106>
-<(GRND) BRANN15 - Altitude: 0 - Ground Speed: 0 - Heading: 106>
-<(GRND)  - Altitude: 0 - Ground Speed: 1 - Heading: 101>
-<(A20N) D-AIND - Altitude: 0 - Ground Speed: 0 - Heading: 286>
-<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 225>
+<(GRND) FUEL194 - Altitude: 0 - Ground Speed: 0 - Heading: 180>
+<(AS32) LN-OPH - Altitude: 0 - Ground Speed: 1 - Heading: 238>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 109>
+<(A320) 9H-SWK - Altitude: 0 - Ground Speed: 6 - Heading: 25>
+<(GRND) BRANN14 - Altitude: 0 - Ground Speed: 0 - Heading: 174>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 149>
+<(B738) LN-DYX - Altitude: 0 - Ground Speed: 15 - Heading: 16>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 210>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 14>
+<(B738) LN-NIQ - Altitude: 0 - Ground Speed: 0 - Heading: 196>
+<(B738) SE-RPD - Altitude: 0 - Ground Speed: 14 - Heading: 14>
+<(B738) LN-ENN - Altitude: 0 - Ground Speed: 0 - Heading: 194>
 <(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 180>
-<(E190) OH-LKO - Altitude: 0 - Ground Speed: 0 - Heading: 286>
-<(A20N) LN-RGL - Altitude: 0 - Ground Speed: 0 - Heading: 230>
-<(A320) D-AIZD - Altitude: 0 - Ground Speed: 0 - Heading: 312>
-<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 182>
-<(CRJ9) ES-ACG - Altitude: 0 - Ground Speed: 4 - Heading: 95>
-<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 151>
-<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 213>
-<(GRND) FUEL194 - Altitude: 0 - Ground Speed: 10 - Heading: 135>
-<(C172) LN-AZF - Altitude: 0 - Ground Speed: 1 - Heading: 61>
-<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 300>
-<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 292>
-<(A320) OY-KAY - Altitude: 0 - Ground Speed: 24 - Heading: 16>
-<(B738) LN-NIK - Altitude: 0 - Ground Speed: 0 - Heading: 16>
-<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 289>
-<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 239>
-<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 306>
-<(GRND)  - Altitude: 0 - Ground Speed: 19 - Heading: 174>
-<(GRND) FUEL954 - Altitude: 0 - Ground Speed: 0 - Heading: 143>
+<(A320) OY-KAW - Altitude: 0 - Ground Speed: 0 - Heading: 286>
+<(B738) LN-ENT - Altitude: 0 - Ground Speed: 0 - Heading: 286>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 230>
+<(GRND)  - Altitude: 0 - Ground Speed: 1 - Heading: 356>
+<(GRND) BRANN15 - Altitude: 0 - Ground Speed: 0 - Heading: 182>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 196>

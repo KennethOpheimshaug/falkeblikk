@@ -1,0 +1,62 @@
+{
+    "A333": {
+        "aircraft_code": "A333",
+        "model": "Airbus A330-343",
+        "engine": "jet"
+    },
+    "P28A": {
+        "aircraft_code": "P28A",
+        "model": "Piper PA-28-161",
+        "engine": "propeller"
+    },
+    "A321": {
+        "aircraft_code": "A321",
+        "model": "Airbus A321-211",
+        "engine": "jet"
+    },
+    "A359": {
+        "aircraft_code": "A359",
+        "model": "Airbus A350-941",
+        "engine": "jet"
+    },
+    "A20N": {
+        "aircraft_code": "A20N",
+        "model": "Airbus A320-251N",
+        "engine": "jet"
+    },
+    "A320": {
+        "aircraft_code": "A320",
+        "model": "Airbus A320-232",
+        "engine": "jet"
+    },
+    "B738": {
+        "aircraft_code": "B738",
+        "model": "Boeing 737-8JP",
+        "engine": "jet"
+    },
+    "DH8D": {
+        "aircraft_code": "DH8D",
+        "model": "DHC-8-400 Dash 8",
+        "engine": "propeller"
+    },
+    "B77W": {
+        "aircraft_code": "B77W",
+        "model": "Boeing 777-3F2(ER)",
+        "engine": "jet"
+    },
+    "B788": {
+        "aircraft_code": "B788",
+        "model": "Boeing 787-8 Dreamliner",
+        "engine": ""
+    },
+    "E190": {
+        "aircraft_code": "E190",
+        "model": "Embraer E190STD",
+        "engine": "jet"
+    },
+    "B38M": {
+        "aircraft_code": "B38M",
+        "model": "Boeing 737 MAX 8",
+        "engine": "jet"
+    }
+}

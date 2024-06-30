@@ -3,10 +3,12 @@ from datetime import datetime
 from dateutil import tz
 import json
 import requests
+import time
 
 print("Starting Geosint application...")
+start_time = time.time()
 
-# TODO - trenger bare å kjøre denne daglig - ikke hver gang. Lagre den i fil: luftfartoyregister.json
+
 def update_luftfartoyregister():
     response = requests.get("http://data.caa.no/nlr/norgesluftfartoyregister.json")
     if response.status_code == 200:
@@ -16,6 +18,7 @@ def update_luftfartoyregister():
     else:
         print("Failed to retrieve data from luftfartøysregisteret.")
 
+# Trenger bare å kjøre denne daglig - ikke hver gang. Lagrer den i fil: Data/luftfartoyregister.json
 # update_luftfartoyregister()
 
 with open('Data/luftfartoyregister.json') as f:
@@ -44,7 +47,8 @@ with open('Data/new_mikroflyregister.json', 'r') as file:
 
 fr_api = FlightRadar24API()
 
-norway_bounds = fr_api.get_bounds({ "tl_y": 61.64, "tl_x": 3.58, "br_y": 58.08, "br_x": 12.66 })
+norway_bounds = fr_api.get_bounds({ "tl_y": 63.520434, "tl_x": 4.589385, "br_y": 58.08, "br_x": 12.66 })
+
 flights = fr_api.get_flights(bounds = norway_bounds)
 
 microflights = []
@@ -63,12 +67,14 @@ def get_flight_info():
     luftambulanse_registreringsmerker = {fartøy['Registreringsmerke'] for fartøy in luftambulanse_fartøy}
     for flight in flights:
 
-        if is_glider(flight):
-            glider.append(flight)
+        # If flight is a ground-unit or flight is on the ground.
+        if flight.aircraft_code == "GRND" or flight.on_ground == 1 or flight.altitude == 0:
+            ground_units.append(flight)
             continue
 
-        if flight.on_ground == 1 or flight.altitude == 0:
-            ground_units.append(flight)
+        # If flight is a glider
+        if is_glider(flight):
+            glider.append(flight)
             continue
 
         if is_micro_registred(flight):
@@ -141,7 +147,6 @@ def get_flight_info():
             norwegian_flights.append(flight)
             continue
 
-        # If flight is on ground the flight.on_ground is 1
         if flight.on_ground == 0 and flight.altitude > 0:
             datetime_utc = datetime.fromtimestamp(flight.time)
             try:
@@ -168,7 +173,8 @@ def get_flight_info():
                 'uts_time': uts_time,
                 'icao_24bit': flight.icao_24bit,
                 'aircraft_code': flight.aircraft_code,
-                'model': model
+                'model': model,
+                # 'trail': trail
             }
             flight_info_list.append(flight_info)
     return flight_info_list
@@ -221,4 +227,44 @@ with open ('/home/kenneth/Desktop/prosjekt/geosint/links.txt', 'w') as file:
 
 print("Data written to links.txt")
 
+
+# Load existing aircraft codes JSON if it exists
+aircraft_codes_path = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
+try:
+    with open(aircraft_codes_path, 'r') as file:
+        aircraft_codes = json.load(file)
+except FileNotFoundError:
+    aircraft_codes = {}
+
+# Function to add aircraft codes
+def add_aircraft_code(flight_info):
+    aircraft_code = flight_info.get('aircraft_code')
+    if aircraft_code and aircraft_code not in aircraft_codes:
+        aircraft_codes[aircraft_code] = {
+            'aircraft_code': aircraft_code,
+            'model': flight_info.get('model', 'N/A'),
+            'engine': ""
+        }
+
+# Add aircraft codes from flight_info_list and norwegian_flights
+for flight_info in flight_info_list:
+    add_aircraft_code(flight_info)
+
+for flight in norwegian_flights:
+    add_aircraft_code({
+        'aircraft_code': flight.aircraft_code,
+        'model': flight.model if hasattr(flight, 'model') else 'N/A'
+    })
+
+# Write aircraft codes to JSON file
+with open(aircraft_codes_path, 'w') as file:
+    json.dump(aircraft_codes, file, indent=4)
+
+print("Aircraft codes written to aircraft_codes.json")
+
+print("Aircraft codes written to aircraft_codes.json")
+
 print("Geosint application finished!")
+end_time = time.time()
+execution_time = end_time - start_time
+print("Execution time:", execution_time, "seconds")
