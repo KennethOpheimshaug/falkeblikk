@@ -47,7 +47,7 @@
     "B788": {
         "aircraft_code": "B788",
         "model": "Boeing 787-8 Dreamliner",
-        "engine": ""
+        "engine": "jet"
     },
     "E190": {
         "aircraft_code": "E190",
@@ -57,6 +57,166 @@
     "B38M": {
         "aircraft_code": "B38M",
         "model": "Boeing 737 MAX 8",
+        "engine": "jet"
+    },
+    "DH8A": {
+        "aircraft_code": "DH8A",
+        "model": "DHC-8-100 Dash 8",
+        "engine": "propeller"
+    },
+    "CRJ9": {
+        "aircraft_code": "CRJ9",
+        "model": "Mitsubishi CRJ-900LR",
+        "engine": "jet"
+    },
+    "E75S": {
+        "aircraft_code": "E75S",
+        "model": "Embraer E175STD",
+        "engine": "jet"
+    },
+    "A21N": {
+        "aircraft_code": "A21N",
+        "model": "Airbus A321-271NX",
+        "engine": "jet"
+    },
+    "A319": {
+        "aircraft_code": "A319",
+        "model": "Airbus A319-131",
+        "engine": "jet"
+    },
+    "C208": {
+        "aircraft_code": "C208",
+        "model": "Cessna 208B Grand Caravan",
+        "engine": "propeller"
+    },
+    "DH8C": {
+        "aircraft_code": "DH8C",
+        "model": "DHC-8-300 Dash 8",
+        "engine": "propeller"
+    },
+    "DA40": {
+        "aircraft_code": "DA40",
+        "model": "DA-40 Diamond Star",
+        "engine": "propeller"
+    },
+    "C68A": {
+        "aircraft_code": "C68A",
+        "model": "Cessna 680A Citation Latitude",
+        "engine": "jet"
+    },
+    "B789": {
+        "aircraft_code": "B789",
+        "model": "Boeing 787-9 Dreamliner",
+        "engine": "jet"
+    },
+    "E195": {
+        "aircraft_code": "E195",
+        "model": "Embraer E195LR",
+        "engine": "jet"
+    },
+    "CRJ2": {
+        "aircraft_code": "CRJ2",
+        "model": "Mitsubishi Challenger 850",
+        "engine": "jet"
+    },
+    "CL30": {
+        "aircraft_code": "CL30",
+        "model": "Bombardier Challenger 300",
+        "engine": "jet"
+    },
+    "B752": {
+        "aircraft_code": "B752",
+        "model": "Boeing 757-224",
+        "engine": "jet"
+    },
+    "P750": {
+        "aircraft_code": "P750",
+        "model": "Pacific 750XL XStol",
+        "engine": "propeller"
+    },
+    "BE20": {
+        "aircraft_code": "BE20",
+        "model": "200 King Air 250",
+        "engine": "propeller"
+    },
+    "DA50": {
+        "aircraft_code": "DA50",
+        "model": "Diamond DA50 RG",
+        "engine": "propeller"
+    },
+    "A35K": {
+        "aircraft_code": "A35K",
+        "model": "Airbus A350-1041",
+        "engine": "jet"
+    },
+    "AT75": {
+        "aircraft_code": "AT75",
+        "model": "ATR 72-500",
+        "engine": "propeller"
+    },
+    "B737": {
+        "aircraft_code": "B737",
+        "model": "Boeing 737-7K2",
+        "engine": "jet"
+    },
+    "RV4": {
+        "aircraft_code": "RV4",
+        "model": "RV-4",
+        "engine": "propeller"
+    },
+    "BCS3": {
+        "aircraft_code": "BCS3",
+        "model": "Airbus A220-300",
+        "engine": "jet"
+    },
+    "DH8B": {
+        "aircraft_code": "DH8B",
+        "model": "DHC-8-200 Dash 8",
+        "engine": "propeller"
+    },
+    "A339": {
+        "aircraft_code": "A339",
+        "model": "Airbus A330-941",
+        "engine": "jet"
+    },
+    "SB20": {
+        "aircraft_code": "SB20",
+        "model": "Saab 2000",
+        "engine": "propeller"
+    },
+    "B763": {
+        "aircraft_code": "B763",
+        "model": "Boeing 767-332(ER)",
+        "engine": "jet"
+    },
+    "S208": {
+        "aircraft_code": "S208",
+        "model": "SIAI-Marchetti S.208",
+        "engine": "propeller"
+    },
+    "GLID": {
+        "aircraft_code": "GLID",
+        "model": "",
+        "engine": "NONE"
+    },
+    "C210": {
+        "aircraft_code": "C210",
+        "model": "CESSNA 210",
+        "engine": "propeller"
+    },
+    "TRIN": {
+        "aircraft_code": "TRIN",
+        "model": "N/A",
+        "engine": ""
+    },
+    "SIRA": {
+        "aircraft_code": "SIRA",
+        "model": "Tecnam P2002 JF Sierra",
+        "engine": "propeller"
+    },
+    "GLF6": {
+        "aircraft_code": "GLF6",
+        "model": "Gulfstream G650ER",
         "engine": "jet"
     }
 }

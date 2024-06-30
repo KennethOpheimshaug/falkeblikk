@@ -228,42 +228,6 @@ with open ('/home/kenneth/Desktop/prosjekt/geosint/links.txt', 'w') as file:
 print("Data written to links.txt")
 
 
-# Load existing aircraft codes JSON if it exists
-aircraft_codes_path = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
-try:
-    with open(aircraft_codes_path, 'r') as file:
-        aircraft_codes = json.load(file)
-except FileNotFoundError:
-    aircraft_codes = {}
-
-# Function to add aircraft codes
-def add_aircraft_code(flight_info):
-    aircraft_code = flight_info.get('aircraft_code')
-    if aircraft_code and aircraft_code not in aircraft_codes:
-        aircraft_codes[aircraft_code] = {
-            'aircraft_code': aircraft_code,
-            'model': flight_info.get('model', 'N/A'),
-            'engine': ""
-        }
-
-# Add aircraft codes from flight_info_list and norwegian_flights
-for flight_info in flight_info_list:
-    add_aircraft_code(flight_info)
-
-for flight in norwegian_flights:
-    add_aircraft_code({
-        'aircraft_code': flight.aircraft_code,
-        'model': flight.model if hasattr(flight, 'model') else 'N/A'
-    })
-
-# Write aircraft codes to JSON file
-with open(aircraft_codes_path, 'w') as file:
-    json.dump(aircraft_codes, file, indent=4)
-
-print("Aircraft codes written to aircraft_codes.json")
-
-print("Aircraft codes written to aircraft_codes.json")
-
 print("Geosint application finished!")
 end_time = time.time()
 execution_time = end_time - start_time
