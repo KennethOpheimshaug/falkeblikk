@@ -218,5 +218,140 @@
         "aircraft_code": "GLF6",
         "model": "Gulfstream G650ER",
         "engine": "jet"
+    },
+    "DA42": {
+        "aircraft_code": "DA42",
+        "model": "DA-42 Twin Star",
+        "engine": "propeller"
+    },
+    "C182": {
+        "aircraft_code": "C182",
+        "model": "CESSNA 182",
+        "engine": "propeller"
+    },
+    "C650": {
+        "aircraft_code": "C650",
+        "model": "Cessna 650 Citation VII",
+        "engine": "jet"
+    },
+    "C680": {
+        "aircraft_code": "C680",
+        "model": "Cessna 680 Citation Sovereign+",
+        "engine": "jet"
+    },
+    "CL35": {
+        "aircraft_code": "CL35",
+        "model": "Bombardier Challenger 350",
+        "engine": "jet"
+    },
+    "AT45": {
+        "aircraft_code": "AT45",
+        "model": "ATR 42-500",
+        "engine": "propeller"
+    },
+    "P28S": {
+        "aircraft_code": "P28S",
+        "model": "Piper PA-28R-201T",
+        "engine": "propeller"
+    },
+    "DHC6": {
+        "aircraft_code": "DHC6",
+        "model": "N/A",
+        "engine": "propeller"
+    },
+    "C172": {
+        "aircraft_code": "C172",
+        "model": "Cessna 172",
+        "engine": "propeller"
+    },
+    "AT43": {
+        "aircraft_code": "AT43",
+        "model": "ATR 42-300",
+        "engine": "propeller"
+    },
+    "A169": {
+        "aircraft_code": "A169",
+        "model": "Leonardo AW169",
+        "engine": "helikopter"
+    },
+    "E290": {
+        "aircraft_code": "E290",
+        "model": "EMBRAER ERJ-190-300",
+        "engine": "jet"
+    },
+    "PA18": {
+        "aircraft_code": "PA18",
+        "model": "N/A",
+        "engine": "propeller"
+    },
+    "A338": {
+        "aircraft_code": "A338",
+        "model": "Airbus A330-841",
+        "engine": "jet"
+    },
+    "C25A": {
+        "aircraft_code": "C25A",
+        "model": "Cessna 525A Citation CJ2",
+        "engine": "jet"
+    },
+    "A210": {
+        "aircraft_code": "A210",
+        "model": "AQUILA A-210",
+        "engine": "propeller"
+    },
+    "SF34": {
+        "aircraft_code": "SF34",
+        "model": "Saab 340A(F)",
+        "engine": "propeller"
+    },
+    "C550": {
+        "aircraft_code": "C550",
+        "model": "Cessna 550 Citation II",
+        "engine": "jet"
+    },
+    "C06T": {
+        "aircraft_code": "C06T",
+        "model": "CESSNA 206 (turbine)",
+        "engine": "propeller"
+    },
+    "C25C": {
+        "aircraft_code": "C25C",
+        "model": "Cessna 525C Citation CJ4",
+        "engine": "jet"
+    },
+    "F50": {
+        "aircraft_code": "F50",
+        "model": "Fokker 50(F)",
+        "engine": "propeller"
+    },
+    "GA6C": {
+        "aircraft_code": "GA6C",
+        "model": "Gulfstream G600",
+        "engine": "jet"
+    },
+    "PA34": {
+        "aircraft_code": "PA34",
+        "model": "N/A",
+        "engine": "propeller"
+    },
+    "AT72": {
+        "aircraft_code": "AT72",
+        "model": "ATR 72-202(F)",
+        "engine": "propeller"
+    },
+    "E295": {
+        "aircraft_code": "E295",
+        "model": "Embraer E195-E2",
+        "engine": ""
+    },
+    "B77L": {
+        "aircraft_code": "B77L",
+        "model": "Boeing 777-FDZ",
+        "engine": "jet"
+    },
+    "EH10": {
+        "aircraft_code": "EH10",
+        "model": "AgustaWestland AW101 Merlin Mk.612",
+        "engine": "helikopter"
     }
 }

@@ -32,6 +32,8 @@ for flight_info in flight_info_list:
     if add_aircraft_code(flight_info):
         new_entries_count += 1
 
+# Final number of aircraft codes: 60. Line 302 in json-file
+
 for flight in norwegian_flights:
     if add_aircraft_code({
         'aircraft_code': flight.aircraft_code,
