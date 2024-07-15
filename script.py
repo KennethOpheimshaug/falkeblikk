@@ -5,6 +5,7 @@ import json
 import requests
 import time
 
+
 print("Starting Geosint application...")
 start_time = time.time()
 
@@ -21,12 +22,19 @@ def update_luftfartoyregister():
 # Trenger bare å kjøre denne daglig - ikke hver gang. Lagrer den i fil: Data/luftfartoyregister.json
 # update_luftfartoyregister()
 
-with open('Data/luftfartoyregister.json') as f:
+with open('/home/kenneth/Desktop/prosjekt/geosint/Data/luftfartoyregister.json') as f:
+    # with open('Data/luftfartoyregister.json') as f:
+    
     private_flights = json.load(f)
 
 norske_registreringsmerker = [flight['Registreringsmerke'] for flight in private_flights['data']]
 
-
+with open('/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json') as f:
+    # icao_data = {}
+    icao_data = json.load(f)
+    # for aircraft_code, details in aircrafts.items():
+    #     # icao_data.append(details)
+ 
 luftambulanse_fartøy = [
     {
         'Kategori': flight.get('Kategori', None),
@@ -38,7 +46,7 @@ luftambulanse_fartøy = [
 ]
 
 
-with open('Data/new_mikroflyregister.json', 'r') as file:
+with open('/home/kenneth/Desktop/prosjekt/geosint/Data/new_mikroflyregister.json', 'r') as file:
     mikro_registreringsmerker = []
     data = json.load(file)
     for flight in data:
@@ -46,9 +54,13 @@ with open('Data/new_mikroflyregister.json', 'r') as file:
                 mikro_registreringsmerker.append(flight['Registreringsmerke'][:6])
 
 fr_api = FlightRadar24API()
+# zones = fr_api.get_zones()
+# scandinavia_zone = zones['europe']['subzones']['scandinavia']
 
+# scandi_bounds = fr_api.get_bounds(zones['europe']['subzones']['scandinavia'])
 norway_bounds = fr_api.get_bounds({ "tl_y": 63.520434, "tl_x": 4.589385, "br_y": 58.08, "br_x": 12.66 })
 
+# flights = fr_api.get_flights(bounds = scandi_bounds)
 flights = fr_api.get_flights(bounds = norway_bounds)
 
 microflights = []
@@ -57,19 +69,36 @@ norwegian_flights = []
 helicopters = []
 ground_units = []
 glider = []
+non_flights = []
 
+#####################################
+jet = []
+propeller = []
+helicopter = []
+#####################################
 is_micro_registred = lambda flight: flight.registration in mikro_registreringsmerker
 is_helicopter = lambda flight: flight.registration.startswith("LN-O")
-is_glider = lambda flight: flight.registration.startswith("LN-G")
+is_glider = lambda flight: flight.registration.startswith("LN-G") or flight.aircraft_code == "GLID"
 is_norwegian_registred = lambda flight: flight.registration in norske_registreringsmerker 
 
+
 def get_flight_info():
+
+
+
+    
+
     luftambulanse_registreringsmerker = {fartøy['Registreringsmerke'] for fartøy in luftambulanse_fartøy}
     for flight in flights:
 
         # If flight is a ground-unit or flight is on the ground.
-        if flight.aircraft_code == "GRND" or flight.on_ground == 1 or flight.altitude == 0:
+        if flight.aircraft_code == "GRND":
             ground_units.append(flight)
+            continue
+
+        # If flight is not in the air
+        if flight.on_ground == 1 or flight.altitude == 0:
+            non_flights.append(flight)
             continue
 
         # If flight is a glider
@@ -77,6 +106,16 @@ def get_flight_info():
             glider.append(flight)
             continue
 
+        if icao_data.get(flight.aircraft_code, {}).get('engine') == "helikopter":
+            helicopter.append(flight)
+            
+        elif icao_data.get(flight.aircraft_code, {}).get('engine') == "jet":
+            jet.append(flight)
+            
+        elif icao_data.get(flight.aircraft_code, {}).get('engine') == "propeller":
+            propeller.append(flight)
+            
+        # If flight is a microflight
         if is_micro_registred(flight):
             try:
                 model = fr_api.get_flight_details(flight)['aircraft']['model']['text']
@@ -103,7 +142,8 @@ def get_flight_info():
             microflights.append(flight_info)
             continue
 
-        if is_helicopter(flight):
+        # If flight is a helicopter
+        if is_helicopter(flight) and icao_data.get(flight.aircraft_code, {}).get('engine') == "helikopter":
             try:
                 model = fr_api.get_flight_details(flight)['aircraft']['model']['text']
                 link = fr_api.get_flight_details(flight)["aircraft"]["images"]["thumbnails"][0]["link"]
@@ -187,6 +227,7 @@ len_microflights = len(microflights)
 
 
 
+
 print("Flights: ", len_flights) 
 print("Norwegian flights: ", len_norwegian_flights)
 print("Microflights: ", len_microflights)
@@ -194,6 +235,12 @@ print("Helicopters: ", len(helicopters))
 print("----------------------------------------------")
 print("Total flights: ", len_flights + len_norwegian_flights + len_microflights + len(helicopters))
 print("Ground units: ", len(ground_units))
+print("----------------------------------------------")
+print("----------------------------------------------")
+print("Number of jets: ", len(jet))
+print("Number of propellers: ", len(propeller))
+print("Number of helicopters: ", len(helicopter))
+print("----------------------------------------------")
 print("----------------------------------------------")
 
 # Write all flight information to a .txt file

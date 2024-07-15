@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 import json
 import string
+import re
 
 def fetch_aircraft_data():
     base_url = "http://melwin.nlf.no/4DAction/w_Mikroflyregister/"
@@ -31,38 +32,48 @@ def parse_entry(entry):
     lines = entry.strip().split('\n')
     current_aircraft = {}
 
+    # Initialize all required fields with "N/A"
+    required_fields = ["Registreringsmerke", "Kategori", "Antall seter", "Serienummer", "Fabrikasjonsår", "Utstedt", "Fornyet", "Utløper", "Eier", "Klubbtilhørighet"]
+    for field in required_fields:
+        current_aircraft[field] = "N/A"
+
     current_aircraft["Registreringsmerke"] = lines[0].strip()
 
+    field_patterns = {
+        "Kategori": re.compile(r'Kategori:\s*(.*)'),
+        "Antall seter": re.compile(r'Antall seter:\s*(.*)'),
+        "Serienummer": re.compile(r'Serienummer:\s*(.*)'),
+        "Fabrikasjonsår": re.compile(r'Fabrikasjonsår:\s*(.*)'),
+        "Utstedt": re.compile(r'Utstedt:\s*(.*)'),
+        "Fornyet": re.compile(r'Fornyet:\s*(.*)'),
+        "Utløper": re.compile(r'Utløper:\s*(.*)'),
+        "Eier": re.compile(r'Eier:\s*(.*)'),
+        "Klubbtilhørighet": re.compile(r'Klubbtilhørighet:\s*(.*)')
+    }
+
+    owner_info = []
     for line in lines[1:]:
         line = line.strip()
-        if 'Kategori:' in line:
-            current_aircraft["Kategori"] = line.split(':')[1].strip()
-        elif 'Antall seter:' in line:
-            current_aircraft["Antall seter"] = line.split(':')[1].strip()
-        elif 'Serienummer:' in line:
-            current_aircraft["Serienummer"] = line.split(':')[1].strip()
-        elif 'Fabrikasjonsår:' in line:
-            current_aircraft["Fabrikasjonsår"] = line.split(':')[1].strip()
-        elif 'Utstedt:' in line:
-            current_aircraft["Utstedt"] = line.split(':')[1].strip()
-        elif 'Fornyet:' in line:
-            current_aircraft["Fornyet"] = line.split(':')[1].strip()
-        elif 'Utløper:' in line:
-            current_aircraft["Utløper"] = line.split(':')[1].strip()
-        elif 'Eier:' in line:
-            # Combine 'Eier' and the following lines until 'Klubbtilhørighet' or empty line
-            owner_info = [line.split(':')[1].strip()]
-            while lines and not lines[0].startswith('Klubbtilhørighet:') and lines[0].strip():
-                owner_info.append(lines.pop(0).strip())
-            current_aircraft["Eier"] = ' '.join(owner_info)
-        elif 'Klubbtilhørighet:' in line:
-            current_aircraft["Klubbtilhørighet"] = line.split(':')[1].strip()
+        matched = False
+        for field, pattern in field_patterns.items():
+            match = pattern.match(line)
+            if match:
+                current_aircraft[field] = match.group(1).strip()
+                matched = True
+                if field == "Eier":
+                    owner_info.append(match.group(1).strip())
+                break
+        if not matched and owner_info and not any(pat.match(line) for pat in field_patterns.values()):
+            owner_info.append(line)
     
+    if owner_info:
+        current_aircraft["Eier"] = ' '.join(owner_info).strip()
+
     return current_aircraft
 
 # Example usage
 if __name__ == "__main__":
     aircraft_json_data = fetch_aircraft_data()
-    with open('aircraft_data.json', 'w') as json_file:
+    with open('mikro_scraped.json', 'w', encoding='utf-8') as json_file:
         json_file.write(aircraft_json_data)
-    print("Aircraft data saved to aircraft_data.json")
+    print("Aircraft data saved to mikro_scraped.json")
