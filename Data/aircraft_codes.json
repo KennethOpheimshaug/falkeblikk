@@ -1353,5 +1353,20 @@
         "aircraft_code": "M600",
         "model": "PIPER PA-46-600TP M600",
         "engine": "propeller"
+    },
+    "AS32": {
+        "aircraft_code": "AS32",
+        "model": "N/A",
+        "engine": ""
+    },
+    "AT73": {
+        "aircraft_code": "AT73",
+        "model": "ATR 72-211(F)",
+        "engine": ""
+    },
+    "E135": {
+        "aircraft_code": "E135",
+        "model": "EMBRAER ERJ-135",
+        "engine": "jet"
     }
 }

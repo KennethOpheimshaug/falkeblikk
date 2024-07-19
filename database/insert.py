@@ -7,28 +7,27 @@ def insert_or_update_many_flights(get_flight_info):
     """ Insert or update multiple flights into the flightRadar_infos table  """
 
     sql = """
-    INSERT INTO flightRadar_infos(flight_id, coordinates, heading, altitude, groundspeed, reverse_heading, registration, formated_time) 
-    VALUES(%(flight_id)s, ST_SetSRID(ST_GeomFromText(%(coordinates)s), 4326), %(heading)s, %(altitude)s, %(groundspeed)s, %(reverse_heading)s, %(registration)s, %(formated_time)s) 
+    INSERT INTO flightRadar_infos(flight_id, coordinates, heading, altitude, groundspeed, reverse_heading, registration, formated_time, closest_timestamps_info) 
+    VALUES(%(flight_id)s, ST_SetSRID(ST_GeomFromText(%(coordinates)s), 4326), %(heading)s, %(altitude)s, %(groundspeed)s, %(reverse_heading)s, %(registration)s, %(formated_time)s, %(closest_timestamps_info)s::jsonb) 
     ON CONFLICT (flight_id) DO UPDATE SET
     coordinates = excluded.coordinates,
     heading = excluded.heading,
     altitude = excluded.altitude,
     groundspeed = excluded.groundspeed,
     reverse_heading = excluded.reverse_heading,
-    registration = excluded.registration,closest_timestamps_info
-    formated_time = excluded.formated_time
+    registration = excluded.registration,
+    formated_time = excluded.formated_time,
+    closest_timestamps_info = excluded.closest_timestamps_info
     RETURNING *
     """
     
-    required_keys = {'flight_id', 'coordinates', 'heading', 'altitude', 'groundspeed', 'reverse_heading', 'registration', 'formated_time'}
-    
+    required_keys = {'flight_id', 'coordinates', 'heading', 'altitude', 'groundspeed', 'reverse_heading', 'registration', 'formated_time', 'closest_timestamps_info'}
     
     config = load_config()
     config['sslmode'] = 'require'
-    # config['sslrootcert'] = 'C:/Program Files/PostgreSQL/16/ssl/certs/ca-bundle.crt'
     try:
-        with  psycopg2.connect(**config) as conn:
-            with  conn.cursor() as cur:
+        with psycopg2.connect(**config) as conn:
+            with conn.cursor() as cur:
                 flight_info = get_flight_info()  # Call the function to retrieve flight information
                 for flight in flight_info:  # Iterate over the flight information
                     if not required_keys.issubset(flight.keys()):

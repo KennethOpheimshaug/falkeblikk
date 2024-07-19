@@ -2,6 +2,11 @@ from collections import Counter
 import sys
 import time
 
+
+# TODO: 
+    # Legge til at en skal bruke alle bokstavene minst 1 gang. 
+
+
 encodings=('utf-8', 'latin1', 'iso-8859-1')
 for encoding in encodings:
     try:

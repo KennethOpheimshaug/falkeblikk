@@ -17,7 +17,8 @@ class Flight:
         self.trail = [trail for trail in data.get('trail', []) if 'ts' in trail]
         self.on_ground = data.get('status', {}).get('live', True)
         self.altitude = self.get_initial_altitude()
-        self.time = data.get('time', {}).get('real', {}).get('departure', 0)
+        # self.time = data.get('time', {}).get('real', {}).get('departure', 0)
+        self.time = datetime.datetime.now(datetime.UTC)
         self.heading = self.get_initial_heading()
         self.longitude = self.get_initial_longitude()
         self.latitude = self.get_initial_latitude()
@@ -84,7 +85,13 @@ def calculate_flight_info(flight):
             closest_timestamps_info[interval] = info[0]  # assuming there is always one item per timestamp
 
     flight_info_list = []
-    datetime_utc = datetime.datetime.fromtimestamp(flight.time)
+    # datetime_utc = datetime.datetime.fromtimestamp(flight.time)
+    if flight.time is not None:
+        datetime_utc = datetime.datetime.fromtimestamp(flight.time)
+    else:
+        raise ValueError("flight.time is None, cannot convert to datetime")
+
+
     local_time = datetime_utc.astimezone(tz.tzlocal()).strftime("%H:%M:%S %d %B")
     reverse_heading = (flight.heading + 180) % 360
 
