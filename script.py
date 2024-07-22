@@ -1,47 +1,23 @@
 from FlightRadar24 import FlightRadar24API
-from datetime import datetime
-from dateutil import tz
-import json
-import requests
+# from datetime import datetime
+# from dateutil import tz
 import time
+import sys
+import os
+
+# Add the Utils directory to the Python path
+sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
+import paths
+import utils
 
 print("Starting Geosint application...")
 start_time = time.time()
 
-# Constants for file paths
-# This should be moved to own path_files.py in Utils directory
-LUFTFARTOYREGISTER_FILE = '/home/kenneth/Desktop/prosjekt/geosint/Data/luftfartoyregister.json'
-AIRCRAFT_CODES_FILE = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
-MIKROFLYREGISTER_FILE = '/home/kenneth/Desktop/prosjekt/geosint/Data/new_mikroflyregister.json'
-LINKS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/links.txt'
-FLIGHTS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/flights.txt'
-NORWEGIAN_FLIGHTS = '/home/kenneth/Desktop/prosjekt/geosint/logs/norwegian_flights.txt'
-MICROFLIGHTS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/microflights.txt'
-GROUND_UNITS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/ground_units.txt'
-HELICOPTERS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/helicopters.txt'
-NONFLIGHTS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/nonflights.txt'
 
-# Update luftfartoyregister data
-# This should be moved to own update_luftfartsregister.py in Utils directory
-# TODO: Make an own CRON-job for this - each day run
-def update_luftfartoyregister():
-    response = requests.get("http://data.caa.no/nlr/norgesluftfartoyregister.json")
-    if response.status_code == 200:
-        with open(LUFTFARTOYREGISTER_FILE, 'w') as file:
-            json.dump(response.json(), file)
-    else:
-        print("Failed to retrieve data from luftfartøysregisteret.")
-
-# Load data from JSON files
-# This should be moved to utils.py in Utils directory
-def load_json(file_path):
-    with open(file_path) as f:
-        return json.load(f)
-
-private_flights = load_json(LUFTFARTOYREGISTER_FILE)
+private_flights = utils.load_json(paths.LUFTFARTOYREGISTER_FILE)
 norske_registreringsmerker = [flight['Registreringsmerke'] for flight in private_flights['data']]
-icao_data = load_json(AIRCRAFT_CODES_FILE)
-mikroflyregister = load_json(MIKROFLYREGISTER_FILE)
+icao_data = utils.load_json(paths.AIRCRAFT_CODES_FILE)
+mikroflyregister = utils.load_json(paths.MIKROFLYREGISTER_FILE)
 mikro_registreringsmerker = [flight['Registreringsmerke'][:6] for flight in mikroflyregister if 'Registreringsmerke' in flight]
 
 luftambulanse_fartøy = [
@@ -53,6 +29,7 @@ luftambulanse_fartøy = [
     for flight in private_flights['data']
     if 'Norsk Luftambulanse AS' in flight.get('Operatør', '')
 ]
+print(len(norske_registreringsmerker))
 
 fr_api = FlightRadar24API()
 norway_bounds = fr_api.get_bounds({ "tl_y": 63.520434, "tl_x": 4.589385, "br_y": 58.08, "br_x": 12.66 })
@@ -181,24 +158,14 @@ print("Non flights:", len(non_flights))
 print("#########################################")
 print("Total flights:", len_flights + len_norwegian_flights + len_microflights + len_helicopters)
 
-
-
-# Write data to output files
-# This should be moved to utils.py in Utils directory
-def write_to_file(file_path, data, title):
-    with open(file_path, 'w') as file:
-        file.write(f"{title}:\n")
-        for item in data:
-            file.write(str(item) + "\n")
-
-write_to_file(FLIGHTS_FILE, flight_info_list, "Flight Info")
-write_to_file(NORWEGIAN_FLIGHTS, norwegian_flights, "Norwegian Flights")
-write_to_file(MICROFLIGHTS_FILE, microflights, "Micro Flights")
-write_to_file(GROUND_UNITS_FILE, ground_units, "Ground Units")
-write_to_file(HELICOPTERS_FILE, helicopters, "Helicopters")
-write_to_file(NONFLIGHTS_FILE, non_flights, "Non flights")
-
+utils.write_to_file(paths.FLIGHTS_FILE, flight_info_list, "Flight Info")
+utils.write_to_file(paths.NORWEGIAN_FLIGHTS, norwegian_flights, "Norwegian Flights")
+utils.write_to_file(paths.MICROFLIGHTS_FILE, microflights, "Micro Flights")
+utils.write_to_file(paths.GROUND_UNITS_FILE, ground_units, "Ground Units")
+utils.write_to_file(paths.HELICOPTERS_FILE, helicopters, "Helicopters")
+utils.write_to_file(paths.NONFLIGHTS_FILE, non_flights, "Non flights")
 print("Data written to output files")
+
 print("Geosint application finished!")
 end_time = time.time()
 execution_time = end_time - start_time
