@@ -9,6 +9,7 @@ print("Starting Geosint application...")
 start_time = time.time()
 
 # Constants for file paths
+# This should be moved to own path_files.py in Utils directory
 LUFTFARTOYREGISTER_FILE = '/home/kenneth/Desktop/prosjekt/geosint/Data/luftfartoyregister.json'
 AIRCRAFT_CODES_FILE = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
 MIKROFLYREGISTER_FILE = '/home/kenneth/Desktop/prosjekt/geosint/Data/new_mikroflyregister.json'
@@ -18,8 +19,11 @@ NORWEGIAN_FLIGHTS = '/home/kenneth/Desktop/prosjekt/geosint/logs/norwegian_fligh
 MICROFLIGHTS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/microflights.txt'
 GROUND_UNITS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/ground_units.txt'
 HELICOPTERS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/helicopters.txt'
+NONFLIGHTS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/nonflights.txt'
 
 # Update luftfartoyregister data
+# This should be moved to own update_luftfartsregister.py in Utils directory
+# TODO: Make an own CRON-job for this - each day run
 def update_luftfartoyregister():
     response = requests.get("http://data.caa.no/nlr/norgesluftfartoyregister.json")
     if response.status_code == 200:
@@ -29,6 +33,7 @@ def update_luftfartoyregister():
         print("Failed to retrieve data from luftfartøysregisteret.")
 
 # Load data from JSON files
+# This should be moved to utils.py in Utils directory
 def load_json(file_path):
     with open(file_path) as f:
         return json.load(f)
@@ -74,6 +79,7 @@ is_glider = lambda flight: flight.registration.startswith("LN-G") or flight.airc
 is_norwegian_registred = lambda flight: flight.registration in norske_registreringsmerker 
 luftambulanse_registreringsmerker = {fartøy['Registreringsmerke'] for fartøy in luftambulanse_fartøy}
 
+# This should be moved to utils.py in Utils directory
 def get_flight_details(flight):
     try:
         details = fr_api.get_flight_details(flight)
@@ -151,12 +157,13 @@ def get_flight_info():
     return flight_info_list
 
 get_flight_info()
+
+# Print summary
+# This should be moved to utils.py in Utils directory
 len_flights = len(flight_info_list)
 len_norwegian_flights = len(norwegian_flights)
 len_microflights = len(microflights)
 len_helicopters = len(helicopters)
-
-# Print summary
 print("Flights:", len_flights)
 print("Norwegian flights:", len_norwegian_flights)
 print("Microflights:", len_microflights)
@@ -170,12 +177,14 @@ if len(ufos) > 0:
     print("UFO REGISTERED: ", ufos)
 print("#########################################")
 print("Ground units:", len(ground_units))
+print("Non flights:", len(non_flights))
 print("#########################################")
 print("Total flights:", len_flights + len_norwegian_flights + len_microflights + len_helicopters)
 
 
 
 # Write data to output files
+# This should be moved to utils.py in Utils directory
 def write_to_file(file_path, data, title):
     with open(file_path, 'w') as file:
         file.write(f"{title}:\n")
@@ -187,15 +196,9 @@ write_to_file(NORWEGIAN_FLIGHTS, norwegian_flights, "Norwegian Flights")
 write_to_file(MICROFLIGHTS_FILE, microflights, "Micro Flights")
 write_to_file(GROUND_UNITS_FILE, ground_units, "Ground Units")
 write_to_file(HELICOPTERS_FILE, helicopters, "Helicopters")
-
-# with open(LINKS_FILE, 'w') as file:
-#     file.write("\nHelicopters:\n")
-#     for helicopter in helicopters:
-#         model, trail = get_flight_details(helicopter)
-#         file.write(f"Registration: {helicopter.registration}. Trail: {trail}\n")
+write_to_file(NONFLIGHTS_FILE, non_flights, "Non flights")
 
 print("Data written to output files")
-
 print("Geosint application finished!")
 end_time = time.time()
 execution_time = end_time - start_time

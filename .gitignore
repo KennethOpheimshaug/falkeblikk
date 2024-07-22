@@ -12,3 +12,9 @@ requirements.txt
 pyvenv.cfg
 output.txt
 links.txt
+/logs/flights.txt
+/logs/helicopters.txt
+/logs/microflights.txt
+/logs/nonflights.txt
+/logs/norwegian_flights.txt
+/logs/ground_units.txt

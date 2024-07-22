@@ -1,3 +1,0 @@
-Helicopters:
-<(A169) LN-OXJ - Altitude: 1100 - Ground Speed: 121 - Heading: 357>
-<(S92) LN-ONW - Altitude: 2075 - Ground Speed: 142 - Heading: 204>
