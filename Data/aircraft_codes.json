@@ -206,7 +206,7 @@
     },
     "TRIN": {
         "aircraft_code": "TRIN",
-        "model": "N/A",
+        "model": "Need to double check this aircraft",
         "engine": "?"
     },
     "SIRA": {
@@ -1356,17 +1356,17 @@
     },
     "AS32": {
         "aircraft_code": "AS32",
-        "model": "N/A",
-        "engine": ""
+        "model": "Airbus Helicopters AS 332 L1",
+        "engine": "helikopter"
     },
     "AT73": {
         "aircraft_code": "AT73",
         "model": "ATR 72-211(F)",
-        "engine": ""
+        "engine": "propeller"
     },
     "E135": {
         "aircraft_code": "E135",
         "model": "EMBRAER ERJ-135",
         "engine": "jet"
-    }
+    }    
 }

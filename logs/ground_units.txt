@@ -1,0 +1,14 @@
+Ground Units:
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 312>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 298>
+<(GRND) BRANN14 - Altitude: 0 - Ground Speed: 0 - Heading: 180>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 357>
+<(GRND)  - Altitude: 0 - Ground Speed: 1 - Heading: 9>
+<(GRND)  - Altitude: 0 - Ground Speed: 1 - Heading: 188>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 199>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 196>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 269>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 225>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 22>
+<(GRND)  - Altitude: 0 - Ground Speed: 0 - Heading: 270>
+<(GRND)  - Altitude: 0 - Ground Speed: 1 - Heading: 331>

@@ -1,0 +1,26 @@
+Flight Info:
+<(B77W) A7-BAG - Altitude: 34000 - Ground Speed: 527 - Heading: 320>
+<(B789) TC-LLY - Altitude: 37000 - Ground Speed: 472 - Heading: 122>
+<(B77L) A6-EWB - Altitude: 36000 - Ground Speed: 514 - Heading: 311>
+<(B738) LZ-CXC - Altitude: 2450 - Ground Speed: 161 - Heading: 350>
+<(A319) SE-RGD - Altitude: 16775 - Ground Speed: 352 - Heading: 141>
+<(BE30) SE-KOL - Altitude: 10600 - Ground Speed: 195 - Heading: 77>
+<(A388) A6-APG - Altitude: 36000 - Ground Speed: 515 - Heading: 313>
+<(AT45) OY-JTO - Altitude: 23025 - Ground Speed: 264 - Heading: 115>
+<(SF34) SP-KPH - Altitude: 20000 - Ground Speed: 274 - Heading: 334>
+<(B763) N173DZ - Altitude: 37000 - Ground Speed: 494 - Heading: 72>
+<(AT43) OY-JRY - Altitude: 10200 - Ground Speed: 238 - Heading: 74>
+<(A20N) SE-ROK - Altitude: 29750 - Ground Speed: 397 - Heading: 205>
+<(A321) OY-TCG - Altitude: 19950 - Ground Speed: 392 - Heading: 194>
+<(B738) SE-RPH - Altitude: 28675 - Ground Speed: 366 - Heading: 190>
+<(AT45) OY-RUF - Altitude: 11125 - Ground Speed: 233 - Heading: 161>
+<(B738) SE-RPE - Altitude: 7875 - Ground Speed: 249 - Heading: 199>
+<(B788) A7-BCI - Altitude: 750 - Ground Speed: 150 - Heading: 196>
+<(A321) D-AIDN - Altitude: 825 - Ground Speed: 132 - Heading: 196>
+<(A319) OY-KBP - Altitude: 21800 - Ground Speed: 366 - Heading: 159>
+<(A320) LY-NVJ - Altitude: 4125 - Ground Speed: 186 - Heading: 235>
+<(A20N) SE-RUD - Altitude: 36050 - Ground Speed: 423 - Heading: 194>
+<(A20N) SE-ROU - Altitude: 36025 - Ground Speed: 427 - Heading: 195>
+<(A20N) SE-ROA - Altitude: 36000 - Ground Speed: 465 - Heading: 349>
+<(E190) OH-LKN - Altitude: 9575 - Ground Speed: 312 - Heading: 250>
+<(A20N) SE-ROZ - Altitude: 36000 - Ground Speed: 427 - Heading: 195>
