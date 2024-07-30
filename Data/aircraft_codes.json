@@ -1368,5 +1368,30 @@
         "aircraft_code": "E135",
         "model": "EMBRAER ERJ-135",
         "engine": "jet"
-    }    
+    },
+    "JS32": {
+        "aircraft_code": "E1JS3235",
+        "model": "JETSTREAM BAe-3200 Jetstream Super 31",
+        "engine": "propeller"
+    },
+    "FAET": {
+        "aircraft_code": "FAET",
+        "model": "ATEC 321 Faeta",
+        "engine": "propeller"
+    },
+    "A318": {
+        "aircraft_code": "A318",
+        "model": "AIRBUS A-318",
+        "engine": "jet"
+    },
+    "EC25": { 
+        "aircraft_code": "EC25",
+        "model": "AIRBUS HELICOPTERS H-225 Super Puma Mk2+",
+        "engine": "helikopter"
+    },
+    "AP32": {
+        "aircraft_code": "AP32",
+        "model": "Aeroprakt A-32 Vixxen",
+        "engine": "propeller"
+    }
 }

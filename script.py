@@ -1,11 +1,9 @@
 from FlightRadar24 import FlightRadar24API
-# from datetime import datetime
-# from dateutil import tz
+from datetime import datetime
+from dateutil import tz
 import time
 import sys
 import os
-
-# Add the Utils directory to the Python path
 sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
 import paths
 import utils
@@ -29,12 +27,10 @@ luftambulanse_fartøy = [
     for flight in private_flights['data']
     if 'Norsk Luftambulanse AS' in flight.get('Operatør', '')
 ]
-print(len(norske_registreringsmerker))
 
 fr_api = FlightRadar24API()
 norway_bounds = fr_api.get_bounds({ "tl_y": 63.520434, "tl_x": 4.589385, "br_y": 58.08, "br_x": 12.66 })
 
-# flights = fr_api.get_flights(bounds=norway_bounds, details=True)
 flights = fr_api.get_flights(bounds=norway_bounds)
 
 # Initialize data containers
@@ -60,13 +56,90 @@ luftambulanse_registreringsmerker = {fartøy['Registreringsmerke'] for fartøy i
 def get_flight_details(flight):
     try:
         details = fr_api.get_flight_details(flight)
-        model = details.get('aircraft', {}).get('model', {}).get('text', 'Unknown Model')
-        trail = details.get('trail', [])
     except Exception as e:
         print(f"Error occurred while getting flight details: {e}. Flight {flight}")
-        model = "N/A"
-        trail = "N/A"
-    return model, trail
+        return None, None
+
+    datetime_utc = datetime.fromtimestamp(flight.time)
+    local_time = datetime_utc.astimezone(tz.tzlocal()).strftime("%H:%M:%S %d %B")
+    reverse_heading = (flight.heading + 180) % 360
+    model = details.get('aircraft', {}).get('model', {}).get('text', 'Unknown Model')
+    trails = details.get('trail', [])
+    timestamps = [trail['ts'] for trail in trails]
+
+    if not timestamps:
+            print(f"No timestamps found for flight {flight.flight_id}.")
+            return
+
+    last_registered_timestamp = timestamps[0] 
+    first_registered_timestamp = timestamps[-1] 
+    flight_longer_than_10_minutes = last_registered_timestamp - first_registered_timestamp > 600
+    # flight_duration = round((last_registered_timestamp - first_registered_timestamp) / 60, 2)
+
+    if not flight_longer_than_10_minutes:
+        intervals = [300, 600]
+
+        def get_closest_timestamp(target):
+            closest_timestamp = min(timestamps, key=lambda x: abs(x - target))
+            return closest_timestamp
+        
+        def get_info_at_timestamp(timestamp):
+            return [trail for trail in trails if trail['ts'] == timestamp]
+
+        closest_timestamps = {interval: get_closest_timestamp(last_registered_timestamp - interval) for interval in intervals}
+
+        closest_timestamps_info = {}
+        for interval, ts in closest_timestamps.items():
+            info = get_info_at_timestamp(ts)
+            if info:
+                closest_timestamps_info[interval] = info[0]
+
+        return {
+            'flight_id': flight.id,
+            'model': model,
+            'coordinates': f"POINT({flight.longitude} {flight.latitude})",
+            'heading': flight.heading,
+            'reverse_heading': reverse_heading,
+            'altitude': flight.altitude,
+            'groundspeed': flight.ground_speed,
+            'registration': flight.registration,
+            'formatted_time': local_time,
+            'closest_timestamps_info': closest_timestamps_info
+        }, trails
+
+    def get_closest_timestamp(target):
+        closest_timestamp = min(timestamps, key=lambda x: abs(x - target))
+        return closest_timestamp
+    
+    def get_info_at_timestamp(timestamp):
+        return [trail for trail in trails if trail['ts'] == timestamp]
+    
+    intervals = [300, 600, 900, 1200]
+    closest_timestamps = {interval: get_closest_timestamp(last_registered_timestamp - interval) for interval in intervals}
+
+    closest_timestamps_info = {}
+    for interval, ts in closest_timestamps.items():
+        info = get_info_at_timestamp(ts)
+        if info:
+            closest_timestamps_info[interval] = info[0]
+
+    try:
+        flight_info = {
+            'flight_id': flight.id,
+            'model': model,
+            'coordinates': f"POINT({flight.longitude} {flight.latitude})",
+            'heading': flight.heading,
+            'reverse_heading': reverse_heading,
+            'altitude': flight.altitude,
+            'groundspeed': flight.ground_speed,
+            'registration': flight.registration,
+            'formatted_time': local_time,
+            'closest_timestamps_info': list(closest_timestamps_info.values())
+        }
+        return flight_info, trails
+    
+    except Exception as e:
+        print(f"Error occurred while getting flight details: {e}. Flight {flight}")
 
 
 def get_flight_info():
@@ -74,7 +147,6 @@ def get_flight_info():
     trail_trail = 0
 
     for flight in flights:
-
         if flight.aircraft_code == "GRND":
             ground_units.append(flight)
             continue
@@ -88,15 +160,17 @@ def get_flight_info():
             continue
 
         flight_data = get_flight_details(flight)
-        
+
         if flight_data and len(flight_data) > 1:
             trail = flight_data[1]
             if trail:
                 trail_trail += 1
             else:
                 no_trail += 1
+                print("This flight is missing trail-info: ", flight)
         else:
             no_trail += 1
+            print("This flight is missing trail-info: ", flight)
 
         engine_type = icao_data.get(flight.aircraft_code, {}).get('engine')
         engine_categories = {
@@ -107,23 +181,23 @@ def get_flight_info():
         engine_categories.get(engine_type, ufos).append(flight)
 
         if is_micro_registred(flight):
-            model, _ = get_flight_details(flight)
-            microflights.append(flight)
+            flight_details = get_flight_details(flight)
+            microflights.append(flight_details)
             continue
 
         if is_helicopter(flight) or engine_type == "helikopter":
-            model, trail = get_flight_details(flight)
-            helicopters.append(flight)
-            # print(f'Trail for helicopter - {flight.registration}:',trail)
+            flight_details = get_flight_details(flight)
+            helicopters.append(flight_details)
             continue
 
         if is_norwegian_registred(flight):
-            norwegian_flights.append(flight)
+            flight_details = get_flight_details(flight)
+            norwegian_flights.append(flight_details)
             continue
 
         if flight.on_ground == 0 and flight.altitude > 0:
-            _, _ = get_flight_details(flight)
-            flight_info_list.append(flight)
+            flight_details = get_flight_details(flight)
+            flight_info_list.append(flight_details)
             continue
         ufos.append(flight)
 
@@ -146,9 +220,9 @@ print("Norwegian flights:", len_norwegian_flights)
 print("Microflights:", len_microflights)
 print("Helicopters:", len(helicopters))
 print("#########################################")
-print("Helikocopters_:", len(helicopters_))
 print("Jets:", len(jets))
 print("Propellers:", len(propellers))
+print("Helikocopters_:", len(helicopters_))
 print("UFO's:", len(ufos))
 if len(ufos) > 0:
     print("UFO REGISTERED: ", ufos)
