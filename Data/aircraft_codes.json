@@ -1393,5 +1393,15 @@
         "aircraft_code": "AP32",
         "model": "Aeroprakt A-32 Vixxen",
         "engine": "propeller"
+    },
+    "TBM7": {
+        "aircraft_code": "TBM7",
+        "model": "TBM TBM-700",
+        "engine": "propeller"
+    },
+    "GROU": {
+        "aircraft_code": "GRUO",
+        "model": "E-7 GROUP E-7 Bush Hog",
+        "engine": "propeller"
     }
 }

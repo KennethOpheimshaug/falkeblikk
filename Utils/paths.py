@@ -8,3 +8,4 @@ MICROFLIGHTS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/microflights.tx
 GROUND_UNITS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/ground_units.txt'
 HELICOPTERS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/helicopters.txt'
 NONFLIGHTS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/nonflights.txt'
+ERRORS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/errors.txt'
