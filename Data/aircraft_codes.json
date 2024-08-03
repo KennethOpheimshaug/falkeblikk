@@ -1403,5 +1403,45 @@
         "aircraft_code": "GRUO",
         "model": "E-7 GROUP E-7 Bush Hog",
         "engine": "propeller"
+    },
+    "BT36": {
+        "aircraft_code": "BT36",
+        "model": "BEECH A36TC Bonanza",
+        "engine": "propeller"
+    },
+    "PA38": {
+        "aircraft_code": "PA38",
+        "model": "PIPER PA-38 Tomahawk", 
+        "engine": "propeller"
+    },
+    "TB21": {
+        "aircraft_code": "TB21",
+        "model": "SOCATA TB-21 Trinidad TC", 
+        "engine": "propeller"
+    },
+    "GY80": {
+        "aircraft_code": "GY80",
+        "model": "GARDAN GY-80 Horizon", 
+        "engine": "propeller"
+    },
+    "CP10": {
+        "aircraft_code": "CP10",
+        "model": "AKROTECH EUROPE CAP-10", 
+        "engine": "propeller"
+    },
+    "PA32": {
+        "aircraft_code": "PA32",
+        "model": "AICSA PA-32 Cherokee Six",  
+        "engine": "propeller"
+    },
+    "J328" : {
+        "aircraft_code": "J328",
+        "model": "FAIRCHILD DORNIER 328JET", 
+        "engine": "jet"
+    },
+    "TL30" : {
+        "aircraft_code": "TL30",
+        "model": "TL-Ultralight TL-3000 Sirius", 
+        "engine": "propeller"
     }
 }

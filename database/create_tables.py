@@ -1,58 +1,96 @@
 import psycopg2
 from config import load_config
 
-
 def create_tables():
-    """Create tables in the PostgreSQL database"""
+    """Create tables and triggers in the PostgreSQL database"""
     commands = (
         """         
-        CREATE TABLE IF NOT EXISTS flightRadar_infos (
-                flight_id VARCHAR(30) PRIMARY KEY,
-                coordinates GEOGRAPHY NOT NULL,
-                heading INTEGER NOT NULL,
-                altitude INTEGER NOT NULL,
-                groundSpeed INTEGER NOT NULL,
-                reverse_heading INTEGER NOT NULL,
-                registration VARCHAR(20) NOT NULL,
-                formated_time VARCHAR(250) NOT NULL,
-                on_ground BOOLEAN NOT NULL,
-                timestamp INTEGER NOT NULL
+        CREATE TABLE IF NOT EXISTS jets (
+            flight_id VARCHAR(30) PRIMARY KEY,
+            aircraft_code VARCHAR(20) NOT NULL,
+            model VARCHAR(250),
+            coordinates GEOGRAPHY NOT NULL,
+            heading INTEGER NOT NULL,
+            reverse_heading INTEGER NOT NULL,
+            altitude INTEGER NOT NULL,
+            groundspeed INTEGER NOT NULL,
+            registration VARCHAR(20) NOT NULL,
+            formatted_time VARCHAR(250) NOT NULL,
+            closest_timestamps_info JSONB
         )
-        """
-        ,
+        """,
         """         
-        CREATE TABLE IF NOT EXISTS norwegian_flights (
-                flight_id VARCHAR(30) PRIMARY KEY,
-                model VARCHAR(250) NOT NULL,
-                coordinates GEOGRAPHY NOT NULL,
-                heading INTEGER NOT NULL,
-                altitude INTEGER NOT NULL,
-                groundSpeed INTEGER NOT NULL,
-                registration VARCHAR(10) NOT NULL,
-                formated_time VARCHAR(250) NOT NULL,
-                uts_time INTEGER NOT NULL
+        CREATE TABLE IF NOT EXISTS propellers (
+            flight_id VARCHAR(30) PRIMARY KEY,
+            aircraft_code VARCHAR(20) NOT NULL,
+            model VARCHAR(250),
+            coordinates GEOGRAPHY NOT NULL,
+            heading INTEGER NOT NULL,
+            reverse_heading INTEGER NOT NULL,
+            altitude INTEGER NOT NULL,
+            groundspeed INTEGER NOT NULL,
+            registration VARCHAR(20) NOT NULL,
+            formatted_time VARCHAR(250) NOT NULL,
+            closest_timestamps_info JSONB NOT NULL
         )
-        """
-        ,
+        """,
+        """         
+        CREATE TABLE IF NOT EXISTS helicopters (
+            flight_id VARCHAR(30) PRIMARY KEY,
+            aircraft_code VARCHAR(20) NOT NULL,
+            model VARCHAR(250),
+            coordinates GEOGRAPHY NOT NULL,
+            heading INTEGER NOT NULL,
+            reverse_heading INTEGER NOT NULL,
+            altitude INTEGER NOT NULL,
+            groundspeed INTEGER NOT NULL,
+            registration VARCHAR(20) NOT NULL,
+            formatted_time VARCHAR(250) NOT NULL,
+            closest_timestamps_info JSONB NOT NULL
+        )
+        """,
         """
         CREATE TABLE IF NOT EXISTS trail (
-                flight_id VARCHAR(30) PRIMARY KEY,
-                closest_5 GEOGRAPHY NOT NULL,
-                closest_10 GEOGRAPHY NOT NULL,
-                closest_15 GEOGRAPHY NOT NULL,
-                closest_20 GEOGRAPHY NOT NULL,
-                FOREIGN KEY (flight_id)
-                REFERENCES flightRadar_infos (flight_id)
-                ON UPDATE CASCADE ON DELETE CASCADE
+            flight_id VARCHAR(30),
+            ts INTEGER,
+            coordinates GEOGRAPHY NOT NULL,
+            alt INTEGER,
+            spd INTEGER,
+            hd INTEGER,
+            PRIMARY KEY (flight_id, ts)
         )
+        """,
         """
-)
+        CREATE OR REPLACE FUNCTION enforce_flight_id_constraint()
+        RETURNS TRIGGER AS $$
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM jets WHERE flight_id = NEW.flight_id
+            ) AND NOT EXISTS (
+                SELECT 1 FROM propellers WHERE flight_id = NEW.flight_id
+            ) AND NOT EXISTS (
+                SELECT 1 FROM helicopters WHERE flight_id = NEW.flight_id
+            ) THEN
+                RAISE EXCEPTION 'flight_id % does not exist in jets, propellers, or helicopters', NEW.flight_id;
+            END IF;
+            RETURN NEW;
+        END;
+        $$ LANGUAGE plpgsql;
+        """,
+        """
+        CREATE TRIGGER check_flight_id
+        BEFORE INSERT OR UPDATE ON trail
+        FOR EACH ROW EXECUTE FUNCTION enforce_flight_id_constraint();
+        """
+    )
 
     config = load_config()
     with psycopg2.connect(**config) as conn:
         cur = conn.cursor()
-        for command in commands:  
-                cur.execute(command) 
+        for command in commands:
+            cur.execute(command)
+        conn.commit()
 
 if __name__ == '__main__':
     create_tables()
+    print("Tables created successfully")

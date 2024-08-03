@@ -1,0 +1,10 @@
+Propellers (3):
+{'flight_id': '36756553', 'aircraft_code': 'DH8A', 'model': 'De Havilland Canada Dash 8-100', 'coordinates': 'POINT(5.36 60.526)', 'heading': 28, 'reverse_heading': 208, 'altitude': 8750, 'groundspeed': 169, 'registration': 'LN-WIT', 'formatted_time': '08:30:28 03 August', 'closest_timestamps_info': [{'lat': 60.328117, 'lng': 5.205067, 'alt': 1300, 'spd': 150, 'ts': 1722666328, 'hd': 350}, {'lat': 60.286732, 'lng': 5.223146, 'alt': 0, 'spd': 10, 'ts': 1722666211, 'hd': 272}]}
+
+
+{'flight_id': '3675569c', 'aircraft_code': 'DA42', 'model': 'Diamond DA42 NG Twin Star', 'coordinates': 'POINT(9.894 58.932)', 'heading': 1, 'reverse_heading': 181, 'altitude': 5675, 'groundspeed': 141, 'registration': 'LN-PFD', 'formatted_time': '08:30:27 03 August', 'closest_timestamps_info': [{'lat': 59.002441, 'lng': 9.878632, 'alt': 5775, 'spd': 152, 'ts': 1722666324, 'hd': 180}, {'lat': 59.026375, 'lng': 9.871216, 'alt': 5650, 'spd': 148, 'ts': 1722666019, 'hd': 222}, {'lat': 59.164124, 'lng': 10.095583, 'alt': 4150, 'spd': 136, 'ts': 1722665720, 'hd': 270}, {'lat': 59.187748, 'lng': 10.258578, 'alt': 0, 'spd': 26, 'ts': 1722665427, 'hd': 2}]}
+
+
+{'flight_id': '367562e4', 'aircraft_code': 'DH8A', 'model': 'De Havilland Canada Dash 8-100', 'coordinates': 'POINT(10.565 60.362)', 'heading': 326, 'reverse_heading': 146, 'altitude': 10100, 'groundspeed': 186, 'registration': 'LN-WIG', 'formatted_time': '08:30:27 03 August', 'closest_timestamps_info': [{'lat': 60.189621, 'lng': 10.91217, 'alt': 4400, 'spd': 178, 'ts': 1722666330, 'hd': 302}, {'lat': 60.197407, 'lng': 11.08653, 'alt': 0, 'spd': 24, 'ts': 1722666032, 'hd': 16}, {'lat': 60.195122, 'lng': 11.090296, 'alt': 0, 'spd': 0, 'ts': 1722665905, 'hd': 64}, {'lat': 60.195122, 'lng': 11.090296, 'alt': 0, 'spd': 0, 'ts': 1722665905, 'hd': 64}]}
+
+

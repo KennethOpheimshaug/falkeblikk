@@ -10,5 +10,7 @@ def write_to_file(file_path, data, title):
         file.write(f"{title}:\n")
         for item in data:
             file.write(str(item) + "\n")
+            file.write("\n")
+            file.write("\n")
 
     
