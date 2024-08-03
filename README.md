@@ -1,7 +1,7 @@
 # geosint
 
 http://data.caa.no/nlr/norgesluftfartoyregister.json
-Luftfartøyregister:   
+# Luftfartøyregister:   
 * LN-C__: Ballonger
 * LN-G__: Seglfly
 * LN-O__: Helikopter
@@ -9,11 +9,11 @@ Luftfartøyregister:
 Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 
 
-Includes: 
+# Includes: 
     List over all registered aircrafts from luftfartøyregisteret and registered private aircraft from mikroflyregisteret.  
 
 
-TODO:
+# TODO:
 [] Add more info regarding FlightRadarAPI and project purpose. 
 
 [] When details fails - retry at end of rotation.
@@ -32,19 +32,19 @@ TODO:
 
 
 
-FlightRadarAPI:
-# flights = fr_api.get_flights(...)  # Returns a list of Flight objects
-# airports = fr_api.get_airports(...)  # Returns a list of Airport objects
-# airlines = fr_api.get_airlines()
-# zones = fr_api.get_zones()
+# FlightRadarAPI:
+flights = fr_api.get_flights(...)  # Returns a list of Flight objects
+airports = fr_api.get_airports(...)  # Returns a list of Airport objects
+airlines = fr_api.get_airlines()
+zones = fr_api.get_zones()
 
-# airport = fr_api.get_airport("KJFK")
-# distance = flight.get_distance_from(airport)
+airport = fr_api.get_airport("KJFK")
+distance = flight.get_distance_from(airport)
 
-# print(f"The flight is {distance} km away from the airport.")
+print(f"The flight is {distance} km away from the airport.")
 
-# Require premium subscribtion
-#
-# history_data = fr_api.get_history_data(flight, file_type="csv", time=1706529600)
-# with open("history_data.csv", "w") as file:
-# file.write(history_data)
+Require premium subscribtion
+
+history_data = fr_api.get_history_data(flight, file_type="csv", time=1706529600)
+with open("history_data.csv", "w") as file:
+file.write(history_data)

@@ -11,6 +11,7 @@ def insert_or_update_many_flights():
     VALUES(%(flight_id)s, ST_SetSRID(ST_GeomFromText(%(coordinates)s), 4326), %(aircraft_code)s, %(heading)s, %(altitude)s, %(groundspeed)s, %(reverse_heading)s, %(registration)s, %(formatted_time)s, %(closest_timestamps_info)s::jsonb) 
     ON CONFLICT (flight_id) DO UPDATE SET
     aircraft_code = excluded.aircraft_code,
+    model = excluded.model,
     coordinates = excluded.coordinates,
     heading = excluded.heading,
     altitude = excluded.altitude,

@@ -174,8 +174,10 @@ def get_flight_details(flight):
 def snap_flight_info():
     no_trail = 0
     trail_trail = 0
-
+    sanity_counter = 0
     for flight in flights:
+        sanity_counter += 1
+
         if flight.aircraft_code == 'GRND':
             ground_units.append(flight)
             continue
@@ -227,10 +229,14 @@ def snap_flight_info():
             print(f'Incomplete flight data for flight: {flight}')
             detail_errors.append(flight)
 
-    print('---------------------------------------------')
+    print('#########################################')
     print('# no trail:', no_trail)
     print('# trail:', trail_trail)
-    print('---------------------------------------------')
+    print('#########################################')
+    print('#########################################')
+    print('######### Aircraft counts:###############',sanity_counter)
+    print('#########################################')
+    print('#########################################')
     return flight_info_list
 
 # Generate flight info list
@@ -241,7 +247,6 @@ snap_flight_info()
 # print('Norwegian flights:', len(norwegian_flights))
 # print('Microflights:', len(microflights))
 # print('Helicopters:', len(helicopters))
-print('#########################################')
 print('Jets:', len(jets))
 print('Propellers:', len(propellers))
 print('Helicopters:', len(helicopters))
@@ -253,6 +258,13 @@ print('Ground units:', len(ground_units))
 print('Non flights:', len(non_flights))
 print('#########################################')
 print('Total flights:', len(jets) + len(propellers) + len(microflights) + len(helicopters) + len(ufos))
+print('#########################################')
+print('#########################################')
+print("######### Sanity after check:############",len(jets) + len(propellers) + len(microflights) + len(helicopters) + len(ufos) + len(non_flights) + len(ground_units))
+print('#########################################')
+print('#########################################')
+
+
 
 utils.write_to_file(paths.FLIGHTS_FILE, flight_info_list, f'Flight Info ({len(flight_info_list)})')
 utils.write_to_file(paths.NORWEGIAN_FLIGHTS, norwegian_flights, f'Norwegian Flights ({len(norwegian_flights)})')
