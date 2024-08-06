@@ -220,8 +220,17 @@ def snap_flight_info():
                         flight_info_list.append(flight_data)
                     
                     engine_categories[engine_type].append(flight_data)
+
+            elif is_micro_registred(flight):
+                microflights.append(flight_data)
+                continue
+            
             else:
-                ufos.append(flight)
+                # LN-HAU gir ofte "TRIN" som aircraft_code og derfor feiler med søk i aircraft_codes.json
+                if flight.registration == 'LN-HAU':
+                    propellers.append(flight_data)
+                    continue
+                ufos.append(flight_data)
 
             # ufos.append(flight)
 
@@ -243,10 +252,6 @@ def snap_flight_info():
 snap_flight_info()
 
 # Print summary
-# print('Flights:', len(flight_info_list))
-# print('Norwegian flights:', len(norwegian_flights))
-# print('Microflights:', len(microflights))
-# print('Helicopters:', len(helicopters))
 print('Jets:', len(jets))
 print('Propellers:', len(propellers))
 print('Helicopters:', len(helicopters))
@@ -254,13 +259,14 @@ print('UFO`s:', len(ufos))
 if len(ufos) > 0:
     print('UFO REGISTERED: ', ufos)
 print('#########################################')
+print('Gliders:', len(gliders))
 print('Ground units:', len(ground_units))
 print('Non flights:', len(non_flights))
 print('#########################################')
 print('Total flights:', len(jets) + len(propellers) + len(microflights) + len(helicopters) + len(ufos))
 print('#########################################')
 print('#########################################')
-print("######### Sanity after check:############",len(jets) + len(propellers) + len(microflights) + len(helicopters) + len(ufos) + len(non_flights) + len(ground_units))
+print("######### Sanity after check:############",len(jets) + len(propellers) + len(microflights) + len(helicopters) + len(ufos) + len(non_flights) + len(ground_units) + len(gliders))
 print('#########################################')
 print('#########################################')
 

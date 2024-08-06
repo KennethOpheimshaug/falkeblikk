@@ -1443,5 +1443,15 @@
         "aircraft_code": "TL30",
         "model": "TL-Ultralight TL-3000 Sirius", 
         "engine": "propeller"
+    },
+    "TBM8" : {
+        "aircraft_code": "TBM8",
+        "model": "SOCATA TBM-850", 
+        "engine": "propeller"
+    },
+    "MU2" : {
+        "aircraft_code": "MU2",
+        "model": "MITSUBISHI MU-2 MU2", 
+        "engine": "propeller"
     }
 }

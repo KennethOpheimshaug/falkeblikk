@@ -23,8 +23,6 @@ def add_aircraft_code(flight_info):
         return True
     return False
 
-# Main loop to run iterations until the length of aircraft_codes is at least 100
-# while len(aircraft_codes) < 100:
 new_entries_count = 0
     
 # Add aircraft codes from flight_info_list and norwegian_flights
@@ -32,12 +30,10 @@ for flight_info in flight_info_list:
     if add_aircraft_code(flight_info):
         new_entries_count += 1
 
-# Final number of aircraft codes: 60. Line 302 in json-file
-
 for flight in norwegian_flights:
     if add_aircraft_code({
-        'aircraft_code': flight.aircraft_code,
-        'model': flight.model if hasattr(flight, 'model') else 'N/A'
+        'aircraft_code': flight['aircraft_code'],
+        'model': flight.get('model', 'N/A')
     }):
         new_entries_count += 1
 
@@ -51,5 +47,4 @@ if new_entries_count > 0:
 else:
     print("No new entries added in this iteration.")
 
-# Final output
 print("Final number of aircraft codes:", len(aircraft_codes))
