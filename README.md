@@ -1,11 +1,12 @@
-# geosint
+# Geosint
 
+# Luftfartøyregister:
 http://data.caa.no/nlr/norgesluftfartoyregister.json
-# Luftfartøyregister:   
-* LN-C__: Ballonger
-* LN-G__: Seglfly
-* LN-O__: Helikopter
-* LN-Y__: Mikrofly
+
+    * LN-C__: Ballonger
+    * LN-G__: Seglfly
+    * LN-O__: Helikopter
+    * LN-Y__: Mikrofly
 Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 
 
@@ -19,6 +20,9 @@ Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 [] When details fails - retry at end of rotation.
 [] Check for double entries
 [] Add "Owner" to micro-flights
+
+Implement snapshot-logic for DB-insertion - new snapshot =  new entry in DB.
+Add relevant coordinates for each relevant aircraft.
 
 [] Trackings-mode - tracks different flights in a selected area. 
     [] Add previous coordinate in an expanding trail-list.
