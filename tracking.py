@@ -19,6 +19,8 @@ jets = []
 propellers = []
 ufos = []
 detail_errors = []
+flight_data = {}
+
 
 # Utilize functions from script.py
 is_micro_registred = script.is_micro_registred
@@ -36,23 +38,45 @@ def track_flights():
     norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
 
     flights = fr_api.get_flights(bounds=norway_bounds)
+    # print(f"Number of flights fetched: {len(flights)}")
 
     for flight in flights:
+        print(f"Processing flight ID: {flight.id}, Aircraft code: {flight.aircraft_code}")
         datetime_utc = datetime.fromtimestamp(flight.time)
         local_time = datetime_utc.astimezone(tz.tzlocal()).strftime('%H:%M:%S %d %B')
-        flight_info = {
-            'flight_id': flight.id,
-            'aircraft_code': flight.aircraft_code,
-            'coordinates': f'POINT({flight.longitude} {flight.latitude})',
-            'heading': flight.heading,
-            'altitude': flight.altitude,
-            'groundspeed': flight.ground_speed,
-            'registration': flight.registration,
-            'formatted_time': local_time,
-            'time': flight.time,
-            'vertical_speed': flight.vertical_speed
-        }
+        trail_item = [flight.time, flight.longitude, flight.latitude, flight.altitude]
 
+        if flight.id not in flight_data:
+            # Initialize flight info with trail
+            flight_info = {
+                'flight_id': flight.id,
+                'aircraft_code': flight.aircraft_code,
+                'coordinates': f'POINT({flight.longitude} {flight.latitude})',
+                'heading': flight.heading,
+                'altitude': flight.altitude,
+                'groundspeed': flight.ground_speed,
+                'registration': flight.registration,
+                'formatted_time': local_time,
+                'time': flight.time,
+                'vertical_speed': flight.vertical_speed,
+                'trail': [trail_item]
+            }
+            flight_data[flight.id] = flight_info
+        else:
+            flight_info = flight_data[flight.id]
+            flight_info['trail'].append(trail_item)
+            flight_info.update({
+                'coordinates': f'POINT({flight.longitude} {flight.latitude})',
+                'heading': flight.heading,
+                'altitude': flight.altitude,
+                'groundspeed': flight.ground_speed,
+                'registration': flight.registration,
+                'formatted_time': local_time,
+                'time': flight.time,
+                'vertical_speed': flight.vertical_speed,
+            })
+
+        # Determine engine type and categorize flights
         if is_glider(flight):
             gliders.append(flight)
             continue
@@ -72,17 +96,21 @@ def track_flights():
             'propeller': propellers
         }
         if engine_type in engine_categories:
-            # Only adds new flights if there is a new flight_id registered
+            # print(f"Flight ID {flight.id} aircraft code: {flight.aircraft_code} - is categorized as {engine_type}.")
             if flight_info['flight_id'] not in [f['flight_id'] for f in engine_categories[engine_type]]:
                 engine_categories[engine_type].append(flight_info)
             else:
                 for i, engine_flight in enumerate(engine_categories[engine_type]):
                     if engine_flight['flight_id'] == flight_info['flight_id']:
+                        if trail_item[0] not in engine_flight['trail']:
+                            engine_flight['trail'].append(trail_item)
                         engine_categories[engine_type][i].update(flight_info)
                         break
         else:
+            # print(f"Flight ID {flight.id} is categorized as UFO.")
             for i, ufo in enumerate(ufos):
                 if ufo['flight_id'] == flight_info['flight_id']:
+                    ufo['trail'].append(trail_item)
                     ufos[i].update(flight_info)
                     break
             else:

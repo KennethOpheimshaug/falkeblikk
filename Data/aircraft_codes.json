@@ -281,7 +281,7 @@
     },
     "PA18": {
         "aircraft_code": "PA18",
-        "model": "N/A",
+        "model": "BACKCOUNTRY PA-18 Super Cub",
         "engine": "propeller"
     },
     "A338": {
@@ -1452,6 +1452,16 @@
     "MU2" : {
         "aircraft_code": "MU2",
         "model": "MITSUBISHI MU-2 MU2", 
+        "engine": "propeller"
+    },
+    "P8" : {
+        "aircraft_code": "P8",
+        "model": "BOEING P-8A Poseidon", 
+        "engine": "jet"
+    },
+    "C30J" : {
+        "aircraft_code": "C30J",
+        "model": "LOCKHEED C-130J Super Hercules", 
         "engine": "propeller"
     }
 }
