@@ -1463,5 +1463,10 @@
         "aircraft_code": "C30J",
         "model": "LOCKHEED C-130J Super Hercules", 
         "engine": "propeller"
+    },
+    "EVOT" : {
+        "aircraft_code": "EVOT",
+        "model": "LANCAIR Evolution Turbine", 
+        "engine": "propeller"
     }
 }

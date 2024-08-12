@@ -33,7 +33,6 @@ norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 
 
 flights = fr_api.get_flights(bounds=norway_bounds)
 
-# Initialize data containers
 microflights = []
 flight_info_list = []
 norwegian_flights = []
@@ -46,6 +45,7 @@ jets = []
 propellers = []
 ufos = []
 detail_errors = []
+summary = "########## FLIGHT SUMMARY ##########\n"
 
 is_micro_registred = lambda flight: flight.registration in mikro_registreringsmerker or flight.registration.startswith('LN-Y')
 is_helicopter = lambda flight: flight.registration.startswith('LN-O')
@@ -172,6 +172,7 @@ def get_flight_details(flight):
         return None
 
 def snap_flight_info():
+    global summary
     no_trail = 0
     trail_trail = 0
     sanity_counter = 0
@@ -208,14 +209,6 @@ def snap_flight_info():
             }
             if engine_type in engine_categories:
                 if flight_data['flight_id'] not in [f['flight_id'] for f in engine_categories[engine_type]]:
-                    if is_helicopter(flight):
-                        helicopters.append(flight_data)
-                        continue
-                    if is_micro_registred(flight):
-                        microflights.append(flight_data)
-                        continue
-                    if is_norwegian_registred(flight):
-                        norwegian_flights.append(flight_data)
                     if flight.on_ground == 0 and flight.altitude > 0:
                         flight_info_list.append(flight_data)
                     
@@ -226,13 +219,10 @@ def snap_flight_info():
                 continue
             
             else:
-                # LN-HAU gir ofte "TRIN" som aircraft_code og derfor feiler med søk i aircraft_codes.json
                 if flight.registration == 'LN-HAU':
                     propellers.append(flight_data)
                     continue
                 ufos.append(flight_data)
-
-            # ufos.append(flight)
 
         else:
             print(f'Incomplete flight data for flight: {flight}')
@@ -241,36 +231,30 @@ def snap_flight_info():
     print('#########################################')
     print('# no trail:', no_trail)
     print('# trail:', trail_trail)
-    print('#########################################')
-    print('#########################################')
-    print('######### Aircraft counts:###############',sanity_counter)
-    print('#########################################')
-    print('#########################################')
+
+    summary += f"Aircraft counts: {sanity_counter}\n"
     return flight_info_list
 
-# Generate flight info list
 snap_flight_info()
 
-# Print summary
-print('Jets:', len(jets))
-print('Propellers:', len(propellers))
-print('Helicopters:', len(helicopters))
-print('UFO`s:', len(ufos))
+# Continue appending to the summary
+summary += f"Jets: {len(jets)}\n"
+summary += f"Propellers: {len(propellers)}\n"
+summary += f"Helicopters: {len(helicopters)}\n"
+summary += f"UFOs: {len(ufos)}\n"
 if len(ufos) > 0:
-    print('UFO REGISTERED: ', ufos)
-print('#########################################')
-print('Gliders:', len(gliders))
-print('Ground units:', len(ground_units))
-print('Non flights:', len(non_flights))
-print('#########################################')
-print('Total flights:', len(jets) + len(propellers) + len(microflights) + len(helicopters) + len(ufos))
-print('#########################################')
-print('#########################################')
-print("######### Sanity after check:############",len(jets) + len(propellers) + len(microflights) + len(helicopters) + len(ufos) + len(non_flights) + len(ground_units) + len(gliders))
-print('#########################################')
-print('#########################################')
-
-
+    summary += f"UFO REGISTERED: {ufos}\n"
+summary += "#########################################\n"
+summary += f"Gliders: {len(gliders)}\n"
+summary += f"Ground Units: {len(ground_units)}\n"
+summary += f"Non-flights: {len(non_flights)}\n"
+summary += "#########################################\n"
+total_flights = len(jets) + len(propellers) + len(microflights) + len(helicopters) + len(ufos)
+summary += f"Total Flights: {total_flights}\n"
+summary += "#########################################\n"
+sanity_check = total_flights + len(non_flights) + len(ground_units) + len(gliders)
+summary += f"Sanity Check: {sanity_check}\n"
+summary += "#########################################\n"
 
 utils.write_to_file(paths.FLIGHTS_FILE, flight_info_list, f'Flight Info ({len(flight_info_list)})')
 utils.write_to_file(paths.NORWEGIAN_FLIGHTS, norwegian_flights, f'Norwegian Flights ({len(norwegian_flights)})')
@@ -283,6 +267,7 @@ utils.write_to_file(paths.PROPELLERS_FILE, propellers, f'Propellers ({len(propel
 utils.write_to_file(paths.UFOS_FILE, ufos, f'UFO`s ({len(ufos)})')
 utils.write_to_file(paths.GLIDERS_FILE, gliders, f'Gliders ({len(gliders)})')
 utils.write_to_file(paths.ERRORS_FILE, detail_errors, f'Detail_errors ({len(detail_errors)})')
+utils.write_to_summary(paths.SUMMARY_FILE, summary, 'Flight Summary')
 print('Data written to output files')
 
 print('Geosint application finished!')
