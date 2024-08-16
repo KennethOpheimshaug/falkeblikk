@@ -1908,5 +1908,70 @@
         "aircraft_code": "B105",
         "model": "MBB Bo 105",
         "engine": "helikopter"
+    },
+    "SONX": {
+        "aircraft_code": "SONX",
+        "model": "Sonex",
+        "engine": "propeller"
+    },
+    "R22": {
+        "aircraft_code": "R22",
+        "model": "N/A",
+        "engine": ""
+    },
+    "DHC2": {
+        "aircraft_code": "DHC2",
+        "model": "N/A",
+        "engine": ""
+    },
+    "LJ75": {
+        "aircraft_code": "LJ75",
+        "model": "N/A",
+        "engine": ""
+    },
+    "HR20": {
+        "aircraft_code": "HR20",
+        "model": "Robin HR200/120B Super Club",
+        "engine": ""
+    },
+    "SPIT": {
+        "aircraft_code": "SPIT",
+        "model": "N/A",
+        "engine": ""
+    },
+    "VELO": {
+        "aircraft_code": "VELO",
+        "model": "Velocity XL-RG",
+        "engine": ""
+    },
+    "GLST": {
+        "aircraft_code": "GLST",
+        "model": "Glasair GlaStar",
+        "engine": ""
+    },
+    "A337": {
+        "aircraft_code": "A337",
+        "model": "N/A",
+        "engine": ""
+    },
+    "E400": {
+        "aircraft_code": "E400",
+        "model": "N/A",
+        "engine": ""
+    },
+    "A119": {
+        "aircraft_code": "A119",
+        "model": "N/A",
+        "engine": ""
+    },
+    "C180": {
+        "aircraft_code": "C180",
+        "model": "N/A",
+        "engine": ""
+    },
+    "CH70": {
+        "aircraft_code": "CH70",
+        "model": "N/A",
+        "engine": ""
     }
 }
