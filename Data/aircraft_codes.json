@@ -1873,5 +1873,40 @@
         "aircraft_code": "YK42",
         "model": "YAKOVLEV Yak-42",
         "engine": "jet"
+    },
+    "YK52": {
+        "aircraft_code": "YK52",
+        "model": "AEROSTAR (2) Iak-52",
+        "engine": "propeller"
+    },
+    "E300": {
+        "aircraft_code": "E300",
+        "model": "EXTRA EA-300",
+        "engine": "propeller"
+    },
+    "AN12": {
+        "aircraft_code": "AN12",
+        "model": "ANTONOV An-12",
+        "engine": "propeller"
+    },
+    "F15": {
+        "aircraft_code": "F15",
+        "model": "McDonnell-Douglas F-15E Strike Eagle",
+        "engine": "jet"
+    },
+    "MC23": {
+        "aircraft_code": "MC23",
+        "model": "IRKUT MC-21-300",
+        "engine": "jet"
+    },
+    "L39": {
+        "aircraft_code": "L39",
+        "model": "AERO (2) L-39 Albatros",
+        "engine": "jet"
+    },
+    "B105": {
+        "aircraft_code": "B105",
+        "model": "MBB Bo 105",
+        "engine": "helikopter"
     }
 }
