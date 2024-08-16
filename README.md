@@ -17,6 +17,9 @@ Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 # TODO:
 [] Add more info regarding FlightRadarAPI and project purpose. 
 
+[] Find a way to connect files and functions. When a UFO is found - add it in aircraftICAO.json. 
+When a flight is updated, also uodate the DB. 
+
 [] Add live lightning-data from MET
 
 [] When details fails - retry at end of rotation.
