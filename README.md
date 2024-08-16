@@ -17,6 +17,8 @@ Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 # TODO:
 [] Add more info regarding FlightRadarAPI and project purpose. 
 
+[] Add live lightning-data from MET
+
 [] When details fails - retry at end of rotation.
 [] Check for double entries
 [] Add "Owner" to micro-flights
@@ -24,15 +26,16 @@ Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 Implement snapshot-logic for DB-insertion - new snapshot =  new entry in DB.
 Add relevant coordinates for each relevant aircraft.
 
-[] Trackings-mode - tracks different flights in a selected area. 
-    [] Add previous coordinate in an expanding trail-list.
-    [] Seperate different aircraft-types
+[X] Trackings-mode - tracks different flights in a selected area. 
+    [X] Add previous coordinate in an expanding trail-list.
+    [-] Seperate different aircraft-types
 
 [] Snapshot-function: When activated - create a snapshot of current flights in a selected area. 
-    [] If an aircraft has a trail, it shows intervals in two different types:
+    [X] If an aircraft has a trail, it shows intervals in two different types:
         1) Show intervals for 300 and 600 seconds. 5 and 10 minutes. 
         2) Show intervals for 300, 600, 900 and 1200 seconds. 5, 10, 15 and 20 minutes. 
-    [] Create tables in database and put jets, helicopters and propeller-aircraft in separate tables.
+    [] Create tables for jets, propellers and helicopters in DB. 
+    [] When snap-function is ran: put jets, helicopters and propeller-aircraft in separate tables.
 
 
 

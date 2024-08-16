@@ -23,11 +23,11 @@ flight_data = {}
 
 
 # Utilize functions from script.py
-is_micro_registred = script.is_micro_registred
-is_helicopter = script.is_helicopter
-is_glider = script.is_glider
-is_norwegian_registred = script.is_norwegian_registred
-luftambulanse_registreringsmerker = script.luftambulanse_registreringsmerker
+# is_micro_registred = script.is_micro_registred
+# is_helicopter = script.is_helicopter
+# # is_glider = script.is_glider
+# is_norwegian_registred = script.is_norwegian_registred
+# luftambulanse_registreringsmerker = script.luftambulanse_registreringsmerker
 
 def track_flights():
     global iteration
@@ -77,7 +77,7 @@ def track_flights():
             })
 
         # Determine engine type and categorize flights
-        if is_glider(flight):
+        if script.is_glider(flight):
             gliders.append(flight)
             continue
 

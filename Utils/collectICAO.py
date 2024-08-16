@@ -1,17 +1,29 @@
 import json
-from script import flight_info_list, norwegian_flights
+import os
+import logging
+import sys
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from script import ufos
 
-# Load existing aircraft codes JSON if it exists
+######## This script is set to CRON-job every 5 minutes ########
+######## It collects ICAO codes from the UFOs and stores them in a JSON file named aircraft_codes.json ########
+
+# Set up logging
+log_file = '/home/kenneth/Desktop/prosjekt/geosint/logs/collectICAO.txt'
+logging.basicConfig(filename=log_file, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+
 aircraft_codes_path = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
+
+# Try to load the aircraft codes from the JSON file
 try:
     with open(aircraft_codes_path, 'r') as file:
         aircraft_codes = json.load(file)
-        print("Aircraft codes loaded from aircraft_codes.json")
+        logging.info("Aircraft codes loaded from aircraft_codes.json")
 except FileNotFoundError:
-    print("Error finding aircraft codes!")
+    logging.error("Error finding aircraft codes! Starting with an empty dictionary.")
     aircraft_codes = {}
 
-# Function to add aircraft codes
+# Function to add new aircraft code
 def add_aircraft_code(flight_info):
     aircraft_code = flight_info.get('aircraft_code')
     if aircraft_code and aircraft_code not in aircraft_codes:
@@ -23,28 +35,41 @@ def add_aircraft_code(flight_info):
         return True
     return False
 
+# Initialize the counter for new entries
 new_entries_count = 0
-    
-# Add aircraft codes from flight_info_list and norwegian_flights
-for flight_info in flight_info_list:
+icao_codes = set(aircraft_codes.keys())
+
+# Process flights and add aircraft codes
+for flight_info in ufos:
     if add_aircraft_code(flight_info):
         new_entries_count += 1
+        icao_codes.add(flight_info['aircraft_code'])
 
-for flight in norwegian_flights:
+for flight in ufos:
     if add_aircraft_code({
         'aircraft_code': flight['aircraft_code'],
         'model': flight.get('model', 'N/A')
     }):
         new_entries_count += 1
+        icao_codes.add(flight['aircraft_code'])
 
-print(f"New entries added in this iteration: {new_entries_count}")
+logging.info(f"New entries added in this iteration: {new_entries_count}")
 
-# Write updated aircraft codes to JSON file only if new entries were added
+# Ensure the directory for aircraft codes exists
+directory = os.path.dirname(aircraft_codes_path)
+if not os.path.exists(directory):
+    logging.warning(f"Directory {directory} does not exist. Creating it.")
+    os.makedirs(directory)
+
+# Save the updated aircraft codes if there are new entries
 if new_entries_count > 0:
-    with open(aircraft_codes_path, 'w') as file:
-        json.dump(aircraft_codes, file, indent=4)
-    print(f"Aircraft codes written to aircraft_codes.json. Total entries: {len(aircraft_codes)}")
+    try:
+        with open(aircraft_codes_path, 'w') as file:
+            json.dump(aircraft_codes, file, indent=4)
+        logging.info(f"Aircraft codes written to aircraft_codes.json. Total entries: {len(aircraft_codes)}")
+    except Exception as e:
+        logging.error(f"Error writing to file: {e}")
 else:
-    print("No new entries added in this iteration.")
+    logging.info("No new entries added in this iteration.")
 
-print("Final number of aircraft codes:", len(aircraft_codes))
+logging.info(f"Final number of aircraft codes: {len(aircraft_codes)}")

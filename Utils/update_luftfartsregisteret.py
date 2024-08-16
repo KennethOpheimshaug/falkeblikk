@@ -3,7 +3,7 @@ import json
 import paths
 
 
-# TODO: Make an own CRON-job for this - each day/week run
+# CRON-job runs every day at 1200
 response = requests.get("http://data.caa.no/nlr/norgesluftfartoyregister.json")
 if response.status_code == 200:
     with open(paths.LUFTFARTOYREGISTER_FILE, 'w') as file:

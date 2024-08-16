@@ -31,7 +31,11 @@ luftambulanse_fartøy = [
 fr_api = FlightRadar24API()
 norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
 
-flights = fr_api.get_flights(bounds=norway_bounds)
+zones = fr_api.get_zones()
+scandinavia_zone = zones['europe']['subzones']['scandinavia']
+scandi_bounds = fr_api.get_bounds(zones['europe']['subzones']['scandinavia'])
+
+flights = fr_api.get_flights(bounds=scandi_bounds)
 
 microflights = []
 flight_info_list = []
@@ -219,9 +223,6 @@ def snap_flight_info():
                 continue
             
             else:
-                if flight.registration == 'LN-HAU':
-                    propellers.append(flight_data)
-                    continue
                 ufos.append(flight_data)
 
         else:
@@ -267,7 +268,7 @@ utils.write_to_file(paths.PROPELLERS_FILE, propellers, f'Propellers ({len(propel
 utils.write_to_file(paths.UFOS_FILE, ufos, f'UFO`s ({len(ufos)})')
 utils.write_to_file(paths.GLIDERS_FILE, gliders, f'Gliders ({len(gliders)})')
 utils.write_to_file(paths.ERRORS_FILE, detail_errors, f'Detail_errors ({len(detail_errors)})')
-utils.write_to_summary(paths.SUMMARY_FILE, summary, 'Flight Summary')
+utils.write_to_summary(paths.SUMMARY_FILE, summary)
 print('Data written to output files')
 
 print('Geosint application finished!')

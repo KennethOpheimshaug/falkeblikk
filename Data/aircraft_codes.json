@@ -1384,7 +1384,7 @@
         "model": "AIRBUS A-318",
         "engine": "jet"
     },
-    "EC25": { 
+    "EC25": {
         "aircraft_code": "EC25",
         "model": "AIRBUS HELICOPTERS H-225 Super Puma Mk2+",
         "engine": "helikopter"
@@ -1411,62 +1411,467 @@
     },
     "PA38": {
         "aircraft_code": "PA38",
-        "model": "PIPER PA-38 Tomahawk", 
+        "model": "PIPER PA-38 Tomahawk",
         "engine": "propeller"
     },
     "TB21": {
         "aircraft_code": "TB21",
-        "model": "SOCATA TB-21 Trinidad TC", 
+        "model": "SOCATA TB-21 Trinidad TC",
         "engine": "propeller"
     },
     "GY80": {
         "aircraft_code": "GY80",
-        "model": "GARDAN GY-80 Horizon", 
+        "model": "GARDAN GY-80 Horizon",
         "engine": "propeller"
     },
     "CP10": {
         "aircraft_code": "CP10",
-        "model": "AKROTECH EUROPE CAP-10", 
+        "model": "AKROTECH EUROPE CAP-10",
         "engine": "propeller"
     },
     "PA32": {
         "aircraft_code": "PA32",
-        "model": "AICSA PA-32 Cherokee Six",  
+        "model": "AICSA PA-32 Cherokee Six",
         "engine": "propeller"
     },
-    "J328" : {
+    "J328": {
         "aircraft_code": "J328",
-        "model": "FAIRCHILD DORNIER 328JET", 
+        "model": "FAIRCHILD DORNIER 328JET",
         "engine": "jet"
     },
-    "TL30" : {
+    "TL30": {
         "aircraft_code": "TL30",
-        "model": "TL-Ultralight TL-3000 Sirius", 
+        "model": "TL-Ultralight TL-3000 Sirius",
         "engine": "propeller"
     },
-    "TBM8" : {
+    "TBM8": {
         "aircraft_code": "TBM8",
-        "model": "SOCATA TBM-850", 
+        "model": "SOCATA TBM-850",
         "engine": "propeller"
     },
-    "MU2" : {
+    "MU2": {
         "aircraft_code": "MU2",
-        "model": "MITSUBISHI MU-2 MU2", 
+        "model": "MITSUBISHI MU-2 MU2",
         "engine": "propeller"
     },
-    "P8" : {
+    "P8": {
         "aircraft_code": "P8",
-        "model": "BOEING P-8A Poseidon", 
+        "model": "BOEING P-8A Poseidon",
         "engine": "jet"
     },
-    "C30J" : {
+    "C30J": {
         "aircraft_code": "C30J",
-        "model": "LOCKHEED C-130J Super Hercules", 
+        "model": "LOCKHEED C-130J Super Hercules",
         "engine": "propeller"
     },
-    "EVOT" : {
+    "EVOT": {
         "aircraft_code": "EVOT",
-        "model": "LANCAIR Evolution Turbine", 
+        "model": "LANCAIR Evolution Turbine",
         "engine": "propeller"
+    },
+    "C27J": {
+        "aircraft_code": "C27J",
+        "model": "ALENIA C-27J Spartan",
+        "engine": "propeller"
+    },
+    "E3TF": {
+        "aircraft_code": "E3TF",
+        "model": "Boeing E-3A Sentry",
+        "engine": "jet"
+    },
+    "ALIG": {
+        "aircraft_code": "ALIG",
+        "model": "ARION LS-1 Lightning",
+        "engine": "propeller"
+    },
+    "EUFI": {
+        "aircraft_code": "EUFI",
+        "model": "ALENIA Eurofighter 2000",
+        "engine": "jet"
+    },
+    "FA20": {
+        "aircraft_code": "FA20",
+        "model": "DASSAULT Myst\u00e8re 20",
+        "engine": "jet"
+    },
+    "A148": {
+        "aircraft_code": "A148",
+        "model": "Antonov An-148",
+        "engine": "jet"
+    },
+    "HAWK": {
+        "aircraft_code": "HAWK",
+        "model": "British Aerospace Hawk T.1W",
+        "engine": "jet"
+    },
+    "BL8": {
+        "aircraft_code": "BL8",
+        "model": "AMERICAN CHAMPION 8 Scout",
+        "engine": "propeller"
+    },
+    "CLON": {
+        "aircraft_code": "CLON",
+        "model": "AutoGyro Cavalon 915iS",
+        "engine": "helikopter"
+    },
+    "G115": {
+        "aircraft_code": "G115",
+        "model": "Grob G115E",
+        "engine": "propeller"
+    },
+    "A189": {
+        "aircraft_code": "A189",
+        "model": "Leonardo AW189",
+        "engine": "helikopter"
+    },
+    "L410": {
+        "aircraft_code": "L410",
+        "model": "AIRCRAFT INDUSTRIES L-410 Turbolet",
+        "engine": "propeller"
+    },
+    "AS65": {
+        "aircraft_code": "AS65",
+        "model": "AEROSPATIALE AS-365 Dauphin 2",
+        "engine": "helikopter"
+    },
+    "B06": {
+        "aircraft_code": "B06",
+        "model": "BELL 206A JetRanger",
+        "engine": "helikopter"
+    },
+    "H60": {
+        "aircraft_code": "H60",
+        "model": "ASTA S-70 Seahawk",
+        "engine": "helikopter"
+    },
+    "BK17": {
+        "aircraft_code": "BK17",
+        "model": "CASA BK-117",
+        "engine": "helikopter"
+    },
+    "L159": {
+        "aircraft_code": "L159",
+        "model": "Aero L-159 ALCA",
+        "engine": "jet"
+    },
+    "SB05": {
+        "aircraft_code": "SB05",
+        "model": "Saab SK60",
+        "engine": "jet"
+    },
+    "M28": {
+        "aircraft_code": "M28",
+        "model": "PZL-MIELEC M-28 Skytruck",
+        "engine": "propeller"
+    },
+    "C82S": {
+        "aircraft_code": "C82S",
+        "model": "CESSNA T182 Turbo Skylane",
+        "engine": "propeller"
+    },
+    "ZEPH": {
+        "aircraft_code": "ZEPH",
+        "model": "ATEC 122 Zephyr ZEPH",
+        "engine": "propeller"
+    },
+    "A346": {
+        "aircraft_code": "A346",
+        "model": "Airbus A340-642",
+        "engine": "jet"
+    },
+    "E120": {
+        "aircraft_code": "E120",
+        "model": "EMBRAER EMB-120 Brasilia",
+        "engine": "propeller"
+    },
+    "VM1": {
+        "aircraft_code": "VM1",
+        "model": "VOL MEDITERRANI VM-1 Esqual",
+        "engine": "propeller"
+    },
+    "DR10": {
+        "aircraft_code": "DR10",
+        "model": "CENTRE EST DR-100 Ambassadeur",
+        "engine": "propeller"
+    },
+    "W3": {
+        "aircraft_code": "W3",
+        "model": "PZL-SWIDNIK S-1 Procjon",
+        "engine": "helikopter"
+    },
+    "ALSL": {
+        "aircraft_code": "ALSL",
+        "model": "AIRLONY Skylane",
+        "engine": "propeller"
+    },
+    "PK15": {
+        "aircraft_code": "PK15",
+        "model": "PIK PIK-15 Hinu",
+        "engine": "propeller"
+    },
+    "AT8T": {
+        "aircraft_code": "AT8T",
+        "model": "AIR TRACTOR AT-802",
+        "engine": "propeller"
+    },
+    "COL4": {
+        "aircraft_code": "COL4",
+        "model": "Cessna 400 Corvalis TT",
+        "engine": "propeller"
+    },
+    "P28U": {
+        "aircraft_code": "P28U",
+        "model": "EMBRAER EMB-711ST Corisco 2 Turbo",
+        "engine": "propeller"
+    },
+    "MT": {
+        "aircraft_code": "MT",
+        "model": "AUTOGYRO MT-03",
+        "engine": "helikopter"
+    },
+    "C206": {
+        "aircraft_code": "C206",
+        "model": "CESSNA 206 Stationair",
+        "engine": "propeller"
+    },
+    "C175": {
+        "aircraft_code": "C175",
+        "model": "CESSNA 175",
+        "engine": "propeller"
+    },
+    "M7": {
+        "aircraft_code": "M7",
+        "model": "MAULE M-7-235 Orion",
+        "engine": "propeller"
+    },
+    "MCR1": {
+        "aircraft_code": "MCR1",
+        "model": "DYN'AERO Lafayette 1 Sportster",
+        "engine": "propeller"
+    },
+    "JUNR": {
+        "aircraft_code": "JUNR",
+        "model": "MFI-9B Trainer",
+        "engine": "propeller"
+    },
+    "JAB4": {
+        "aircraft_code": "JAB4",
+        "model": "JABIRU Jabiru J200",
+        "engine": "propeller"
+    },
+    "IL62": {
+        "aircraft_code": "IL62",
+        "model": "ILYUSHIN Il-62",
+        "engine": "jet"
+    },
+    "F406": {
+        "aircraft_code": "F406",
+        "model": "CESSNA F406 Caravan 2",
+        "engine": "propeller"
+    },
+    "C402": {
+        "aircraft_code": "C402",
+        "model": "Cessna 401B",
+        "engine": "propeller"
+    },
+    "A4": {
+        "aircraft_code": "A4",
+        "model": "McDonnell Douglas A-4N Skyhawk",
+        "engine": "jet"
+    },
+    "G12T": {
+        "aircraft_code": "G12T",
+        "model": "GROB G-120TP",
+        "engine": "propeller"
+    },
+    "R135": {
+        "aircraft_code": "R135",
+        "model": "BOEING TC-135",
+        "engine": "jet"
+    },
+    "I114": {
+        "aircraft_code": "I114",
+        "model": "ILYUSHIN Il-114",
+        "engine": "propeller"
+    },
+    "SB32": {
+        "aircraft_code": "SB32",
+        "model": "SAAB 32 Lansen",
+        "engine": "jet"
+    },
+    "PA24": {
+        "aircraft_code": "PA24",
+        "model": "PIPER PA-24 Comanche",
+        "engine": "propeller"
+    },
+    "BE77": {
+        "aircraft_code": "BE77",
+        "model": "BEECH 77 Skipper",
+        "engine": "propeller"
+    },
+    "P32T": {
+        "aircraft_code": "P32T",
+        "model": "EMBRAER PA-32RT-300 Lance 2",
+        "engine": "propeller"
+    },
+    "KP5": {
+        "aircraft_code": "KP5",
+        "model": "JIHLAVAN KP-5 Rapid 500",
+        "engine": "propeller"
+    },
+    "PT80": {
+        "aircraft_code": "PT80",
+        "model": "POTTIER P-180",
+        "engine": "propeller"
+    },
+    "G280": {
+        "aircraft_code": "G280",
+        "model": "GULFSTREAM AEROSPACE Gulfstream G280",
+        "engine": "jet"
+    },
+    "BE55": {
+        "aircraft_code": "BE55",
+        "model": "BEECH 55 Baron",
+        "engine": "propeller"
+    },
+    "R90R": {
+        "aircraft_code": "R90R",
+        "model": "RUSCHMEYER MF-85",
+        "engine": "propeller"
+    },
+    "BU31": {
+        "aircraft_code": "BU31",
+        "model": "AERO (2) C-104",
+        "engine": "propeller"
+    },
+    "BW60": {
+        "aircraft_code": "BW60",
+        "model": "Blackwing BW-600RG",
+        "engine": "propeller"
+    },
+    "BE36": {
+        "aircraft_code": "BE36",
+        "model": "BEECH A36 Bonanza 36",
+        "engine": "propeller"
+    },
+    "LXR": {
+        "aircraft_code": "LXR",
+        "model": "ELIXIR Elixir",
+        "engine": "propeller"
+    },
+    "PIPA": {
+        "aircraft_code": "PIPA",
+        "model": "PIPISTREL Panthera",
+        "engine": "propeller"
+    },
+    "EFOX": {
+        "aircraft_code": "EFOX",
+        "model": "AEROPRO Eurofox",
+        "engine": "propeller"
+    },
+    "TL20": {
+        "aircraft_code": "TL20",
+        "model": "TL ULTRALIGHT TL-96 Star",
+        "engine": "propeller"
+    },
+    "E50P": {
+        "aircraft_code": "E50P",
+        "model": "EMBRAER EMB-500 Phenom 100",
+        "engine": "jet"
+    },
+    "K35R": {
+        "aircraft_code": "K35R",
+        "model": "BOEING C-135FR Stratotanker",
+        "engine": "jet"
+    },
+    "AN2": {
+        "aircraft_code": "AN2",
+        "model": "ANTONOV An-2",
+        "engine": "propeller"
+    },
+    "BALL": {
+        "aircraft_code": "BALL",
+        "model": "KIMBALL DR-109 Rhino",
+        "engine": "propeller"
+    },
+    "BW6T": {
+        "aircraft_code": "BW6T",
+        "model": "BLACKWING BW-635",
+        "engine": "propeller"
+    },
+    "PISI": {
+        "aircraft_code": "PISI",
+        "model": "PIPISTREL Sinus",
+        "engine": "propeller"
+    },
+    "T154": {
+        "aircraft_code": "T154",
+        "model": "TUPOLEV Tu-154",
+        "engine": "jet"
+    },
+    "BE35": {
+        "aircraft_code": "BE35",
+        "model": "Beech V35B Bonanza",
+        "engine": "propeller"
+    },
+    "MP02": {
+        "aircraft_code": "MP02",
+        "model": "Aero-Kros MP-02 Czajka",
+        "engine": "propeller"
+    },
+    "SMAX": {
+        "aircraft_code": "SMAX",
+        "model": "AIRMAX M-22 SeaMax",
+        "engine": "propeller"
+    },
+    "C140": {
+        "aircraft_code": "C140",
+        "model": "CESSNA 140",
+        "engine": "propeller"
+    },
+    "PIAT": {
+        "aircraft_code": "PIAT",
+        "model": "Pipistrel Alpha Trainer",
+        "engine": "propeller"
+    },
+    "PA16": {
+        "aircraft_code": "PA16",
+        "model": "PIPER PA-16 Clipper",
+        "engine": "propeller"
+    },
+    "JS41": {
+        "aircraft_code": "JS41",
+        "model": "BRITISH AEROSPACE BAe-4100 Jetstream 41",
+        "engine": "propeller"
+    },
+    "MCR4": {
+        "aircraft_code": "MCR4",
+        "model": "DYN'AERO Lafayette 4 Revolution",
+        "engine": "propeller"
+    },
+    "ALGR": {
+        "aircraft_code": "ALGR",
+        "model": "FANTASY AIR Allegro",
+        "engine": "propeller"
+    },
+    "C700": {
+        "aircraft_code": "C700",
+        "model": "Cessna 700 Citation Longitude",
+        "engine": "jet"
+    },
+    "SF50": {
+        "aircraft_code": "SF50",
+        "model": "CIRRUS SJ-X Vision",
+        "engine": "jet"
+    },
+    "GA7C": {
+        "aircraft_code": "GA7C",
+        "model": "Gulfstream G700",
+        "engine": "jet"
+    },
+    "YK42": {
+        "aircraft_code": "YK42",
+        "model": "YAKOVLEV Yak-42",
+        "engine": "jet"
     }
 }
