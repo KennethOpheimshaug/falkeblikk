@@ -31,11 +31,11 @@ luftambulanse_fartøy = [
 fr_api = FlightRadar24API()
 norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
 
-zones = fr_api.get_zones()
-scandinavia_zone = zones['europe']['subzones']['scandinavia']
-scandi_bounds = fr_api.get_bounds(zones['europe']['subzones']['scandinavia'])
+# zones = fr_api.get_zones()
+# scandinavia_zone = zones['europe']['subzones']['scandinavia']
+# scandi_bounds = fr_api.get_bounds(zones['europe']['subzones']['scandinavia'])
 
-flights = fr_api.get_flights(bounds=scandi_bounds)
+flights = fr_api.get_flights(bounds=norway_bounds)
 
 microflights = []
 flight_info_list = []
@@ -209,7 +209,8 @@ def snap_flight_info():
             engine_categories = {
                 'helikopter': helicopters,
                 'jet': jets,
-                'propeller': propellers
+                'propeller': propellers,
+                'glider': gliders
             }
             if engine_type in engine_categories:
                 if flight_data['flight_id'] not in [f['flight_id'] for f in engine_categories[engine_type]]:

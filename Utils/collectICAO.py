@@ -40,11 +40,6 @@ new_entries_count = 0
 icao_codes = set(aircraft_codes.keys())
 
 # Process flights and add aircraft codes
-for flight_info in ufos:
-    if add_aircraft_code(flight_info):
-        new_entries_count += 1
-        icao_codes.add(flight_info['aircraft_code'])
-
 for flight in ufos:
     if add_aircraft_code({
         'aircraft_code': flight['aircraft_code'],

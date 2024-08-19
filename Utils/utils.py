@@ -20,3 +20,19 @@ def write_to_summary(file_path, data):
         else:
             for item in data:
                 file.write(str(item) + "\n")
+
+def check_for_duplicate_ICAO():
+    aircraft_codes_path = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
+    
+    with open(aircraft_codes_path, 'r') as file:
+        data = json.load(file)
+    
+    seen_codes = set()
+    
+    for aircraft_code in data:
+        normalized_code = aircraft_code.strip().upper()
+
+        if normalized_code in seen_codes:
+            print(f"Duplicate aircraft code found: {normalized_code}")
+        else:
+            seen_codes.add(aircraft_code)
