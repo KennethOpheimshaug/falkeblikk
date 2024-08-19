@@ -1916,62 +1916,307 @@
     },
     "R22": {
         "aircraft_code": "R22",
-        "model": "N/A",
-        "engine": ""
+        "model": "AERO ELI Yo-Yo",
+        "engine": "helikopter"
     },
     "DHC2": {
         "aircraft_code": "DHC2",
-        "model": "N/A",
-        "engine": ""
+        "model": "DE HAVILLAND CANADA DHC-2 Mk1 Beaver",
+        "engine": "propeller"
     },
     "LJ75": {
         "aircraft_code": "LJ75",
-        "model": "N/A",
-        "engine": ""
+        "model": "LEARJET 75",
+        "engine": "jet"
     },
     "HR20": {
         "aircraft_code": "HR20",
         "model": "Robin HR200/120B Super Club",
-        "engine": ""
+        "engine": "propeller"
     },
     "SPIT": {
         "aircraft_code": "SPIT",
-        "model": "N/A",
-        "engine": ""
+        "model": "SUPERMARINE Spitfire",
+        "engine": "propeller"
     },
     "VELO": {
         "aircraft_code": "VELO",
         "model": "Velocity XL-RG",
-        "engine": ""
+        "engine": "propeller"
     },
     "GLST": {
         "aircraft_code": "GLST",
         "model": "Glasair GlaStar",
-        "engine": ""
+        "engine": "propeller"
     },
     "A337": {
         "aircraft_code": "A337",
-        "model": "N/A",
-        "engine": ""
+        "model": "AIRBUS A-330-700 Beluga XL",
+        "engine": "jet"
     },
     "E400": {
         "aircraft_code": "E400",
-        "model": "N/A",
-        "engine": ""
+        "model": "EXTRA EA-400",
+        "engine": "propeller"
     },
     "A119": {
         "aircraft_code": "A119",
-        "model": "N/A",
-        "engine": ""
+        "model": "AGUSTA A-119 Koala",
+        "engine": "helikopter"
     },
     "C180": {
         "aircraft_code": "C180",
-        "model": "N/A",
-        "engine": ""
+        "model": "CESSNA 180",
+        "engine": "propeller"
     },
     "CH70": {
         "aircraft_code": "CH70",
+        "model": "AEROBRAVO Bravo",
+        "engine": "propeller"
+    },
+    "J3": {
+        "aircraft_code": "J3",
+        "model": "CUB J-3 Prospector",
+        "engine": "propeller"
+    },
+    "K100": {
+        "aircraft_code": "K100",
+        "model": "DAHER Kodiak 100",
+        "engine": "propeller"
+    },
+    "NIMB": {
+        "aircraft_code": "NIMB",
+        "model": "SCHEMPP-HIRTH Nimbus 4DLM",
+        "engine": "propeller"
+    },
+    "PZ06": {
+        "aircraft_code": "PZ06",
+        "model": "PZL-OKECIE PZL-106A Kruk",
+        "engine": "propeller"
+    },
+    "CC11": {
+        "aircraft_code": "CC11",
+        "model": "CUB CRAFTERS CC-11 Carbon Cub",
+        "engine": "propeller"
+    },
+    "EDGT": {
+        "aircraft_code": "EDGT",
+        "model": "ZIVKO Edge 540 T",
+        "engine": "propeller"
+    },
+    "B58T": {
+        "aircraft_code": "B58T",
+        "model": "BEECH 58TC Baron",
+        "engine": "propeller"
+    },
+    "AS28": {
+        "aircraft_code": "AS28",
+        "model": "SCHLEICHER ASW-28E",
+        "engine": "propeller"
+    },
+    "PA25": {
+        "aircraft_code": "PA25",
+        "model": "EMBRAER PA-25 Pawnee",
+        "engine": "propeller"
+    },
+    "PIVE": {
+        "aircraft_code": "PIVE",
+        "model": "PIPISTREL Virus (electric)",
+        "engine": "electric"
+    },
+    "LS8": {
+        "aircraft_code": "LS8",
+        "model": "DG FLUGZEUGBAU LS-8ST",
+        "engine": "propeller"
+    },
+    "SB35": {
+        "aircraft_code": "SB35",
+        "model": "Saab SK-35J Draken",
+        "engine": "jet"
+    },
+    "RV14": {
+        "aircraft_code": "RV14",
+        "model": "VAN'S RV-14",
+        "engine": "propeller"
+    },
+    "CRUZ": {
+        "aircraft_code": "CRUZ",
+        "model": "CAG (2) PS-28 Cruiser",
+        "engine": "propeller"
+    },
+    "NNJA": {
+        "aircraft_code": "NNJA",
+        "model": "BEST OFF Nynja",
+        "engine": "propeller"
+    },
+    "L8": {
+        "aircraft_code": "L8",
+        "model": "Luscombe 8F",
+        "engine": "propeller"
+    },
+    "KL07": {
+        "aircraft_code": "KL07",
+        "model": "BOLKOW F-207",
+        "engine": "propeller"
+    },
+    "SKRA": {
+        "aircraft_code": "SKRA",
+        "model": "BEST OFF Sky Ranger",
+        "engine": "propeller"
+    },
+    "73H": {
+        "aircraft_code": "73H",
+        "model": "Boeing 737-800 Winglets",
+        "engine": "jet"
+    },
+    "AC50": {
+        "aircraft_code": "AC50",
+        "model": "Aero Commander 500S",
+        "engine": "propeller"
+    },
+    "RV9": {
+        "aircraft_code": "RV9",
+        "model": "Van's RV-9A",
+        "engine": "propeller"
+    },
+    "PARA": {
+        "aircraft_code": "PARA",
         "model": "N/A",
-        "engine": ""
+        "engine": "Double check this"
+    },
+    "BE60": {
+        "aircraft_code": "BE60",
+        "model": "Beech B60 Duke",
+        "engine": "propeller"
+    },
+    "P149": {
+        "aircraft_code": "P149",
+        "model": "FOCKE-WULF FWP-149",
+        "engine": "propeller"
+    },
+    "RS21": {
+        "aircraft_code": "RS21",
+        "model": "RANS S-21 Outbound",
+        "engine": "propeller"
+    },
+    "NAVI": {
+        "aircraft_code": "NAVI",
+        "model": "Navion A",
+        "engine": "propeller"
+    },
+    "D11": {
+        "aircraft_code": "D11",
+        "model": "AERO-DIFUSION D-112 Popuplane",
+        "engine": "propeller"
+    },
+    "P180": {
+        "aircraft_code": "P180",
+        "model": "PIAGGIO P-180 Avanti",
+        "engine": "propeller"
+    },
+    "RF5": {
+        "aircraft_code": "RF5",
+        "model": "AERO JAEN RF-5 Serrania",
+        "engine": "propeller"
+    },
+    "PA11": {
+        "aircraft_code": "PA11",
+        "model": "PIPER L-18B Cub Special",
+        "engine": "propeller"
+    },
+    "U16": {
+        "aircraft_code": "U16",
+        "model": "Phoenix U15",
+        "engine": "propeller"
+    },
+    "DG60": {
+        "aircraft_code": "DG60",
+        "model": "Glaser-Dirks DG-600/18",
+        "engine": "propeller"
+    },
+    "DISC": {
+        "aircraft_code": "DISC",
+        "model": "SCHEMPP-HIRTH Discus 2T",
+        "engine": "propeller"
+    },
+    "AV68": {
+        "aircraft_code": "AV68",
+        "model": "Alpla AVO-68 Samburo",
+        "engine": "propeller"
+    },
+    "VENT": {
+        "aircraft_code": "VENT",
+        "model": "N/A",
+        "engine": "Need to double check this aircraft"
+    },
+    "ARCP": {
+        "aircraft_code": "ARCP",
+        "model": "SCHEMPP-HIRTH Arcus T",
+        "engine": "propeller"
+    },
+    "CDUS": {
+        "aircraft_code": "CDUS",
+        "model": "AUTOGYRO Calidus",
+        "engine": "helikopter"
+    },
+    "FA24": {
+        "aircraft_code": "FA24",
+        "model": "FAIRCHILD (1) F-24 Argus",
+        "engine": "propeller"
+    },
+    "PA30": {
+        "aircraft_code": "PA30",
+        "model": "Piper PA-30",
+        "engine": "propeller"
+    },
+    "DUOD": {
+        "aircraft_code": "DUOD",
+        "model": "SCHEMPP-HIRTH Duo Discus T",
+        "engine": "propeller"
+    },
+    "HDJT": {
+        "aircraft_code": "HDJT",
+        "model": "HONDA HA-420 HondaJet",
+        "engine": "jet"
+    },
+    "ESCP": {
+        "aircraft_code": "ESCP",
+        "model": "JUST Escapade",
+        "engine": "propeller"
+    },
+    "G3": {
+        "aircraft_code": "G3",
+        "model": "N/A",
+        "engine": "Need to double check this aircraft"
+    },
+    "MF17": {
+        "aircraft_code": "MF17",
+        "model": "SAAB MFI-15 Safari",
+        "engine": "propeller"
+    },
+    "MG15": {
+        "aircraft_code": "MG15",
+        "model": "AERO (2) CS-102",
+        "engine": "jet"
+    },
+    "B736": {
+        "aircraft_code": "B736",
+        "model": "Boeing 737-6D6",
+        "engine": "jet"
+    },
+    "P46T": {
+        "aircraft_code": "P46T",
+        "model": "Piper PA-46-500TP",
+        "engine": "propeller"
+    },
+    "R200": {
+        "aircraft_code": "R200",
+        "model": "ALPHA AVIATION R-2160 Alpha 160",
+        "engine": "propeller"
+    },
+    "C170": {
+        "aircraft_code": "C170",
+        "model": "Cessna 170A",
+        "engine": "propeller"
     }
 }
