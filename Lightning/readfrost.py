@@ -2,14 +2,15 @@
 """Reads lightning data from frost.met.no. Inserts all points and auxilliary data into a PostGIS database. After allt
 the points are inserted, uncertainty ellipses are calculated for each point and stored in the same record. In QGIS it is
 then possible to use a calculated geometry for either the point or the ellipse"""
-
+from database.config import load_config
 # Using format strings, so needs python >= 3.6
 
+dbconn = load_config()
 # If this file is stored in a version control system, rewrite the next two lines to 
 # read clientid and  connection parameters from a file that is not checked in in the VCS
-client_id="FROSTCLIENTID"
+client_id="2252f091-5d15-4b8b-a918-02faa432a0e3"
 # See https://frost.met.no/howto.html about how to get the client id.
-dbconn="dbname=<database> user=<username> password=<password> port=<port> host=<hostname>"
+# dbconn="dbname=<database> user=<username> password=<password> port=<port> host=<hostname>"
 # any value can be undefined. Default values: 
 #   dbname and user: logged in username
 #   password: blank (passwordless login)
@@ -46,9 +47,12 @@ else:
     polygon=args.polygon
 
 endpoint= f'https://frost.met.no/lightning/v0.ualf?referencetime={reftime}&maxage={maxage}&geometry=POLYGON(({polygon}))'
+# endpoint= f'https://frost.met.no/lightning/v0.ualf?referencetime={reftime}&maxage={maxage}'
+
+# https://frost.met.no/lightning/v0.ualf?referencetime=2017-01-01%2F2017-02-01
 
 
-CONN = psycopg2.connect(dbconn,cursor_factory=psycopg2.extras.DictCursor)
+CONN = psycopg2.connect(**dbconn,cursor_factory=psycopg2.extras.DictCursor)
 CUR = CONN.cursor()
 if quiet<1:
     print('db connected ok')
@@ -94,10 +98,6 @@ for strike in data:
     # Now useparams contains time, lon, lat, and then the data from position 9 and onwards
     
     try:
-        CUR.execute(TESTSQL,useparams[:3])
-        n=CUR.fetchall()[0][0]
-        if n > 0:
-            continue
         CUR.execute(SQL,useparams)
         nins+=1
         CONN.commit() # Commit in case error on later insert, maybe a bit conservative as existing key is checked above

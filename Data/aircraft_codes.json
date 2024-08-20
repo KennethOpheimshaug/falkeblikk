@@ -2898,5 +2898,10 @@
         "aircraft_code": "PA23",
         "model": "MILLER (1) Jet Profile",
         "engine": "propeller"
+    },
+    "D253": {
+        "aircraft_code": "D253",
+        "model": "Robin DR-253B Regent",
+        "engine": "propeller"
     }
 }
