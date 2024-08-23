@@ -2,13 +2,14 @@
 """Reads lightning data from frost.met.no. Inserts all points and auxilliary data into a PostGIS database. After allt
 the points are inserted, uncertainty ellipses are calculated for each point and stored in the same record. In QGIS it is
 then possible to use a calculated geometry for either the point or the ellipse"""
-from database.config import load_config
 # Using format strings, so needs python >= 3.6
 
+from database.config import load_config
 dbconn = load_config()
 # If this file is stored in a version control system, rewrite the next two lines to 
 # read clientid and  connection parameters from a file that is not checked in in the VCS
 client_id="2252f091-5d15-4b8b-a918-02faa432a0e3"
+
 # See https://frost.met.no/howto.html about how to get the client id.
 # dbconn="dbname=<database> user=<username> password=<password> port=<port> host=<hostname>"
 # any value can be undefined. Default values: 
@@ -40,9 +41,11 @@ reftime=args.reftime
 maxage=args.maxage
 quiet=args.quiet
 
+# 'PT1H' # Only get the last hour.
 
 if args.polygon is None:
-    polygon='10 61,12 61,12 60,10 60, 10 61' 
+    # The polygon of mainland Norway from Trondheim as the northern point.
+    polygon='4.557437 57.911653, 11.182559 58.019786, 12.791317 59.484268, 13.060178 61.52028, 14.001193 63.895814, 8.55675 64.103301, 5.66649 62.582059, 4.389399 61.043912, 4.927122 59.066456, 4.557437 57.911653'
 else:
     polygon=args.polygon
 

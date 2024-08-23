@@ -17,13 +17,13 @@ Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 # TODO:
 [] Add more info regarding FlightRadarAPI and project purpose. 
 
-[] Find a way to connect files and functions. When a UFO is found - add it in aircraftICAO.json. 
+[X] Find a way to connect files and functions. When a UFO is found - add it in aircraftICAO.json. 
 When a flight is updated, also uodate the DB. 
 
-[] Add live lightning-data from MET
+[X] Add live lightning-data from MET
 
 [] When details fails - retry at end of rotation.
-[] Check for double entries
+[X] Check for double entries. Made method in utils.py
 [] Add "Owner" to micro-flights
 
 Implement snapshot-logic for DB-insertion - new snapshot =  new entry in DB.
@@ -40,6 +40,9 @@ Add relevant coordinates for each relevant aircraft.
     [] Create tables for jets, propellers and helicopters in DB. 
     [] When snap-function is ran: put jets, helicopters and propeller-aircraft in separate tables.
 
+[] Handle args. Type of aircraft - lightning etc. 
+[] Need to live-track continously
+[] Create a summary-logfile to collect and double vhech flights and details - including altitude and trail.
 
 
 # FlightRadarAPI:

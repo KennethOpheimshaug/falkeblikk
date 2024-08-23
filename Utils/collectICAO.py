@@ -1,70 +1,106 @@
 import json
 import os
 import logging
-import sys
-sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
-from script import ufos
+# import sys
+import paths
 
-######## This script is set to CRON-job every 5 minutes ########
-######## It collects ICAO codes from the UFOs and stores them in a JSON file named aircraft_codes.json ########
+# Set up paths and imports
+# sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+# from script import ufos
 
-# Set up logging
-log_file = '/home/kenneth/Desktop/prosjekt/geosint/logs/collectICAO.txt'
-logging.basicConfig(filename=log_file, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+# Constants
+# LOG_FILE = paths.LOG_FILE 
+# AIRCRAFT_CODES_PATH = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
 
-aircraft_codes_path = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
 
-# Try to load the aircraft codes from the JSON file
-try:
-    with open(aircraft_codes_path, 'r') as file:
-        aircraft_codes = json.load(file)
-        logging.info("Aircraft codes loaded from aircraft_codes.json")
-except FileNotFoundError:
-    logging.error("Error finding aircraft codes! Starting with an empty dictionary.")
-    aircraft_codes = {}
+# Logging Configuration
+# def setup_logging(log_file):
+#     logging.basicConfig(filename=log_file, level=logging.INFO,
+#                         format='%(asctime)s - %(levelname)s - %(message)s')
+#     logging.info("Logging is set up.")
 
-# Function to add new aircraft code
-def add_aircraft_code(flight_info):
-    aircraft_code = flight_info.get('aircraft_code')
+
+# Load aircraft codes from the JSON file
+def load_aircraft_codes(aircraft_codes_path):
+    if os.path.exists(aircraft_codes_path):
+        try:
+            with open(aircraft_codes_path, 'r') as file:
+                logging.info("Aircraft codes loaded from aircraft_codes.json")
+                return json.load(file)
+        except Exception as e:
+            logging.error(f"Error loading aircraft codes: {e}")
+            return {}
+    else:
+        logging.warning("No aircraft codes file found. Starting with an empty dictionary.")
+        return {}
+
+
+# Add a new aircraft code to the dictionary
+def add_aircraft_code(aircraft_code, model, aircraft_codes):
+    # Clean the aircraft_code
+    aircraft_code = aircraft_code.strip()
+    
     if aircraft_code and aircraft_code not in aircraft_codes:
         aircraft_codes[aircraft_code] = {
             'aircraft_code': aircraft_code,
-            'model': flight_info.get('model', 'N/A'),
-            'engine': ""
+            'model': model.strip() if model else 'N/A',
+            'engine': ""  # Placeholder for future use
         }
         return True
     return False
 
-# Initialize the counter for new entries
-new_entries_count = 0
-icao_codes = set(aircraft_codes.keys())
 
-# Process flights and add aircraft codes
-for flight in ufos:
-    if add_aircraft_code({
-        'aircraft_code': flight['aircraft_code'],
-        'model': flight.get('model', 'N/A')
-    }):
-        new_entries_count += 1
-        icao_codes.add(flight['aircraft_code'])
+# Process flights and add new aircraft codes
+def process_flights(ufos, aircraft_codes):
+    new_entries_count = 0
 
-logging.info(f"New entries added in this iteration: {new_entries_count}")
+    for flight in ufos:
+        if add_aircraft_code(flight.get('aircraft_code', '').strip(), flight.get('model', 'N/A'), aircraft_codes):
+            new_entries_count += 1
 
-# Ensure the directory for aircraft codes exists
-directory = os.path.dirname(aircraft_codes_path)
-if not os.path.exists(directory):
-    logging.warning(f"Directory {directory} does not exist. Creating it.")
-    os.makedirs(directory)
+    logging.info(f"New entries added in this iteration: {new_entries_count}")
+    return new_entries_count
 
-# Save the updated aircraft codes if there are new entries
-if new_entries_count > 0:
+
+# Save aircraft codes to JSON file
+def save_aircraft_codes(aircraft_codes):
     try:
-        with open(aircraft_codes_path, 'w') as file:
+        print("Saving UFO to aircraft_codes")
+        directory = os.path.dirname(paths.AIRCRAFT_CODES_PATH)
+
+        # Ensure the directory exists
+        if not os.path.exists(directory):
+            logging.warning(f"Directory {directory} does not exist. Creating it.")
+            os.makedirs(directory)
+
+        # Write to the file
+        with open(paths.AIRCRAFT_CODES_PATH, 'w') as file:
             json.dump(aircraft_codes, file, indent=4)
-        logging.info(f"Aircraft codes written to aircraft_codes.json. Total entries: {len(aircraft_codes)}")
+        logging.info(f"Aircraft codes written to {paths.AIRCRAFT_CODES_PATH}. Total entries: {len(aircraft_codes)}")
     except Exception as e:
         logging.error(f"Error writing to file: {e}")
-else:
-    logging.info("No new entries added in this iteration.")
 
-logging.info(f"Final number of aircraft codes: {len(aircraft_codes)}")
+
+# Main function to orchestrate the entire process
+# def main():
+#     # Set up logging
+#     setup_logging(LOG_FILE)
+
+#     # Load existing aircraft codes
+#     aircraft_codes = load_aircraft_codes(AIRCRAFT_CODES_PATH)
+
+#     # Process flights and add aircraft codes
+#     # new_entries_count = process_flights(ufos, aircraft_codes)
+
+#     # Save the updated aircraft codes if new entries were added
+#     # if new_entries_count > 0:
+#     #     save_aircraft_codes(AIRCRAFT_CODES_PATH, aircraft_codes)
+#     # else:
+#     #     logging.info("No new entries added in this iteration.")
+
+#     logging.info(f"Final number of aircraft codes: {len(aircraft_codes)}")
+
+
+# # Run the main function
+# if __name__ == '__main__':
+#     main()

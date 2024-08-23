@@ -31,6 +31,10 @@ luftambulanse_fartøy = [
 fr_api = FlightRadar24API()
 norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
 
+# polygon = '4.557437 57.911653, 11.182559 58.019786, 12.791317 59.484268, 13.060178 61.52028, 14.001193 63.895814, 8.55675 64.103301, 5.66649 62.582059, 4.389399 61.043912, 4.927122 59.066456, 4.557437 57.911653'
+# test = fr_api.get_polygon_bounds(polygon)
+# print('Norway bounds:', test)
+
 # zones = fr_api.get_zones()
 # scandinavia_zone = zones['europe']['subzones']['scandinavia']
 # scandi_bounds = fr_api.get_bounds(zones['europe']['subzones']['scandinavia'])
@@ -176,43 +180,52 @@ def get_flight_details(flight):
         return None
 
 def snap_flight_info():
+    # Step 1: Get user input and standardize to lowercase
+    # aircraft_type = input("Enter aircraft type (jet, helikopter, propeller or all): ").lower()
+    
+    # # # Step 2: Validate input
+    # allowed_categories = ['jet', 'helikopter', 'propeller', 'all']
+    # if aircraft_type not in allowed_categories:
+    #     print(f"Invalid input: {aircraft_type}. Please enter 'jet', 'helikopter', 'propeller' or 'all.")
+    #     return []
+    
+    # print(f"Processing {aircraft_type} aircrafts...")
     global summary
-    no_trail = 0
-    trail_trail = 0
+
+    # Load aircraft codes (assuming this is working in your environment)
+    import collectICAO
+    AIRCRAFT_CODES_PATH = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
+    aircraft_codes = collectICAO.load_aircraft_codes(AIRCRAFT_CODES_PATH)
+    new_entries_count = 0
     sanity_counter = 0
+
     for flight in flights:
         sanity_counter += 1
 
         if flight.aircraft_code == 'GRND':
             ground_units.append(flight)
             continue
-
         if flight.on_ground == 1 or flight.altitude == 0:
             non_flights.append(flight)
             continue
-
         if is_glider(flight):
             gliders.append(flight)
             continue
 
         flight_data = get_flight_details(flight)
-
         if flight_data:
-            trail = flight_data.get('closest_timestamps_info', None)
-            if trail and trail != 'N/A' or trail != {}:
-                trail_trail += 1
-            else:
-                no_trail += 1
-                print('This flight is missing trail-info: ', flight)
-
             engine_type = icao_data.get(flight.aircraft_code, {}).get('engine')
             engine_categories = {
                 'helikopter': helicopters,
                 'jet': jets,
                 'propeller': propellers,
-                'glider': gliders
             }
+
+            # Step 3: Process only the flights that match the user input engine category
+            # if aircraft_type == 'all' or engine_type == aircraft_type:
             if engine_type in engine_categories:
+
+
                 if flight_data['flight_id'] not in [f['flight_id'] for f in engine_categories[engine_type]]:
                     if flight.on_ground == 0 and flight.altitude > 0:
                         flight_info_list.append(flight_data)
@@ -225,15 +238,20 @@ def snap_flight_info():
             
             else:
                 ufos.append(flight_data)
+                print("UFO found: ", flight)
+                if collectICAO.add_aircraft_code(flight_data['aircraft_code'], flight_data.get('model', 'N/A'), aircraft_codes):
+                    new_entries_count += 1
+
+                # Save any new aircraft codes discovered
+                if new_entries_count > 0:
+                    collectICAO.save_aircraft_codes(aircraft_codes)
 
         else:
             print(f'Incomplete flight data for flight: {flight}')
             detail_errors.append(flight)
-
-    print('#########################################')
-    print('# no trail:', no_trail)
-    print('# trail:', trail_trail)
-
+                
+    print("Done processing flights!")
+    
     summary += f"Aircraft counts: {sanity_counter}\n"
     return flight_info_list
 

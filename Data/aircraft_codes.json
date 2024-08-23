@@ -501,7 +501,7 @@
     },
     "PA31": {
         "aircraft_code": "PA31",
-        "model": "PA-31-310 ",
+        "model": "PA-31-310",
         "engine": "propeller"
     },
     "P68": {
@@ -1328,11 +1328,6 @@
         "aircraft_code": "M600",
         "model": "PIPER PA-46-600TP M600",
         "engine": "propeller"
-    },
-    "AS32": {
-        "aircraft_code": "AS32",
-        "model": "Airbus Helicopters AS 332 L1",
-        "engine": "helikopter"
     },
     "AT73": {
         "aircraft_code": "AT73",
@@ -2259,639 +2254,629 @@
         "model": "LASER Akro Z",
         "engine": "propeller"
     },
-    "A109 ": {
-        "aircraft_code": "A109 ",
-        "model": "SABCA  A-109 ",
+    "A109": {
+        "aircraft_code": "A109",
+        "model": "SABCA  A-109",
         "engine": "helikopter"
     },
-    "A129 ": {
-        "aircraft_code": "A129 ",
-        "model": "AGUSTA  Mangusta ",
+    "A129": {
+        "aircraft_code": "A129",
+        "model": "AGUSTA  Mangusta",
         "engine": "helikopter"
     },
-    "A2RT ": {
-        "aircraft_code": "A2RT ",
-        "model": "KAZAN  Ansat 2RT ",
+    "A2RT": {
+        "aircraft_code": "A2RT",
+        "model": "KAZAN  Ansat 2RT",
         "engine": "helikopter"
     },
-    "ALH ": {
-        "aircraft_code": "ALH ",
-        "model": "HINDUSTAN  Dhruv ",
+    "ALH": {
+        "aircraft_code": "ALH",
+        "model": "HINDUSTAN  Dhruv",
         "engine": "helikopter"
     },
-    "ALO2 ": {
-        "aircraft_code": "ALO2 ",
-        "model": "SUD-EST  SE-3130 Alouette 2 ",
+    "ALO2": {
+        "aircraft_code": "ALO2",
+        "model": "SUD-EST  SE-3130 Alouette 2",
         "engine": "helikopter"
     },
-    "ALO3 ": {
-        "aircraft_code": "ALO3 ",
-        "model": "SUD  SE-3160 Alouette 3 ",
+    "ALO3": {
+        "aircraft_code": "ALO3",
+        "model": "SUD  SE-3160 Alouette 3",
         "engine": "helikopter"
     },
-    "ANST ": {
-        "aircraft_code": "ANST ",
-        "model": "KAZAN  Ansat ",
+    "ANST": {
+        "aircraft_code": "ANST",
+        "model": "KAZAN  Ansat",
         "engine": "helikopter"
     },
-    "AS3B ": {
-        "aircraft_code": "AS3B ",
-        "model": "EUROCOPTER  Super Puma Mk2 ",
+    "AS3B": {
+        "aircraft_code": "AS3B",
+        "model": "EUROCOPTER  Super Puma Mk2",
         "engine": "helikopter"
     },
-    "AS55 ": {
-        "aircraft_code": "AS55 ",
-        "model": "HELIBRAS  VH-55 Esquilo ",
+    "AS55": {
+        "aircraft_code": "AS55",
+        "model": "HELIBRAS  VH-55 Esquilo",
         "engine": "helikopter"
     },
-    "B06T ": {
-        "aircraft_code": "B06T ",
-        "model": "TRIDAIR  Gemini ST ",
+    "B06T": {
+        "aircraft_code": "B06T",
+        "model": "TRIDAIR  Gemini ST",
         "engine": "helikopter"
     },
-    "B212 ": {
-        "aircraft_code": "B212 ",
-        "model": "BELL  VH-1 ",
+    "B212": {
+        "aircraft_code": "B212",
+        "model": "BELL  VH-1",
         "engine": "helikopter"
     },
-    "B214 ": {
-        "aircraft_code": "B214 ",
-        "model": "BELL  Isfahan ",
+    "B214": {
+        "aircraft_code": "B214",
+        "model": "BELL  Isfahan",
         "engine": "helikopter"
     },
-    "B222 ": {
-        "aircraft_code": "B222 ",
-        "model": "BELL  222 ",
+    "B222": {
+        "aircraft_code": "B222",
+        "model": "BELL  222",
         "engine": "helikopter"
     },
-    "B230 ": {
-        "aircraft_code": "B230 ",
-        "model": "BELL  230 ",
+    "B230": {
+        "aircraft_code": "B230",
+        "model": "BELL  230",
         "engine": "helikopter"
     },
-    "B305 ": {
-        "aircraft_code": "B305 ",
-        "model": "BRANTLY  305 ",
+    "B305": {
+        "aircraft_code": "B305",
+        "model": "BRANTLY  305",
         "engine": "helikopter"
     },
-    "B412 ": {
-        "aircraft_code": "B412 ",
-        "model": "NUSANTARA  NBell-412 ",
+    "B412": {
+        "aircraft_code": "B412",
+        "model": "NUSANTARA  NBell-412",
         "engine": "helikopter"
     },
-    "B430 ": {
-        "aircraft_code": "B430 ",
-        "model": "BELL  430 ",
+    "B430": {
+        "aircraft_code": "B430",
+        "model": "BELL  430",
         "engine": "helikopter"
     },
-    "B47G ": {
-        "aircraft_code": "B47G ",
-        "model": "WESTLAND  Sioux ",
+    "B47G": {
+        "aircraft_code": "B47G",
+        "model": "WESTLAND  Sioux",
         "engine": "helikopter"
     },
-    "B47J ": {
-        "aircraft_code": "B47J ",
-        "model": "BELL  UH-13R ",
+    "B47J": {
+        "aircraft_code": "B47J",
+        "model": "BELL  UH-13R",
         "engine": "helikopter"
     },
-    "B47T ": {
-        "aircraft_code": "B47T ",
-        "model": "SOLOY  Bell 47 ",
+    "B47T": {
+        "aircraft_code": "B47T",
+        "model": "SOLOY  Bell 47",
         "engine": "helikopter"
     },
-    "BABY ": {
-        "aircraft_code": "BABY ",
-        "model": "CANADIAN HOME ROTORS  Safari ",
+    "BABY": {
+        "aircraft_code": "BABY",
+        "model": "CANADIAN HOME ROTORS  Safari",
         "engine": "helikopter"
     },
-    "BRB2 ": {
-        "aircraft_code": "BRB2 ",
-        "model": "HYNES  H-2 ",
+    "BRB2": {
+        "aircraft_code": "BRB2",
+        "model": "HYNES  H-2",
         "engine": "helikopter"
     },
-    "BSTP ": {
-        "aircraft_code": "BSTP ",
-        "model": "BELL  SuperTransport ",
+    "BSTP": {
+        "aircraft_code": "BSTP",
+        "model": "BELL  SuperTransport",
         "engine": "helikopter"
     },
-    "CHIF ": {
-        "aircraft_code": "CHIF ",
-        "model": "PAWNEE  Chief ",
+    "CHIF": {
+        "aircraft_code": "CHIF",
+        "model": "PAWNEE  Chief",
         "engine": "helikopter"
     },
-    "COMU ": {
-        "aircraft_code": "COMU ",
-        "model": "TAMARIND  H-1 Commuter ",
+    "COMU": {
+        "aircraft_code": "COMU",
+        "model": "TAMARIND  H-1 Commuter",
         "engine": "helikopter"
     },
-    "DJIN ": {
-        "aircraft_code": "DJIN ",
-        "model": "SUD-OUEST  SO-1221 Djinn ",
+    "DJIN": {
+        "aircraft_code": "DJIN",
+        "model": "SUD-OUEST  SO-1221 Djinn",
         "engine": "helikopter"
     },
-    "DRAG ": {
-        "aircraft_code": "DRAG ",
-        "model": "DRAGON FLY  Dragon Fly ",
+    "DRAG": {
+        "aircraft_code": "DRAG",
+        "model": "DRAGON FLY  Dragon Fly",
         "engine": "helikopter"
     },
-    "DYH2 ": {
-        "aircraft_code": "DYH2 ",
-        "model": "DYNALI  H-2 ",
+    "DYH2": {
+        "aircraft_code": "DYH2",
+        "model": "DYNALI  H-2",
         "engine": "helikopter"
     },
-    "EC20 ": {
-        "aircraft_code": "EC20 ",
-        "model": "HARBIN  HC-120 ",
+    "ELTO": {
+        "aircraft_code": "ELTO",
+        "model": "CONTINENTAL COPTERS  El Tomcat",
         "engine": "helikopter"
     },
-    "ELTO ": {
-        "aircraft_code": "ELTO ",
-        "model": "CONTINENTAL COPTERS  El Tomcat ",
+    "EN28": {
+        "aircraft_code": "EN28",
+        "model": "WUHAN  280",
         "engine": "helikopter"
     },
-    "EN28 ": {
-        "aircraft_code": "EN28 ",
-        "model": "WUHAN  280 ",
+    "EN48": {
+        "aircraft_code": "EN48",
+        "model": "WUHAN  TH-28",
         "engine": "helikopter"
     },
-    "EN48 ": {
-        "aircraft_code": "EN48 ",
-        "model": "WUHAN  TH-28 ",
+    "ES11": {
+        "aircraft_code": "ES11",
+        "model": "AVIOTECNICA  Raven",
         "engine": "helikopter"
     },
-    "ES11 ": {
-        "aircraft_code": "ES11 ",
-        "model": "AVIOTECNICA  Raven ",
+    "EXEC": {
+        "aircraft_code": "EXEC",
+        "model": "ROTORWAY  Exec",
         "engine": "helikopter"
     },
-    "EXEC ": {
-        "aircraft_code": "EXEC ",
-        "model": "ROTORWAY  Exec ",
+    "EXEJ": {
+        "aircraft_code": "EXEJ",
+        "model": "ROTORWAY  JetExec",
         "engine": "helikopter"
     },
-    "EXEJ ": {
-        "aircraft_code": "EXEJ ",
-        "model": "ROTORWAY  JetExec ",
+    "EXPL": {
+        "aircraft_code": "EXPL",
+        "model": "MD HELICOPTERS  MD-902 Explorer",
         "engine": "helikopter"
     },
-    "EXPL ": {
-        "aircraft_code": "EXPL ",
-        "model": "MD HELICOPTERS  MD-902 Explorer ",
+    "FH11": {
+        "aircraft_code": "FH11",
+        "model": "ROGERSON HILLER  RH-1100 Pegasus",
         "engine": "helikopter"
     },
-    "FH11 ": {
-        "aircraft_code": "FH11 ",
-        "model": "ROGERSON HILLER  RH-1100 Pegasus ",
+    "FREL": {
+        "aircraft_code": "FREL",
+        "model": "SUD  Super Frelon",
         "engine": "helikopter"
     },
-    "FREL ": {
-        "aircraft_code": "FREL ",
-        "model": "SUD  Super Frelon ",
+    "GAZL": {
+        "aircraft_code": "GAZL",
+        "model": "WESTLAND  Gazelle",
         "engine": "helikopter"
     },
-    "GAZL ": {
-        "aircraft_code": "GAZL ",
-        "model": "WESTLAND  Gazelle ",
+    "H12T": {
+        "aircraft_code": "H12T",
+        "model": "SOLOY  Hiller UH-12",
         "engine": "helikopter"
     },
-    "H12T ": {
-        "aircraft_code": "H12T ",
-        "model": "SOLOY  Hiller UH-12 ",
+    "H2": {
+        "aircraft_code": "H2",
+        "model": "KAMAN  Super Seasprite",
         "engine": "helikopter"
     },
-    "H2 ": {
-        "aircraft_code": "H2 ",
-        "model": "KAMAN  Super Seasprite ",
+    "H21": {
+        "aircraft_code": "H21",
+        "model": "VERTOL  Work Horse",
         "engine": "helikopter"
     },
-    "H21 ": {
-        "aircraft_code": "H21 ",
-        "model": "VERTOL  Work Horse ",
+    "H269": {
+        "aircraft_code": "H269",
+        "model": "SHANGHAI SIKORSKY  Shen 3",
         "engine": "helikopter"
     },
-    "H269 ": {
-        "aircraft_code": "H269 ",
-        "model": "SHANGHAI SIKORSKY  Shen 3 ",
+    "H43A": {
+        "aircraft_code": "H43A",
+        "model": "KAMAN  UH-43",
         "engine": "helikopter"
     },
-    "H43A ": {
-        "aircraft_code": "H43A ",
-        "model": "KAMAN  UH-43 ",
+    "H43B": {
+        "aircraft_code": "H43B",
+        "model": "KAMAN  K-600-5 Huskie",
         "engine": "helikopter"
     },
-    "H43B ": {
-        "aircraft_code": "H43B ",
-        "model": "KAMAN  K-600-5 Huskie ",
+    "H46": {
+        "aircraft_code": "H46",
+        "model": "VERTOL  107",
         "engine": "helikopter"
     },
-    "H46 ": {
-        "aircraft_code": "H46 ",
-        "model": "VERTOL  107 ",
+    "H53": {
+        "aircraft_code": "H53",
+        "model": "VFW  CH-53G",
         "engine": "helikopter"
     },
-    "H53 ": {
-        "aircraft_code": "H53 ",
-        "model": "VFW  CH-53G ",
+    "H53S": {
+        "aircraft_code": "H53S",
+        "model": "SIKORSKY  Super Stallion",
         "engine": "helikopter"
     },
-    "H53S ": {
-        "aircraft_code": "H53S ",
-        "model": "SIKORSKY  Super Stallion ",
+    "H64": {
+        "aircraft_code": "H64",
+        "model": "WESTLAND  WAH-64 Longbow Apache",
         "engine": "helikopter"
     },
-    "H64 ": {
-        "aircraft_code": "H64 ",
-        "model": "WESTLAND  WAH-64 Longbow Apache ",
+    "HUCO": {
+        "aircraft_code": "HUCO",
+        "model": "FUJI  HueyCobra",
         "engine": "helikopter"
     },
-    "HUCO ": {
-        "aircraft_code": "HUCO ",
-        "model": "FUJI  HueyCobra ",
+    "HX2": {
+        "aircraft_code": "HX2",
+        "model": "HELOWERKS  Wasp",
         "engine": "helikopter"
     },
-    "HX2 ": {
-        "aircraft_code": "HX2 ",
-        "model": "HELOWERKS  Wasp ",
+    "IS2": {
+        "aircraft_code": "IS2",
+        "model": "INSTYTUT LOTNICTWA  IS-2",
         "engine": "helikopter"
     },
-    "IS2 ": {
-        "aircraft_code": "IS2 ",
-        "model": "INSTYTUT LOTNICTWA  IS-2 ",
+    "JAG2": {
+        "aircraft_code": "JAG2",
+        "model": "JAG HELICOPTER  JAG",
         "engine": "helikopter"
     },
-    "JAG2 ": {
-        "aircraft_code": "JAG2 ",
-        "model": "JAG HELICOPTER  JAG ",
+    "K126": {
+        "aircraft_code": "K126",
+        "model": "KAMOV  Ka-126",
         "engine": "helikopter"
     },
-    "K126 ": {
-        "aircraft_code": "K126 ",
-        "model": "KAMOV  Ka-126 ",
+    "K226": {
+        "aircraft_code": "K226",
+        "model": "KAMOV  Sergei",
         "engine": "helikopter"
     },
-    "K226 ": {
-        "aircraft_code": "K226 ",
-        "model": "KAMOV  Sergei ",
+    "KA25": {
+        "aircraft_code": "KA25",
+        "model": "KAMOV  Ka-25",
         "engine": "helikopter"
     },
-    "KA25 ": {
-        "aircraft_code": "KA25 ",
-        "model": "KAMOV  Ka-25 ",
+    "KA26": {
+        "aircraft_code": "KA26",
+        "model": "KAMOV  Ka-26",
         "engine": "helikopter"
     },
-    "KA26 ": {
-        "aircraft_code": "KA26 ",
-        "model": "KAMOV  Ka-26 ",
+    "KA27": {
+        "aircraft_code": "KA27",
+        "model": "KAMOV  Ka-32",
         "engine": "helikopter"
     },
-    "KA27 ": {
-        "aircraft_code": "KA27 ",
-        "model": "KAMOV  Ka-32 ",
+    "KA50": {
+        "aircraft_code": "KA50",
+        "model": "KAMOV  Werewolf",
         "engine": "helikopter"
     },
-    "KA50 ": {
-        "aircraft_code": "KA50 ",
-        "model": "KAMOV  Werewolf ",
+    "KA52": {
+        "aircraft_code": "KA52",
+        "model": "KAMOV  Ka-52 Alligator",
         "engine": "helikopter"
     },
-    "KA52 ": {
-        "aircraft_code": "KA52 ",
-        "model": "KAMOV  Ka-52 Alligator ",
+    "KA62": {
+        "aircraft_code": "KA62",
+        "model": "KAMOV  Kasatka",
         "engine": "helikopter"
     },
-    "KA62 ": {
-        "aircraft_code": "KA62 ",
-        "model": "KAMOV  Kasatka ",
+    "KH4": {
+        "aircraft_code": "KH4",
+        "model": "KAWASAKI  KH-4",
         "engine": "helikopter"
     },
-    "KH4 ": {
-        "aircraft_code": "KH4 ",
-        "model": "KAWASAKI  KH-4 ",
+    "KMAX": {
+        "aircraft_code": "KMAX",
+        "model": "KAMAN  K-Max",
         "engine": "helikopter"
     },
-    "KMAX ": {
-        "aircraft_code": "KMAX ",
-        "model": "KAMAN  K-Max ",
+    "LAMA": {
+        "aircraft_code": "LAMA",
+        "model": "SUD  SA-315 Lama",
         "engine": "helikopter"
     },
-    "LAMA ": {
-        "aircraft_code": "LAMA ",
-        "model": "SUD  SA-315 Lama ",
+    "LR2T": {
+        "aircraft_code": "LR2T",
+        "model": "LOAD RANGER  2000",
         "engine": "helikopter"
     },
-    "LR2T ": {
-        "aircraft_code": "LR2T ",
-        "model": "LOAD RANGER  2000 ",
+    "LYNX": {
+        "aircraft_code": "LYNX",
+        "model": "WESTLAND  WG-13 Super Lynx",
         "engine": "helikopter"
     },
-    "LYNX ": {
-        "aircraft_code": "LYNX ",
-        "model": "WESTLAND  WG-13 Super Lynx ",
+    "M74": {
+        "aircraft_code": "M74",
+        "model": "TEXAS HELICOPTER  Wasp",
         "engine": "helikopter"
     },
-    "M74 ": {
-        "aircraft_code": "M74 ",
-        "model": "TEXAS HELICOPTER  Wasp ",
+    "MD52": {
+        "aircraft_code": "MD52",
+        "model": "MD HELICOPTERS  MD-520N",
         "engine": "helikopter"
     },
-    "MD52 ": {
-        "aircraft_code": "MD52 ",
-        "model": "MD HELICOPTERS  MD-520N ",
+    "MD60": {
+        "aircraft_code": "MD60",
+        "model": "MD HELICOPTERS  MD-600N",
         "engine": "helikopter"
     },
-    "MD60 ": {
-        "aircraft_code": "MD60 ",
-        "model": "MD HELICOPTERS  MD-600N ",
+    "MH20": {
+        "aircraft_code": "MH20",
+        "model": "MITSUBISHI  MH-2000",
         "engine": "helikopter"
     },
-    "MH20 ": {
-        "aircraft_code": "MH20 ",
-        "model": "MITSUBISHI  MH-2000 ",
+    "MI10": {
+        "aircraft_code": "MI10",
+        "model": "MIL  Mi-10",
         "engine": "helikopter"
     },
-    "MI10 ": {
-        "aircraft_code": "MI10 ",
-        "model": "MIL  Mi-10 ",
+    "MI14": {
+        "aircraft_code": "MI14",
+        "model": "MIL  Mi-14",
         "engine": "helikopter"
     },
-    "MI14 ": {
-        "aircraft_code": "MI14 ",
-        "model": "MIL  Mi-14 ",
+    "MI2": {
+        "aircraft_code": "MI2",
+        "model": "PZL-SWIDNIK  Mi-2 Kitty Hawk",
         "engine": "helikopter"
     },
-    "MI2 ": {
-        "aircraft_code": "MI2 ",
-        "model": "PZL-SWIDNIK  Mi-2 Kitty Hawk ",
+    "MI24": {
+        "aircraft_code": "MI24",
+        "model": "MIL  Mi-35",
         "engine": "helikopter"
     },
-    "MI24 ": {
-        "aircraft_code": "MI24 ",
-        "model": "MIL  Mi-35 ",
+    "MI26": {
+        "aircraft_code": "MI26",
+        "model": "MIL  Mi-26",
         "engine": "helikopter"
     },
-    "MI26 ": {
-        "aircraft_code": "MI26 ",
-        "model": "MIL  Mi-26 ",
+    "MI28": {
+        "aircraft_code": "MI28",
+        "model": "MIL  Mi-28",
         "engine": "helikopter"
     },
-    "MI28 ": {
-        "aircraft_code": "MI28 ",
-        "model": "MIL  Mi-28 ",
+    "MI34": {
+        "aircraft_code": "MI34",
+        "model": "MIL  Mi-34",
         "engine": "helikopter"
     },
-    "MI34 ": {
-        "aircraft_code": "MI34 ",
-        "model": "MIL  Mi-34 ",
+    "MI38": {
+        "aircraft_code": "MI38",
+        "model": "MIL  Mi-38",
         "engine": "helikopter"
     },
-    "MI38 ": {
-        "aircraft_code": "MI38 ",
-        "model": "MIL  Mi-38 ",
+    "MI4": {
+        "aircraft_code": "MI4",
+        "model": "MIL  Mi-4",
         "engine": "helikopter"
     },
-    "MI4 ": {
-        "aircraft_code": "MI4 ",
-        "model": "MIL  Mi-4 ",
+    "MI6": {
+        "aircraft_code": "MI6",
+        "model": "MIL  Mi-6",
         "engine": "helikopter"
     },
-    "MI6 ": {
-        "aircraft_code": "MI6 ",
-        "model": "MIL  Mi-6 ",
+    "MI8": {
+        "aircraft_code": "MI8",
+        "model": "MIL  Mi-9",
         "engine": "helikopter"
     },
-    "MI8 ": {
-        "aircraft_code": "MI8 ",
-        "model": "MIL  Mi-9 ",
+    "NA40": {
+        "aircraft_code": "NA40",
+        "model": "UNIS  NA-40 Bongo",
         "engine": "helikopter"
     },
-    "NA40 ": {
-        "aircraft_code": "NA40 ",
-        "model": "UNIS  NA-40 Bongo ",
+    "NH90": {
+        "aircraft_code": "NH90",
+        "model": "PATRIA  NH-90",
         "engine": "helikopter"
     },
-    "NH90 ": {
-        "aircraft_code": "NH90 ",
-        "model": "PATRIA  NH-90 ",
+    "OH1": {
+        "aircraft_code": "OH1",
+        "model": "KAWASAKI  OH-1",
         "engine": "helikopter"
     },
-    "OH1 ": {
-        "aircraft_code": "OH1 ",
-        "model": "KAWASAKI  OH-1 ",
+    "PHIL": {
+        "aircraft_code": "PHIL",
+        "model": "VTOL AIRCRAFT  Phillicopter",
         "engine": "helikopter"
     },
-    "PHIL ": {
-        "aircraft_code": "PHIL ",
-        "model": "VTOL AIRCRAFT  Phillicopter ",
+    "PSW4": {
+        "aircraft_code": "PSW4",
+        "model": "PZL-SWIDNIK  SW-4 Maluch",
         "engine": "helikopter"
     },
-    "PSW4 ": {
-        "aircraft_code": "PSW4 ",
-        "model": "PZL-SWIDNIK  SW-4 Maluch ",
+    "PUMA": {
+        "aircraft_code": "PUMA",
+        "model": "WESTLAND  Puma",
         "engine": "helikopter"
     },
-    "PUMA ": {
-        "aircraft_code": "PUMA ",
-        "model": "WESTLAND  Puma ",
+    "R4": {
+        "aircraft_code": "R4",
+        "model": "SIKORSKY  R-4 Hoverfly",
         "engine": "helikopter"
     },
-    "R4 ": {
-        "aircraft_code": "R4 ",
-        "model": "SIKORSKY  R-4 Hoverfly ",
+    "R66": {
+        "aircraft_code": "R66",
+        "model": "ROBINSON  R-66",
         "engine": "helikopter"
     },
-    "R66 ": {
-        "aircraft_code": "R66 ",
-        "model": "ROBINSON  R-66 ",
+    "RMOU": {
+        "aircraft_code": "RMOU",
+        "model": "HILLBERG  Rotormouse",
         "engine": "helikopter"
     },
-    "RMOU ": {
-        "aircraft_code": "RMOU ",
-        "model": "HILLBERG  Rotormouse ",
+    "RP1": {
+        "aircraft_code": "RP1",
+        "model": "MITSUBISHI  RP-1",
         "engine": "helikopter"
     },
-    "RP1 ": {
-        "aircraft_code": "RP1 ",
-        "model": "MITSUBISHI  RP-1 ",
+    "RVAL": {
+        "aircraft_code": "RVAL",
+        "model": "DENEL  Rooivalk",
         "engine": "helikopter"
     },
-    "RVAL ": {
-        "aircraft_code": "RVAL ",
-        "model": "DENEL  Rooivalk ",
+    "S274": {
+        "aircraft_code": "S274",
+        "model": "IRGC  Shahed 274",
         "engine": "helikopter"
     },
-    "S274 ": {
-        "aircraft_code": "S274 ",
-        "model": "IRGC  Shahed 274 ",
+    "S278": {
+        "aircraft_code": "S278",
+        "model": "HESA  Shahed 278",
         "engine": "helikopter"
     },
-    "S278 ": {
-        "aircraft_code": "S278 ",
-        "model": "HESA  Shahed 278 ",
+    "S330": {
+        "aircraft_code": "S330",
+        "model": "SHANGHAI SIKORSKY  Shen 4",
         "engine": "helikopter"
     },
-    "S330 ": {
-        "aircraft_code": "S330 ",
-        "model": "SHANGHAI SIKORSKY  Shen 4 ",
+    "S360": {
+        "aircraft_code": "S360",
+        "model": "AEROSPATIALE  SA-361 Dauphin",
         "engine": "helikopter"
     },
-    "S360 ": {
-        "aircraft_code": "S360 ",
-        "model": "AEROSPATIALE  SA-361 Dauphin ",
+    "S51": {
+        "aircraft_code": "S51",
+        "model": "SIKORSKY  S-51",
         "engine": "helikopter"
     },
-    "S51 ": {
-        "aircraft_code": "S51 ",
-        "model": "SIKORSKY  S-51 ",
+    "S52": {
+        "aircraft_code": "S52",
+        "model": "VAT  Hummingbird",
         "engine": "helikopter"
     },
-    "S52 ": {
-        "aircraft_code": "S52 ",
-        "model": "VAT  Hummingbird ",
+    "S55P": {
+        "aircraft_code": "S55P",
+        "model": "SIKORSKY  UH-19 Chickasaw",
         "engine": "helikopter"
     },
-    "S55P ": {
-        "aircraft_code": "S55P ",
-        "model": "SIKORSKY  UH-19 Chickasaw ",
+    "S55T": {
+        "aircraft_code": "S55T",
+        "model": "WESTLAND  WS-55 Whirlwind 3",
         "engine": "helikopter"
     },
-    "S55T ": {
-        "aircraft_code": "S55T ",
-        "model": "WESTLAND  WS-55 Whirlwind 3 ",
+    "S58P": {
+        "aircraft_code": "S58P",
+        "model": "SUD  S-58",
         "engine": "helikopter"
     },
-    "S58P ": {
-        "aircraft_code": "S58P ",
-        "model": "SUD  S-58 ",
+    "S58T": {
+        "aircraft_code": "S58T",
+        "model": "SIKORSKY  S-58T",
         "engine": "helikopter"
     },
-    "S58T ": {
-        "aircraft_code": "S58T ",
-        "model": "SIKORSKY  S-58T ",
+    "S61": {
+        "aircraft_code": "S61",
+        "model": "WESTLAND  WS-61 Sea King",
         "engine": "helikopter"
     },
-    "S61 ": {
-        "aircraft_code": "S61 ",
-        "model": "WESTLAND  WS-61 Sea King ",
+    "S61R": {
+        "aircraft_code": "S61R",
+        "model": "SIKORSKY  S-61R",
         "engine": "helikopter"
     },
-    "S61R ": {
-        "aircraft_code": "S61R ",
-        "model": "SIKORSKY  S-61R ",
+    "S62": {
+        "aircraft_code": "S62",
+        "model": "SIKORSKY  Seaguard",
         "engine": "helikopter"
     },
-    "S62 ": {
-        "aircraft_code": "S62 ",
-        "model": "SIKORSKY  Seaguard ",
+    "S64": {
+        "aircraft_code": "S64",
+        "model": "SIKORSKY  Tarhe",
         "engine": "helikopter"
     },
-    "S64 ": {
-        "aircraft_code": "S64 ",
-        "model": "SIKORSKY  Tarhe ",
+    "S65C": {
+        "aircraft_code": "S65C",
+        "model": "AEROSPATIALE  SA-365C Dauphin 2",
         "engine": "helikopter"
     },
-    "S65C ": {
-        "aircraft_code": "S65C ",
-        "model": "AEROSPATIALE  SA-365C Dauphin 2 ",
+    "S76": {
+        "aircraft_code": "S76",
+        "model": "SIKORSKY  Spirit",
         "engine": "helikopter"
     },
-    "S76 ": {
-        "aircraft_code": "S76 ",
-        "model": "SIKORSKY  Spirit ",
+    "SCOR": {
+        "aircraft_code": "SCOR",
+        "model": "ROTORWAY  Scorpion",
         "engine": "helikopter"
     },
-    "S92": {
-        "aircraft_code": "S92",
-        "model": "SIKORSKY  Superhawk ",
+    "SCOU": {
+        "aircraft_code": "SCOU",
+        "model": "WESTLAND  Scout",
         "engine": "helikopter"
     },
-    "SCOR ": {
-        "aircraft_code": "SCOR ",
-        "model": "ROTORWAY  Scorpion ",
+    "SH4": {
+        "aircraft_code": "SH4",
+        "model": "SILVERCRAFT  SH-4",
         "engine": "helikopter"
     },
-    "SCOU ": {
-        "aircraft_code": "SCOU ",
-        "model": "WESTLAND  Scout ",
+    "SUCO": {
+        "aircraft_code": "SUCO",
+        "model": "PANHA  2091",
         "engine": "helikopter"
     },
-    "SH4 ": {
-        "aircraft_code": "SH4 ",
-        "model": "SILVERCRAFT  SH-4 ",
+    "SYCA": {
+        "aircraft_code": "SYCA",
+        "model": "BRISTOL  Sycamore",
         "engine": "helikopter"
     },
-    "SUCO ": {
-        "aircraft_code": "SUCO ",
-        "model": "PANHA  2091 ",
+    "TIGR": {
+        "aircraft_code": "TIGR",
+        "model": "EUROCOPTER  Tigre",
         "engine": "helikopter"
     },
-    "SYCA ": {
-        "aircraft_code": "SYCA ",
-        "model": "BRISTOL  Sycamore ",
+    "UH1": {
+        "aircraft_code": "UH1",
+        "model": "UNC  Ultra Huey",
         "engine": "helikopter"
     },
-    "TIGR ": {
-        "aircraft_code": "TIGR ",
-        "model": "EUROCOPTER  Tigre ",
+    "UH12": {
+        "aircraft_code": "UH12",
+        "model": "ROGERSON HILLER  UH-12E Hauler",
         "engine": "helikopter"
     },
-    "UH1 ": {
-        "aircraft_code": "UH1 ",
-        "model": "UNC  Ultra Huey ",
+    "UH1Y": {
+        "aircraft_code": "UH1Y",
+        "model": "BELL  UH-1Y",
         "engine": "helikopter"
     },
-    "UH12 ": {
-        "aircraft_code": "UH12 ",
-        "model": "ROGERSON HILLER  UH-12E Hauler ",
+    "ULTS": {
+        "aircraft_code": "ULTS",
+        "model": "AMERICAN SPORTSCOPTER  Ultrasport 496",
         "engine": "helikopter"
     },
-    "UH1Y ": {
-        "aircraft_code": "UH1Y ",
-        "model": "BELL  UH-1Y ",
+    "V500": {
+        "aircraft_code": "V500",
+        "model": "REVOLUTION  Voyager-500",
         "engine": "helikopter"
     },
-    "ULTS ": {
-        "aircraft_code": "ULTS ",
-        "model": "AMERICAN SPORTSCOPTER  Ultrasport 496 ",
+    "WASP": {
+        "aircraft_code": "WASP",
+        "model": "WESTLAND  Wasp",
         "engine": "helikopter"
     },
-    "V500 ": {
-        "aircraft_code": "V500 ",
-        "model": "REVOLUTION  Voyager-500 ",
+    "WESX": {
+        "aircraft_code": "WESX",
+        "model": "WESTLAND  WS-58 Wessex",
         "engine": "helikopter"
     },
-    "WASP ": {
-        "aircraft_code": "WASP ",
-        "model": "WESTLAND  Wasp ",
+    "WG30": {
+        "aircraft_code": "WG30",
+        "model": "WESTLAND  WG-30",
         "engine": "helikopter"
     },
-    "WESX ": {
-        "aircraft_code": "WESX ",
-        "model": "WESTLAND  WS-58 Wessex ",
+    "X2": {
+        "aircraft_code": "X2",
+        "model": "SIKORSKY  X-2",
         "engine": "helikopter"
     },
-    "WG30 ": {
-        "aircraft_code": "WG30 ",
-        "model": "WESTLAND  WG-30 ",
+    "X49": {
+        "aircraft_code": "X49",
+        "model": "SIKORSKY  X-49 SpeedHawk",
         "engine": "helikopter"
     },
-    "X2 ": {
-        "aircraft_code": "X2 ",
-        "model": "SIKORSKY  X-2 ",
+    "YNHL": {
+        "aircraft_code": "YNHL",
+        "model": "AVIAIMPEX  Yanhol",
         "engine": "helikopter"
     },
-    "X49 ": {
-        "aircraft_code": "X49 ",
-        "model": "SIKORSKY  X-49 SpeedHawk ",
-        "engine": "helikopter"
-    },
-    "YNHL ": {
-        "aircraft_code": "YNHL ",
-        "model": "AVIAIMPEX  Yanhol ",
-        "engine": "helikopter"
-    },
-    "ZA6 ": {
-        "aircraft_code": "ZA6 ",
-        "model": "AEROKOPTER  ZA-6 Sanka ",
+    "ZA6": {
+        "aircraft_code": "ZA6",
+        "model": "AEROKOPTER  ZA-6 Sanka",
         "engine": "helikopter"
     },
     "PA23": {
@@ -2903,5 +2888,30 @@
         "aircraft_code": "D253",
         "model": "Robin DR-253B Regent",
         "engine": "propeller"
+    },
+    "AN26": {
+        "aircraft_code": "AN26",
+        "model": "Antonov An-26B",
+        "engine": "propeller"
+    },
+    "EC20": {
+        "aircraft_code": "EC20",
+        "model": "Airbus Helicopters H120",
+        "engine": "helikopter"
+    },
+    "S92": {
+        "aircraft_code": "S92",
+        "model": "Sikorsky S-92A",
+        "engine": "helikopter"
+    },
+    "Q4": {
+        "aircraft_code": "Q4",
+        "model": "Northrop Grumman RQ-4B Global Hawk",
+        "engine": "jet"
+    },
+    "AS32": {
+        "aircraft_code": "AS32",
+        "model": "Airbus Helicopters AS 332 L1",
+        "engine": "helikopter"
     }
 }
