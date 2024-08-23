@@ -43,6 +43,8 @@ Add relevant coordinates for each relevant aircraft.
 [] Handle args. Type of aircraft - lightning etc. 
 [] Need to live-track continously
 [] Create a summary-logfile to collect and double vhech flights and details - including altitude and trail.
+[] Connect and handle weatherdata from Frost-API. 
+[] When UFO is found - add to new ufo-table with corresponding icon.
 
 
 # FlightRadarAPI:

@@ -53,6 +53,7 @@ jets = []
 propellers = []
 ufos = []
 detail_errors = []
+aircraft_type = ""
 summary = "########## FLIGHT SUMMARY ##########\n"
 
 is_micro_registred = lambda flight: flight.registration in mikro_registreringsmerker or flight.registration.startswith('LN-Y')
@@ -180,23 +181,19 @@ def get_flight_details(flight):
         return None
 
 def snap_flight_info():
-    # Step 1: Get user input and standardize to lowercase
-    # aircraft_type = input("Enter aircraft type (jet, helikopter, propeller or all): ").lower()
+    import collectICAO
+
+    global aircraft_type
+    aircraft_type = input("Enter aircraft type (jet, helikopter, propeller or all): ").lower()
     
-    # # # Step 2: Validate input
-    # allowed_categories = ['jet', 'helikopter', 'propeller', 'all']
-    # if aircraft_type not in allowed_categories:
-    #     print(f"Invalid input: {aircraft_type}. Please enter 'jet', 'helikopter', 'propeller' or 'all.")
-    #     return []
+    allowed_categories = ['jet', 'helikopter', 'propeller', 'all']
+    if aircraft_type not in allowed_categories:
+        print(f"Invalid input: {aircraft_type}. Please enter 'jet', 'helikopter', 'propeller' or 'all.")
+        return []
     
-    # print(f"Processing {aircraft_type} aircrafts...")
+    print(f"Processing {aircraft_type} aircrafts...")
     global summary
 
-    # Load aircraft codes (assuming this is working in your environment)
-    import collectICAO
-    AIRCRAFT_CODES_PATH = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
-    aircraft_codes = collectICAO.load_aircraft_codes(AIRCRAFT_CODES_PATH)
-    new_entries_count = 0
     sanity_counter = 0
 
     for flight in flights:
@@ -221,30 +218,34 @@ def snap_flight_info():
                 'propeller': propellers,
             }
 
-            # Step 3: Process only the flights that match the user input engine category
-            # if aircraft_type == 'all' or engine_type == aircraft_type:
-            if engine_type in engine_categories:
+            if aircraft_type == 'all' or engine_type == aircraft_type:
+                if engine_type in engine_categories:
 
 
-                if flight_data['flight_id'] not in [f['flight_id'] for f in engine_categories[engine_type]]:
-                    if flight.on_ground == 0 and flight.altitude > 0:
-                        flight_info_list.append(flight_data)
-                    
-                    engine_categories[engine_type].append(flight_data)
+                    if flight_data['flight_id'] not in [f['flight_id'] for f in engine_categories[engine_type]]:
+                        if flight.on_ground == 0 and flight.altitude > 0:
+                            flight_info_list.append(flight_data)
+                        
+                        engine_categories[engine_type].append(flight_data)
 
-            elif is_micro_registred(flight):
-                microflights.append(flight_data)
+                    else:
+                        # Handle unknown or missing engine types
+                        print(f"Unknown or missing engine type for flight: {flight_data}")
+                        continue
+
+            # elif is_micro_registred(flight):
+            #     microflights.append(flight_data)
+            #     continue
+
+            elif aircraft_type != engine_type:
+                print(f"Skipping {engine_type} aircraft: {flight}")  # Skip this flight
                 continue
             
             else:
                 ufos.append(flight_data)
                 print("UFO found: ", flight)
-                if collectICAO.add_aircraft_code(flight_data['aircraft_code'], flight_data.get('model', 'N/A'), aircraft_codes):
-                    new_entries_count += 1
-
-                # Save any new aircraft codes discovered
-                if new_entries_count > 0:
-                    collectICAO.save_aircraft_codes(aircraft_codes)
+                if collectICAO.add_aircraft_code(flight_data['aircraft_code'], flight_data.get('model', 'N/A'), icao_data):
+                    collectICAO.save_aircraft_codes(icao_data)
 
         else:
             print(f'Incomplete flight data for flight: {flight}')
@@ -252,6 +253,7 @@ def snap_flight_info():
                 
     print("Done processing flights!")
     
+    summary += f"User input: {aircraft_type}\n"
     summary += f"Aircraft counts: {sanity_counter}\n"
     return flight_info_list
 
@@ -261,16 +263,16 @@ snap_flight_info()
 summary += f"Jets: {len(jets)}\n"
 summary += f"Propellers: {len(propellers)}\n"
 summary += f"Helicopters: {len(helicopters)}\n"
-summary += f"UFOs: {len(ufos)}\n"
 if len(ufos) > 0:
+    summary += f"UFOs: {len(ufos)}\n"
     summary += f"UFO REGISTERED: {ufos}\n"
+summary += "#########################################\n"
+total_flights = len(jets) + len(propellers) + len(microflights) + len(helicopters) + len(ufos)
+summary += f"Total Flights: {total_flights}\n"
 summary += "#########################################\n"
 summary += f"Gliders: {len(gliders)}\n"
 summary += f"Ground Units: {len(ground_units)}\n"
 summary += f"Non-flights: {len(non_flights)}\n"
-summary += "#########################################\n"
-total_flights = len(jets) + len(propellers) + len(microflights) + len(helicopters) + len(ufos)
-summary += f"Total Flights: {total_flights}\n"
 summary += "#########################################\n"
 sanity_check = total_flights + len(non_flights) + len(ground_units) + len(gliders)
 summary += f"Sanity Check: {sanity_check}\n"
