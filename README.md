@@ -1,4 +1,11 @@
 # Geosint
+#                       _       _   
+#   __ _  ___  ___  ___(_)_ __ | |_ 
+#  / _` |/ _ \/ _ \/ __| | '_ \| __|
+# | (_| |  __/ (_) \__ \ | | | | |_ 
+#  \__, |\___|\___/|___/_|_| |_|\__|
+#  |___/  
+                          
 
 # Luftfartøyregister:
 http://data.caa.no/nlr/norgesluftfartoyregister.json
@@ -40,7 +47,9 @@ Add relevant coordinates for each relevant aircraft.
     [] Create tables for jets, propellers and helicopters in DB. 
     [] When snap-function is ran: put jets, helicopters and propeller-aircraft in separate tables.
 
-[] Handle args. Type of aircraft - lightning etc. 
+[] Handle args. 
+    [X] Type of aircraft 
+    [] lightning etc. 
 [] Need to live-track continously
 [] Create a summary-logfile to collect and double vhech flights and details - including altitude and trail.
 [] Connect and handle weatherdata from Frost-API. 
