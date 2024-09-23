@@ -13,6 +13,11 @@ def write_to_file(file_path, data, title):
             file.write("\n")
             file.write("\n")
 
+def append_to_file(file_path, data):
+    with open(file_path, 'a') as file:  # Open in append mode
+        for item in data:
+            file.write(str(item) + "\n")
+
 def write_to_summary(file_path, data):
     with open(file_path, 'w') as file:
         if isinstance(data, str):

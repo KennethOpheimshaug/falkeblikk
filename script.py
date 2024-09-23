@@ -4,6 +4,8 @@ from dateutil import tz
 import time
 import sys
 import os
+from progress.spinner import Spinner
+import json
 
 sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
 import paths
@@ -195,7 +197,6 @@ def snap_flight_info():
     global summary
 
     sanity_counter = 0
-
     for flight in flights:
         sanity_counter += 1
 
@@ -246,16 +247,87 @@ def snap_flight_info():
                 print("UFO found: ", flight)
                 if collectICAO.add_aircraft_code(flight_data['aircraft_code'], flight_data.get('model', 'N/A'), icao_data):
                     collectICAO.save_aircraft_codes(icao_data)
-
         else:
             print(f'Incomplete flight data for flight: {flight}')
             detail_errors.append(flight)
-                
     print("Done processing flights!")
     
     summary += f"User input: {aircraft_type}\n"
     summary += f"Aircraft counts: {sanity_counter}\n"
     return flight_info_list
+
+iteration = 0
+
+def load_tracking_data(filepath):
+    """
+    Loads the tracking data from a file and returns it as a dictionary.
+    """
+    if not os.path.exists(filepath):
+        return {}
+
+    with open(filepath, 'r') as file:
+        tracking_data = file.readlines()
+
+    tracking_dict = {}
+    for line in tracking_data:
+        flight_info = json.loads(line.strip().replace("'", '"'))  # Convert to proper JSON format
+        tracking_dict[flight_info['id']] = flight_info['coordinates']
+
+    return tracking_dict
+
+def save_tracking_data(filepath, tracking_data):
+    """
+    Saves the updated tracking data to the file.
+    """
+    with open(filepath, 'w') as file:
+        for flight_id, coordinates in tracking_data.items():
+            entry = {'id': flight_id, 'coordinates': coordinates}
+            file.write(json.dumps(entry) + '\n')
+
+iteration = 1
+
+def collect_aircraft_coordinates():
+    """
+    Collects the current coordinates of all aircraft and updates the tracking file.
+    If the flight ID exists, append the current coordinates to the existing list of coordinates.
+    If it's a new flight, create a new entry.
+    """
+
+    fr_api = FlightRadar24API()
+    norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
+    flights = fr_api.get_flights(bounds=norway_bounds)
+    global iteration
+
+    print(f"Iteration: {iteration}")
+    print("Length of flightslist: ", len(flights))
+
+    tracking_file = paths.TRACKING_FILE
+    tracking_data = load_tracking_data(tracking_file)
+    
+    for flight in flights:
+        
+        # Skips certain aircrafts that are not interesting. 
+        if flight.aircraft_code == 'GRND':
+            continue
+        if flight.on_ground == 1 or flight.altitude == 0:
+            continue
+        if is_glider(flight):
+            continue
+        flight_id = flight.id
+        current_coordinates = f'POINT({flight.longitude} {flight.latitude})'
+        
+        if flight_id in tracking_data:
+            if current_coordinates not in tracking_data[flight_id]:
+                tracking_data[flight_id].append(current_coordinates)
+        else:
+            # New flight, create an entry
+            tracking_data[flight_id] = [current_coordinates]
+    
+    # Save the updated tracking data back to the file
+    save_tracking_data(tracking_file, tracking_data)
+    iteration += 1
+    return tracking_data
+
 
 snap_flight_info()
 
@@ -296,3 +368,37 @@ print('Geosint application finished!')
 end_time = time.time()
 execution_time = end_time - start_time
 print('Execution time: {:.2f} seconds'.format(execution_time))
+
+state = "loading"
+
+def loading_spinner(duration):
+    spinner = Spinner("Waiting")
+    end_time = time.time() + duration
+    while time.time() < end_time:
+        spinner.next()
+        time.sleep(0.1)
+
+# TODO -
+    # Need to make tracking default and then when promted - user input 
+    # type of aircraft ( jet, helikopter or propeller) run snap_flight_info().
+
+# Deactivate when not tracking. 
+
+# if __name__ == '__main__':
+#     state = "Not Finished"
+
+#     while True:
+#         spinner = Spinner("Processing ")
+#         iteration_count = 0
+        
+#         while state != "Finished":
+#             spinner.next()
+#             time.sleep(0.1) 
+#             iteration_count += 1
+            
+#             if iteration_count >= 30:
+#                 state = "Finished"
+
+#         collect_aircraft_coordinates()
+#         state = "Not Finished"
+#         loading_spinner(10)
