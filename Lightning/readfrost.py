@@ -32,7 +32,7 @@ import argparse
 
 parser = argparse.ArgumentParser(description='Fetches lightning data from frost.met.no, see https://frost.met.no/api.html#!/lightning/getLightning')
 parser.add_argument('-r','--reftime',help="The time range to get observations for in either extended ISO-8601 format or the single word 'latest'.",default='latest')
-parser.add_argument('-m','--maxage',help="The maximum observation age as an ISO-8601 period, like 'P1D'. Applicable only when reftime=latest. default P1D", default='P1D')
+parser.add_argument('-m','--maxage',help="The maximum observation age as an ISO-8601 period, like 'P1D'. Applicable only when reftime=latest. default P1D", default='PT1H')
 parser.add_argument('-p','--polygon',help="Coordinates of the area of interest")
 parser.add_argument('-q','--quiet',help="1, no summary per line, 2 no output at all",default=0,type=int)
 args = parser.parse_args()
@@ -41,8 +41,8 @@ reftime=args.reftime
 maxage=args.maxage
 quiet=args.quiet
 
-# 'PT1H' # Only get the last hour.
-
+# 'PT1H' last hour.
+# 'P1D' last 24 hours
 if args.polygon is None:
     # The polygon of mainland Norway from Trondheim as the northern point.
     polygon='4.557437 57.911653, 11.182559 58.019786, 12.791317 59.484268, 13.060178 61.52028, 14.001193 63.895814, 8.55675 64.103301, 5.66649 62.582059, 4.389399 61.043912, 4.927122 59.066456, 4.557437 57.911653'

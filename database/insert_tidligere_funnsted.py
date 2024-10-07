@@ -22,7 +22,7 @@ def create_tidligere_funnsted_table():
     CREATE TABLE IF NOT EXISTS tidligere_funnsted (
         id SERIAL PRIMARY KEY,
         year INTEGER NOT NULL,
-        coordinates GEOMETRY(Point, 4326) NOT NULL,
+        coordinates GEOMETRY(Point, 25832) NOT NULL,
         name VARCHAR(255) NOT NULL
     )
     """
@@ -46,7 +46,7 @@ def insert_or_update_locations():
 
     sql = """
     INSERT INTO tidligere_funnsted(id, year, coordinates, name) 
-    VALUES(%(id)s, %(year)s ,ST_SetSRID(ST_GeomFromText(%(coordinates)s), 4326), %(name)s) 
+    VALUES(%(id)s, %(year)s ,ST_SetSRID(ST_GeomFromText(%(coordinates)s), 25832), %(name)s) 
     ON CONFLICT (id) DO UPDATE SET
     year = excluded.year,
     coordinates = excluded.coordinates,
