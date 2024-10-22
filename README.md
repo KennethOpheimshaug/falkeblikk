@@ -21,6 +21,12 @@ Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 
 
 # TODO:
+
+# Priority:
+    [X] When script.snap_flight_info() runs - auto insert in DB the aircraft-type that corresponds user input; jet, helikopter or propeller.
+    [] Make trail work in QGIS.
+    [] When running script.collect_aircraft_coordinates() - the data must be continously inserted in DB table - tracking. 
+
 [] Add more info regarding FlightRadarAPI and project purpose. 
 
 [X] Find a way to connect files and functions. When a UFO is found - add it in aircraftICAO.json. 
@@ -43,14 +49,14 @@ Add relevant coordinates for each relevant aircraft.
     [X] If an aircraft has a trail, it shows intervals in two different types:
         1) Show intervals for 300 and 600 seconds. 5 and 10 minutes. 
         2) Show intervals for 300, 600, 900 and 1200 seconds. 5, 10, 15 and 20 minutes. 
-    [] Create tables for jets, propellers and helicopters in DB. 
-    [] When snap-function is ran: put jets, helicopters and propeller-aircraft in separate tables.
+    [X] Create tables for jets, propellers and helicopters in DB. 
+    [X] When snap-function is ran: put jets, helicopters and propeller-aircraft in separate tables.
 
 [] Handle args. 
     [X] Type of aircraft 
     [] lightning etc. 
-[] Need to live-track continously
-[] Create a summary-logfile to collect and double vhech flights and details - including altitude and trail.
+[X] Live-track continously
+[X] Create a summary-logfile to collect and double vhech flights and details - including altitude and trail.
 [] Connect and handle weatherdata from Frost-API. 
 [] When UFO is found - add to new ufo-table with corresponding icon.
 

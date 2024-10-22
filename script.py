@@ -42,6 +42,7 @@ norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 
 # scandi_bounds = fr_api.get_bounds(zones['europe']['subzones']['scandinavia'])
 
 flights = fr_api.get_flights(bounds=norway_bounds)
+# print(flights[0].time)
 
 microflights = []
 flight_info_list = []
@@ -81,6 +82,7 @@ def get_flight_details(flight):
             'altitude': flight.altitude,
             'groundspeed': flight.ground_speed,
             'registration': flight.registration,
+            'timestamp': flight.time,
             'formatted_time': local_time,
             'closest_timestamps_info': []
         }
@@ -105,6 +107,7 @@ def get_flight_details(flight):
             'altitude': flight.altitude,
             'groundspeed': flight.ground_speed,
             'registration': flight.registration,
+            'timestamp': flight.time,
             'formatted_time': local_time,
             'closest_timestamps_info': []
         }
@@ -132,6 +135,9 @@ def get_flight_details(flight):
                 trail_info = info[0]
                 if 'lat' in trail_info and 'lng' in trail_info:
                     closest_timestamps_info.append(trail_info)
+        
+        closest_five = f"POINT({closest_timestamps_info[300]['lng']} {closest_timestamps_info[300]['lat']})" if 300 in closest_timestamps_info else 'N/A'
+        closest_ten = f"POINT({closest_timestamps_info[600]['lng']} {closest_timestamps_info[600]['lat']})" if 600 in closest_timestamps_info else 'N/A'
 
         return {
             'flight_id': flight.id,
@@ -143,8 +149,12 @@ def get_flight_details(flight):
             'altitude': flight.altitude,
             'groundspeed': flight.ground_speed,
             'registration': flight.registration,
+            'timestamp': flight.time,
             'formatted_time': local_time,
-            'closest_timestamps_info': closest_timestamps_info
+            'closest_timestamps_info': closest_timestamps_info,
+            'closest_five': closest_five,
+            'closest_ten': closest_ten,
+
         }
 
     def get_closest_timestamp(target):
@@ -164,6 +174,10 @@ def get_flight_details(flight):
             closest_timestamps_info[interval] = info[0]
 
     try:
+        closest_five = f"POINT({closest_timestamps_info[300]['lng']} {closest_timestamps_info[300]['lat']})" if 300 in closest_timestamps_info else 'N/A'
+        closest_ten = f"POINT({closest_timestamps_info[600]['lng']} {closest_timestamps_info[600]['lat']})" if 600 in closest_timestamps_info else 'N/A'
+        closest_fifteen = f"POINT({closest_timestamps_info[900]['lng']} {closest_timestamps_info[900]['lat']})" if 900 in closest_timestamps_info else 'N/A'
+        closest_twenty = f"POINT({closest_timestamps_info[1200]['lng']} {closest_timestamps_info[1200]['lat']})" if 1200 in closest_timestamps_info else 'N/A'
         flight_info = {
             'flight_id': flight.id,
             'aircraft_code': flight.aircraft_code,
@@ -174,8 +188,13 @@ def get_flight_details(flight):
             'altitude': flight.altitude,
             'groundspeed': flight.ground_speed,
             'registration': flight.registration,
+            'timestamp': flight.time,
             'formatted_time': local_time,
-            'closest_timestamps_info': list(closest_timestamps_info.values()) if closest_timestamps_info else 'N/A'
+            'closest_timestamps_info': list(closest_timestamps_info.values()) if closest_timestamps_info else 'N/A',
+            'closest_five': closest_five,
+            'closest_ten': closest_ten,
+            'closest_fifteen': closest_fifteen,
+            'closest_twenty': closest_twenty
         }
         return flight_info
     except Exception as e:
@@ -329,7 +348,7 @@ def collect_aircraft_coordinates():
     return tracking_data
 
 
-snap_flight_info()
+# snap_flight_info()
 
 # Continue appending to the summary
 summary += f"Jets: {len(jets)}\n"
@@ -384,21 +403,21 @@ def loading_spinner(duration):
 
 # Deactivate when not tracking. 
 
-# if __name__ == '__main__':
-#     state = "Not Finished"
+if __name__ == '__main__':
+    state = "Not Finished"
 
-#     while True:
-#         spinner = Spinner("Processing ")
-#         iteration_count = 0
+    while True:
+        spinner = Spinner("Processing ")
+        iteration_count = 0
         
-#         while state != "Finished":
-#             spinner.next()
-#             time.sleep(0.1) 
-#             iteration_count += 1
+        while state != "Finished":
+            spinner.next()
+            time.sleep(0.1) 
+            iteration_count += 1
             
-#             if iteration_count >= 30:
-#                 state = "Finished"
+            if iteration_count >= 30:
+                state = "Finished"
 
-#         collect_aircraft_coordinates()
-#         state = "Not Finished"
-#         loading_spinner(10)
+        collect_aircraft_coordinates()
+        state = "Not Finished"
+        loading_spinner(10)

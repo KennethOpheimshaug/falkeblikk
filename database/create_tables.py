@@ -15,8 +15,13 @@ def create_tables():
             altitude INTEGER NOT NULL,
             groundspeed INTEGER NOT NULL,
             registration VARCHAR(20) NOT NULL,
+            timestamp INTEGER NOT NULL,
             formatted_time VARCHAR(250) NOT NULL,
-            closest_timestamps_info JSONB
+            closest_timestamps_info JSONB,
+            closest_five GEOGRAPHY NOT NULL,
+            closest_ten GEOGRAPHY NOT NULL,
+            closest_fIfteen GEOGRAPHY NOT NULL,
+            closest_twenty GEOGRAPHY NOT NULL
         )
         """,
         """         
@@ -30,8 +35,13 @@ def create_tables():
             altitude INTEGER NOT NULL,
             groundspeed INTEGER NOT NULL,
             registration VARCHAR(20) NOT NULL,
+            timestamp INTEGER NOT NULL,
             formatted_time VARCHAR(250) NOT NULL,
-            closest_timestamps_info JSONB NOT NULL
+            closest_timestamps_info JSONB NOT NULL,
+            closest_five GEOGRAPHY NOT NULL,
+            closest_ten GEOGRAPHY NOT NULL,
+            closest_fIfteen GEOGRAPHY NOT NULL,
+            closest_twenty GEOGRAPHY NOT NULL
         )
         """,
         """         
@@ -45,8 +55,13 @@ def create_tables():
             altitude INTEGER NOT NULL,
             groundspeed INTEGER NOT NULL,
             registration VARCHAR(20) NOT NULL,
+            timestamp INTEGER NOT NULL,
             formatted_time VARCHAR(250) NOT NULL,
-            closest_timestamps_info JSONB NOT NULL
+            closest_timestamps_info JSONB NOT NULL,
+            closest_five GEOGRAPHY NOT NULL,
+            closest_ten GEOGRAPHY NOT NULL,
+            closest_fIfteen GEOGRAPHY NOT NULL,
+            closest_twenty GEOGRAPHY NOT NULL
         )
         """,
         """
@@ -58,6 +73,13 @@ def create_tables():
             spd INTEGER,
             hd INTEGER,
             PRIMARY KEY (flight_id, ts)
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS tracking (
+            flight_id VARCHAR(30),
+            coordinates GEOGRAPHY NOT NULL,
+            PRIMARY KEY (flight_id)
         )
         """,
         """
@@ -78,9 +100,16 @@ def create_tables():
         $$ LANGUAGE plpgsql;
         """,
         """
-        CREATE TRIGGER check_flight_id
-        BEFORE INSERT OR UPDATE ON trail
-        FOR EACH ROW EXECUTE FUNCTION enforce_flight_id_constraint();
+        DO $$ 
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_trigger WHERE tgname = 'check_flight_id'
+            ) THEN
+                CREATE TRIGGER check_flight_id
+                BEFORE INSERT OR UPDATE ON trail
+                FOR EACH ROW EXECUTE FUNCTION enforce_flight_id_constraint();
+            END IF;
+        END $$;
         """
     )
 
@@ -90,6 +119,7 @@ def create_tables():
         for command in commands:
             cur.execute(command)
         conn.commit()
+
 
 if __name__ == '__main__':
     create_tables()
