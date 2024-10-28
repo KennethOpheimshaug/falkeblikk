@@ -8,8 +8,15 @@ from progress.spinner import Spinner
 import json
 
 sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
+# sys.path.append(os.path.join(os.path.dirname(__file__), 'database'))
 import paths
 import utils
+
+from database.config import load_config
+import psycopg2
+import threading
+
+
 
 print('Starting Geosint application...')
 start_time = time.time()
@@ -347,6 +354,46 @@ def collect_aircraft_coordinates():
     iteration += 1
     return tracking_data
 
+def save_tracking_data_to_db(tracking_data):
+    """
+    Saves tracking data to the database, using POINT for single coordinates and LINESTRING for multiple.
+    """
+    config = load_config()
+    config['sslmode'] = 'require'
+    conn = psycopg2.connect(**config)
+    cursor = conn.cursor()
+
+    for flight_id, coordinates in tracking_data.items():
+        if isinstance(coordinates, list) and coordinates:
+            if len(coordinates) == 1:
+                # Use a single POINT if only one coordinate is present
+                coordinates_str = coordinates[0]
+            else:
+                # Use LINESTRING if there are multiple points
+                coordinates_str = f"LINESTRING({', '.join(coord[6:-1] for coord in coordinates)})"
+
+            cursor.execute('''
+                INSERT INTO tracking (flight_id, coordinates)
+                VALUES (%s, ST_GeogFromText(%s))
+                ON CONFLICT (flight_id) DO UPDATE
+                SET coordinates = EXCLUDED.coordinates
+            ''', (flight_id, coordinates_str))
+
+    conn.commit()
+    conn.close()
+
+def continuous_save_to_db(interval=60):
+    """
+    Continuously saves the tracking data to the database at specified intervals.
+    """
+    while True:
+        tracking_data = collect_aircraft_coordinates()
+        save_tracking_data_to_db(tracking_data)
+        time.sleep(interval)
+
+# Start the continuous saving process in a separate thread
+thread = threading.Thread(target=continuous_save_to_db, args=(60,))
+thread.start()
 
 # snap_flight_info()
 
