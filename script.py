@@ -21,6 +21,11 @@ import threading
 print('Starting Geosint application...')
 start_time = time.time()
 
+
+stop_collecting = threading.Event()
+resume_collecting = threading.Event()
+resume_collecting.set()  # Start in a collect-enabled state
+
 private_flights = utils.load_json(paths.LUFTFARTOYREGISTER_FILE)
 norske_registreringsmerker = [flight['Registreringsmerke'] for flight in private_flights['data']]
 icao_data = utils.load_json(paths.AIRCRAFT_CODES_FILE)
@@ -208,11 +213,12 @@ def get_flight_details(flight):
         print(f'Error occurred while constructing flight info: {e}. Flight {flight}')
         return None
 
-def snap_flight_info():
+def snap_flight_info(prompt):
     import collectICAO
 
     global aircraft_type
-    aircraft_type = input("Enter aircraft type (jet, helikopter, propeller or all): ").lower()
+    aircraft_type = prompt
+    # aircraft_type = input("Enter aircraft type (jet, helikopter, propeller or all): ").lower()
     
     allowed_categories = ['jet', 'helikopter', 'propeller', 'all']
     if aircraft_type not in allowed_categories:
@@ -221,6 +227,7 @@ def snap_flight_info():
     
     print(f"Processing {aircraft_type} aircrafts...")
     global summary
+    global collecting_thread
 
     sanity_counter = 0
     for flight in flights:
@@ -280,6 +287,7 @@ def snap_flight_info():
     
     summary += f"User input: {aircraft_type}\n"
     summary += f"Aircraft counts: {sanity_counter}\n"
+    stop_collecting.set()    
     return flight_info_list
 
 iteration = 0
@@ -318,41 +326,47 @@ def collect_aircraft_coordinates():
     If the flight ID exists, append the current coordinates to the existing list of coordinates.
     If it's a new flight, create a new entry.
     """
-
     fr_api = FlightRadar24API()
     norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
     flights = fr_api.get_flights(bounds=norway_bounds)
     global iteration
 
-    print(f"Iteration: {iteration}")
-    print("Length of flightslist: ", len(flights))
+    tracking_data = {}
 
-    tracking_file = paths.TRACKING_FILE
-    tracking_data = load_tracking_data(tracking_file)
-    
-    for flight in flights:
+    if not flights:
+        print("No flights available for tracking.")
+        return tracking_data  # Return an empty dictionary if no flights are found
+
+    while not stop_collecting.is_set():
+        # Wait until resume_collecting is set, effectively pausing when cleared
+        resume_collecting.wait()
+
+
+        print(f"Iteration: {iteration}")
+        print("Length of flightslist: ", len(flights))
+
+        tracking_file = paths.TRACKING_FILE
+        tracking_data = load_tracking_data(tracking_file)
         
-        # Skips certain aircrafts that are not interesting. 
-        if flight.aircraft_code == 'GRND':
-            continue
-        if flight.on_ground == 1 or flight.altitude == 0:
-            continue
-        if is_glider(flight):
-            continue
-        flight_id = flight.id
-        current_coordinates = f'POINT({flight.longitude} {flight.latitude})'
+        for flight in flights:
+            
+            # Skips certain aircrafts that are not interesting. 
+            if flight.aircraft_code == 'GRND' or flight.on_ground == 1 or flight.altitude == 0 or is_glider(flight):
+                continue
+            flight_id = flight.id
+            current_coordinates = f'POINT({flight.longitude} {flight.latitude})'
+            
+            if flight_id in tracking_data:
+                if current_coordinates not in tracking_data[flight_id]:
+                    tracking_data[flight_id].append(current_coordinates)
+            else:
+                # New flight, create an entry
+                tracking_data[flight_id] = [current_coordinates]
         
-        if flight_id in tracking_data:
-            if current_coordinates not in tracking_data[flight_id]:
-                tracking_data[flight_id].append(current_coordinates)
-        else:
-            # New flight, create an entry
-            tracking_data[flight_id] = [current_coordinates]
-    
-    # Save the updated tracking data back to the file
-    save_tracking_data(tracking_file, tracking_data)
-    iteration += 1
-    return tracking_data
+        # Save the updated tracking data back to the file
+        save_tracking_data(tracking_file, tracking_data)
+        iteration += 1
+        return tracking_data
 
 def save_tracking_data_to_db(tracking_data):
     """
@@ -382,20 +396,27 @@ def save_tracking_data_to_db(tracking_data):
     conn.commit()
     conn.close()
 
-def continuous_save_to_db(interval=60):
+def continuous_save_to_db():
     """
     Continuously saves the tracking data to the database at specified intervals.
     """
-    while True:
+    while not stop_collecting.is_set():
         tracking_data = collect_aircraft_coordinates()
-        save_tracking_data_to_db(tracking_data)
-        time.sleep(interval)
+        
+        # Check if tracking_data is valid
+        if tracking_data:
+            save_tracking_data_to_db(tracking_data)
+        else:
+            print("No tracking data to save at this time.")
+            
+        while True:
+            tracking_data = collect_aircraft_coordinates()
+            save_tracking_data_to_db(tracking_data)
+            time.sleep(10)
 
 # Start the continuous saving process in a separate thread
-thread = threading.Thread(target=continuous_save_to_db, args=(60,))
-thread.start()
-
-# snap_flight_info()
+thread_db = threading.Thread(target=continuous_save_to_db)
+thread_db.start()
 
 # Continue appending to the summary
 summary += f"Jets: {len(jets)}\n"
@@ -437,12 +458,12 @@ print('Execution time: {:.2f} seconds'.format(execution_time))
 
 state = "loading"
 
-def loading_spinner(duration):
-    spinner = Spinner("Waiting")
-    end_time = time.time() + duration
-    while time.time() < end_time:
-        spinner.next()
-        time.sleep(0.1)
+# def loading_spinner(duration):
+#     spinner = Spinner("Waiting")
+#     end_time = time.time() + duration
+#     while time.time() < end_time:
+#         spinner.next()
+#         time.sleep(0.1)
 
 # TODO -
     # Need to make tracking default and then when promted - user input 
@@ -450,21 +471,43 @@ def loading_spinner(duration):
 
 # Deactivate when not tracking. 
 
+
+def main():
+    # Start continuous collection in a separate thread
+    collecting_thread = threading.Thread(target=collect_aircraft_coordinates)
+    collecting_thread.start()
+
+    try:
+        while True:
+
+
+            # Prompt user for input, which stops the continuous collection
+            aircraft_type = input("Please insert aircraft type (jet, helikopter, propeller, all): ").strip().lower()
+            if aircraft_type not in ["jet", "helikopter", "propeller", "all"]:
+                print("Invalid input. Please try again.")
+                continue
+
+            spinner = Spinner("Processing ")
+            for _ in range(30):
+                spinner.next()
+                time.sleep(0.1)
+
+            # Pause collection and run snap_flight_info()
+            resume_collecting.clear()  # Pauses collect_aircraft_coordinates
+            snap_flight_info(aircraft_type)
+
+            # Stop both collection and main loop after running snap_flight_info
+            stop_collecting.set()
+            collecting_thread.join()
+            print("Program finished.")
+            break
+
+    except KeyboardInterrupt:
+        print("\nExiting program...")
+    finally:
+        # Ensure the collecting thread is stopped before exiting
+        stop_collecting.set()
+        collecting_thread.join()
+
 if __name__ == '__main__':
-    state = "Not Finished"
-
-    while True:
-        spinner = Spinner("Processing ")
-        iteration_count = 0
-        
-        while state != "Finished":
-            spinner.next()
-            time.sleep(0.1) 
-            iteration_count += 1
-            
-            if iteration_count >= 30:
-                state = "Finished"
-
-        collect_aircraft_coordinates()
-        state = "Not Finished"
-        loading_spinner(10)
+    main()

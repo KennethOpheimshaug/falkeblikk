@@ -25,7 +25,8 @@ Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 # Priority:
     [X] When script.snap_flight_info() runs - auto insert in DB the aircraft-type that corresponds user input; jet, helikopter or propeller.
     [] Make trail work in QGIS.
-    [] When running script.collect_aircraft_coordinates() - the data must be continously inserted in DB table - tracking. 
+    [X] When running script.collect_aircraft_coordinates() - the data must be continously inserted in DB table - tracking. 
+    [] When running script.py - collect_aircraft_coordinates() should run continously while waiting for user prompt for activating snap_flight_info()
 
 [] Add more info regarding FlightRadarAPI and project purpose. 
 
