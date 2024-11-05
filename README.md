@@ -22,6 +22,10 @@ Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 
 # TODO:
 
+# BUGS
+    [] collect_aircraft_coordinates() are fawlty. However, the save_tracking_data() on line 368 appears to be correct. Need to implement the logic  over to collect_aircraft_coordinates. 
+    [] Spinner is currently not showing - see commented out main() at bottom. 
+
 # Priority:
     [X] When script.snap_flight_info() runs - auto insert in DB the aircraft-type that corresponds user input; jet, helikopter or propeller.
     [] Make trail work in QGIS.

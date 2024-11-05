@@ -290,7 +290,7 @@ def snap_flight_info(prompt):
     stop_collecting.set()    
     return flight_info_list
 
-iteration = 0
+# iteration = 0
 
 def load_tracking_data(filepath):
     """
@@ -327,7 +327,8 @@ def collect_aircraft_coordinates():
     If it's a new flight, create a new entry.
     """
     fr_api = FlightRadar24API()
-    norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
+    global norway_bounds
+    # norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
     flights = fr_api.get_flights(bounds=norway_bounds)
     global iteration
 
@@ -371,29 +372,51 @@ def collect_aircraft_coordinates():
 def save_tracking_data_to_db(tracking_data):
     """
     Saves tracking data to the database, using POINT for single coordinates and LINESTRING for multiple.
+    Prints the number of new entries added and the total number of entries in the tracking table.
     """
     config = load_config()
     config['sslmode'] = 'require'
     conn = psycopg2.connect(**config)
     cursor = conn.cursor()
 
+    new_entries_count = 0  # Counter for new entries added
+    print(f"Total number of flights: {len(flights)}")
     for flight_id, coordinates in tracking_data.items():
+        print(f"Flight ID: {flight_id}, Coordinates count: {len(coordinates)}")
+        
+    for flight_id, coordinates in list(tracking_data.items())[:5]:
         if isinstance(coordinates, list) and coordinates:
-            if len(coordinates) == 1:
-                # Use a single POINT if only one coordinate is present
-                coordinates_str = coordinates[0]
-            else:
-                # Use LINESTRING if there are multiple points
-                coordinates_str = f"LINESTRING({', '.join(coord[6:-1] for coord in coordinates)})"
-
+            # Define coordinate format
+            coordinates_str = coordinates[0] if len(coordinates) == 1 else f"LINESTRING({', '.join(coord[6:-1] for coord in coordinates)})"
+            
+            # Insert or update the tracking data
             cursor.execute('''
                 INSERT INTO tracking (flight_id, coordinates)
                 VALUES (%s, ST_GeogFromText(%s))
                 ON CONFLICT (flight_id) DO UPDATE
                 SET coordinates = EXCLUDED.coordinates
+                RETURNING (xmax IS DISTINCT FROM xmin);  -- Check if entry is new
             ''', (flight_id, coordinates_str))
+            
+            if cursor.fetchone()[0]:  # If True, it’s a new entry
+                new_entries_count += 1
 
+    # Commit transaction
     conn.commit()
+
+    # Retrieve the total count of entries in the tracking table
+    cursor.execute('SELECT COUNT(*) FROM tracking')
+    total_entries = cursor.fetchone()[0]
+
+    # Print results
+    print(f"New entries added to tracking table: {new_entries_count}")
+    
+    cursor.execute('SELECT flight_id FROM tracking LIMIT 5')
+    flight_ids = cursor.fetchall()
+    print("First 5 flight IDs in tracking table:", [fid[0] for fid in flight_ids])
+    print(f"Total entries in tracking table: {total_entries}")
+
+    # Close the connection
     conn.close()
 
 def continuous_save_to_db():
@@ -465,49 +488,129 @@ state = "loading"
 #         spinner.next()
 #         time.sleep(0.1)
 
-# TODO -
-    # Need to make tracking default and then when promted - user input 
-    # type of aircraft ( jet, helikopter or propeller) run snap_flight_info().
 
-# Deactivate when not tracking. 
+def log_detail_error(flight, error):
+    datetime_utc = datetime.fromtimestamp(flight.time)
+    local_time = datetime_utc.astimezone(tz.tzlocal()).strftime('%H:%M:%S %d %B')
+    reverse_heading = (flight.heading + 180) % 360
+    print(f'Error occurred while getting flight details: {error}. Flight {flight}')
+    flight_info = {
+        'flight_id': flight.id,
+        'aircraft_code': flight.aircraft_code,
+        'coordinates': f'POINT({flight.longitude} {flight.latitude})',
+        'heading': flight.heading,
+        'reverse_heading': reverse_heading,
+        'altitude': flight.altitude,
+        'groundspeed': flight.ground_speed,
+        'registration': flight.registration,
+        'timestamp': flight.time,
+        'formatted_time': local_time,
+        'closest_timestamps_info': []
+    }
+    detail_errors.append(flight_info)
 
 
 def main():
-    # Start continuous collection in a separate thread
+    # Start flight data collection in a separate thread
     collecting_thread = threading.Thread(target=collect_aircraft_coordinates)
     collecting_thread.start()
 
     try:
+        # Main processing loop
         while True:
-
-
-            # Prompt user for input, which stops the continuous collection
+            # Prompt for aircraft type
             aircraft_type = input("Please insert aircraft type (jet, helikopter, propeller, all): ").strip().lower()
             if aircraft_type not in ["jet", "helikopter", "propeller", "all"]:
                 print("Invalid input. Please try again.")
                 continue
-
+            
+            # Clear the resume flag to pause collecting if needed
+            resume_collecting.clear()
+            
+            # Display spinner while processing aircraft type
+            print(f"Processing | Aircraft type: {aircraft_type.capitalize()}")
             spinner = Spinner("Processing ")
             for _ in range(30):
                 spinner.next()
                 time.sleep(0.1)
 
-            # Pause collection and run snap_flight_info()
-            resume_collecting.clear()  # Pauses collect_aircraft_coordinates
+            # Process the specified aircraft type
             snap_flight_info(aircraft_type)
-
-            # Stop both collection and main loop after running snap_flight_info
-            stop_collecting.set()
-            collecting_thread.join()
-            print("Program finished.")
-            break
+            
+            # Resume collection after processing
+            resume_collecting.set()
+            print("Data collection resumed.")
+            
+            # Increment iteration count or continue with the loop for next aircraft type
+            if input("Continue processing? (yes to continue, any key to exit): ").strip().lower() != 'yes':
+                print("Finishing up data collection.")
+                stop_collecting.set()
+                collecting_thread.join()
+                print("Program finished.")
+                break
 
     except KeyboardInterrupt:
         print("\nExiting program...")
+    
     finally:
-        # Ensure the collecting thread is stopped before exiting
+        # Ensure thread termination
         stop_collecting.set()
         collecting_thread.join()
 
 if __name__ == '__main__':
     main()
+
+
+
+# def main():
+#     # Start message
+#     print('Starting Geosint application...')
+
+#     # User input for aircraft type
+#     aircraft_type = input("Please insert aircraft type (jet, helikopter, propeller, all): ").strip().lower()
+#     if aircraft_type not in ["jet", "helikopter", "propeller", "all"]:
+#         print("Invalid input. Please try again.")
+#         return  # Exit if input is invalid
+
+#     # Resume collecting set to enabled for starting the process
+#     resume_collecting.set()
+
+#     # Start flight collection thread
+#     collecting_thread = threading.Thread(target=collect_aircraft_coordinates)
+#     collecting_thread.start()
+
+#     try:
+#         # Iterative processing
+#         global iteration
+#         # while iteration <= 3:  # Example iteration limit
+#         print(f"Iteration: {iteration}")
+#         print("Length of flightslist:", len(flights))
+#         print(f"Aircraft type: {aircraft_type.capitalize()}")  # Show aircraft type each iteration
+
+#         # Processing spinner
+#         spinner = Spinner("Processing ")
+#         for _ in range(30):
+#             spinner.next()
+#             time.sleep(0.1)
+
+#         # Process the flights based on type
+#         snap_flight_info(aircraft_type)
+
+#         # Prepare for next iteration or exit after 3 iterations
+#         iteration += 1
+#         time.sleep(1)  # Optional delay for readability
+
+#         print("Done processing flights!")
+#         print("Program finished.")
+
+#     except KeyboardInterrupt:
+#         print("\nExiting program...")
+
+#     finally:
+#         # Set the stop flag and wait for thread termination
+#         stop_collecting.set()
+#         collecting_thread.join()
+
+# # Run the main function if executed directly
+# if __name__ == '__main__':
+#     main()
