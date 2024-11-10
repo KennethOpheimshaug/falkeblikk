@@ -8,7 +8,6 @@ from progress.spinner import Spinner
 import json
 
 sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
-# sys.path.append(os.path.join(os.path.dirname(__file__), 'database'))
 import paths
 import utils
 
@@ -16,11 +15,8 @@ from database.config import load_config
 import psycopg2
 import threading
 
-
-
 print('Starting Geosint application...')
 start_time = time.time()
-
 
 stop_collecting = threading.Event()
 resume_collecting = threading.Event()
@@ -230,7 +226,10 @@ def snap_flight_info(prompt):
         print(f"Invalid input: {aircraft_type}. Please enter 'jet', 'helikopter', 'propeller' or 'all.")
         return []
     
-    print(f"Processing {aircraft_type} aircrafts...")
+    spinner = Spinner(f"Processing {aircraft_type} aircrafts ")
+    for _ in range(30):
+        spinner.next()
+        time.sleep(0.1)
     global summary
     global collecting_thread
 
@@ -281,15 +280,12 @@ def snap_flight_info(prompt):
         else:
             print(f'Incomplete flight data for flight: {flight}')
             detail_errors.append(flight)
-    print("Done processing flights!")
+    print("\nDone processing flights!")
     
     summary += f"User input: {aircraft_type}\n"
     summary += f"Aircraft counts: {sanity_counter}\n"
-    print(f"Summary after processing: {summary}")  # Debug print
     stop_collecting.set()  # Stop collecting after processing
     return flight_info_list
-
-# iteration = 0
 
 def load_tracking_data(filepath):
     """
@@ -319,28 +315,29 @@ def save_tracking_data(filepath, tracking_data):
 
 iteration = 1
 
+# Assuming tracking_data is a global variable
+tracking_data = {}
+
 def collect_aircraft_coordinates():
     """
-    Collects the current coordinates of all aircraft and updates the tracking file.
+    Collects the current coordinates of all aircraft and updates the tracking data.
     If the flight ID exists, append the current coordinates to the existing list of coordinates.
     If it's a new flight, create a new entry.
     """
-    fr_api = FlightRadar24API()
+
     global norway_bounds
-    flights = fr_api.get_flights(bounds=norway_bounds)
     global iteration
+    global tracking_data
 
+    fr_api = FlightRadar24API()
+    flights = fr_api.get_flights(bounds=norway_bounds)
+    print("\n#####################################")
     print(f"Iteration: {iteration}")
-    print("Length of flightslist: ", len(flights))
 
-    tracking_file = paths.TRACKING_FILE
-    tracking_data = load_tracking_data(tracking_file)
-    
     if tracking_data is None:
         tracking_data = {}
 
     for flight in flights:
-        # Skips certain aircrafts that are not interesting. 
         if flight.aircraft_code == 'GRND':
             continue
         if flight.on_ground == 1 or flight.altitude == 0:
@@ -354,11 +351,8 @@ def collect_aircraft_coordinates():
             if current_coordinates not in tracking_data[flight_id]:
                 tracking_data[flight_id].append(current_coordinates)
         else:
-            # New flight, create an entry
             tracking_data[flight_id] = [current_coordinates]
     
-    # Save the updated tracking data back to the file
-    save_tracking_data(tracking_file, tracking_data)
     iteration += 1
     return tracking_data
 
@@ -392,7 +386,6 @@ def save_tracking_data_to_db(tracking_data):
             if cursor.fetchone()[0]:  # If True, it’s a new entry
                 new_entries_count += 1
 
-    # Commit transaction
     conn.commit()
 
     # Retrieve the total count of entries in the tracking table
@@ -400,8 +393,9 @@ def save_tracking_data_to_db(tracking_data):
     total_entries = cursor.fetchone()[0]
 
     # Print results
-    print(f"New entries added to tracking table: {new_entries_count}")
+    print(f"\nNew entries added to tracking table: {new_entries_count}")
     print(f"Total entries in tracking table: {total_entries}")
+    print("#####################################")
 
     conn.close()
 
@@ -422,16 +416,9 @@ def continuous_save_to_db():
             tracking_data = collect_aircraft_coordinates()
             save_tracking_data_to_db(tracking_data)
             time.sleep(10)
-
 # Start the continuous saving process in a separate thread
 thread_db = threading.Thread(target=continuous_save_to_db)
 thread_db.start()
-
-# aircraft_type = input("Please insert aircraft type (jet, helikopter, propeller, all): ").strip().lower()
-# if aircraft_type not in ["jet", "helikopter", "propeller", "all"]:
-#     print("Invalid input. Please try again.")
-
-# snap_flight_info(aircraft_type)
 
 def generate_summary_and_write_files():
     """
@@ -474,125 +461,7 @@ def generate_summary_and_write_files():
 
 generate_summary_and_write_files()
 
-print('Geosint application finished!')
-end_time = time.time()
-execution_time = end_time - start_time
-print('Execution time: {:.2f} seconds'.format(execution_time))
-
-state = "loading"
-
-# def loading_spinner(duration):
-#     spinner = Spinner("Waiting")
-#     end_time = time.time() + duration
-#     while time.time() < end_time:
-#         spinner.next()
-#         time.sleep(0.1)
-
-
-
-
-
-# def main():
-#     # Start flight data collection in a separate thread
-#     collecting_thread = threading.Thread(target=collect_aircraft_coordinates)
-#     collecting_thread.start()
-
-#     try:
-#         # Main processing loop
-#         while True:
-#             # Prompt for aircraft type
-#             aircraft_type = input("Please insert aircraft type (jet, helikopter, propeller, all): ").strip().lower()
-#             if aircraft_type not in ["jet", "helikopter", "propeller", "all"]:
-#                 print("Invalid input. Please try again.")
-#                 continue
-            
-#             # Clear the resume flag to pause collecting if needed
-#             resume_collecting.clear()
-            
-#             # Display spinner while processing aircraft type
-#             print(f"Processing | Aircraft type: {aircraft_type.capitalize()}")
-#             spinner = Spinner("Processing ")
-#             for _ in range(30):
-#                 spinner.next()
-#                 time.sleep(0.1)
-
-#             # Process the specified aircraft type
-#             snap_flight_info(aircraft_type)
-            
-#             # Resume collection after processing
-#             resume_collecting.set()
-#             print("Data collection resumed.")
-            
-#             # Increment iteration count or continue with the loop for next aircraft type
-#             if input("Continue processing? (yes to continue, any key to exit): ").strip().lower() != 'yes':
-#                 print("Finishing up data collection.")
-#                 stop_collecting.set()
-#                 collecting_thread.join()
-#                 print("Program finished.")
-#                 break
-
-#     except KeyboardInterrupt:
-#         print("\nExiting program...")
-    
-#     finally:
-#         # Ensure thread termination
-#         stop_collecting.set()
-#         collecting_thread.join()
-
-# if __name__ == '__main__':
-#     main()
-
-
-
-# def main():
-#     # Start message
-#     print('Starting Geosint application...')
-
-#     # User input for aircraft type
-#     aircraft_type = input("Please insert aircraft type (jet, helikopter, propeller, all): ").strip().lower()
-#     if aircraft_type not in ["jet", "helikopter", "propeller", "all"]:
-#         print("Invalid input. Please try again.")
-#         return  # Exit if input is invalid
-
-#     # Resume collecting set to enabled for starting the process
-#     resume_collecting.set()
-
-#     # Start flight collection thread
-#     collecting_thread = threading.Thread(target=collect_aircraft_coordinates)
-#     collecting_thread.start()
-
-#     try:
-#         # Iterative processing
-#         global iteration
-#         # while iteration <= 3:  # Example iteration limit
-#         print(f"Iteration: {iteration}")
-#         print("Length of flightslist:", len(flights))
-#         print(f"Aircraft type: {aircraft_type.capitalize()}")  # Show aircraft type each iteration
-
-#         # Processing spinner
-#         spinner = Spinner("Processing ")
-#         for _ in range(30):
-#             spinner.next()
-#             time.sleep(0.1)
-
-#         # Process the flights based on type
-#         snap_flight_info(aircraft_type)
-
-#         # Prepare for next iteration or exit after 3 iterations
-#         iteration += 1
-#         time.sleep(1)  # Optional delay for readability
-
-#         print("Done processing flights!")
-#         print("Program finished.")
-
-#     except KeyboardInterrupt:
-#         print("\nExiting program...")
-
-#     finally:
-#         # Set the stop flag and wait for thread termination
-#         stop_collecting.set()
-#         collecting_thread.join()
-
-# # Run the main function if executed directly
-# if __name__ == '__main__':
-#     main()
+# print('Geosint application finished!')
+# end_time = time.time()
+# execution_time = end_time - start_time
+# print('Execution time: {:.2f} seconds'.format(execution_time))
