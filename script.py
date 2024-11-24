@@ -6,14 +6,13 @@ import sys
 import os
 from progress.spinner import Spinner
 import json
+import threading
+import psycopg2
 
 sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
 import paths
 import utils
-
 from database.config import load_config
-import psycopg2
-import threading
 
 print('Starting Geosint application...')
 start_time = time.time()
@@ -22,6 +21,7 @@ stop_collecting = threading.Event()
 resume_collecting = threading.Event()
 resume_collecting.set()  # Start in a collect-enabled state
 
+# Load data
 private_flights = utils.load_json(paths.LUFTFARTOYREGISTER_FILE)
 norske_registreringsmerker = [flight['Registreringsmerke'] for flight in private_flights['data']]
 icao_data = utils.load_json(paths.AIRCRAFT_CODES_FILE)
@@ -40,69 +40,52 @@ luftambulanse_fartøy = [
 
 fr_api = FlightRadar24API()
 norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
-
-# polygon = '4.557437 57.911653, 11.182559 58.019786, 12.791317 59.484268, 13.060178 61.52028, 14.001193 63.895814, 8.55675 64.103301, 5.66649 62.582059, 4.389399 61.043912, 4.927122 59.066456, 4.557437 57.911653'
-# test = fr_api.get_polygon_bounds(polygon)
-# print('Norway bounds:', test)
-
-# zones = fr_api.get_zones()
-# scandinavia_zone = zones['europe']['subzones']['scandinavia']
-# scandi_bounds = fr_api.get_bounds(zones['europe']['subzones']['scandinavia'])
-
 flights = fr_api.get_flights(bounds=norway_bounds)
 
-
-microflights = []
-flight_info_list = []
-norwegian_flights = []
-helicopters = []
-helicopters_ = []
-ground_units = []
-gliders = []
-non_flights = []
-jets = []
-propellers = []
-ufos = []
-detail_errors = []
+# Initialize lists
+microflights, flight_info_list, norwegian_flights, helicopters, helicopters_, ground_units, gliders, non_flights, jets, propellers, ufos, detail_errors = ([] for _ in range(12))
 aircraft_type = ""
 summary = "########## FLIGHT SUMMARY ##########\n"
 
+# Lambda functions
 is_micro_registred = lambda flight: flight.registration in mikro_registreringsmerker or flight.registration.startswith('LN-Y')
 is_helicopter = lambda flight: flight.registration.startswith('LN-O')
 is_glider = lambda flight: flight.registration.startswith('LN-G') or flight.aircraft_code == 'GLID'
 is_norwegian_registred = lambda flight: flight.registration in norske_registreringsmerker
 luftambulanse_registreringsmerker = {fartøy['Registreringsmerke'] for fartøy in luftambulanse_fartøy}
 
-real_flights = []
-for flight in flights:
-    if flight.aircraft_code == 'GRND' or flight.on_ground == 1 or flight.altitude == 0 or is_glider(flight):
-        continue
-    real_flights.append(flight)
+real_flights = [flight for flight in flights if flight.aircraft_code != 'GRND' and flight.on_ground != 1 and flight.altitude != 0 and not is_glider(flight)]
 
 def get_flight_details(flight):
     try:
         details = fr_api.get_flight_details(flight)
     except Exception as e:
-        datetime_utc = datetime.fromtimestamp(flight.time)
-        local_time = datetime_utc.astimezone(tz.tzlocal()).strftime('%H:%M:%S %d %B')
-        reverse_heading = (flight.heading + 180) % 360
-        print(f'Error occurred while getting flight details: {e}. Flight {flight}')
-        flight_info = {
-            'flight_id': flight.id,
-            'aircraft_code': flight.aircraft_code,
-            'coordinates': f'POINT({flight.longitude} {flight.latitude})',
-            'heading': flight.heading,
-            'reverse_heading': reverse_heading,
-            'altitude': flight.altitude,
-            'groundspeed': flight.ground_speed,
-            'registration': flight.registration,
-            'timestamp': flight.time,
-            'formatted_time': local_time,
-            'closest_timestamps_info': []
-        }
-        detail_errors.append(flight_info)
-        return flight_info
+        return handle_flight_detail_error(flight, e)
 
+    return process_flight_details(flight, details)
+
+def handle_flight_detail_error(flight, error):
+    datetime_utc = datetime.fromtimestamp(flight.time)
+    local_time = datetime_utc.astimezone(tz.tzlocal()).strftime('%H:%M:%S %d %B')
+    reverse_heading = (flight.heading + 180) % 360
+    print(f'Error occurred while getting flight details: {error}. Flight {flight}')
+    flight_info = {
+        'flight_id': flight.id,
+        'aircraft_code': flight.aircraft_code,
+        'coordinates': f'POINT({flight.longitude} {flight.latitude})',
+        'heading': flight.heading,
+        'reverse_heading': reverse_heading,
+        'altitude': flight.altitude,
+        'groundspeed': flight.ground_speed,
+        'registration': flight.registration,
+        'timestamp': flight.time,
+        'formatted_time': local_time,
+        'closest_timestamps_info': []
+    }
+    detail_errors.append(flight_info)
+    return flight_info
+
+def process_flight_details(flight, details):
     datetime_utc = datetime.fromtimestamp(flight.time)
     local_time = datetime_utc.astimezone(tz.tzlocal()).strftime('%H:%M:%S %d %B')
     reverse_heading = (flight.heading + 180) % 360
@@ -112,108 +95,51 @@ def get_flight_details(flight):
 
     if not timestamps:
         print(f'No timestamps found for flight {flight}.')
-        return {
-            'flight_id': flight.id,
-            'model': model,
-            'coordinates': f'POINT({flight.longitude} {flight.latitude})',
-            'heading': flight.heading,
-            'reverse_heading': reverse_heading,
-            'altitude': flight.altitude,
-            'groundspeed': flight.ground_speed,
-            'registration': flight.registration,
-            'timestamp': flight.time,
-            'formatted_time': local_time,
-            'closest_timestamps_info': []
-        }
+        return create_flight_info(flight, model, local_time, reverse_heading, [])
 
     last_registered_timestamp = timestamps[0]
     first_registered_timestamp = timestamps[-1]
     flight_longer_than_10_minutes = last_registered_timestamp - first_registered_timestamp > 600
 
     if not flight_longer_than_10_minutes:
-        intervals = [300, 600]
+        return create_flight_info(flight, model, local_time, reverse_heading, get_closest_timestamps_info(trails, timestamps, last_registered_timestamp))
 
-        def get_closest_timestamp(target):
-            closest_timestamp = min(timestamps, key=lambda x: abs(x - target))
-            return closest_timestamp
+    return create_flight_info(flight, model, local_time, reverse_heading, get_closest_timestamps_info(trails, timestamps, last_registered_timestamp, [300, 600, 900, 1200]))
 
-        def get_info_at_timestamp(timestamp):
-            return [trail for trail in trails if trail['ts'] == timestamp]
+def create_flight_info(flight, model, local_time, reverse_heading, closest_timestamps_info):
+    closest_five = f"POINT({closest_timestamps_info[300]['lng']} {closest_timestamps_info[300]['lat']})" if 300 in closest_timestamps_info else 'N/A'
+    closest_ten = f"POINT({closest_timestamps_info[600]['lng']} {closest_timestamps_info[600]['lat']})" if 600 in closest_timestamps_info else 'N/A'
+    closest_fifteen = f"POINT({closest_timestamps_info[900]['lng']} {closest_timestamps_info[900]['lat']})" if 900 in closest_timestamps_info else 'N/A'
+    closest_twenty = f"POINT({closest_timestamps_info[1200]['lng']} {closest_timestamps_info[1200]['lat']})" if 1200 in closest_timestamps_info else 'N/A'
+    return {
+        'flight_id': flight.id,
+        'aircraft_code': flight.aircraft_code,
+        'model': model,
+        'coordinates': f'POINT({flight.longitude} {flight.latitude})',
+        'heading': flight.heading,
+        'reverse_heading': reverse_heading,
+        'altitude': flight.altitude,
+        'groundspeed': flight.ground_speed,
+        'registration': flight.registration,
+        'timestamp': flight.time,
+        'formatted_time': local_time,
+        'closest_timestamps_info': list(closest_timestamps_info.values()) if closest_timestamps_info else 'N/A',
+        'closest_five': closest_five,
+        'closest_ten': closest_ten,
+        'closest_fifteen': closest_fifteen,
+        'closest_twenty': closest_twenty
+    }
 
-        closest_timestamps = {interval: get_closest_timestamp(last_registered_timestamp - interval) for interval in intervals}
-
-        closest_timestamps_info = []
-        for interval, ts in closest_timestamps.items():
-            info = get_info_at_timestamp(ts)
-            if info:
-                trail_info = info[0]
-                if 'lat' in trail_info and 'lng' in trail_info:
-                    closest_timestamps_info.append(trail_info)
-        
-        closest_five = f"POINT({closest_timestamps_info[300]['lng']} {closest_timestamps_info[300]['lat']})" if 300 in closest_timestamps_info else 'N/A'
-        closest_ten = f"POINT({closest_timestamps_info[600]['lng']} {closest_timestamps_info[600]['lat']})" if 600 in closest_timestamps_info else 'N/A'
-
-        return {
-            'flight_id': flight.id,
-            'aircraft_code': flight.aircraft_code,
-            'model': model,
-            'coordinates': f'POINT({flight.longitude} {flight.latitude})',
-            'heading': flight.heading,
-            'reverse_heading': reverse_heading,
-            'altitude': flight.altitude,
-            'groundspeed': flight.ground_speed,
-            'registration': flight.registration,
-            'timestamp': flight.time,
-            'formatted_time': local_time,
-            'closest_timestamps_info': closest_timestamps_info,
-            'closest_five': closest_five,
-            'closest_ten': closest_ten,
-
-        }
-
+def get_closest_timestamps_info(trails, timestamps, last_registered_timestamp, intervals=[300, 600]):
     def get_closest_timestamp(target):
-        closest_timestamp = min(timestamps, key=lambda x: abs(x - target))
-        return closest_timestamp
+        return min(timestamps, key=lambda x: abs(x - target))
 
     def get_info_at_timestamp(timestamp):
         return [trail for trail in trails if trail['ts'] == timestamp]
 
-    intervals = [300, 600, 900, 1200]
     closest_timestamps = {interval: get_closest_timestamp(last_registered_timestamp - interval) for interval in intervals}
-
-    closest_timestamps_info = {}
-    for interval, ts in closest_timestamps.items():
-        info = get_info_at_timestamp(ts)
-        if info:
-            closest_timestamps_info[interval] = info[0]
-
-    try:
-        closest_five = f"POINT({closest_timestamps_info[300]['lng']} {closest_timestamps_info[300]['lat']})" if 300 in closest_timestamps_info else 'N/A'
-        closest_ten = f"POINT({closest_timestamps_info[600]['lng']} {closest_timestamps_info[600]['lat']})" if 600 in closest_timestamps_info else 'N/A'
-        closest_fifteen = f"POINT({closest_timestamps_info[900]['lng']} {closest_timestamps_info[900]['lat']})" if 900 in closest_timestamps_info else 'N/A'
-        closest_twenty = f"POINT({closest_timestamps_info[1200]['lng']} {closest_timestamps_info[1200]['lat']})" if 1200 in closest_timestamps_info else 'N/A'
-        flight_info = {
-            'flight_id': flight.id,
-            'aircraft_code': flight.aircraft_code,
-            'model': model,
-            'coordinates': f'POINT({flight.longitude} {flight.latitude})',
-            'heading': flight.heading,
-            'reverse_heading': reverse_heading,
-            'altitude': flight.altitude,
-            'groundspeed': flight.ground_speed,
-            'registration': flight.registration,
-            'timestamp': flight.time,
-            'formatted_time': local_time,
-            'closest_timestamps_info': list(closest_timestamps_info.values()) if closest_timestamps_info else 'N/A',
-            'closest_five': closest_five,
-            'closest_ten': closest_ten,
-            'closest_fifteen': closest_fifteen,
-            'closest_twenty': closest_twenty
-        }
-        return flight_info
-    except Exception as e:
-        print(f'Error occurred while constructing flight info: {e}. Flight {flight}')
-        return None
+    closest_timestamps_info = {interval: get_info_at_timestamp(ts)[0] for interval, ts in closest_timestamps.items() if get_info_at_timestamp(ts)}
+    return closest_timestamps_info
 
 def snap_flight_info(prompt):
     import collectICAO
@@ -264,12 +190,11 @@ def snap_flight_info(prompt):
                         
                         engine_categories[engine_type].append(flight_data)
                     else:
-                        # Handle unknown or missing engine types
                         print(f"Unknown or missing engine type for flight: {flight_data}")
                         continue
 
             elif aircraft_type != engine_type:
-                print(f"Skipping {engine_type} aircraft: {flight}")  # Skip this flight
+                print(f"Skipping {engine_type} aircraft: {flight}")
                 continue
             
             else:
@@ -280,7 +205,6 @@ def snap_flight_info(prompt):
         else:
             print(f'Incomplete flight data for flight: {flight}')
             detail_errors.append(flight)
-    print("\nDone processing flights!")
     
     summary += f"User input: {aircraft_type}\n"
     summary += f"Aircraft counts: {sanity_counter}\n"
@@ -288,9 +212,6 @@ def snap_flight_info(prompt):
     return flight_info_list
 
 def load_tracking_data(filepath):
-    """
-    Loads the tracking data from a file and returns it as a dictionary.
-    """
     if not os.path.exists(filepath):
         return {}
 
@@ -299,32 +220,22 @@ def load_tracking_data(filepath):
 
     tracking_dict = {}
     for line in tracking_data:
-        flight_info = json.loads(line.strip().replace("'", '"'))  # Convert to proper JSON format
+        flight_info = json.loads(line.strip().replace("'", '"'))
         tracking_dict[flight_info['id']] = flight_info['coordinates']
 
     return tracking_dict
 
 def save_tracking_data(filepath, tracking_data):
-    """
-    Saves the updated tracking data to the file.
-    """
     with open(filepath, 'w') as file:
         for flight_id, coordinates in tracking_data.items():
             entry = {'id': flight_id, 'coordinates': coordinates}
             file.write(json.dumps(entry) + '\n')
 
 iteration = 1
-
-# Assuming tracking_data is a global variable
 tracking_data = {}
 
 def collect_aircraft_coordinates():
-    """
-    Collects the current coordinates of all aircraft and updates the tracking data.
-    If the flight ID exists, append the current coordinates to the existing list of coordinates.
-    If it's a new flight, create a new entry.
-    """
-
+    #TODO 
     global norway_bounds
     global iteration
     global tracking_data
@@ -357,42 +268,34 @@ def collect_aircraft_coordinates():
     return tracking_data
 
 def save_tracking_data_to_db(tracking_data):
-    """
-    Saves tracking data to the database, using POINT for single coordinates and LINESTRING for multiple.
-    Prints the number of new entries added and the total number of entries in the tracking table.
-    """
     config = load_config()
     config['sslmode'] = 'require'
     conn = psycopg2.connect(**config)
     cursor = conn.cursor()
 
-    new_entries_count = 0  # Counter for new entries added
+    new_entries_count = 0
     print(f"Total number of flights: {len(real_flights)}")
         
     for flight_id, coordinates in list(tracking_data.items()):
         if isinstance(coordinates, list) and coordinates:
-            # Define coordinate format
             coordinates_str = coordinates[0] if len(coordinates) == 1 else f"LINESTRING({', '.join(coord[6:-1] for coord in coordinates)})"
             
-            # Insert or update the tracking data
             cursor.execute('''
                 INSERT INTO tracking (flight_id, coordinates)
                 VALUES (%s, ST_GeogFromText(%s))
                 ON CONFLICT (flight_id) DO UPDATE
                 SET coordinates = EXCLUDED.coordinates
-                RETURNING (xmax IS DISTINCT FROM xmin);  -- Check if entry is new
+                RETURNING (xmax IS DISTINCT FROM xmin);
             ''', (flight_id, coordinates_str))
             
-            if cursor.fetchone()[0]:  # If True, it’s a new entry
+            if cursor.fetchone()[0]:
                 new_entries_count += 1
 
     conn.commit()
 
-    # Retrieve the total count of entries in the tracking table
     cursor.execute('SELECT COUNT(*) FROM tracking')
     total_entries = cursor.fetchone()[0]
 
-    # Print results
     print(f"\nNew entries added to tracking table: {new_entries_count}")
     print(f"Total entries in tracking table: {total_entries}")
     print("#####################################")
@@ -400,13 +303,9 @@ def save_tracking_data_to_db(tracking_data):
     conn.close()
 
 def continuous_save_to_db():
-    """
-    Continuously saves the tracking data to the database at specified intervals.
-    """
     while not stop_collecting.is_set():
         tracking_data = collect_aircraft_coordinates()
         
-        # Check if tracking_data is valid
         if tracking_data:
             save_tracking_data_to_db(tracking_data)
         else:
@@ -416,17 +315,12 @@ def continuous_save_to_db():
             tracking_data = collect_aircraft_coordinates()
             save_tracking_data_to_db(tracking_data)
             time.sleep(10)
-# Start the continuous saving process in a separate thread
+            
 thread_db = threading.Thread(target=continuous_save_to_db)
 thread_db.start()
 
 def generate_summary_and_write_files():
-    """
-    Generates a summary of the flight data and writes the data to the appropriate files.
-    """
-    summary = ""
     summary = "########## FLIGHT SUMMARY ##########\n"
-    # Continue appending to the summary
     summary += f"Jets: {len(jets)}\n"
     summary += f"Propellers: {len(propellers)}\n"
     summary += f"Helicopters: {len(helicopters)}\n"
@@ -458,10 +352,3 @@ def generate_summary_and_write_files():
     utils.write_to_file(paths.ERRORS_FILE, detail_errors, f'Detail_errors ({len(detail_errors)})')
     utils.write_to_summary(paths.SUMMARY_FILE, summary)
     print('Data written to output files')
-
-generate_summary_and_write_files()
-
-# print('Geosint application finished!')
-# end_time = time.time()
-# execution_time = end_time - start_time
-# print('Execution time: {:.2f} seconds'.format(execution_time))

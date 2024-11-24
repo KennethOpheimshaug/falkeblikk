@@ -23,21 +23,17 @@ Register over mikrofly blir ført av Norges Luftsportforbund (NLF).
 # TODO:
 
 # BUGS
-    [] collect_aircraft_coordinates() are fawlty. However, the save_tracking_data() on line 368 appears to be correct. Need to implement the logic  over to collect_aircraft_coordinates. 
-    [] Spinner is currently not showing - see commented out main() at bottom. 
+    [] Spinner is currently not showing correctly.
 
 # Priority:
-    [X] When script.snap_flight_info() runs - auto insert in DB the aircraft-type that corresponds user input; jet, helikopter or propeller.
-    [] Make trail work in QGIS.
-    [X] When running script.collect_aircraft_coordinates() - the data must be continously inserted in DB table - tracking. 
-    [] When running script.py - collect_aircraft_coordinates() should run continously while waiting for user prompt for activating snap_flight_info()
+    [] Add altitude, heading and aircraft_type for tracking-table.
+    [] In tracking-QGIS add aircraft-icon in corrected heading. Check how to implement altitude coloring.
+
+    [] When running snap-function - sort by aircraft-type and only snap wanted aircraft-type and continously track the rest. For this one need flight_detail(). Can maybe be done one time for each flight_id, and when there is i new entry. 
+    [] Tracking need an "out-of-bounds"-logic implemented. For when an aircraft is over ocean or lands?
+    [] When using snap-function, the table-name or session-data must be timestamped. So that next snap-function completion, the data is not overwritten but in a new table or tagged so that it is possible to differentiate in QGIS. 
 
 [] Add more info regarding FlightRadarAPI and project purpose. 
-
-[X] Find a way to connect files and functions. When a UFO is found - add it in aircraftICAO.json. 
-When a flight is updated, also uodate the DB. 
-
-[X] Add live lightning-data from MET
 
 [] When details fails - retry at end of rotation.
 [X] Check for double entries. Made method in utils.py
@@ -60,11 +56,9 @@ Add relevant coordinates for each relevant aircraft.
 [] Handle args. 
     [X] Type of aircraft 
     [] lightning etc. 
-[X] Live-track continously
-[X] Create a summary-logfile to collect and double vhech flights and details - including altitude and trail.
 [] Connect and handle weatherdata from Frost-API. 
 [] When UFO is found - add to new ufo-table with corresponding icon.
-
+[] Add meny-functionality so that user can tabdown in a meny for what one wants to do when? See AX-testbed for tips and implementation. 
 
 # FlightRadarAPI:
 flights = fr_api.get_flights(...)  # Returns a list of Flight objects
