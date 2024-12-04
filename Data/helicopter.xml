@@ -1,0 +1,2199 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Aps>
+	<Group>
+		<Page Width="63" Height="63" PaperTray="0">
+			<Canvas>
+				<Canvas>
+					<Clip>
+						<Path FillMode="Winding">
+							<PathFigure IsClosed="True">
+								<PolyLine LineColor="#FF000000">
+									<Point X="0" Y="63" />
+									<Point X="0" Y="0" />
+								</PolyLine>
+								<PolyLine LineColor="#FF000000">
+									<Point X="0" Y="0" />
+									<Point X="63" Y="0" />
+								</PolyLine>
+								<PolyLine LineColor="#FF000000">
+									<Point X="63" Y="0" />
+									<Point X="63" Y="63" />
+								</PolyLine>
+								<PolyLine LineColor="#FF000000">
+									<Point X="63" Y="63" />
+									<Point X="0" Y="63" />
+								</PolyLine>
+							</PathFigure>
+						</Path>
+					</Clip>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.125" Y="63.375" />
+								<ControlPoint1 X="22.875" Y="63.375" />
+								<ControlPoint2 X="23.625" Y="63.375" />
+								<EndPoint X="24.375" Y="63.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="24.375" Y="63.375" />
+								<Point X="24.375" Y="63.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="24.375" Y="63.375" />
+								<ControlPoint1 X="23.625" Y="62.375" />
+								<ControlPoint2 X="22.875" Y="62.375" />
+								<EndPoint X="22.125" Y="63.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#27070706" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="28.125" Y="63.375" />
+								<ControlPoint1 X="28.374977" Y="63.375" />
+								<ControlPoint2 X="28.625023" Y="63.375" />
+								<EndPoint X="28.875" Y="63.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="28.875" Y="63.375" />
+								<Point X="28.875" Y="63.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="28.875" Y="63.375" />
+								<ControlPoint1 X="29.124977" Y="62.375" />
+								<ControlPoint2 X="29.375023" Y="62.375" />
+								<EndPoint X="29.625" Y="63.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="29.625" Y="63.375" />
+								<Point X="29.625" Y="63.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="29.625" Y="63.375" />
+								<ControlPoint1 X="30.375" Y="63.375" />
+								<ControlPoint2 X="31.125" Y="63.375" />
+								<EndPoint X="31.875" Y="63.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.875" Y="63.375" />
+								<Point X="31.875" Y="63.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.875" Y="63.375" />
+								<ControlPoint1 X="32.156326" Y="58.92507" />
+								<ControlPoint2 X="33.1563" Y="54.675076" />
+								<EndPoint X="34.875" Y="50.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="34.875" Y="50.625" />
+								<Point X="34.875" Y="50.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.875" Y="50.625" />
+								<ControlPoint1 X="34.203224" Y="51.379723" />
+								<ControlPoint2 X="33.703274" Y="51.379723" />
+								<EndPoint X="33.375" Y="50.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33.375" Y="50.625" />
+								<Point X="33.375" Y="50.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.375" Y="50.625" />
+								<ControlPoint1 X="32.469074" Y="51.175575" />
+								<ControlPoint2 X="31.469025" Y="51.425552" />
+								<EndPoint X="30.375" Y="51.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="30.375" Y="51.375" />
+								<Point X="30.375" Y="51.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30.375" Y="51.375" />
+								<ControlPoint1 X="28.519276" Y="49.576797" />
+								<ControlPoint2 X="27.519302" Y="47.326797" />
+								<EndPoint X="27.375" Y="44.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="27.375" Y="44.625" />
+								<Point X="27.375" Y="44.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="27.375" Y="44.625" />
+								<ControlPoint1 X="27.375" Y="41.625" />
+								<ControlPoint2 X="27.375" Y="38.625" />
+								<EndPoint X="27.375" Y="35.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="27.375" Y="35.625" />
+								<Point X="27.375" Y="35.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="27.375" Y="35.625" />
+								<ControlPoint1 X="26.7276" Y="38.051025" />
+								<ControlPoint2 X="26.3526" Y="41.051025" />
+								<EndPoint X="26.25" Y="44.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="26.25" Y="44.625" />
+								<Point X="26.25" Y="44.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="26.25" Y="44.625" />
+								<ControlPoint1 X="26.186775" Y="40.5627" />
+								<ControlPoint2 X="25.811775" Y="37.5627" />
+								<EndPoint X="25.125" Y="35.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="25.125" Y="35.625" />
+								<Point X="25.125" Y="35.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="25.125" Y="35.625" />
+								<ControlPoint1 X="24.868725" Y="36.25365" />
+								<ControlPoint2 X="24.3687" Y="36.5037" />
+								<EndPoint X="23.625" Y="36.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="23.625" Y="36.375" />
+								<Point X="23.625" Y="36.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="23.625" Y="36.375" />
+								<ControlPoint1 X="19.374975" Y="37.374977" />
+								<ControlPoint2 X="15.125025" Y="37.374977" />
+								<EndPoint X="10.875" Y="36.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="10.875" Y="36.375" />
+								<Point X="10.875" Y="36.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="10.875" Y="36.375" />
+								<ControlPoint1 X="9.078526" Y="36.171303" />
+								<ControlPoint2 X="7.328535" Y="36.171303" />
+								<EndPoint X="5.625" Y="36.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="5.625" Y="36.375" />
+								<Point X="5.625" Y="36.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="5.625" Y="36.375" />
+								<ControlPoint1 X="5.8371077" Y="36.966827" />
+								<ControlPoint2 X="6.2121077" Y="37.46685" />
+								<EndPoint X="6.75" Y="37.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="6.75" Y="37.875" />
+								<Point X="6.75" Y="37.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="6.75" Y="37.875" />
+								<ControlPoint1 X="12.29085" Y="37.740677" />
+								<ControlPoint2 X="17.91585" Y="37.740677" />
+								<EndPoint X="23.625" Y="37.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="23.625" Y="37.875" />
+								<Point X="23.625" Y="37.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="23.625" Y="37.875" />
+								<ControlPoint1 X="23.500874" Y="40.88535" />
+								<ControlPoint2 X="23.6259" Y="43.88535" />
+								<EndPoint X="24" Y="46.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="24" Y="46.875" />
+								<Point X="24" Y="46.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="24" Y="46.875" />
+								<ControlPoint1 X="24.848476" Y="46.047073" />
+								<ControlPoint2 X="25.47345" Y="46.297127" />
+								<EndPoint X="25.875" Y="47.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="25.875" Y="47.625" />
+								<Point X="25.875" Y="47.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="25.875" Y="47.625" />
+								<ControlPoint1 X="25.362675" Y="49.84605" />
+								<ControlPoint2 X="24.737701" Y="50.096024" />
+								<EndPoint X="24" Y="48.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="24" Y="48.375" />
+								<Point X="24" Y="48.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="24" Y="48.375" />
+								<ControlPoint1 X="23.55405" Y="49.424175" />
+								<ControlPoint2 X="23.679075" Y="50.42415" />
+								<EndPoint X="24.375" Y="51.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="24.375" Y="51.375" />
+								<Point X="24.375" Y="51.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="24.375" Y="51.375" />
+								<ControlPoint1 X="24.004274" Y="52.519127" />
+								<ControlPoint2 X="23.50425" Y="53.5191" />
+								<EndPoint X="22.875" Y="54.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="22.875" Y="54.375" />
+								<Point X="22.875" Y="54.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.875" Y="54.375" />
+								<ControlPoint1 X="22.348425" Y="56.57985" />
+								<ControlPoint2 X="21.598425" Y="58.70485" />
+								<EndPoint X="20.625" Y="60.75" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="20.625" Y="60.75" />
+								<Point X="20.625" Y="60.75" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="20.625" Y="60.75" />
+								<ControlPoint1 X="23.155575" Y="61.674706" />
+								<ControlPoint2 X="25.655552" Y="62.549706" />
+								<EndPoint X="28.125" Y="63.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.375" Y="61.875" />
+								<ControlPoint1 X="34.2306" Y="59.52004" />
+								<ControlPoint2 X="34.355625" Y="57.02004" />
+								<EndPoint X="33.75" Y="54.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33.75" Y="54.375" />
+								<Point X="33.75" Y="54.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.75" Y="54.375" />
+								<ControlPoint1 X="33.376274" Y="56.86258" />
+								<ControlPoint2 X="33.25125" Y="59.362576" />
+								<EndPoint X="33.375" Y="61.875" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="19.875" Y="59.625" />
+								<ControlPoint1 X="20.874975" Y="59.124996" />
+								<ControlPoint2 X="20.874975" Y="59.124996" />
+								<EndPoint X="19.875" Y="59.625" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="20.625" Y="57.375" />
+								<ControlPoint1 X="21.624975" Y="56.874996" />
+								<ControlPoint2 X="21.624975" Y="56.874996" />
+								<EndPoint X="20.625" Y="57.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.875" Y="54.375" />
+								<ControlPoint1 X="22.973251" Y="53.820824" />
+								<ControlPoint2 X="22.848225" Y="53.3208" />
+								<EndPoint X="22.5" Y="52.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="22.5" Y="52.875" />
+								<Point X="22.5" Y="52.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.5" Y="52.875" />
+								<ControlPoint1 X="21.981224" Y="53.5776" />
+								<ControlPoint2 X="22.10625" Y="54.07755" />
+								<EndPoint X="22.875" Y="54.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="57.375" Y="46.875" />
+								<ControlPoint1 X="58.374973" Y="46.374977" />
+								<ControlPoint2 X="58.374973" Y="46.374977" />
+								<EndPoint X="57.375" Y="46.875" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="52.125" Y="46.125" />
+								<ControlPoint1 X="53.124973" Y="45.624977" />
+								<ControlPoint2 X="53.124973" Y="45.624977" />
+								<EndPoint X="52.125" Y="46.125" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="52.125" Y="45.375" />
+								<ControlPoint1 X="52.125" Y="45.125023" />
+								<ControlPoint2 X="52.125" Y="44.874977" />
+								<EndPoint X="52.125" Y="44.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="52.125" Y="44.625" />
+								<Point X="52.125" Y="44.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="52.125" Y="44.625" />
+								<ControlPoint1 X="50.124973" Y="44.874977" />
+								<ControlPoint2 X="50.124973" Y="45.125023" />
+								<EndPoint X="52.125" Y="45.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="48.375" Y="44.625" />
+								<ControlPoint1 X="49.374973" Y="44.124977" />
+								<ControlPoint2 X="49.374973" Y="44.124977" />
+								<EndPoint X="48.375" Y="44.625" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#27070706" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="59.625" Y="39.375" />
+								<ControlPoint1 X="58.89885" Y="37.79445" />
+								<ControlPoint2 X="58.648804" Y="36.044476" />
+								<EndPoint X="58.875" Y="34.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="58.875" Y="34.125" />
+								<Point X="58.875" Y="34.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="58.875" Y="34.125" />
+								<ControlPoint1 X="54.73035" Y="34.36605" />
+								<ControlPoint2 X="50.730377" Y="34.116074" />
+								<EndPoint X="46.875" Y="33.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="46.875" Y="33.375" />
+								<Point X="46.875" Y="33.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="46.875" Y="33.375" />
+								<ControlPoint1 X="44.18895" Y="32.805077" />
+								<ControlPoint2 X="41.438927" Y="32.430077" />
+								<EndPoint X="38.625" Y="32.25" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="38.625" Y="32.25" />
+								<Point X="38.625" Y="32.25" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="38.625" Y="32.25" />
+								<ControlPoint1 X="36.01335" Y="29.830498" />
+								<ControlPoint2 X="35.763298" Y="27.080475" />
+								<EndPoint X="37.875" Y="24" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="37.875" Y="24" />
+								<Point X="37.875" Y="24" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="37.875" Y="24" />
+								<ControlPoint1 X="37.766403" Y="23.421001" />
+								<ControlPoint2 X="37.516426" Y="22.920975" />
+								<EndPoint X="37.125" Y="22.5" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="37.125" Y="22.5" />
+								<Point X="37.125" Y="22.5" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="37.125" Y="22.5" />
+								<ControlPoint1 X="37.811848" Y="22.291199" />
+								<ControlPoint2 X="38.311874" Y="21.916199" />
+								<EndPoint X="38.625" Y="21.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="38.625" Y="21.375" />
+								<Point X="38.625" Y="21.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="38.625" Y="21.375" />
+								<ControlPoint1 X="37.625023" Y="20.625" />
+								<ControlPoint2 X="37.625023" Y="19.875" />
+								<EndPoint X="38.625" Y="19.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="38.625" Y="19.125" />
+								<Point X="38.625" Y="19.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="38.625" Y="19.125" />
+								<ControlPoint1 X="39.0285" Y="17.912102" />
+								<ControlPoint2 X="39.278473" Y="16.662075" />
+								<EndPoint X="39.375" Y="15.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="39.375" Y="15.375" />
+								<Point X="39.375" Y="15.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="39.375" Y="15.375" />
+								<ControlPoint1 X="37.367924" Y="14.993923" />
+								<ControlPoint2 X="35.3679" Y="14.868977" />
+								<EndPoint X="33.375" Y="15" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33.375" Y="15" />
+								<Point X="33.375" Y="15" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.375" Y="15" />
+								<ControlPoint1 X="32.71485" Y="16.017075" />
+								<ControlPoint2 X="32.464874" Y="17.142075" />
+								<EndPoint X="32.625" Y="18.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="32.625" Y="18.375" />
+								<Point X="32.625" Y="18.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="32.625" Y="18.375" />
+								<ControlPoint1 X="32.50155" Y="20.638798" />
+								<ControlPoint2 X="32.6265" Y="22.888798" />
+								<EndPoint X="33" Y="25.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33" Y="25.125" />
+								<Point X="33" Y="25.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33" Y="25.125" />
+								<ControlPoint1 X="34.078575" Y="26.175224" />
+								<ControlPoint2 X="34.703552" Y="27.425251" />
+								<EndPoint X="34.875" Y="28.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="34.875" Y="28.875" />
+								<Point X="34.875" Y="28.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.875" Y="28.875" />
+								<ControlPoint1 X="34.875" Y="33.375" />
+								<ControlPoint2 X="34.875" Y="37.875" />
+								<EndPoint X="34.875" Y="42.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="34.875" Y="42.375" />
+								<Point X="34.875" Y="42.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.875" Y="42.375" />
+								<ControlPoint1 X="35.295826" Y="39.1284" />
+								<ControlPoint2 X="35.920876" Y="35.878426" />
+								<EndPoint X="36.75" Y="32.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="36.75" Y="32.625" />
+								<Point X="36.75" Y="32.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="36.75" Y="32.625" />
+								<ControlPoint1 X="37.12245" Y="37.8774" />
+								<ControlPoint2 X="37.6224" Y="38.127373" />
+								<EndPoint X="38.25" Y="33.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="38.25" Y="33.375" />
+								<Point X="38.25" Y="33.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="38.25" Y="33.375" />
+								<ControlPoint1 X="39.135227" Y="34.263077" />
+								<ControlPoint2 X="40.260227" Y="34.763023" />
+								<EndPoint X="41.625" Y="34.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="41.625" Y="34.875" />
+								<Point X="41.625" Y="34.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="41.625" Y="34.875" />
+								<ControlPoint1 X="44.21085" Y="35.509274" />
+								<ControlPoint2 X="46.7109" Y="35.75925" />
+								<EndPoint X="49.125" Y="35.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="49.125" Y="35.625" />
+								<Point X="49.125" Y="35.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="49.125" Y="35.625" />
+								<ControlPoint1 X="49.2612" Y="37.19355" />
+								<ControlPoint2 X="49.011147" Y="38.69355" />
+								<EndPoint X="48.375" Y="40.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="48.375" Y="40.125" />
+								<Point X="48.375" Y="40.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="48.375" Y="40.125" />
+								<ControlPoint1 X="48.875027" Y="40.374977" />
+								<ControlPoint2 X="49.374973" Y="40.625023" />
+								<EndPoint X="49.875" Y="40.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="49.875" Y="40.875" />
+								<Point X="49.875" Y="40.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="49.875" Y="40.875" />
+								<ControlPoint1 X="49.5" Y="41.124977" />
+								<ControlPoint2 X="49.125" Y="41.375023" />
+								<EndPoint X="48.75" Y="41.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="48.75" Y="41.625" />
+								<Point X="48.75" Y="41.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="48.75" Y="41.625" />
+								<ControlPoint1 X="46.707302" Y="40.7349" />
+								<ControlPoint2 X="44.582325" Y="40.234875" />
+								<EndPoint X="42.375" Y="40.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="42.375" Y="40.125" />
+								<Point X="42.375" Y="40.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="42.375" Y="40.125" />
+								<ControlPoint1 X="42.375" Y="40.374977" />
+								<ControlPoint2 X="42.375" Y="40.625023" />
+								<EndPoint X="42.375" Y="40.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="42.375" Y="40.875" />
+								<Point X="42.375" Y="40.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="42.375" Y="40.875" />
+								<ControlPoint1 X="44.375023" Y="41.124977" />
+								<ControlPoint2 X="44.375023" Y="41.375023" />
+								<EndPoint X="42.375" Y="41.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="42.375" Y="41.625" />
+								<Point X="42.375" Y="41.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="42.375" Y="41.625" />
+								<ControlPoint1 X="42.90675" Y="42.303" />
+								<ControlPoint2 X="43.65675" Y="42.552975" />
+								<EndPoint X="44.625" Y="42.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="44.625" Y="42.375" />
+								<Point X="44.625" Y="42.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="44.625" Y="42.375" />
+								<ControlPoint1 X="44.670002" Y="41.967674" />
+								<ControlPoint2 X="44.919975" Y="41.7177" />
+								<EndPoint X="45.375" Y="41.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="45.375" Y="41.625" />
+								<Point X="45.375" Y="41.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="45.375" Y="41.625" />
+								<ControlPoint1 X="47.781075" Y="42.45675" />
+								<ControlPoint2 X="50.031075" Y="43.456726" />
+								<EndPoint X="52.125" Y="44.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="52.125" Y="44.625" />
+								<Point X="52.125" Y="44.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="52.125" Y="44.625" />
+								<ControlPoint1 X="53.6208" Y="45.262276" />
+								<ControlPoint2 X="55.1208" Y="45.637276" />
+								<EndPoint X="56.625" Y="45.75" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="56.625" Y="45.75" />
+								<Point X="56.625" Y="45.75" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="56.625" Y="45.75" />
+								<ControlPoint1 X="57.53573" Y="43.987053" />
+								<ControlPoint2 X="58.160774" Y="42.112053" />
+								<EndPoint X="58.5" Y="40.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="58.5" Y="40.125" />
+								<Point X="58.5" Y="40.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="58.5" Y="40.125" />
+								<ControlPoint1 X="59.2557" Y="43.905674" />
+								<ControlPoint2 X="59.6307" Y="43.6557" />
+								<EndPoint X="59.625" Y="39.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="46.875" Y="43.875" />
+								<ControlPoint1 X="47.874977" Y="43.374977" />
+								<ControlPoint2 X="47.874977" Y="43.374977" />
+								<EndPoint X="46.875" Y="43.875" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="44.625" Y="43.125" />
+								<ControlPoint1 X="45.624977" Y="42.624977" />
+								<ControlPoint2 X="45.624977" Y="42.624977" />
+								<EndPoint X="44.625" Y="43.125" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#3C1E1C12" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.875" Y="50.625" />
+								<ControlPoint1 X="35.84475" Y="49.6185" />
+								<ControlPoint2 X="36.4698" Y="48.368477" />
+								<EndPoint X="36.75" Y="46.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="36.75" Y="46.875" />
+								<Point X="36.75" Y="46.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="36.75" Y="46.875" />
+								<ControlPoint1 X="37.250023" Y="47.874977" />
+								<ControlPoint2 X="37.749977" Y="47.874977" />
+								<EndPoint X="38.25" Y="46.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="38.25" Y="46.875" />
+								<Point X="38.25" Y="46.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="38.25" Y="46.875" />
+								<ControlPoint1 X="38.3862" Y="44.830276" />
+								<ControlPoint2 X="38.7612" Y="42.830322" />
+								<EndPoint X="39.375" Y="40.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="39.375" Y="40.875" />
+								<Point X="39.375" Y="40.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="39.375" Y="40.875" />
+								<ControlPoint1 X="40.302147" Y="41.43435" />
+								<ControlPoint2 X="41.302124" Y="41.684402" />
+								<EndPoint X="42.375" Y="41.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="42.375" Y="41.625" />
+								<Point X="42.375" Y="41.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="42.375" Y="41.625" />
+								<ControlPoint1 X="42.375" Y="41.375023" />
+								<ControlPoint2 X="42.375" Y="41.124977" />
+								<EndPoint X="42.375" Y="40.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="42.375" Y="40.875" />
+								<Point X="42.375" Y="40.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="42.375" Y="40.875" />
+								<ControlPoint1 X="40.374977" Y="40.625023" />
+								<ControlPoint2 X="40.374977" Y="40.374977" />
+								<EndPoint X="42.375" Y="40.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="42.375" Y="40.125" />
+								<Point X="42.375" Y="40.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="42.375" Y="40.125" />
+								<ControlPoint1 X="44.582325" Y="40.234875" />
+								<ControlPoint2 X="46.707302" Y="40.7349" />
+								<EndPoint X="48.75" Y="41.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="48.75" Y="41.625" />
+								<Point X="48.75" Y="41.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="48.75" Y="41.625" />
+								<ControlPoint1 X="49.125" Y="41.375023" />
+								<ControlPoint2 X="49.5" Y="41.124977" />
+								<EndPoint X="49.875" Y="40.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="49.875" Y="40.875" />
+								<Point X="49.875" Y="40.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="49.875" Y="40.875" />
+								<ControlPoint1 X="49.374973" Y="40.625023" />
+								<ControlPoint2 X="48.875027" Y="40.374977" />
+								<EndPoint X="48.375" Y="40.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="48.375" Y="40.125" />
+								<Point X="48.375" Y="40.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="48.375" Y="40.125" />
+								<ControlPoint1 X="49.011147" Y="38.69355" />
+								<ControlPoint2 X="49.2612" Y="37.19355" />
+								<EndPoint X="49.125" Y="35.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="49.125" Y="35.625" />
+								<Point X="49.125" Y="35.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="49.125" Y="35.625" />
+								<ControlPoint1 X="46.7109" Y="35.75925" />
+								<ControlPoint2 X="44.21085" Y="35.509274" />
+								<EndPoint X="41.625" Y="34.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="41.625" Y="34.875" />
+								<Point X="41.625" Y="34.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="41.625" Y="34.875" />
+								<ControlPoint1 X="40.260227" Y="34.763023" />
+								<ControlPoint2 X="39.135227" Y="34.263077" />
+								<EndPoint X="38.25" Y="33.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="38.25" Y="33.375" />
+								<Point X="38.25" Y="33.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="38.25" Y="33.375" />
+								<ControlPoint1 X="37.6224" Y="38.127373" />
+								<ControlPoint2 X="37.12245" Y="37.8774" />
+								<EndPoint X="36.75" Y="32.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="36.75" Y="32.625" />
+								<Point X="36.75" Y="32.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="36.75" Y="32.625" />
+								<ControlPoint1 X="35.920876" Y="35.878426" />
+								<ControlPoint2 X="35.295826" Y="39.1284" />
+								<EndPoint X="34.875" Y="42.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="34.875" Y="42.375" />
+								<Point X="34.875" Y="42.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.875" Y="42.375" />
+								<ControlPoint1 X="34.9395" Y="45.23895" />
+								<ControlPoint2 X="34.439476" Y="47.9889" />
+								<EndPoint X="33.375" Y="50.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33.375" Y="50.625" />
+								<Point X="33.375" Y="50.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.375" Y="50.625" />
+								<ControlPoint1 X="33.703274" Y="51.379723" />
+								<ControlPoint2 X="34.203224" Y="51.379723" />
+								<EndPoint X="34.875" Y="50.625" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#FFA18C2B" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30.375" Y="51.375" />
+								<ControlPoint1 X="30.688126" Y="50.8338" />
+								<ControlPoint2 X="31.188152" Y="50.4588" />
+								<EndPoint X="31.875" Y="50.25" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.875" Y="50.25" />
+								<Point X="31.875" Y="50.25" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.875" Y="50.25" />
+								<ControlPoint1 X="31.1451" Y="46.19505" />
+								<ControlPoint2 X="30.89505" Y="42.07005" />
+								<EndPoint X="31.125" Y="37.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.125" Y="37.875" />
+								<Point X="31.125" Y="37.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.125" Y="37.875" />
+								<ControlPoint1 X="30.875023" Y="37.875" />
+								<ControlPoint2 X="30.624977" Y="37.875" />
+								<EndPoint X="30.375" Y="37.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="30.375" Y="37.875" />
+								<Point X="30.375" Y="37.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30.375" Y="37.875" />
+								<ControlPoint1 X="28.824" Y="39.880722" />
+								<ControlPoint2 X="27.823948" Y="42.130722" />
+								<EndPoint X="27.375" Y="44.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="27.375" Y="44.625" />
+								<Point X="27.375" Y="44.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="27.375" Y="44.625" />
+								<ControlPoint1 X="27.519302" Y="47.326797" />
+								<ControlPoint2 X="28.519276" Y="49.576797" />
+								<EndPoint X="30.375" Y="51.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="59.625" Y="39.375" />
+								<ControlPoint1 X="60.471825" Y="37.77885" />
+								<ControlPoint2 X="60.596848" Y="36.028877" />
+								<EndPoint X="60" Y="34.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="60" Y="34.125" />
+								<Point X="60" Y="34.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="60" Y="34.125" />
+								<ControlPoint1 X="59.627552" Y="35.85735" />
+								<ControlPoint2 X="59.502525" Y="37.6074" />
+								<EndPoint X="59.625" Y="39.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#FFDDBC1E" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="27.375" Y="44.625" />
+								<ControlPoint1 X="27.823948" Y="42.130722" />
+								<ControlPoint2 X="28.824" Y="39.880722" />
+								<EndPoint X="30.375" Y="37.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="30.375" Y="37.875" />
+								<Point X="30.375" Y="37.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30.375" Y="37.875" />
+								<ControlPoint1 X="30.26535" Y="35.58765" />
+								<ControlPoint2 X="29.2653" Y="34.83765" />
+								<EndPoint X="27.375" Y="35.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="27.375" Y="35.625" />
+								<Point X="27.375" Y="35.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="27.375" Y="35.625" />
+								<ControlPoint1 X="27.375" Y="38.625" />
+								<ControlPoint2 X="27.375" Y="41.625" />
+								<EndPoint X="27.375" Y="44.625" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#FFEAC921" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30.375" Y="51.375" />
+								<ControlPoint1 X="31.469025" Y="51.425552" />
+								<ControlPoint2 X="32.469074" Y="51.175575" />
+								<EndPoint X="33.375" Y="50.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33.375" Y="50.625" />
+								<Point X="33.375" Y="50.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.375" Y="50.625" />
+								<ControlPoint1 X="34.439476" Y="47.9889" />
+								<ControlPoint2 X="34.9395" Y="45.23895" />
+								<EndPoint X="34.875" Y="42.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="34.875" Y="42.375" />
+								<Point X="34.875" Y="42.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.875" Y="42.375" />
+								<ControlPoint1 X="34.875" Y="37.875" />
+								<ControlPoint2 X="34.875" Y="33.375" />
+								<EndPoint X="34.875" Y="28.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="34.875" Y="28.875" />
+								<Point X="34.875" Y="28.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.875" Y="28.875" />
+								<ControlPoint1 X="32.31435" Y="30.867825" />
+								<ControlPoint2 X="32.0643" Y="33.117825" />
+								<EndPoint X="34.125" Y="35.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="34.125" Y="35.625" />
+								<Point X="34.125" Y="35.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.125" Y="35.625" />
+								<ControlPoint1 X="32.9427" Y="36.107174" />
+								<ControlPoint2 X="31.942726" Y="36.857174" />
+								<EndPoint X="31.125" Y="37.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.125" Y="37.875" />
+								<Point X="31.125" Y="37.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.125" Y="37.875" />
+								<ControlPoint1 X="30.89505" Y="42.07005" />
+								<ControlPoint2 X="31.1451" Y="46.19505" />
+								<EndPoint X="31.875" Y="50.25" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.875" Y="50.25" />
+								<Point X="31.875" Y="50.25" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.875" Y="50.25" />
+								<ControlPoint1 X="31.188152" Y="50.4588" />
+								<ControlPoint2 X="30.688126" Y="50.8338" />
+								<EndPoint X="30.375" Y="51.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#26080808" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="5.625" Y="36.375" />
+								<ControlPoint1 X="7.328535" Y="36.171303" />
+								<ControlPoint2 X="9.078526" Y="36.171303" />
+								<EndPoint X="10.875" Y="36.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="10.875" Y="36.375" />
+								<Point X="10.875" Y="36.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="10.875" Y="36.375" />
+								<ControlPoint1 X="15.125025" Y="36.375" />
+								<ControlPoint2 X="19.374975" Y="36.375" />
+								<EndPoint X="23.625" Y="36.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="23.625" Y="36.375" />
+								<Point X="23.625" Y="36.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="23.625" Y="36.375" />
+								<ControlPoint1 X="24.3687" Y="36.5037" />
+								<ControlPoint2 X="24.868725" Y="36.25365" />
+								<EndPoint X="25.125" Y="35.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="25.125" Y="35.625" />
+								<Point X="25.125" Y="35.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="25.125" Y="35.625" />
+								<ControlPoint1 X="23.357399" Y="35.747475" />
+								<ControlPoint2 X="21.60735" Y="35.62245" />
+								<EndPoint X="19.875" Y="35.25" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="19.875" Y="35.25" />
+								<Point X="19.875" Y="35.25" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="19.875" Y="35.25" />
+								<ControlPoint1 X="19.52535" Y="34.275898" />
+								<ControlPoint2 X="19.52535" Y="33.150898" />
+								<EndPoint X="19.875" Y="31.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="19.875" Y="31.875" />
+								<Point X="19.875" Y="31.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="19.875" Y="31.875" />
+								<ControlPoint1 X="20.874975" Y="31.875" />
+								<ControlPoint2 X="21.875025" Y="31.875" />
+								<EndPoint X="22.875" Y="31.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="22.875" Y="31.875" />
+								<Point X="22.875" Y="31.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.875" Y="31.875" />
+								<ControlPoint1 X="22.875" Y="31.625023" />
+								<ControlPoint2 X="22.875" Y="31.374977" />
+								<EndPoint X="22.875" Y="31.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="22.875" Y="31.125" />
+								<Point X="22.875" Y="31.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.875" Y="31.125" />
+								<ControlPoint1 X="20.874975" Y="30.875023" />
+								<ControlPoint2 X="20.874975" Y="30.624977" />
+								<EndPoint X="22.875" Y="30.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="22.875" Y="30.375" />
+								<Point X="22.875" Y="30.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.875" Y="30.375" />
+								<ControlPoint1 X="20.40255" Y="28.799026" />
+								<ControlPoint2 X="17.6526" Y="27.798973" />
+								<EndPoint X="14.625" Y="27.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="14.625" Y="27.375" />
+								<Point X="14.625" Y="27.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="14.625" Y="27.375" />
+								<ControlPoint1 X="14.58" Y="27.782326" />
+								<ControlPoint2 X="14.330026" Y="28.032299" />
+								<EndPoint X="13.875" Y="28.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="13.875" Y="28.125" />
+								<Point X="13.875" Y="28.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="13.875" Y="28.125" />
+								<ControlPoint1 X="11.375025" Y="27.125023" />
+								<ControlPoint2 X="8.874975" Y="26.124977" />
+								<EndPoint X="6.375" Y="25.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="6.375" Y="25.125" />
+								<Point X="6.375" Y="25.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="6.375" Y="25.125" />
+								<ControlPoint1 X="4.943362" Y="27.539173" />
+								<ControlPoint2 X="3.6933599" Y="30.03915" />
+								<EndPoint X="2.625" Y="32.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="2.625" Y="32.625" />
+								<Point X="2.625" Y="32.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="2.625" Y="32.625" />
+								<ControlPoint1 X="3.22644" Y="33.7137" />
+								<ControlPoint2 X="3.60144" Y="34.963726" />
+								<EndPoint X="3.75" Y="36.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="3.75" Y="36.375" />
+								<Point X="3.75" Y="36.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="3.75" Y="36.375" />
+								<ControlPoint1 X="4.3272824" Y="37.198574" />
+								<ControlPoint2 X="4.9522877" Y="37.198574" />
+								<EndPoint X="5.625" Y="36.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="2.625" Y="32.625" />
+								<ControlPoint1 X="1.80126" Y="33.450676" />
+								<ControlPoint2 X="1.676265" Y="34.450726" />
+								<EndPoint X="2.25" Y="35.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="2.25" Y="35.625" />
+								<Point X="2.25" Y="35.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="2.25" Y="35.625" />
+								<ControlPoint1 X="2.6175075" Y="34.655098" />
+								<ControlPoint2 X="2.74251" Y="33.655052" />
+								<EndPoint X="2.625" Y="32.625" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#661E1C11" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="27.375" Y="35.625" />
+								<ControlPoint1 X="29.2653" Y="34.83765" />
+								<ControlPoint2 X="30.26535" Y="35.58765" />
+								<EndPoint X="30.375" Y="37.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="30.375" Y="37.875" />
+								<Point X="30.375" Y="37.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30.375" Y="37.875" />
+								<ControlPoint1 X="30.624977" Y="37.875" />
+								<ControlPoint2 X="30.875023" Y="37.875" />
+								<EndPoint X="31.125" Y="37.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.125" Y="37.875" />
+								<Point X="31.125" Y="37.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.125" Y="37.875" />
+								<ControlPoint1 X="31.942726" Y="36.857174" />
+								<ControlPoint2 X="32.9427" Y="36.107174" />
+								<EndPoint X="34.125" Y="35.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="34.125" Y="35.625" />
+								<Point X="34.125" Y="35.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.125" Y="35.625" />
+								<ControlPoint1 X="32.677124" Y="35.42205" />
+								<ControlPoint2 X="31.677149" Y="34.67205" />
+								<EndPoint X="31.125" Y="33.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.125" Y="33.375" />
+								<Point X="31.125" Y="33.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.125" Y="33.375" />
+								<ControlPoint1 X="30.060974" Y="34.088326" />
+								<ControlPoint2 X="28.811024" Y="34.338375" />
+								<EndPoint X="27.375" Y="34.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="27.375" Y="34.125" />
+								<Point X="27.375" Y="34.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="27.375" Y="34.125" />
+								<ControlPoint1 X="26.91675" Y="30.286201" />
+								<ControlPoint2 X="27.791775" Y="26.786175" />
+								<EndPoint X="30" Y="23.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="30" Y="23.625" />
+								<Point X="30" Y="23.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30" Y="23.625" />
+								<ControlPoint1 X="30.3744" Y="20.1339" />
+								<ControlPoint2 X="30.499348" Y="16.633877" />
+								<EndPoint X="30.375" Y="13.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="30.375" Y="13.125" />
+								<Point X="30.375" Y="13.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30.375" Y="13.125" />
+								<ControlPoint1 X="28.20465" Y="12.781723" />
+								<ControlPoint2 X="26.32965" Y="13.28175" />
+								<EndPoint X="24.75" Y="14.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="24.75" Y="14.625" />
+								<Point X="24.75" Y="14.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="24.75" Y="14.625" />
+								<ControlPoint1 X="24.379875" Y="13.399422" />
+								<ControlPoint2 X="24.254852" Y="12.149403" />
+								<EndPoint X="24.375" Y="10.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="24.375" Y="10.875" />
+								<Point X="24.375" Y="10.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="24.375" Y="10.875" />
+								<ControlPoint1 X="24.482025" Y="9.5532" />
+								<ControlPoint2 X="24.232048" Y="8.303177" />
+								<EndPoint X="23.625" Y="7.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="23.625" Y="7.125" />
+								<Point X="23.625" Y="7.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="23.625" Y="7.125" />
+								<ControlPoint1 X="23.967674" Y="6.5268745" />
+								<ControlPoint2 X="24.467701" Y="6.276825" />
+								<EndPoint X="25.125" Y="6.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="25.125" Y="6.375" />
+								<Point X="25.125" Y="6.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="25.125" Y="6.375" />
+								<ControlPoint1 X="25.125" Y="5.8749733" />
+								<ControlPoint2 X="25.374977" Y="5.625" />
+								<EndPoint X="25.875" Y="5.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="25.875" Y="5.625" />
+								<Point X="25.875" Y="5.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="25.875" Y="5.625" />
+								<ControlPoint1 X="24.836626" Y="4.6493225" />
+								<ControlPoint2 X="23.711624" Y="4.6493225" />
+								<EndPoint X="22.5" Y="5.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="22.5" Y="5.625" />
+								<Point X="22.5" Y="5.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.5" Y="5.625" />
+								<ControlPoint1 X="21.999975" Y="8.625" />
+								<ControlPoint2 X="21.999975" Y="11.625" />
+								<EndPoint X="22.5" Y="14.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="22.5" Y="14.625" />
+								<Point X="22.5" Y="14.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.5" Y="14.625" />
+								<ControlPoint1 X="23.000025" Y="15.125023" />
+								<ControlPoint2 X="23.499975" Y="15.624977" />
+								<EndPoint X="24" Y="16.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="24" Y="16.125" />
+								<Point X="24" Y="16.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="24" Y="16.125" />
+								<ControlPoint1 X="25.177124" Y="15.997501" />
+								<ControlPoint2 X="26.552101" Y="15.747524" />
+								<EndPoint X="28.125" Y="15.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="28.125" Y="15.375" />
+								<Point X="28.125" Y="15.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="28.125" Y="15.375" />
+								<ControlPoint1 X="28.248974" Y="18.136276" />
+								<ControlPoint2 X="28.123951" Y="20.8863" />
+								<EndPoint X="27.75" Y="23.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="27.75" Y="23.625" />
+								<Point X="27.75" Y="23.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="27.75" Y="23.625" />
+								<ControlPoint1 X="26.246777" Y="25.85595" />
+								<ControlPoint2 X="25.496777" Y="28.355927" />
+								<EndPoint X="25.5" Y="31.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="25.5" Y="31.125" />
+								<Point X="25.5" Y="31.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="25.5" Y="31.125" />
+								<ControlPoint1 X="24.741526" Y="30.497551" />
+								<ControlPoint2 X="23.866575" Y="30.247501" />
+								<EndPoint X="22.875" Y="30.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="22.875" Y="30.375" />
+								<Point X="22.875" Y="30.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.875" Y="30.375" />
+								<ControlPoint1 X="22.875" Y="30.624977" />
+								<ControlPoint2 X="22.875" Y="30.875023" />
+								<EndPoint X="22.875" Y="31.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="22.875" Y="31.125" />
+								<Point X="22.875" Y="31.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.875" Y="31.125" />
+								<ControlPoint1 X="24.875023" Y="31.374977" />
+								<ControlPoint2 X="24.875023" Y="31.625023" />
+								<EndPoint X="22.875" Y="31.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="22.875" Y="31.875" />
+								<Point X="22.875" Y="31.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="22.875" Y="31.875" />
+								<ControlPoint1 X="21.875025" Y="31.875" />
+								<ControlPoint2 X="20.874975" Y="31.875" />
+								<EndPoint X="19.875" Y="31.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="19.875" Y="31.875" />
+								<Point X="19.875" Y="31.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="19.875" Y="31.875" />
+								<ControlPoint1 X="19.52535" Y="33.150898" />
+								<ControlPoint2 X="19.52535" Y="34.275898" />
+								<EndPoint X="19.875" Y="35.25" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="19.875" Y="35.25" />
+								<Point X="19.875" Y="35.25" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="19.875" Y="35.25" />
+								<ControlPoint1 X="21.60735" Y="35.62245" />
+								<ControlPoint2 X="23.357399" Y="35.747475" />
+								<EndPoint X="25.125" Y="35.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="25.125" Y="35.625" />
+								<Point X="25.125" Y="35.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="25.125" Y="35.625" />
+								<ControlPoint1 X="25.811775" Y="37.5627" />
+								<ControlPoint2 X="26.186775" Y="40.5627" />
+								<EndPoint X="26.25" Y="44.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="26.25" Y="44.625" />
+								<Point X="26.25" Y="44.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="26.25" Y="44.625" />
+								<ControlPoint1 X="26.3526" Y="41.051025" />
+								<ControlPoint2 X="26.7276" Y="38.051025" />
+								<EndPoint X="27.375" Y="35.625" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="46.875" Y="33.375" />
+								<ControlPoint1 X="50.383873" Y="33.499348" />
+								<ControlPoint2 X="53.8839" Y="33.374397" />
+								<EndPoint X="57.375" Y="33" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="57.375" Y="33" />
+								<Point X="57.375" Y="33" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="57.375" Y="33" />
+								<ControlPoint1 X="53.735847" Y="32.38867" />
+								<ControlPoint2 X="50.235825" Y="32.513702" />
+								<EndPoint X="46.875" Y="33.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="2.625" Y="31.125" />
+								<ControlPoint1 X="3.4300952" Y="30.56205" />
+								<ControlPoint2 X="3.55509" Y="29.81205" />
+								<EndPoint X="3" Y="28.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="3" Y="28.875" />
+								<Point X="3" Y="28.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="3" Y="28.875" />
+								<ControlPoint1 X="2.6379151" Y="29.586002" />
+								<ControlPoint2 X="2.5129125" Y="30.336002" />
+								<EndPoint X="2.625" Y="31.125" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="3.375" Y="27.375" />
+								<ControlPoint1 X="4.143765" Y="27.077553" />
+								<ControlPoint2 X="4.2687674" Y="26.577599" />
+								<EndPoint X="3.75" Y="25.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="3.75" Y="25.875" />
+								<Point X="3.75" Y="25.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="3.75" Y="25.875" />
+								<ControlPoint1 X="3.4017448" Y="26.3208" />
+								<ControlPoint2 X="3.2767425" Y="26.820824" />
+								<EndPoint X="3.375" Y="27.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="14.625" Y="27.375" />
+								<ControlPoint1 X="14.124975" Y="26.874977" />
+								<ControlPoint2 X="14.124975" Y="26.874977" />
+								<EndPoint X="14.625" Y="27.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="11.625" Y="26.625" />
+								<ControlPoint1 X="12.624975" Y="26.124977" />
+								<ControlPoint2 X="12.624975" Y="26.124977" />
+								<EndPoint X="11.625" Y="26.625" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="10.125" Y="25.875" />
+								<ControlPoint1 X="11.124975" Y="25.374977" />
+								<ControlPoint2 X="11.124975" Y="25.374977" />
+								<EndPoint X="10.125" Y="25.875" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="7.875" Y="25.125" />
+								<ControlPoint1 X="8.874975" Y="24.624977" />
+								<ControlPoint2 X="8.874975" Y="24.624977" />
+								<EndPoint X="7.875" Y="25.125" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#FF958022" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.125" Y="35.625" />
+								<ControlPoint1 X="32.0643" Y="33.117825" />
+								<ControlPoint2 X="32.31435" Y="30.867825" />
+								<EndPoint X="34.875" Y="28.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="34.875" Y="28.875" />
+								<Point X="34.875" Y="28.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="34.875" Y="28.875" />
+								<ControlPoint1 X="34.703552" Y="27.425251" />
+								<ControlPoint2 X="34.078575" Y="26.175224" />
+								<EndPoint X="33" Y="25.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33" Y="25.125" />
+								<Point X="33" Y="25.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33" Y="25.125" />
+								<ControlPoint1 X="32.6265" Y="22.888798" />
+								<ControlPoint2 X="32.50155" Y="20.638798" />
+								<EndPoint X="32.625" Y="18.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="32.625" Y="18.375" />
+								<Point X="32.625" Y="18.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="32.625" Y="18.375" />
+								<ControlPoint1 X="32.375023" Y="18.375" />
+								<ControlPoint2 X="32.124977" Y="18.375" />
+								<EndPoint X="31.875" Y="18.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.875" Y="18.375" />
+								<Point X="31.875" Y="18.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.875" Y="18.375" />
+								<ControlPoint1 X="30.67785" Y="23.181" />
+								<ControlPoint2 X="30.427876" Y="28.181023" />
+								<EndPoint X="31.125" Y="33.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.125" Y="33.375" />
+								<Point X="31.125" Y="33.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.125" Y="33.375" />
+								<ControlPoint1 X="31.677149" Y="34.67205" />
+								<ControlPoint2 X="32.677124" Y="35.42205" />
+								<EndPoint X="34.125" Y="35.625" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="38.625" Y="21.375" />
+								<ControlPoint1 X="39.303" Y="20.84325" />
+								<ControlPoint2 X="39.552975" Y="20.09325" />
+								<EndPoint X="39.375" Y="19.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="39.375" Y="19.125" />
+								<Point X="39.375" Y="19.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="39.375" Y="19.125" />
+								<ControlPoint1 X="39.125023" Y="19.125" />
+								<ControlPoint2 X="38.874977" Y="19.125" />
+								<EndPoint X="38.625" Y="19.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="38.625" Y="19.125" />
+								<Point X="38.625" Y="19.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="38.625" Y="19.125" />
+								<ControlPoint1 X="38.625" Y="19.875" />
+								<ControlPoint2 X="38.625" Y="20.625" />
+								<EndPoint X="38.625" Y="21.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="39.375" Y="19.125" />
+								<ControlPoint1 X="40.374977" Y="18.624977" />
+								<ControlPoint2 X="40.374977" Y="18.624977" />
+								<EndPoint X="39.375" Y="19.125" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="40.875" Y="15.375" />
+								<ControlPoint1 X="40.374977" Y="16.374977" />
+								<ControlPoint2 X="40.374977" Y="16.374977" />
+								<EndPoint X="40.875" Y="15.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#93151104" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="28.125" Y="8.625" />
+								<ControlPoint1 X="27.477375" Y="7.902752" />
+								<ControlPoint2 X="26.977348" Y="7.902752" />
+								<EndPoint X="26.625" Y="8.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="26.625" Y="8.625" />
+								<Point X="26.625" Y="8.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="26.625" Y="8.625" />
+								<ControlPoint1 X="27.192375" Y="9.579975" />
+								<ControlPoint2 X="27.692398" Y="9.579975" />
+								<EndPoint X="28.125" Y="8.625" />
+							</Bezier>
+						</PathFigure>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.875" Y="18.375" />
+								<ControlPoint1 X="32.124977" Y="18.375" />
+								<ControlPoint2 X="32.375023" Y="18.375" />
+								<EndPoint X="32.625" Y="18.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="32.625" Y="18.375" />
+								<Point X="32.625" Y="18.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="32.625" Y="18.375" />
+								<ControlPoint1 X="32.464874" Y="17.142075" />
+								<ControlPoint2 X="32.71485" Y="16.017075" />
+								<EndPoint X="33.375" Y="15" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33.375" Y="15" />
+								<Point X="33.375" Y="15" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.375" Y="15" />
+								<ControlPoint1 X="35.3679" Y="14.868977" />
+								<ControlPoint2 X="37.367924" Y="14.993923" />
+								<EndPoint X="39.375" Y="15.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="39.375" Y="15.375" />
+								<Point X="39.375" Y="15.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="39.375" Y="15.375" />
+								<ControlPoint1 X="39.624977" Y="15.375" />
+								<ControlPoint2 X="39.875023" Y="15.375" />
+								<EndPoint X="40.125" Y="15.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="40.125" Y="15.375" />
+								<Point X="40.125" Y="15.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="40.125" Y="15.375" />
+								<ControlPoint1 X="40.183052" Y="14.437649" />
+								<ControlPoint2 X="40.683" Y="13.812675" />
+								<EndPoint X="41.625" Y="13.5" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="41.625" Y="13.5" />
+								<Point X="41.625" Y="13.5" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="41.625" Y="13.5" />
+								<ControlPoint1 X="41.1012" Y="12.771973" />
+								<ControlPoint2 X="41.1012" Y="11.89695" />
+								<EndPoint X="41.625" Y="10.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="41.625" Y="10.875" />
+								<Point X="41.625" Y="10.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="41.625" Y="10.875" />
+								<ControlPoint1 X="41.38665" Y="10.014526" />
+								<ControlPoint2 X="40.8867" Y="9.389549" />
+								<EndPoint X="40.125" Y="9" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="40.125" Y="9" />
+								<Point X="40.125" Y="9" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="40.125" Y="9" />
+								<ControlPoint1 X="40.625023" Y="8.750027" />
+								<ControlPoint2 X="41.124977" Y="8.499973" />
+								<EndPoint X="41.625" Y="8.25" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="41.625" Y="8.25" />
+								<Point X="41.625" Y="8.25" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="41.625" Y="8.25" />
+								<ControlPoint1 X="40.4856" Y="7.336273" />
+								<ControlPoint2 X="39.610573" Y="6.211273" />
+								<EndPoint X="39" Y="4.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="39" Y="4.875" />
+								<Point X="39" Y="4.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="39" Y="4.875" />
+								<ControlPoint1 X="38.499977" Y="5.8749733" />
+								<ControlPoint2 X="38.000023" Y="5.8749733" />
+								<EndPoint X="37.5" Y="4.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="37.5" Y="4.875" />
+								<Point X="37.5" Y="4.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="37.5" Y="4.875" />
+								<ControlPoint1 X="36.813976" Y="5.495926" />
+								<ControlPoint2 X="36.31395" Y="6.245926" />
+								<EndPoint X="36" Y="7.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="36" Y="7.125" />
+								<Point X="36" Y="7.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="36" Y="7.125" />
+								<ControlPoint1 X="35.096176" Y="6.696602" />
+								<ControlPoint2 X="34.221226" Y="6.196575" />
+								<EndPoint X="33.375" Y="5.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33.375" Y="5.625" />
+								<Point X="33.375" Y="5.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.375" Y="5.625" />
+								<ControlPoint1 X="34.34355" Y="4.854599" />
+								<ControlPoint2 X="34.34355" Y="4.104599" />
+								<EndPoint X="33.375" Y="3.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33.375" Y="3.375" />
+								<Point X="33.375" Y="3.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.375" Y="3.375" />
+								<ControlPoint1 X="32.375023" Y="3.1250267" />
+								<ControlPoint2 X="32.375023" Y="2.8749733" />
+								<EndPoint X="33.375" Y="2.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="33.375" Y="2.625" />
+								<Point X="33.375" Y="2.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.375" Y="2.625" />
+								<ControlPoint1 X="32.324852" Y="2.1749268" />
+								<ControlPoint2 X="31.57485" Y="1.4249268" />
+								<EndPoint X="31.125" Y="0.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.125" Y="0.375" />
+								<Point X="31.125" Y="0.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.125" Y="0.375" />
+								<ControlPoint1 X="29.874977" Y="0.375" />
+								<ControlPoint2 X="28.625023" Y="0.375" />
+								<EndPoint X="27.375" Y="0.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="27.375" Y="0.375" />
+								<Point X="27.375" Y="0.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="27.375" Y="0.375" />
+								<ControlPoint1 X="27.208874" Y="2.300476" />
+								<ControlPoint2 X="26.70885" Y="4.0504456" />
+								<EndPoint X="25.875" Y="5.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="25.875" Y="5.625" />
+								<Point X="25.875" Y="5.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="25.875" Y="5.625" />
+								<ControlPoint1 X="25.374977" Y="5.625" />
+								<ControlPoint2 X="25.125" Y="5.8749733" />
+								<EndPoint X="25.125" Y="6.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="25.125" Y="6.375" />
+								<Point X="25.125" Y="6.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="25.125" Y="6.375" />
+								<ControlPoint1 X="24.467701" Y="6.276825" />
+								<ControlPoint2 X="23.967674" Y="6.5268745" />
+								<EndPoint X="23.625" Y="7.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="23.625" Y="7.125" />
+								<Point X="23.625" Y="7.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="23.625" Y="7.125" />
+								<ControlPoint1 X="24.232048" Y="8.303177" />
+								<ControlPoint2 X="24.482025" Y="9.5532" />
+								<EndPoint X="24.375" Y="10.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="24.375" Y="10.875" />
+								<Point X="24.375" Y="10.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="24.375" Y="10.875" />
+								<ControlPoint1 X="26.290874" Y="11.541" />
+								<ControlPoint2 X="28.2909" Y="11.791046" />
+								<EndPoint X="30.375" Y="11.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="30.375" Y="11.625" />
+								<Point X="30.375" Y="11.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30.375" Y="11.625" />
+								<ControlPoint1 X="30.711975" Y="8.910225" />
+								<ControlPoint2 X="30.962025" Y="6.410248" />
+								<EndPoint X="31.125" Y="4.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.125" Y="4.125" />
+								<Point X="31.125" Y="4.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.125" Y="4.125" />
+								<ControlPoint1 X="31.86525" Y="6.5762253" />
+								<ControlPoint2 X="32.1153" Y="9.076202" />
+								<EndPoint X="31.875" Y="11.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.875" Y="11.625" />
+								<Point X="31.875" Y="11.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.875" Y="11.625" />
+								<ControlPoint1 X="33.83955" Y="11.826225" />
+								<ControlPoint2 X="35.71455" Y="11.576248" />
+								<EndPoint X="37.5" Y="10.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="37.5" Y="10.875" />
+								<Point X="37.5" Y="10.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="37.5" Y="10.875" />
+								<ControlPoint1 X="38.000023" Y="12.125027" />
+								<ControlPoint2 X="38.000023" Y="13.374973" />
+								<EndPoint X="37.5" Y="14.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="37.5" Y="14.625" />
+								<Point X="37.5" Y="14.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="37.5" Y="14.625" />
+								<ControlPoint1 X="35.92035" Y="13.28175" />
+								<ControlPoint2 X="34.04535" Y="12.781723" />
+								<EndPoint X="31.875" Y="13.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.875" Y="13.125" />
+								<Point X="31.875" Y="13.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.875" Y="13.125" />
+								<ControlPoint1 X="31.875" Y="14.874973" />
+								<ControlPoint2 X="31.875" Y="16.625023" />
+								<EndPoint X="31.875" Y="18.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="40.875" Y="15.375" />
+								<ControlPoint1 X="41.874977" Y="14.874973" />
+								<ControlPoint2 X="41.874977" Y="14.874973" />
+								<EndPoint X="40.875" Y="15.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#FFDDBC20" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.125" Y="33.375" />
+								<ControlPoint1 X="30.427876" Y="28.181023" />
+								<ControlPoint2 X="30.67785" Y="23.181" />
+								<EndPoint X="31.875" Y="18.375" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.875" Y="18.375" />
+								<Point X="31.875" Y="18.375" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.875" Y="18.375" />
+								<ControlPoint1 X="31.875" Y="16.625023" />
+								<ControlPoint2 X="31.875" Y="14.874973" />
+								<EndPoint X="31.875" Y="13.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.875" Y="13.125" />
+								<Point X="31.875" Y="13.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.875" Y="13.125" />
+								<ControlPoint1 X="34.04535" Y="12.781723" />
+								<ControlPoint2 X="35.92035" Y="13.28175" />
+								<EndPoint X="37.5" Y="14.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="37.5" Y="14.625" />
+								<Point X="37.5" Y="14.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="37.5" Y="14.625" />
+								<ControlPoint1 X="38.000023" Y="13.374973" />
+								<ControlPoint2 X="38.000023" Y="12.125027" />
+								<EndPoint X="37.5" Y="10.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="37.5" Y="10.875" />
+								<Point X="37.5" Y="10.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="37.5" Y="10.875" />
+								<ControlPoint1 X="35.71455" Y="11.576248" />
+								<ControlPoint2 X="33.83955" Y="11.826225" />
+								<EndPoint X="31.875" Y="11.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.875" Y="11.625" />
+								<Point X="31.875" Y="11.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.875" Y="11.625" />
+								<ControlPoint1 X="32.1153" Y="9.076202" />
+								<ControlPoint2 X="31.86525" Y="6.5762253" />
+								<EndPoint X="31.125" Y="4.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="31.125" Y="4.125" />
+								<Point X="31.125" Y="4.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="31.125" Y="4.125" />
+								<ControlPoint1 X="30.962025" Y="6.410248" />
+								<ControlPoint2 X="30.711975" Y="8.910225" />
+								<EndPoint X="30.375" Y="11.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="30.375" Y="11.625" />
+								<Point X="30.375" Y="11.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30.375" Y="11.625" />
+								<ControlPoint1 X="28.2909" Y="11.791046" />
+								<ControlPoint2 X="26.290874" Y="11.541" />
+								<EndPoint X="24.375" Y="10.875" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="24.375" Y="10.875" />
+								<Point X="24.375" Y="10.875" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="24.375" Y="10.875" />
+								<ControlPoint1 X="24.254852" Y="12.149403" />
+								<ControlPoint2 X="24.379875" Y="13.399422" />
+								<EndPoint X="24.75" Y="14.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="24.75" Y="14.625" />
+								<Point X="24.75" Y="14.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="24.75" Y="14.625" />
+								<ControlPoint1 X="26.32965" Y="13.28175" />
+								<ControlPoint2 X="28.20465" Y="12.781723" />
+								<EndPoint X="30.375" Y="13.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="30.375" Y="13.125" />
+								<Point X="30.375" Y="13.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30.375" Y="13.125" />
+								<ControlPoint1 X="30.499348" Y="16.633877" />
+								<ControlPoint2 X="30.3744" Y="20.1339" />
+								<EndPoint X="30" Y="23.625" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="30" Y="23.625" />
+								<Point X="30" Y="23.625" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="30" Y="23.625" />
+								<ControlPoint1 X="27.791775" Y="26.786175" />
+								<ControlPoint2 X="26.91675" Y="30.286201" />
+								<EndPoint X="27.375" Y="34.125" />
+							</Bezier>
+							<PolyLine LineColor="#FF000000">
+								<Point X="27.375" Y="34.125" />
+								<Point X="27.375" Y="34.125" />
+							</PolyLine>
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="27.375" Y="34.125" />
+								<ControlPoint1 X="28.811024" Y="34.338375" />
+								<ControlPoint2 X="30.060974" Y="34.088326" />
+								<EndPoint X="31.125" Y="33.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+					<Path FillMode="Winding" RenderTransform="1 0 0 -1 0 63">
+						<Brush>
+							<SolidBrush Color="#01000000" />
+						</Brush>
+						<PathFigure IsClosed="True">
+							<Bezier CurveColor="#FF000000">
+								<StartPoint X="33.375" Y="3.375" />
+								<ControlPoint1 X="34.374977" Y="2.8749733" />
+								<ControlPoint2 X="34.374977" Y="2.8749733" />
+								<EndPoint X="33.375" Y="3.375" />
+							</Bezier>
+						</PathFigure>
+					</Path>
+				</Canvas>
+			</Canvas>
+		</Page>
+	</Group>
+</Aps>

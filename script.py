@@ -235,7 +235,6 @@ iteration = 1
 tracking_data = {}
 
 def collect_aircraft_coordinates():
-    #TODO 
     global norway_bounds
     global iteration
     global tracking_data
@@ -268,39 +267,73 @@ def collect_aircraft_coordinates():
     return tracking_data
 
 def save_tracking_data_to_db(tracking_data):
-    config = load_config()
-    config['sslmode'] = 'require'
-    conn = psycopg2.connect(**config)
-    cursor = conn.cursor()
-
-    new_entries_count = 0
-    print(f"Total number of flights: {len(real_flights)}")
+    try:
+        config = load_config()
+        config['sslmode'] = 'require'
+        conn = psycopg2.connect(**config)
+        cursor = conn.cursor()
+        cursor.execute("LISTEN qgis_channel;")
         
-    for flight_id, coordinates in list(tracking_data.items()):
-        if isinstance(coordinates, list) and coordinates:
-            coordinates_str = coordinates[0] if len(coordinates) == 1 else f"LINESTRING({', '.join(coord[6:-1] for coord in coordinates)})"
-            
-            cursor.execute('''
-                INSERT INTO tracking (flight_id, coordinates)
-                VALUES (%s, ST_GeogFromText(%s))
-                ON CONFLICT (flight_id) DO UPDATE
-                SET coordinates = EXCLUDED.coordinates
-                RETURNING (xmax IS DISTINCT FROM xmin);
-            ''', (flight_id, coordinates_str))
-            
-            if cursor.fetchone()[0]:
-                new_entries_count += 1
-
-    conn.commit()
-
-    cursor.execute('SELECT COUNT(*) FROM tracking')
-    total_entries = cursor.fetchone()[0]
-
-    print(f"\nNew entries added to tracking table: {new_entries_count}")
-    print(f"Total entries in tracking table: {total_entries}")
-    print("#####################################")
-
-    conn.close()
+        # Create the icon table if it doesn't exist
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS icon (
+                flight_id VARCHAR PRIMARY KEY,
+                coordinates GEOGRAPHY,
+                aircraft_type VARCHAR
+            );
+        ''')
+        
+        new_entries_count = 0
+        print(f"Total number of flights: {len(real_flights)}")
+        for flight_id, coordinates in list(tracking_data.items()):
+            if isinstance(coordinates, list) and coordinates:
+                coordinates_str = coordinates[0] if len(coordinates) == 1 else f"LINESTRING({', '.join(coord[6:-1] for coord in coordinates)})"
+                cursor.execute('''
+                    INSERT INTO tracking (flight_id, coordinates)
+                    VALUES (%s, ST_GeogFromText(%s))
+                    ON CONFLICT (flight_id) DO UPDATE
+                    SET coordinates = EXCLUDED.coordinates
+                    RETURNING (xmax IS DISTINCT FROM xmin);
+                ''', (flight_id, coordinates_str))
+                result = cursor.fetchone()
+                if result and result[0]:
+                    new_entries_count += 1
+                
+                # Determine aircraft type
+                aircraft_type = None
+                for flight in real_flights:
+                    if flight.id == flight_id:
+                        engine_type = icao_data.get(flight.aircraft_code, {}).get('engine')
+                        if engine_type in ['helikopter', 'jet', 'propeller']:
+                            aircraft_type = engine_type
+                        break
+                
+                # Insert into icon table
+                cursor.execute('''
+                    INSERT INTO icon (flight_id, coordinates, aircraft_type)
+                    VALUES (%s, ST_GeogFromText(%s), %s)
+                    ON CONFLICT (flight_id) DO UPDATE
+                    SET coordinates = EXCLUDED.coordinates,
+                        aircraft_type = EXCLUDED.aircraft_type;
+                ''', (flight_id, coordinates_str, aircraft_type))
+                
+                # Notify QGIS after each insert/update
+                try:
+                    cursor.execute("NOTIFY qgis_channel, 'Layer updated';")
+                except psycopg2.Error as notify_error:
+                    print(f"Failed to send NOTIFY: {notify_error}")
+        
+        conn.commit()
+        cursor.execute('SELECT COUNT(*) FROM tracking')
+        total_entries = cursor.fetchone()[0]
+        print(f"\nNew entries added to tracking table: {new_entries_count}")
+        print(f"Total entries in tracking table: {total_entries}")
+        print("#####################################")
+    except psycopg2.Error as db_error:
+        print(f"Database error: {db_error}")
+    finally:
+        if conn:
+            conn.close()
 
 def continuous_save_to_db():
     while not stop_collecting.is_set():

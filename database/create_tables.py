@@ -83,6 +83,13 @@ def create_tables():
         )
         """,
         """
+        CREATE TABLE IF NOT EXISTS icon (
+            flight_id VARCHAR(30) PRIMARY KEY,
+            coordinates GEOGRAPHY NOT NULL,
+            aircraft_type VARCHAR(20) NOT NULL
+        )
+        """,
+        """
         CREATE OR REPLACE FUNCTION enforce_flight_id_constraint()
         RETURNS TRIGGER AS $$
         BEGIN
@@ -110,7 +117,22 @@ def create_tables():
                 FOR EACH ROW EXECUTE FUNCTION enforce_flight_id_constraint();
             END IF;
         END $$;
-        """
+        """,
+        # """ 
+        # CREATE FUNCTION notify_qgis() RETURNS trigger
+        # LANGUAGE plpgsql
+        # AS $$
+        # BEGIN
+        #     NOTIFY qgis_channel, 'Layer updated';
+        #     RETURN NULL;
+        # END;
+        # $$;
+
+        # CREATE TRIGGER notify_qgis_edit
+        # AFTER INSERT OR UPDATE OR DELETE ON tracking
+        # FOR EACH STATEMENT
+        # EXECUTE FUNCTION notify_qgis();
+        # """
     )
 
     config = load_config()
