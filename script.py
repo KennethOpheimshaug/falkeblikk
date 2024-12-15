@@ -211,25 +211,25 @@ def snap_flight_info(prompt):
     stop_collecting.set()  # Stop collecting after processing
     return flight_info_list
 
-def load_tracking_data(filepath):
-    if not os.path.exists(filepath):
-        return {}
+# def load_tracking_data(filepath):
+#     if not os.path.exists(filepath):
+#         return {}
 
-    with open(filepath, 'r') as file:
-        tracking_data = file.readlines()
+#     with open(filepath, 'r') as file:
+#         tracking_data = file.readlines()
 
-    tracking_dict = {}
-    for line in tracking_data:
-        flight_info = json.loads(line.strip().replace("'", '"'))
-        tracking_dict[flight_info['id']] = flight_info['coordinates']
+#     tracking_dict = {}
+#     for line in tracking_data:
+#         flight_info = json.loads(line.strip().replace("'", '"'))
+#         tracking_dict[flight_info['id']] = flight_info['coordinates']
 
-    return tracking_dict
+#     return tracking_dict
 
-def save_tracking_data(filepath, tracking_data):
-    with open(filepath, 'w') as file:
-        for flight_id, coordinates in tracking_data.items():
-            entry = {'id': flight_id, 'coordinates': coordinates}
-            file.write(json.dumps(entry) + '\n')
+# def save_tracking_data(filepath, tracking_data):
+#     with open(filepath, 'w') as file:
+#         for flight_id, coordinates in tracking_data.items():
+#             entry = {'id': flight_id, 'coordinates': coordinates}
+#             file.write(json.dumps(entry) + '\n')
 
 iteration = 1
 tracking_data = {}
@@ -274,20 +274,36 @@ def save_tracking_data_to_db(tracking_data):
         cursor = conn.cursor()
         cursor.execute("LISTEN qgis_channel;")
         
-        # Create the icon table if it doesn't exist
+        # Update the icon table schema to include heading if not already present
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS icon (
                 flight_id VARCHAR PRIMARY KEY,
                 coordinates GEOGRAPHY,
-                aircraft_type VARCHAR
+                aircraft_type VARCHAR,
+                heading INTEGER
             );
         ''')
         
         new_entries_count = 0
         print(f"Total number of flights: {len(real_flights)}")
+
+        # Build a lookup dictionary for efficient access to real_flights data
+    #     flight_lookup = {
+    #         flight.id: {
+    #             'heading': flight.heading,
+    #             'aircraft_type': icao_data.get(flight.aircraft_code, {}).get('engine'),
+    #             'coordinates': f'POINT({flight.longitude} {flight.latitude})'
+    #         }
+    #         for flight in real_flights
+    # # if flights:
+    # #     first_flight = flights[0]
+    # #     current_coordinates = f'POINT({first_flight.longitude} {first_flight.latitude})'
+    # #     print(f"First flight current coordinates: {current_coordinates}")
+    #     }
         for flight_id, coordinates in list(tracking_data.items()):
             if isinstance(coordinates, list) and coordinates:
                 coordinates_str = coordinates[0] if len(coordinates) == 1 else f"LINESTRING({', '.join(coord[6:-1] for coord in coordinates)})"
+                current_coordinates = coordinates[0]
                 cursor.execute('''
                     INSERT INTO tracking (flight_id, coordinates)
                     VALUES (%s, ST_GeogFromText(%s))
@@ -302,32 +318,41 @@ def save_tracking_data_to_db(tracking_data):
                 # Determine aircraft type
                 aircraft_type = None
                 for flight in real_flights:
+                    heading = flight.heading
                     if flight.id == flight_id:
                         engine_type = icao_data.get(flight.aircraft_code, {}).get('engine')
                         if engine_type in ['helikopter', 'jet', 'propeller']:
                             aircraft_type = engine_type
                         break
+                # Prepare flight data
+                # flight_data = flight_lookup.get(flight_id, {})
+                # heading = flight_data.get('heading')
+                # aircraft_type = flight_data.get('aircraft_type')
+                # current_coordinates = flight_data.get('coordinates', coordinates[0])
+                current_coordinates = coordinates[-1] if coordinates else None
                 
-                # Insert into icon table
-                cursor.execute('''
-                    INSERT INTO icon (flight_id, coordinates, aircraft_type)
-                    VALUES (%s, ST_GeogFromText(%s), %s)
-                    ON CONFLICT (flight_id) DO UPDATE
-                    SET coordinates = EXCLUDED.coordinates,
-                        aircraft_type = EXCLUDED.aircraft_type;
-                ''', (flight_id, coordinates_str, aircraft_type))
-                
-                # Notify QGIS after each insert/update
-                try:
-                    cursor.execute("NOTIFY qgis_channel, 'Layer updated';")
-                except psycopg2.Error as notify_error:
-                    print(f"Failed to send NOTIFY: {notify_error}")
+                if heading is not None:  # Ensure heading is present
+                    # Update icon table with heading and coordinates
+                    cursor.execute('''
+                        INSERT INTO icon (flight_id, coordinates, aircraft_type, heading)
+                        VALUES (%s, ST_GeogFromText(%s), %s, %s)
+                        ON CONFLICT (flight_id) DO UPDATE
+                        SET coordinates = EXCLUDED.coordinates,
+                        aircraft_type = EXCLUDED.aircraft_type,
+                        heading = EXCLUDED.heading
+                    ''', (flight_id, current_coordinates, aircraft_type, heading))
+                    
+                    # Notify QGIS after each insert/update
+                    try:
+                        cursor.execute("NOTIFY qgis_channel, 'Layer updated';")
+                    except psycopg2.Error as notify_error:
+                        print(f"Failed to send NOTIFY: {notify_error}")
         
         conn.commit()
-        cursor.execute('SELECT COUNT(*) FROM tracking')
+        cursor.execute('SELECT COUNT(*) FROM icon')
         total_entries = cursor.fetchone()[0]
-        print(f"\nNew entries added to tracking table: {new_entries_count}")
-        print(f"Total entries in tracking table: {total_entries}")
+        print(f"\nNew entries added to icon table: {new_entries_count}")
+        print(f"Total entries in icon table: {total_entries}")
         print("#####################################")
     except psycopg2.Error as db_error:
         print(f"Database error: {db_error}")
