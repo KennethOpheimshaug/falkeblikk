@@ -86,8 +86,8 @@ def create_tables():
         CREATE TABLE IF NOT EXISTS icon (
             flight_id VARCHAR(30) PRIMARY KEY,
             coordinates GEOGRAPHY NOT NULL,
-            aircraft_type VARCHAR(20) NOT NULL,
-            heading INTEGER NOT NULL
+            aircraft_type VARCHAR(20),
+            heading INTEGER
         )
         """,
         """

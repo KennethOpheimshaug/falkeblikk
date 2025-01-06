@@ -12,15 +12,13 @@ def main():
     aircraft_type = input("\nPlease insert aircraft type (jet, helikopter, propeller, all): ").strip().lower()
     if aircraft_type not in ["jet", "helikopter", "propeller", "all"]:
         print("Invalid input. Please try again.")
-        return 
-
-    resume_collecting.set()
+        return
 
     collecting_thread = threading.Thread(target=collect_aircraft_coordinates)
     collecting_thread.start()
 
     try:
-        print("Length of flightslist: FROM MAIN", len(real_flights))
+        print("Tracking flights for:", aircraft_type)
 
         spinner = Spinner("Processing ")
         for _ in range(30):
@@ -29,12 +27,7 @@ def main():
 
         snap_flight_info(aircraft_type)
         generate_summary_and_write_files()
-
-        # iteration += 1
-        time.sleep(1)
-
         print("Done processing flights!")
-        print("Program finished.")
 
     except KeyboardInterrupt:
         print("\nExiting program...")
