@@ -20,8 +20,8 @@ def create_tables():
             closest_timestamps_info JSONB,
             closest_five GEOGRAPHY NOT NULL,
             closest_ten GEOGRAPHY NOT NULL,
-            closest_fIfteen GEOGRAPHY NOT NULL,
-            closest_twenty GEOGRAPHY NOT NULL
+            closest_fIfteen GEOGRAPHY,
+            closest_twenty GEOGRAPHY
         )
         """,
         """         
@@ -40,8 +40,8 @@ def create_tables():
             closest_timestamps_info JSONB NOT NULL,
             closest_five GEOGRAPHY NOT NULL,
             closest_ten GEOGRAPHY NOT NULL,
-            closest_fIfteen GEOGRAPHY NOT NULL,
-            closest_twenty GEOGRAPHY NOT NULL
+            closest_fIfteen GEOGRAPHY,
+            closest_twenty GEOGRAPHY
         )
         """,
         """         
@@ -60,8 +60,8 @@ def create_tables():
             closest_timestamps_info JSONB NOT NULL,
             closest_five GEOGRAPHY NOT NULL,
             closest_ten GEOGRAPHY NOT NULL,
-            closest_fIfteen GEOGRAPHY NOT NULL,
-            closest_twenty GEOGRAPHY NOT NULL
+            closest_fIfteen GEOGRAPHY,
+            closest_twenty GEOGRAPHY
         )
         """,
         """

@@ -1,13 +1,16 @@
 from FlightRadar24 import FlightRadar24API
 from datetime import datetime
 from dateutil import tz
+from prettytable import PrettyTable
+from progress.spinner import Spinner
+
 import time
 import sys
 import os
-from progress.spinner import Spinner
 import json
 import threading
 import psycopg2
+from psycopg2 import connect
 
 sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
 import paths
@@ -174,6 +177,19 @@ def snap_flight_info(prompt):
             continue
 
         flight_data = get_flight_details(flight)
+
+        # Get the current date and time
+        current_datetime = datetime.now()
+
+        # Format it as DayMonthHourMinute
+        formatted_datetime = current_datetime.strftime('%d%m%H%M')
+
+        # Store it in a variable
+        # qgis_timestamp = formatted_datetime
+        flight_data['qgis_timestamp'] = formatted_datetime
+        # print(f"QGIS Timestamp: {qgis_timestamp}")
+
+
         if flight_data:
             engine_type = icao_data.get(flight.aircraft_code, {}).get('engine')
             engine_categories = {
@@ -194,7 +210,7 @@ def snap_flight_info(prompt):
                         continue
 
             elif aircraft_type != engine_type:
-                print(f"Skipping {engine_type} aircraft: {flight}")
+                # print(f"Skipping {engine_type} aircraft: {flight}")
                 continue
             
             else:
@@ -209,27 +225,29 @@ def snap_flight_info(prompt):
     summary += f"User input: {aircraft_type}\n"
     summary += f"Aircraft counts: {sanity_counter}\n"
     stop_collecting.set()  # Stop collecting after processing
+
+    def print_flight_info_table(flight_info_list):
+        table = PrettyTable()
+        table.field_names = ["Flight ID", "Aircraft Code", "Model", "Coordinates", "Heading", "Altitude", "Ground Speed", "Registration", "Timestamp", "Formatted Time", "Qgis_timestamp"]
+        for flight in flight_info_list:
+            table.add_row([
+                flight['flight_id'],
+                flight['aircraft_code'],
+                flight['model'],
+                flight['coordinates'],
+                flight['heading'],
+                flight['altitude'],
+                flight['groundspeed'],
+                flight['registration'],
+                flight['timestamp'],
+                flight['formatted_time'],
+                flight['qgis_timestamp']
+            ])
+
+        print(table)
+
+    # print_flight_info_table(flight_info_list)
     return flight_info_list
-
-# def load_tracking_data(filepath):
-#     if not os.path.exists(filepath):
-#         return {}
-
-#     with open(filepath, 'r') as file:
-#         tracking_data = file.readlines()
-
-#     tracking_dict = {}
-#     for line in tracking_data:
-#         flight_info = json.loads(line.strip().replace("'", '"'))
-#         tracking_dict[flight_info['id']] = flight_info['coordinates']
-
-#     return tracking_dict
-
-# def save_tracking_data(filepath, tracking_data):
-#     with open(filepath, 'w') as file:
-#         for flight_id, coordinates in tracking_data.items():
-#             entry = {'id': flight_id, 'coordinates': coordinates}
-#             file.write(json.dumps(entry) + '\n')
 
 iteration = 1
 tracking_data = {}
@@ -248,12 +266,9 @@ def collect_aircraft_coordinates():
         tracking_data = {}
 
     for flight in flights:
-        if flight.aircraft_code == 'GRND':
+        if flight.aircraft_code == 'GRND' or flight.on_ground == 1 or flight.altitude == 0 or is_glider(flight):
             continue
-        if flight.on_ground == 1 or flight.altitude == 0:
-            continue
-        if is_glider(flight):
-            continue
+        
         flight_id = flight.id
         current_coordinates = f'POINT({flight.longitude} {flight.latitude})'
         
