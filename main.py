@@ -1,3 +1,4 @@
+#!/home/kenneth/Desktop/prosjekt/geosint/bin/python
 import threading
 import time
 from progress.spinner import Spinner
