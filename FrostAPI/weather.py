@@ -3,6 +3,9 @@ import pandas as pd
 import os
 import sys
 import time
+import psycopg2
+from psycopg2 import connect
+from datetime import datetime
 
 # TODO 
 # Denne henter ut nedbørsinfo for 602 værstasjoner som er sør for Trondheim. 
@@ -18,6 +21,7 @@ import time
 
 sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
 from Utils import paths, utils
+from database.config import load_config
 
 # Frost API credentials
 client_id = "2252f091-5d15-4b8b-a918-02faa432a0e3"
@@ -52,6 +56,36 @@ def get_stations():
 baseID_list , stations = get_stations()
 
 
+def save_rain_observations_to_db(observations):
+    """Save rain observations to the database"""
+    config = load_config()
+    config['sslmode'] = 'require'
+    try:
+        with psycopg2.connect(**config) as conn:
+            with conn.cursor() as cur:
+                for observation in observations:
+                    cur.execute('''
+                        INSERT INTO rain_observations (source_id, coordinates, value, unit, reference_time, time_resolution, time_offset, quality_code)
+                        VALUES (%s, ST_SetSRID(ST_GeomFromText(%s), 4326), %s, %s, %s, %s, %s, %s)
+                        ON CONFLICT (source_id, reference_time) DO UPDATE SET
+                        value = EXCLUDED.value,
+                        unit = EXCLUDED.unit,
+                        time_resolution = EXCLUDED.time_resolution,
+                        time_offset = EXCLUDED.time_offset,
+                        quality_code = EXCLUDED.quality_code;
+                    ''', (
+                        observation['sourceId'],
+                        f"POINT({observation['coordinates'][0]} {observation['coordinates'][1]})",
+                        observation['value'],
+                        observation['unit'],
+                        observation['referenceTime'],
+                        observation['timeResolution'],
+                        observation['timeOffset'],
+                        observation['qualityCode']
+                    ))
+                conn.commit()
+    except (Exception, psycopg2.DatabaseError) as error:
+        print(f"Database error: {error}")
 
 def get_rain_observations(batch):
     """Fetch rain observations from Frost API for a batch of stations"""
@@ -78,7 +112,7 @@ def get_rain_observations(batch):
 
         station_lookup = {station['id']: station for station in stations}
         missing_stations = []
-
+        observations = []
         for entry in data:
             source_id = entry['sourceId'][:-2]
             station = station_lookup.get(source_id)
@@ -89,45 +123,26 @@ def get_rain_observations(batch):
 
             for observation in entry['observations']:
                 if observation['value'] > 0:
-                    df = pd.DataFrame([{
+                    observations.append({
                         'sourceId': source_id,
                         'coordinates': station['coordinates'],
                         'value': observation['value'],
                         'unit': observation['unit'],
                         'referenceTime': entry['referenceTime'],
+                        'timeResolution': observation['timeResolution'],
                         'timeOffset': observation['timeOffset'],
                         'qualityCode': observation['qualityCode']
-                    }])
-                    df.to_csv('observed_rain.csv', mode='a', header=not os.path.exists('observed_rain.csv'), index=False)
-                    print(f"SourceID: {source_id}, Coordinates: {station['coordinates']}, Value: {observation['value']}")
+                    })
 
         if missing_stations:
             print(f"Missing stations: {missing_stations}")
 
+        if observations:
+            save_rain_observations_to_db(observations)
+
     except requests.exceptions.RequestException as e:
         print(f"Error fetching data: {e}")
         return
-
-    # Create a DataFrame from the retrieved data
-    df = pd.DataFrame()
-    for entry in data:
-        observations = pd.DataFrame(entry['observations'])
-        observations['referenceTime'] = entry['referenceTime']
-        observations['sourceId'] = entry['sourceId']
-        df = pd.concat([df, observations], ignore_index=True)
-
-    df = df.reset_index(drop=True)
-    
-    # Ensure all rows are printed (optional)
-    pd.set_option('display.max_rows', None)
-    
-    # Filter columns of interest
-    columns = ['sourceId', 'referenceTime', 'elementId', 'value', 'unit', 'timeOffset']
-    df2 = df[columns].copy()
-    df2['referenceTime'] = pd.to_datetime(df2['referenceTime'])
-
-    # Append data to CSV file
-    df2.to_csv('observations.csv', mode='a', header=not os.path.exists('observations.csv'), index=False)
 
 def batch_sources(sources, batch_size=50):
     """Helper function to split sources into batches of batch_size"""
