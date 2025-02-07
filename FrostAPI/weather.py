@@ -65,14 +65,9 @@ def save_rain_observations_to_db(observations):
             with conn.cursor() as cur:
                 for observation in observations:
                     cur.execute('''
-                        INSERT INTO rain_observations (source_id, coordinates, value, unit, reference_time, time_resolution, time_offset, quality_code)
-                        VALUES (%s, ST_SetSRID(ST_GeomFromText(%s), 4326), %s, %s, %s, %s, %s, %s)
-                        ON CONFLICT (source_id, reference_time) DO UPDATE SET
-                        value = EXCLUDED.value,
-                        unit = EXCLUDED.unit,
-                        time_resolution = EXCLUDED.time_resolution,
-                        time_offset = EXCLUDED.time_offset,
-                        quality_code = EXCLUDED.quality_code;
+                        INSERT INTO rain_observations (
+                            source_id, coordinates, value, unit, reference_time, time_resolution, time_offset, quality_code
+                        ) VALUES (%s, ST_SetSRID(ST_GeomFromText(%s), 4326), %s, %s, %s, %s, %s, %s)
                     ''', (
                         observation['sourceId'],
                         f"POINT({observation['coordinates'][0]} {observation['coordinates'][1]})",

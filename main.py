@@ -3,9 +3,9 @@ import threading
 import time
 from progress.spinner import Spinner
 from database.insert import insert_or_update_many_flights
-from script import collect_aircraft_coordinates, real_flights, generate_summary_and_write_files, snap_flight_info, stop_collecting, resume_collecting
+from script import collect_aircraft_coordinates, generate_summary_and_write_files, snap_flight_info, stop_collecting
 
-iteration = 1 
+# iteration = 1 
 
 def main():
     print('Starting Geosint application...')
@@ -26,7 +26,6 @@ def main():
         for _ in range(30):
             spinner.next()
             time.sleep(0.1)
-
         snap_flight_info(aircraft_type)
         collecting_thread.join()  # Ensure snap_flight_info is done before proceeding
         insert_or_update_many_flights()

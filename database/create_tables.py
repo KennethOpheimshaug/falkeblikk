@@ -91,19 +91,6 @@ def create_tables():
         )
         """,
         """
-        CREATE TABLE IF NOT EXISTS rain_observations (
-            source_id VARCHAR(50),
-            coordinates GEOGRAPHY NOT NULL,
-            value DOUBLE PRECISION NOT NULL,
-            unit VARCHAR(10) NOT NULL,
-            reference_time TIMESTAMP NOT NULL,
-            time_resolution VARCHAR(50) NOT NULL,
-            time_offset VARCHAR(50) NOT NULL,
-            quality_code INTEGER NOT NULL,
-            PRIMARY KEY (source_id, reference_time)
-        )
-        """,
-        """
         CREATE OR REPLACE FUNCTION enforce_flight_id_constraint()
         RETURNS TRIGGER AS $$
         BEGIN

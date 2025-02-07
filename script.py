@@ -7,10 +7,8 @@ from progress.spinner import Spinner
 import time
 import sys
 import os
-import json
 import threading
 import psycopg2
-from psycopg2 import connect
 
 sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
 import paths
@@ -145,8 +143,9 @@ def get_closest_timestamps_info(trails, timestamps, last_registered_timestamp, i
     return closest_timestamps_info
 
 def snap_flight_info(prompt):
+    stop_collecting.set()  # Stop collecting after processing
+    resume_collecting.clear()  # Disable collecting until user resumes
     import collectICAO
-
     global aircraft_type
     aircraft_type = prompt
     
@@ -224,7 +223,7 @@ def snap_flight_info(prompt):
     
     summary += f"User input: {aircraft_type}\n"
     summary += f"Aircraft counts: {sanity_counter}\n"
-    stop_collecting.set()  # Stop collecting after processing
+    
 
     def print_flight_info_table(flight_info_list):
         table = PrettyTable()
