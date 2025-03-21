@@ -1,0 +1,19 @@
+Anagram result: (7)
+
+nattpottene
+nattpotte
+nattpotten
+potentaten
+potentat
+panteon
+neopentan
+
+Synonyms found from anagram: (7)
+
+herre: adelsmann, aristokrat, grandseigneur, seigneur, herremann, magnat, ###potentat###, sahib, stormann
+magnat: dignitar, herremann, herre, kapitalist, koryfé, matador, pamp, pasja, pengefyrste, ###potentat###, stormann, toppfigur, størrelse
+makthaver: dynast, ###potentat###, herre
+størrelse: berømthet, celebritet, dignitar, forgrunnsfigur, koryfé, notabilitet, pamp, ###potentat###, prominens, toppfigur, V.I.P., personlighet, honoratiores, magnat
+gudeverden: gudeheim, ###panteon###
+minnesmerke: bautastein, obelisk, ###panteon###, pyramide, statue, støtte, monument
+tempel: dipteros, hov, pagode, ###panteon###, gudshus

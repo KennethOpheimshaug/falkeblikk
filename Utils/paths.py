@@ -1,21 +1,36 @@
-LUFTFARTOYREGISTER_FILE = '/home/kenneth/Desktop/prosjekt/geosint/Data/luftfartoyregister.json'
-AIRCRAFT_CODES_FILE = '/home/kenneth/Desktop/prosjekt/geosint/Data/aircraft_codes.json'
-MIKROFLYREGISTER_FILE = '/home/kenneth/Desktop/prosjekt/geosint/Data/new_mikroflyregister.json'
-LINKS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/links.txt'
-FLIGHTS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/flights.txt'
-NORWEGIAN_FLIGHTS = '/home/kenneth/Desktop/prosjekt/geosint/logs/norwegian_flights.txt'
-MICROFLIGHTS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/microflights.txt'
-GROUND_UNITS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/ground_units.txt'
-HELICOPTERS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/helicopters.txt'
-NONFLIGHTS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/nonflights.txt'
-JETS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/jets.txt'
-PROPELLERS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/propellers.txt'
-UFOS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/ufos.txt'
-GLIDERS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/gliders.txt'
-ERRORS_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/errors.txt'
-SUMMARY_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/summary.txt'
-LOG_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/collectICAO.txt'
-PRECIPITATION_BASES_FILE = '/home/kenneth/Desktop/prosjekt/geosint/FrostAPI/precipitationBases.json'
-SUNSHINE_BASES_FILE = '/home/kenneth/Desktop/prosjekt/geosint/FrostAPI/sunshineBases.json'
-TEMPERATURE_BASES_FILE = '/home/kenneth/Desktop/prosjekt/geosint/FrostAPI/temperatureBases.json'
-TRACKING_FILE = '/home/kenneth/Desktop/prosjekt/geosint/logs/tracking.txt'
+import os
+
+# Define base directory
+BASE_DIR = r"C:\Users\KennethOpheimshaug\Dev\geosint"
+
+# Data files
+LUFTFARTOYREGISTER_FILE = os.path.join(BASE_DIR, "Data", "luftfartoyregister.json")
+AIRCRAFT_CODES_FILE = os.path.join(BASE_DIR, "Data", "aircraft_codes.json")
+MIKROFLYREGISTER_FILE = os.path.join(BASE_DIR, "Data", "new_mikroflyregister.json")
+AIRCRAFT_CODES_PATH = os.path.join(BASE_DIR, "Data", "aircraft_codes.json")
+
+# Links
+LINKS_FILE = os.path.join(BASE_DIR, "links.txt")
+
+# Log files
+LOGS_DIR = os.path.join(BASE_DIR, "logs")
+FLIGHTS_FILE = os.path.join(LOGS_DIR, "flights.txt")
+NORWEGIAN_FLIGHTS = os.path.join(LOGS_DIR, "norwegian_flights.txt")
+MICROFLIGHTS_FILE = os.path.join(LOGS_DIR, "microflights.txt")
+GROUND_UNITS_FILE = os.path.join(LOGS_DIR, "ground_units.txt")
+HELICOPTERS_FILE = os.path.join(LOGS_DIR, "helicopters.txt")
+NONFLIGHTS_FILE = os.path.join(LOGS_DIR, "nonflights.txt")
+JETS_FILE = os.path.join(LOGS_DIR, "jets.txt")
+PROPELLERS_FILE = os.path.join(LOGS_DIR, "propellers.txt")
+UFOS_FILE = os.path.join(LOGS_DIR, "ufos.txt")
+GLIDERS_FILE = os.path.join(LOGS_DIR, "gliders.txt")
+ERRORS_FILE = os.path.join(LOGS_DIR, "errors.txt")
+SUMMARY_FILE = os.path.join(LOGS_DIR, "summary.txt")
+LOG_FILE = os.path.join(LOGS_DIR, "collectICAO.txt")
+TRACKING_FILE = os.path.join(LOGS_DIR, "tracking.txt")
+
+# FrostAPI files
+FROSTAPI_DIR = os.path.join(BASE_DIR, "FrostAPI")
+PRECIPITATION_BASES_FILE = os.path.join(FROSTAPI_DIR, "precipitationBases.json")
+SUNSHINE_BASES_FILE = os.path.join(FROSTAPI_DIR, "sunshineBases.json")
+TEMPERATURE_BASES_FILE = os.path.join(FROSTAPI_DIR, "temperatureBases.json")

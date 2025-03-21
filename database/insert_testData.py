@@ -36,7 +36,7 @@ def create_testData_table():
     )
     """
     config = load_config()
-    config['sslmode'] = 'require'
+    config['sslmode'] = 'disable'
     try:
         with psycopg2.connect(**config) as conn:
             with conn.cursor() as cur:
@@ -81,7 +81,7 @@ def insert_or_update_testData():
     required_keys = {'flight_id', 'model', 'coordinates', 'heading', 'altitude', 'groundspeed', 'reverse_heading', 'registration', 'formatted_time', 'closest_5', 'closest_10', 'closest_15', 'closest_20', 'closest_timestamps_info'}
     
     config = load_config()
-    config['sslmode'] = 'require'
+    config['sslmode'] = 'disable'
     try:
         with psycopg2.connect(**config) as conn:
             with conn.cursor() as cur:

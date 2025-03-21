@@ -79,7 +79,10 @@ def create_tables():
         CREATE TABLE IF NOT EXISTS tracking (
             flight_id VARCHAR(30),
             coordinates GEOGRAPHY NOT NULL,
-            PRIMARY KEY (flight_id)
+            PRIMARY KEY (flight_id),
+            current_coordinates GEOGRAPHY NOT NULL,
+            aircraft_type VARCHAR(50),
+            heading INTEGER NOT NULL
         )
         """,
         """

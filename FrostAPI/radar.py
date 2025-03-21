@@ -1,9 +1,10 @@
 import subprocess
 import re
+import shutil  # <-- Import shutil for moving files
 from datetime import datetime, timedelta
 
 def fetch_weather_radar():
-    output_dir = "/home/kenneth/Desktop/prosjekt/geosint/FrostAPI/log"
+    output_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log"
     
     curl_command = [
         "curl", "-X", "GET", 
@@ -23,8 +24,9 @@ def fetch_weather_radar():
         last_modified_dt = datetime.strptime(last_modified_str, "%a, %d %b %Y %H:%M:%S %Z")
         adjusted_time = last_modified_dt + timedelta(hours=1)
         output_filename = adjusted_time.strftime("%d%m%H%M.png")
-        output_path = f"{output_dir}/{output_filename}"
-        subprocess.run(["mv", "temp.png", output_path], check=True)
+        output_path = f"{output_dir}\\{output_filename}"
+        
+        shutil.move("temp.png", output_path)
         print(f"Saved radar image as {output_path}")
     else:
         print("Failed to extract last-modified timestamp.")

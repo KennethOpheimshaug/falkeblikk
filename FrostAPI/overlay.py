@@ -74,7 +74,7 @@ def process_images(folder_path, output_path):
 
 # Example usage:
 if __name__ == "__main__":
-    folder_path = os.path.abspath("/home/kenneth/Desktop/prosjekt/geosint/FrostAPI/log")  # Change this to your folder path
+    folder_path = os.path.abspath(r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log")  # Change this to your folder path
     
     if os.path.exists(folder_path):
         output_path = os.path.join(folder_path, OUTPUT_FILENAME)

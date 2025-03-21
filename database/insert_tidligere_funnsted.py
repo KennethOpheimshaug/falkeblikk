@@ -28,7 +28,7 @@ def create_tidligere_funnsted_table():
     """
     
     config = load_config()
-    config['sslmode'] = 'require'
+    config['sslmode'] = 'disable'
     try:
         with psycopg2.connect(**config) as conn:
             with conn.cursor() as cur:
@@ -58,7 +58,7 @@ def insert_or_update_locations():
     
     
     config = load_config()
-    config['sslmode'] = 'require'
+    config['sslmode'] = 'disable'
     try:
         with  psycopg2.connect(**config) as conn:
             with  conn.cursor() as cur:

@@ -29,7 +29,7 @@ def insert_or_update_many_flights():
     """
 
     config = load_config()
-    config['sslmode'] = 'require'
+    config['sslmode'] = 'disable'
     try:
         with psycopg2.connect(**config) as conn:
             with conn.cursor() as cur:              

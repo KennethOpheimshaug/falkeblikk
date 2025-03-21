@@ -15,7 +15,6 @@ import paths
 import utils
 from database.config import load_config
 
-print('Starting Geosint application...')
 start_time = time.time()
 
 stop_collecting = threading.Event()
@@ -281,40 +280,34 @@ def collect_aircraft_coordinates():
     return tracking_data
 
 def save_tracking_data_to_db(tracking_data):
-    """
-    Saves or updates tracking data in the database.
-
-    Args:
-        tracking_data (dict): A dictionary where keys are flight IDs and values are lists of coordinates.
-                              Example: {"flight_123": ["POINT(10.123 59.456)", "POINT(10.789 59.101)"]}
-
-    Workflow:
-        - Ensures the `icon` table exists in the database with the necessary schema.
-        - Iterates through tracking data and updates the database:
-            * Updates or inserts flight coordinates, aircraft type, and heading in the `icon` table.
-        - Removes stale entries from the `icon` table that are not in the current flights.
-        - Sends notifications to QGIS for real-time updates.
-        - Logs the number of new entries added and the total entries in the `icon` table.
-    """
     try:
         # Load database configuration and establish connection
         config = load_config()
-        config['sslmode'] = 'require'
+        config['sslmode'] = 'disable'
         
         with psycopg2.connect(**config) as conn:
             with conn.cursor() as cursor:
-                # Ensure the icon table has the necessary schema
-                # cursor.execute('''
-                #     CREATE TABLE IF NOT EXISTS icon (
-                #         flight_id VARCHAR PRIMARY KEY,
-                #         coordinates GEOGRAPHY,
-                #         aircraft_type VARCHAR,
-                #         heading INTEGER
-                #     );
-                # ''')
+                # Ensure the tracking table has the necessary schema
+                cursor.execute('''
+                    CREATE TABLE IF NOT EXISTS tracking (
+                        flight_id VARCHAR(30) PRIMARY KEY,
+                        coordinates GEOGRAPHY NOT NULL,
+                        current_coordinates GEOGRAPHY NOT NULL,
+                        engine_type VARCHAR(50) DEFAULT 'Unknown',
+                        heading INTEGER DEFAULT 0 NOT NULL
+                    );
+                ''')
 
                 new_entries_count = 0
                 real_flight_ids = {flight.id for flight in real_flights}  # Current flights being tracked
+
+                # Dictionary to store last known heading for each flight
+                last_known_heading = {}
+                
+                # Fetch existing headings from database
+                cursor.execute("SELECT flight_id, heading FROM tracking;")
+                for flight_id, heading in cursor.fetchall():
+                    last_known_heading[flight_id] = heading
 
                 # Process each flight in the tracking data
                 for flight_id, coordinates in tracking_data.items():
@@ -324,26 +317,31 @@ def save_tracking_data_to_db(tracking_data):
                         coordinates_str = (coordinates[0] if len(coordinates) == 1 else 
                                            f"LINESTRING({', '.join(coord[6:-1] for coord in coordinates)})")
 
-                        # Extract heading and aircraft type for the flight
-                        heading, aircraft_type = None, None
+                        # Extract heading, aircraft type, and engine type
+                        heading, aircraft_type, engine_type = last_known_heading.get(flight_id, 0), 'Unknown', 'Unknown'
                         for flight in real_flights:
                             if flight.id == flight_id:
-                                heading = flight.heading
-                                aircraft_type = icao_data.get(flight.aircraft_code, {}).get('engine')
+                                heading = flight.heading if flight.heading is not None else heading
+                                aircraft_type = icao_data.get(flight.aircraft_code, {}).get('engine', 'Unknown')
                                 break
 
+                        # Store the last known heading for future reference
+                        last_known_heading[flight_id] = heading
+
+                        # Insert or update tracking table
                         cursor.execute('''
-                            INSERT INTO tracking (flight_id, coordinates)
-                            VALUES (%s, ST_GeogFromText(%s))
+                            INSERT INTO tracking (flight_id, coordinates, current_coordinates, aircraft_type, heading)
+                            VALUES (%s, ST_GeogFromText(%s), ST_GeogFromText(%s), %s, %s)
                             ON CONFLICT (flight_id) DO UPDATE
-                            SET coordinates = EXCLUDED.coordinates
+                            SET coordinates = EXCLUDED.coordinates,
+                                current_coordinates = EXCLUDED.current_coordinates,
+                                aircraft_type = EXCLUDED.aircraft_type,
+                                heading = EXCLUDED.heading
                             RETURNING (xmax IS DISTINCT FROM xmin);
-                        ''', (flight_id, coordinates_str))
+                        ''', (flight_id, coordinates_str, current_coordinates, aircraft_type, heading))
                         result = cursor.fetchone()
                         if result and result[0]:
-                        #     new_entries_count += 1
                             new_entries_count += cursor.rowcount
-                        
 
                         # Insert or update the flight entry in the icon table
                         cursor.execute('''
@@ -354,7 +352,6 @@ def save_tracking_data_to_db(tracking_data):
                                 aircraft_type = EXCLUDED.aircraft_type,
                                 heading = EXCLUDED.heading;
                         ''', (flight_id, current_coordinates, aircraft_type, heading))
-                        # new_entries_count += cursor.rowcount
 
                 # Remove entries from the icon table that are not in the current flights
                 cursor.execute('''
@@ -365,7 +362,7 @@ def save_tracking_data_to_db(tracking_data):
                 # Notify QGIS of changes to the layer
                 cursor.execute("NOTIFY qgis_channel, 'Layer updated';")
 
-                # Commit the transaction and log results
+                # Commit transaction and log results
                 conn.commit()
                 cursor.execute('SELECT COUNT(*) FROM tracking')
                 total_entries = cursor.fetchone()[0]

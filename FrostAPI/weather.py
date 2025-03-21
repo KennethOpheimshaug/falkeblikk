@@ -7,19 +7,12 @@ import psycopg2
 from psycopg2 import connect
 from datetime import datetime
 
-# TODO 
-# Denne henter ut nedbørsinfo for 602 værstasjoner som er sør for Trondheim. 
+# Get the absolute path to the 'geosint' directory
+BASE_DIR = r"C:\Users\KennethOpheimshaug\Dev\geosint"
 
-# Må korrigere for tid - mistenker 2 timer diff i tidspunktet. 
+# Add 'geosint' to sys.path so Python can find 'Utils'
+sys.path.append(BASE_DIR)
 
-# Kan legge til soltid og temperatur. Andre ting? 
-
-
-# PRECIPITATION_BASES_FILE 
-# SUNSHINE_BASES_FILE
-# TEMPERATURE_BASES_FILE
-
-sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
 from Utils import paths, utils
 from database.config import load_config
 
@@ -31,10 +24,37 @@ precipitation_bases = utils.load_json(paths.PRECIPITATION_BASES_FILE)["data"]
 sunshine_bases = utils.load_json(paths.SUNSHINE_BASES_FILE)["data"]
 temperature_bases = utils.load_json(paths.TEMPERATURE_BASES_FILE)["data"]
 
-
 station_ids = []
 stations = []
-# station_coordinates = []
+
+def create_table():
+    """Creates the 'rain_observations' table if it does not exist."""
+    config = load_config()
+    config['sslmode'] = 'disable'  # Ensure SSL doesn't block the connection
+
+    create_table_sql = """
+    CREATE TABLE IF NOT EXISTS rain_observations (
+        id SERIAL PRIMARY KEY,
+        source_id TEXT NOT NULL,
+        coordinates GEOMETRY(Point, 4326) NOT NULL,
+        value DOUBLE PRECISION NOT NULL,
+        unit TEXT NOT NULL,
+        reference_time TIMESTAMP NOT NULL,
+        time_resolution TEXT,
+        time_offset TEXT,
+        quality_code INT
+    );
+    """
+
+    try:
+        with psycopg2.connect(**config) as conn:
+            with conn.cursor() as cur:
+                cur.execute("CREATE EXTENSION IF NOT EXISTS postgis;")  # Ensure PostGIS is enabled
+                cur.execute(create_table_sql)
+                conn.commit()
+        print("✅ Table 'rain_observations' is ready.")
+    except (Exception, psycopg2.DatabaseError) as error:
+        print(f"❌ Database error while creating table: {error}")
 
 def get_stations():
     """Get weather stations south of Trondheim (latitude < 64.0)"""
@@ -46,29 +66,30 @@ def get_stations():
                 'coordinates': base['geometry']['coordinates']
             })
             station_ids.append(base['id'])
-            # station_coordinates.append(base['geometry']['coordinates'])
         else:
             errors.append(base)
 
     print(f"Loaded {len(station_ids)} weather stations south of Trondheim")
     return station_ids, stations
 
-baseID_list , stations = get_stations()
-
+baseID_list, stations = get_stations()
 
 def save_rain_observations_to_db(observations):
     """Save rain observations to the database"""
     config = load_config()
-    config['sslmode'] = 'require'
+    config['sslmode'] = 'disable'  # Ensure SSL doesn't block the connection
+
+    insert_sql = """
+    INSERT INTO rain_observations (
+        source_id, coordinates, value, unit, reference_time, time_resolution, time_offset, quality_code
+    ) VALUES (%s, ST_SetSRID(ST_GeomFromText(%s), 4326), %s, %s, %s, %s, %s, %s);
+    """
+
     try:
         with psycopg2.connect(**config) as conn:
             with conn.cursor() as cur:
                 for observation in observations:
-                    cur.execute('''
-                        INSERT INTO rain_observations (
-                            source_id, coordinates, value, unit, reference_time, time_resolution, time_offset, quality_code
-                        ) VALUES (%s, ST_SetSRID(ST_GeomFromText(%s), 4326), %s, %s, %s, %s, %s, %s)
-                    ''', (
+                    cur.execute(insert_sql, (
                         observation['sourceId'],
                         f"POINT({observation['coordinates'][0]} {observation['coordinates'][1]})",
                         observation['value'],
@@ -79,8 +100,9 @@ def save_rain_observations_to_db(observations):
                         observation['qualityCode']
                     ))
                 conn.commit()
+        print("✅ Rain observations inserted successfully.")
     except (Exception, psycopg2.DatabaseError) as error:
-        print(f"Database error: {error}")
+        print(f"❌ Database error while inserting data: {error}")
 
 def get_rain_observations(batch):
     """Fetch rain observations from Frost API for a batch of stations"""
@@ -94,7 +116,7 @@ def get_rain_observations(batch):
     }
 
     try:
-        r = requests.get(endpoint, parameters, auth=(client_id, ''))
+        r = requests.get(endpoint, params=parameters, auth=(client_id, ''))
         r.raise_for_status()
         json_response = r.json()
 
@@ -144,7 +166,10 @@ def batch_sources(sources, batch_size=50):
     for i in range(0, len(sources), batch_size):
         yield sources[i:i + batch_size]
 
+# 🚀 Ensure the table is created before inserting data
+create_table()
+
 # Iterate over batches and fetch observations
 for batch in batch_sources(baseID_list, batch_size=50):
     get_rain_observations(batch)
-    # time.sleep(0.1)  # Optional: Add a delay to avoid overwhelming the API
+    time.sleep(0.1)  # Optional: Add a delay to avoid overwhelming the API

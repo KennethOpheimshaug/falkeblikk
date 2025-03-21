@@ -1,9 +1,9 @@
 import json
 
 def load_json(file_path):
-    with open(file_path) as f:
+    # with open(file_path) as f:
+    with open(file_path, "r", encoding="utf-8") as f:  # ✅ Force UTF-8 encoding
         return json.load(f)
-    
 
 def write_to_file(file_path, data, title):
     with open(file_path, 'w') as file:
