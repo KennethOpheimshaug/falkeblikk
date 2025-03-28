@@ -3,6 +3,9 @@ import re
 import shutil  # <-- Import shutil for moving files
 from datetime import datetime, timedelta
 
+### DEPRECATED ###
+### convertion.py is main getter for radar images ###
+
 def fetch_weather_radar():
     output_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log"
     
