@@ -29,7 +29,7 @@ def main():
         snap_flight_info(aircraft_type)
         collecting_thread.join()  # Ensure snap_flight_info is done before proceeding
         insert_or_update_many_flights()
-        generate_summary_and_write_files()
+        # generate_summary_and_write_files()
         
         print("Done processing flights!")
 

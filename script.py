@@ -3,12 +3,13 @@ from datetime import datetime
 from dateutil import tz
 from prettytable import PrettyTable
 from progress.spinner import Spinner
-
 import time
 import sys
 import os
 import threading
 import psycopg2
+from requests.exceptions import ReadTimeout, ConnectionError
+import backoff
 
 sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
 import paths
@@ -38,9 +39,25 @@ luftambulanse_fartøy = [
     if 'Norsk Luftambulanse AS' in flight.get('Operatør', '')
 ]
 
-fr_api = FlightRadar24API()
+# Initialize FlightRadar24 API with longer timeout
+fr_api = FlightRadar24API(timeout=30)  # Increased timeout to 30 seconds
 norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
-flights = fr_api.get_flights(bounds=norway_bounds)
+
+@backoff.on_exception(backoff.expo, (ReadTimeout, ConnectionError), max_tries=3)
+def get_flights_with_retry(api, bounds):
+    """Get flights with retry logic for timeouts and connection errors."""
+    try:
+        return api.get_flights(bounds=bounds)
+    except (ReadTimeout, ConnectionError) as e:
+        print(f"API call failed: {e}. Retrying...")
+        raise  # Re-raise to trigger backoff
+
+# Get initial flights with retry
+try:
+    flights = get_flights_with_retry(fr_api, norway_bounds)
+except Exception as e:
+    print(f"Failed to get initial flights after retries: {e}")
+    flights = []
 
 # Initialize lists
 microflights, flight_info_list, norwegian_flights, helicopters, helicopters_, ground_units, gliders, non_flights, jets, propellers, ufos, detail_errors = ([] for _ in range(12))
@@ -67,14 +84,12 @@ def get_flight_details(flight):
 def handle_flight_detail_error(flight, error):
     datetime_utc = datetime.fromtimestamp(flight.time)
     local_time = datetime_utc.astimezone(tz.tzlocal()).strftime('%H:%M:%S %d %B')
-    reverse_heading = (flight.heading + 180) % 360
     print(f'Error occurred while getting flight details: {error}. Flight {flight}')
     flight_info = {
         'flight_id': flight.id,
         'aircraft_code': flight.aircraft_code,
         'coordinates': f'POINT({flight.longitude} {flight.latitude})',
         'heading': flight.heading,
-        'reverse_heading': reverse_heading,
         'altitude': flight.altitude,
         'groundspeed': flight.ground_speed,
         'registration': flight.registration,
@@ -88,25 +103,40 @@ def handle_flight_detail_error(flight, error):
 def process_flight_details(flight, details):
     datetime_utc = datetime.fromtimestamp(flight.time)
     local_time = datetime_utc.astimezone(tz.tzlocal()).strftime('%H:%M:%S %d %B')
-    reverse_heading = (flight.heading + 180) % 360
     model = details.get('aircraft', {}).get('model', {}).get('text', 'Unknown Model')
     trails = details.get('trail', [])
     timestamps = [trail['ts'] for trail in trails]
 
     if not timestamps:
         print(f'No timestamps found for flight {flight}.')
-        return create_flight_info(flight, model, local_time, reverse_heading, [])
+        return create_flight_info(flight, model, local_time, [])
 
     last_registered_timestamp = timestamps[0]
     first_registered_timestamp = timestamps[-1]
     flight_longer_than_10_minutes = last_registered_timestamp - first_registered_timestamp > 600
+    
+    # Create LINESTRING from the last 10 minutes of trail data
+    path_last_10 = []
+    for trail in trails:
+        if (last_registered_timestamp - trail['ts']) <= 600:
+            # Extract just the coordinate values (longitude latitude)
+            path_last_10.append(f"{trail['lng']} {trail['lat']}")
+    
+    # Create LINESTRING if we have multiple points
+    if len(path_last_10) > 1:
+        path_last_10 = f"LINESTRING({', '.join(path_last_10)})"
+    elif len(path_last_10) == 1:
+        # If only one point, create a POINT
+        path_last_10 = f"POINT({path_last_10[0]})"
+    else:
+        path_last_10 = 'N/A'
 
     if not flight_longer_than_10_minutes:
-        return create_flight_info(flight, model, local_time, reverse_heading, get_closest_timestamps_info(trails, timestamps, last_registered_timestamp))
+        return create_flight_info(flight, model, local_time, get_closest_timestamps_info(trails, timestamps, last_registered_timestamp), path_last_10)
 
-    return create_flight_info(flight, model, local_time, reverse_heading, get_closest_timestamps_info(trails, timestamps, last_registered_timestamp, [300, 600, 900, 1200]))
+    return create_flight_info(flight, model, local_time, get_closest_timestamps_info(trails, timestamps, last_registered_timestamp, [300, 600, 900, 1200]), path_last_10)
 
-def create_flight_info(flight, model, local_time, reverse_heading, closest_timestamps_info):
+def create_flight_info(flight, model, local_time, closest_timestamps_info, path_last_10):
     closest_five = f"POINT({closest_timestamps_info[300]['lng']} {closest_timestamps_info[300]['lat']})" if 300 in closest_timestamps_info else 'N/A'
     closest_ten = f"POINT({closest_timestamps_info[600]['lng']} {closest_timestamps_info[600]['lat']})" if 600 in closest_timestamps_info else 'N/A'
     closest_fifteen = f"POINT({closest_timestamps_info[900]['lng']} {closest_timestamps_info[900]['lat']})" if 900 in closest_timestamps_info else 'N/A'
@@ -117,7 +147,6 @@ def create_flight_info(flight, model, local_time, reverse_heading, closest_times
         'model': model,
         'coordinates': f'POINT({flight.longitude} {flight.latitude})',
         'heading': flight.heading,
-        'reverse_heading': reverse_heading,
         'altitude': flight.altitude,
         'groundspeed': flight.ground_speed,
         'registration': flight.registration,
@@ -127,7 +156,8 @@ def create_flight_info(flight, model, local_time, reverse_heading, closest_times
         'closest_five': closest_five,
         'closest_ten': closest_ten,
         'closest_fifteen': closest_fifteen,
-        'closest_twenty': closest_twenty
+        'closest_twenty': closest_twenty,
+        'path_last_10': path_last_10
     }
 
 def get_closest_timestamps_info(trails, timestamps, last_registered_timestamp, intervals=[300, 600]):
@@ -141,18 +171,91 @@ def get_closest_timestamps_info(trails, timestamps, last_registered_timestamp, i
     closest_timestamps_info = {interval: get_info_at_timestamp(ts)[0] for interval, ts in closest_timestamps.items() if get_info_at_timestamp(ts)}
     return closest_timestamps_info
 
+# def get_10_minutes_coordinates_string(coordinates, current_timestamp):
+#     """
+#     Maintains a 10-minute history of coordinates for a flight.
+#     Returns a LINESTRING of coordinates from the last 10 minutes.
+    
+#     Args:
+#         coordinates: List of coordinate strings in POINT format
+#         current_timestamp: Current timestamp in seconds since epoch
+    
+#     Returns:
+#         String: LINESTRING of coordinates from the last 10 minutes
+#     """
+#     if not coordinates:
+#         return None
+
+#     # Convert coordinates to a list of (timestamp, coordinate) tuples
+#     # Assuming coordinates are stored with their timestamps
+#     coordinate_history = []
+#     for coord in coordinates:
+#         # Extract timestamp from coordinate data if available
+#         # If not available, use current_timestamp
+#         timestamp = current_timestamp  # Default to current time if not available
+#         coordinate_history.append((timestamp, coord))
+
+#     # Sort by timestamp (newest first)
+#     coordinate_history.sort(key=lambda x: x[0], reverse=True)
+
+#     # Filter coordinates from the last 10 minutes (600 seconds)
+#     ten_minutes_ago = current_timestamp - 600
+#     recent_coordinates = [coord for ts, coord in coordinate_history if ts >= ten_minutes_ago]
+
+#     if not recent_coordinates:
+#         return None
+
+#     # If only one coordinate, return as POINT
+#     if len(recent_coordinates) == 1:
+#         return recent_coordinates[0]
+
+#     # Create LINESTRING from coordinates
+#     # Extract the coordinate values from POINT strings
+#     coord_values = [coord[6:-1] for coord in recent_coordinates]
+#     return f"LINESTRING({', '.join(coord_values)})"
+
 def snap_flight_info(prompt):
     stop_collecting.set()  # Stop collecting after processing
     resume_collecting.clear()  # Disable collecting until user resumes
     import collectICAO
     global aircraft_type
     aircraft_type = prompt
-    
     allowed_categories = ['jet', 'helikopter', 'propeller', 'all']
     if aircraft_type not in allowed_categories:
         print(f"Invalid input: {aircraft_type}. Please enter 'jet', 'helikopter', 'propeller' or 'all.")
         return []
     
+    # Get current date and time for table name
+    todays_date = datetime.now().strftime("%d_%H%M")
+    table_name = f"flight_{todays_date}"
+    
+    # Create new table with dynamic name
+    try:
+        config = load_config()
+        config['sslmode'] = 'disable'
+        with psycopg2.connect(**config) as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(f'''
+                    CREATE TABLE IF NOT EXISTS {table_name} (
+                        flight_id VARCHAR(30) PRIMARY KEY,
+                        coordinates GEOGRAPHY NOT NULL,
+                        current_coordinates GEOGRAPHY NOT NULL,
+                        aircraft_type VARCHAR(50) DEFAULT 'ufo',
+                        heading INTEGER DEFAULT -1 NOT NULL,
+                        timestamp TIMESTAMP NOT NULL,
+                        closest_five GEOGRAPHY,
+                        closest_ten GEOGRAPHY,
+                        closest_fifteen GEOGRAPHY,
+                        closest_twenty GEOGRAPHY,
+                        path_last_10 GEOGRAPHY
+                    );
+                ''')
+                conn.commit()
+                print(f"Created new table: {table_name}")
+    except psycopg2.Error as db_error:
+        print(f"Database error while creating table: {db_error}")
+        return []
+
     spinner = Spinner(f"Processing {aircraft_type} aircrafts ")
     for _ in range(30):
         spinner.next()
@@ -175,18 +278,41 @@ def snap_flight_info(prompt):
             continue
 
         flight_data = get_flight_details(flight)
+        # current_timestamp = flight.time  # Get current timestamp from flight data
+
+        # # Update coordinate history for this flight
+        # current_coordinate = f'POINT({flight.longitude} {flight.latitude})'
+        # if flight.id not in flight_coordinate_history:
+        #     flight_coordinate_history[flight.id] = []
+        # flight_coordinate_history[flight.id].append((current_timestamp, current_coordinate))
+
+        # # Get coordinates from the last 10 minutes
+        # coordinates = [coord for ts, coord in flight_coordinate_history[flight.id]]
+        # coordinates_string = get_10_minutes_coordinates_string(coordinates, current_timestamp)
+
+        # # Create flight path LINESTRING from coordinates in the last 10 minutes
+        # flight_path = None
+        # if len(flight_coordinate_history[flight.id]) > 0:
+        #     # Filter coordinates from the last 10 minutes
+        #     ten_minutes_ago = current_timestamp - 600
+        #     recent_coords = [(ts, coord) for ts, coord in flight_coordinate_history[flight.id] if ts >= ten_minutes_ago]
+            
+        #     if recent_coords:
+        #         # Sort by timestamp (oldest first)
+        #         recent_coords.sort(key=lambda x: x[0])
+        #         # Extract just the coordinate values (longitude latitude)
+        #         coord_values = [coord[6:-1] for ts, coord in recent_coords]
+                
+        #         if len(coord_values) > 1:
+        #             flight_path = f"LINESTRING({', '.join(coord_values)})"
+        #         else:
+        #             # If only one coordinate, use it as a POINT
+        #             flight_path = recent_coords[0][1]
 
         # Get the current date and time
         current_datetime = datetime.now()
-
-        # Format it as DayMonthHourMinute
         formatted_datetime = current_datetime.strftime('%d%m%H%M')
-
-        # Store it in a variable
-        # qgis_timestamp = formatted_datetime
         flight_data['qgis_timestamp'] = formatted_datetime
-        # print(f"QGIS Timestamp: {qgis_timestamp}")
-
 
         if flight_data:
             engine_type = icao_data.get(flight.aircraft_code, {}).get('engine')
@@ -201,16 +327,44 @@ def snap_flight_info(prompt):
                     if flight_data['flight_id'] not in [f['flight_id'] for f in engine_categories[engine_type]]:
                         if flight.on_ground == 0 and flight.altitude > 0:
                             flight_info_list.append(flight_data)
-                        
+                            # Save to the new dynamic table
+                            try:
+                                with psycopg2.connect(**config) as conn:
+                                    with conn.cursor() as cursor:
+                                        cursor.execute(f'''
+                                            INSERT INTO {table_name} 
+                                            (flight_id, coordinates, current_coordinates, aircraft_type, heading, timestamp,
+                                             closest_five, closest_ten, closest_fifteen, closest_twenty, path_last_10)
+                                            VALUES (%s, ST_GeogFromText(%s), ST_GeogFromText(%s), %s, %s, %s,
+                                                    ST_GeogFromText(%s), ST_GeogFromText(%s), ST_GeogFromText(%s), ST_GeogFromText(%s),
+                                                    ST_GeogFromText(%s))
+                                        ''', (
+                                            flight_data['flight_id'],
+                                            flight_data['coordinates'],
+                                            flight_data['coordinates'],
+                                            engine_type,
+                                            flight_data['heading'],
+                                            datetime.fromtimestamp(flight_data['timestamp']),
+                                            flight_data['closest_five'] if flight_data['closest_five'] != 'N/A' else None,
+                                            flight_data['closest_ten'] if flight_data['closest_ten'] != 'N/A' else None,
+                                            flight_data['closest_fifteen'] if flight_data['closest_fifteen'] != 'N/A' else None,
+                                            flight_data['closest_twenty'] if flight_data['closest_twenty'] != 'N/A' else None,
+                                            flight_data['path_last_10'] if flight_data['path_last_10'] != 'N/A' else None
+                                        ))
+                                        conn.commit()
+                            except psycopg2.Error as db_error:
+                                print(f"Database error while inserting data: {db_error}")
                         engine_categories[engine_type].append(flight_data)
-                    else:
-                        print(f"Unknown or missing engine type for flight: {flight_data}")
-                        continue
+                else:
+                    ufos.append(flight_data)
+                    print(f"Unknown engine type '{engine_type}' found: {flight}")
+                    if collectICAO.add_aircraft_code(flight_data['aircraft_code'], flight_data.get('model', 'N/A'), icao_data):
+                        collectICAO.save_aircraft_codes(icao_data)
+                    continue
 
             elif aircraft_type != engine_type:
-                # print(f"Skipping {engine_type} aircraft: {flight}")
                 continue
-            
+
             else:
                 ufos.append(flight_data)
                 print("UFO found: ", flight)
@@ -219,10 +373,9 @@ def snap_flight_info(prompt):
         else:
             print(f'Incomplete flight data for flight: {flight}')
             detail_errors.append(flight)
-    
+
     summary += f"User input: {aircraft_type}\n"
     summary += f"Aircraft counts: {sanity_counter}\n"
-    
 
     def print_flight_info_table(flight_info_list):
         table = PrettyTable()
@@ -254,121 +407,165 @@ def collect_aircraft_coordinates():
     global norway_bounds
     global iteration
     global tracking_data
+    import collectICAO
 
-    fr_api = FlightRadar24API()
-    flights = fr_api.get_flights(bounds=norway_bounds)
-    print("\n#####################################")
-    print(f"Iteration: {iteration}")
+    try:
+        # Get flights with retry logic
+        flights = get_flights_with_retry(fr_api, norway_bounds)
+        print("\n#####################################")
+        print(f"Iteration: {iteration}")
 
-    if tracking_data is None:
-        tracking_data = {}
+        if tracking_data is None:
+            tracking_data = {}
 
-    for flight in flights:
-        if flight.aircraft_code == 'GRND' or flight.on_ground == 1 or flight.altitude == 0 or is_glider(flight):
-            continue
-        
-        flight_id = flight.id
-        current_coordinates = f'POINT({flight.longitude} {flight.latitude})'
-        
-        if flight_id in tracking_data:
-            if current_coordinates not in tracking_data[flight_id]:
-                tracking_data[flight_id].append(current_coordinates)
-        else:
-            tracking_data[flight_id] = [current_coordinates]
+        for flight in flights:
+            if flight.aircraft_code == 'GRND' or flight.on_ground == 1 or flight.altitude == 0 or is_glider(flight):
+                continue
+            
+            engine_type = icao_data.get(flight.aircraft_code, {}).get('engine', 'ufo')
+            if engine_type == 'ufo':
+                print(f"UFO found: {flight}")
+                if collectICAO.add_aircraft_code(flight.aircraft_code, "Unknown Model", icao_data):
+                    collectICAO.save_aircraft_codes(icao_data)
+                    print(f"UFO added to icao")
+
+            flight_id = flight.id
+            current_coordinates = f'POINT({flight.longitude} {flight.latitude})'
+
+            if flight_id in tracking_data:
+                if current_coordinates not in tracking_data[flight_id]:
+                    tracking_data[flight_id].append(current_coordinates)
+            else:
+                tracking_data[flight_id] = [current_coordinates]
+
+        iteration += 1
+        return tracking_data
+    except Exception as e:
+        print(f"Error in collect_aircraft_coordinates: {e}")
+        return tracking_data  # Return existing tracking data if there's an error
+
+
+#########################################
+# Add these new functions just before save_tracking_data_to_db
+# def create_tables(cursor):
+#     cursor.execute('''
+#         CREATE TABLE IF NOT EXISTS tracking (
+#             flight_id VARCHAR(30) PRIMARY KEY,
+#             coordinates GEOGRAPHY NOT NULL,
+#             current_coordinates GEOGRAPHY NOT NULL,
+#             aircraft_type VARCHAR(50) DEFAULT 'ufo',
+#             heading INTEGER DEFAULT -1 NOT NULL
+#         );
+#         CREATE TABLE IF NOT EXISTS trackingv2 (
+#             flight_id VARCHAR(30),
+#             coordinates GEOGRAPHY NOT NULL,
+#             current_coordinates GEOGRAPHY NOT NULL,
+#             aircraft_type VARCHAR(50) DEFAULT 'ufo',
+#             heading INTEGER NOT NULL,
+#             timestamp TIMESTAMP NOT NULL
+#         );
+#     ''')
+
+def get_last_known_headings(cursor):
+    last_known_heading = {}
+    cursor.execute("SELECT flight_id, heading FROM tracking;")
+    for flight_id, heading in cursor.fetchall():
+        if heading != 0:  # Only store non-zero headings
+            last_known_heading[flight_id] = heading
+    return last_known_heading
+
+def prepare_coordinates_string(coordinates):
+    if len(coordinates) == 1:
+        return coordinates[0]
+    return f"LINESTRING({', '.join(coord[6:-1] for coord in coordinates)})"
+
+def get_flight_heading_and_type(flight, last_heading):
+    if not flight:
+        return -1, 'Unknown'
     
-    iteration += 1
-    return tracking_data
+    heading = flight.heading if flight.heading not in (None, 0) else last_heading
+    heading = -1 if heading is None else heading
+    aircraft_type = icao_data.get(flight.aircraft_code, {}).get('engine', 'Ufo')
+    
+    return heading, aircraft_type
+
+def get_local_time(timestamp):
+    datetime_utc = datetime.fromtimestamp(timestamp)
+    return datetime_utc.astimezone(tz.tzlocal()).strftime('%Y-%m-%d %H:%M:%S')
+
+def insert_tracking_data(cursor, flight_id, coordinates_str, current_coordinates, aircraft_type, heading):
+    cursor.execute('''
+        INSERT INTO tracking (flight_id, coordinates, current_coordinates, aircraft_type, heading)
+        VALUES (%s, ST_GeogFromText(%s), ST_GeogFromText(%s), %s, %s)
+        ON CONFLICT (flight_id) DO UPDATE
+        SET coordinates = EXCLUDED.coordinates,
+            current_coordinates = EXCLUDED.current_coordinates,
+            aircraft_type = EXCLUDED.aircraft_type,
+            heading = EXCLUDED.heading;
+    ''', (flight_id, coordinates_str, current_coordinates, aircraft_type, heading))
+
+def insert_trackingv2_data(cursor, flight_id, coordinates_str, current_coordinates, aircraft_type, heading, timestamp):
+    cursor.execute('''
+        INSERT INTO trackingv2 (flight_id, coordinates, current_coordinates, aircraft_type, heading, timestamp)
+        VALUES (%s, ST_GeogFromText(%s), ST_GeogFromText(%s), %s, %s, %s);
+    ''', (flight_id, coordinates_str, current_coordinates, aircraft_type, heading, timestamp))
+
+def log_results(cursor):
+    cursor.execute('SELECT COUNT(*) FROM tracking')
+    total_entries = cursor.fetchone()[0]
+    print(f"\nTotal entries in tracking table: {total_entries}")
+    print("#####################################")
 
 def save_tracking_data_to_db(tracking_data):
     try:
-        # Load database configuration and establish connection
         config = load_config()
         config['sslmode'] = 'disable'
-        
         with psycopg2.connect(**config) as conn:
             with conn.cursor() as cursor:
-                # Ensure the tracking table has the necessary schema
-                cursor.execute('''
-                    CREATE TABLE IF NOT EXISTS tracking (
-                        flight_id VARCHAR(30) PRIMARY KEY,
-                        coordinates GEOGRAPHY NOT NULL,
-                        current_coordinates GEOGRAPHY NOT NULL,
-                        engine_type VARCHAR(50) DEFAULT 'Unknown',
-                        heading INTEGER DEFAULT 0 NOT NULL
-                    );
-                ''')
-
-                new_entries_count = 0
-                real_flight_ids = {flight.id for flight in real_flights}  # Current flights being tracked
-
-                # Dictionary to store last known heading for each flight
-                last_known_heading = {}
+                # Clear the tracking table
+                cursor.execute("TRUNCATE TABLE tracking")
                 
-                # Fetch existing headings from database
-                cursor.execute("SELECT flight_id, heading FROM tracking;")
-                for flight_id, heading in cursor.fetchall():
-                    last_known_heading[flight_id] = heading
+                # Initialize tracking variables
+                real_flight_ids = {flight.id for flight in real_flights}
+                last_known_heading = get_last_known_headings(cursor)
 
-                # Process each flight in the tracking data
+                # Process each flight
                 for flight_id, coordinates in tracking_data.items():
-                    if isinstance(coordinates, list) and coordinates:
-                        # Prepare coordinates for database insertion
-                        current_coordinates = coordinates[-1]  # Use the most recent coordinate
-                        coordinates_str = (coordinates[0] if len(coordinates) == 1 else 
-                                           f"LINESTRING({', '.join(coord[6:-1] for coord in coordinates)})")
+                    if not isinstance(coordinates, list) or not coordinates:
+                        continue
 
-                        # Extract heading, aircraft type, and engine type
-                        heading, aircraft_type, engine_type = last_known_heading.get(flight_id, 0), 'Unknown', 'Unknown'
-                        for flight in real_flights:
-                            if flight.id == flight_id:
-                                heading = flight.heading if flight.heading is not None else heading
-                                aircraft_type = icao_data.get(flight.aircraft_code, {}).get('engine', 'Unknown')
-                                break
+                    # Prepare coordinate data
+                    current_coordinates = coordinates[-1]
+                    coordinates_str = prepare_coordinates_string(coordinates)
 
-                        # Store the last known heading for future reference
+                    # Get flight information
+                    current_flight = next((f for f in real_flights if f.id == flight_id), None)
+                    heading, aircraft_type = get_flight_heading_and_type(current_flight, last_known_heading.get(flight_id))
+
+                    # Update last known heading if valid
+                    if heading != 0 and heading is not None:
                         last_known_heading[flight_id] = heading
 
-                        # Insert or update tracking table
-                        cursor.execute('''
-                            INSERT INTO tracking (flight_id, coordinates, current_coordinates, aircraft_type, heading)
-                            VALUES (%s, ST_GeogFromText(%s), ST_GeogFromText(%s), %s, %s)
-                            ON CONFLICT (flight_id) DO UPDATE
-                            SET coordinates = EXCLUDED.coordinates,
-                                current_coordinates = EXCLUDED.current_coordinates,
-                                aircraft_type = EXCLUDED.aircraft_type,
-                                heading = EXCLUDED.heading
-                            RETURNING (xmax IS DISTINCT FROM xmin);
-                        ''', (flight_id, coordinates_str, current_coordinates, aircraft_type, heading))
-                        result = cursor.fetchone()
-                        if result and result[0]:
-                            new_entries_count += cursor.rowcount
+                    # Get timestamp
+                    local_time = get_local_time(current_flight.time if current_flight else time.time())
 
-                        # Insert or update the flight entry in the icon table
-                        cursor.execute('''
-                            INSERT INTO icon (flight_id, coordinates, aircraft_type, heading)
-                            VALUES (%s, ST_GeogFromText(%s), %s, %s)
-                            ON CONFLICT (flight_id) DO UPDATE
-                            SET coordinates = EXCLUDED.coordinates,
-                                aircraft_type = EXCLUDED.aircraft_type,
-                                heading = EXCLUDED.heading;
-                        ''', (flight_id, current_coordinates, aircraft_type, heading))
+                    # Insert data into tracking table
+                    cursor.execute('''
+                        INSERT INTO tracking (flight_id, coordinates, current_coordinates, aircraft_type, heading)
+                        VALUES (%s, ST_GeogFromText(%s), ST_GeogFromText(%s), %s, %s)
+                    ''', (flight_id, coordinates_str, current_coordinates, aircraft_type, heading))
 
-                # Remove entries from the icon table that are not in the current flights
-                cursor.execute('''
-                    DELETE FROM icon
-                    WHERE flight_id NOT IN %s;
-                ''', (tuple(real_flight_ids),))
+                    # Insert historical data into trackingv2
+                    insert_trackingv2_data(cursor, flight_id, coordinates_str, current_coordinates, 
+                                         aircraft_type, heading, local_time)
 
-                # Notify QGIS of changes to the layer
+                # Notify QGIS and commit
                 cursor.execute("NOTIFY qgis_channel, 'Layer updated';")
-
-                # Commit transaction and log results
                 conn.commit()
-                cursor.execute('SELECT COUNT(*) FROM tracking')
-                total_entries = cursor.fetchone()[0]
-                print(f"\nNew entries added to tracking table: {new_entries_count}")
-                print(f"Total entries in tracking table: {total_entries}")
-                print("#####################################")
+
+                # Log results
+                log_results(cursor)
+
     except psycopg2.Error as db_error:
         print(f"Database error: {db_error}")
 
@@ -377,17 +574,17 @@ def save_tracking_data_to_db(tracking_data):
 def continuous_save_to_db():
     while not stop_collecting.is_set():
         tracking_data = collect_aircraft_coordinates()
-        
+
         if tracking_data:
             save_tracking_data_to_db(tracking_data)
         else:
             print("No tracking data to save at this time.")
-            
+
         while not stop_collecting.is_set():
             tracking_data = collect_aircraft_coordinates()
             save_tracking_data_to_db(tracking_data)
             time.sleep(10)
-            
+
 thread_db = threading.Thread(target=continuous_save_to_db)
 thread_db.start()
 

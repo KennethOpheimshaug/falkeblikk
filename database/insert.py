@@ -7,8 +7,8 @@ def insert_or_update_many_flights():
     """Insert or update multiple flights into the jets, propellers, and helicopters tables"""
 
     flight_sql = """
-    INSERT INTO {table}(flight_id, coordinates, aircraft_code, model, heading, altitude, groundspeed, reverse_heading, registration, timestamp, formatted_time, closest_timestamps_info, closest_five, closest_ten, closest_fifteen, closest_twenty) 
-    VALUES(%(flight_id)s, ST_SetSRID(ST_GeomFromText(%(coordinates)s), 4326), %(aircraft_code)s, %(model)s, %(heading)s, %(altitude)s, %(groundspeed)s, %(reverse_heading)s, %(registration)s,%(timestamp)s, %(formatted_time)s, %(closest_timestamps_info)s::jsonb, ST_SetSRID(ST_GeomFromText(%(closest_five)s), 4326),ST_SetSRID(ST_GeomFromText(%(closest_ten)s), 4326),ST_SetSRID(ST_GeomFromText(%(closest_fifteen)s), 4326),ST_SetSRID(ST_GeomFromText(%(closest_twenty)s), 4326)) 
+    INSERT INTO {table}(flight_id, coordinates, aircraft_code, model, heading, altitude, groundspeed, registration, timestamp, formatted_time, closest_timestamps_info, closest_five, closest_ten, closest_fifteen, closest_twenty) 
+    VALUES(%(flight_id)s, ST_SetSRID(ST_GeomFromText(%(coordinates)s), 4326), %(aircraft_code)s, %(model)s, %(heading)s, %(altitude)s, %(groundspeed)s, %(registration)s,%(timestamp)s, %(formatted_time)s, %(closest_timestamps_info)s::jsonb, ST_SetSRID(ST_GeomFromText(%(closest_five)s), 4326),ST_SetSRID(ST_GeomFromText(%(closest_ten)s), 4326),ST_SetSRID(ST_GeomFromText(%(closest_fifteen)s), 4326),ST_SetSRID(ST_GeomFromText(%(closest_twenty)s), 4326)) 
     ON CONFLICT (flight_id) DO UPDATE SET
     aircraft_code = excluded.aircraft_code,
     model = excluded.model,
@@ -16,7 +16,6 @@ def insert_or_update_many_flights():
     heading = excluded.heading,
     altitude = excluded.altitude,
     groundspeed = excluded.groundspeed,
-    reverse_heading = excluded.reverse_heading,
     registration = excluded.registration,
     timestamp = excluded.timestamp,
     formatted_time = excluded.formatted_time,

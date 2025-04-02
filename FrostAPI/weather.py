@@ -20,7 +20,10 @@ from datetime import datetime
 # TEMPERATURE_BASES_FILE
 
 # Correctly add the Utils directory to the Python path
-sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'Utils'))
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+sys.path.append(parent_dir)
+
 from Utils import paths, utils
 from database.config import load_config
 

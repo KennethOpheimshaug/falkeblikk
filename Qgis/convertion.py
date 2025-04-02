@@ -21,7 +21,7 @@ QgsApplication.setPrefixPath(QGIS_PREFIX_PATH, True)
 qgs = QgsApplication([], False)
 qgs.initQgis()
 
-print("✅ QGIS Initialized Successfully")
+# print("✅ QGIS Initialized Successfully")
 
 # Set environment variables for QGIS
 os.environ["QGIS_PREFIX_PATH"] = QGIS_PREFIX_PATH
@@ -34,7 +34,7 @@ sys.path.append(r"C:\OSGeo4W\apps\qgis\python\plugins")
 
 gdal.UseExceptions()
 
-print("🛠 GDAL Version:", gdal.VersionInfo())  # Confirm GDAL is loaded correctly
+# print("🛠 GDAL Version:", gdal.VersionInfo())  # Confirm GDAL is loaded correctly
 
 # Paths
 # url = "https://api.met.no/weatherapi/radar/2.0/5level_reflectivity?area=southern_norway"
@@ -48,9 +48,9 @@ trans = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log\radar\current\geo
 final_tiff = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log\radar\current\radar_current.tif"  # Must be EPSG:25832
 
 # **Step 1: Download the latest radar image**
-print("📥 Downloading radar image...")
+# print("📥 Downloading radar image...")
 urllib.request.urlretrieve(url, src)
-print("✅ Download complete!")
+# print("✅ Download complete!")
 
 def create_overlay():
     OUTPUT_FILENAME = "radar_image.png"  # Name of the final output file
@@ -107,13 +107,13 @@ def convert_png_to_tif():
     ]
 
     # Run the command using QGIS utilities
-    print("🛠 Running GDAL Translate via QGIS GdalUtils with transparency...")
+    # print("🛠 Running GDAL Translate via QGIS GdalUtils with transparency...")
     GdalUtils.runGdal(command, None)
-    print("✅ GDAL Translate completed with Alpha Channel (Transparency)!")
+    # print("✅ GDAL Translate completed with Alpha Channel (Transparency)!")
 
 def read_and_apply_gcps():
     # **Step 3: Read GCPs from the file and apply them**
-    print("📌 Reading GCPs from file...")
+    # print("📌 Reading GCPs from file...")
     gcp_list = []
     with open(points, "r") as gcp_file:
         lines = gcp_file.readlines()
@@ -133,7 +133,7 @@ def read_and_apply_gcps():
         print("❌ Error: No GCPs found in the file!")
         sys.exit(1)
 
-    print(f"✅ Loaded {len(gcp_list)} GCPs.")
+    # print(f"✅ Loaded {len(gcp_list)} GCPs.")
 
     # Convert PNG to GeoTIFF with GCPs and output CRS
     command = [
@@ -156,15 +156,15 @@ def read_and_apply_gcps():
     command.extend([src, trans])
 
     # Run GDAL Translate via QGIS Utilities
-    print("🛠 Running GDAL Translate via QGIS GdalUtils...")
+    # print("🛠 Running GDAL Translate via QGIS GdalUtils...")
     GdalUtils.runGdal(command, None)
-    print("✅ GDAL Translate completed via QGIS!")
+    # print("✅ GDAL Translate completed via QGIS!")
 
 
 
 def reproject_CRS():
     # **Step 5: Transform using gdalwarp (if needed)**
-    print("🗺 Reprojecting to EPSG:25832 (ETRS89 / UTM 32N)...")
+    # print("🗺 Reprojecting to EPSG:25832 (ETRS89 / UTM 32N)...")
     # GDAL Warp command to reproject to EPSG:25832
     command = [
         "gdalwarp",
@@ -178,21 +178,21 @@ def reproject_CRS():
 
     # Removing old final_tiff if it exists
     if os.path.exists(final_tiff):
-        print(f"🗑 Removing old {final_tiff}...")
+        # print(f"🗑 Removing old {final_tiff}...")
         os.remove(final_tiff)
         
     # Run GDAL Warp via QGIS Utilities
-    print("🛠 Running GDAL Warp via QGIS GdalUtils...")
+    # print("🛠 Running GDAL Warp via QGIS GdalUtils...")
     GdalUtils.runGdal(command, None)
-    print("✅ GDAL Warp completed via QGIS!")
+    # print("✅ GDAL Warp completed via QGIS!")
 
     # Removing trans and src if they exists
     if os.path.exists(trans):
-        print(f"🗑 Removing old {trans}...")
+        # print(f"🗑 Removing old {trans}...")
         os.remove(trans)
         
     if os.path.exists(src):
-        print(f"🗑 Removing old {src}...")
+        # print(f"🗑 Removing old {src}...")
         os.remove(src)
         
     copy_processed_file()
@@ -207,9 +207,9 @@ def copy_processed_file():
             destination_filename = f"{timestamp}.tif"
             destination = os.path.join(been, destination_filename)
             
-            print(f"📂 Copying {final_tiff} to {destination}...")
+            # print(f"📂 Copying {final_tiff} to {destination}...")
             shutil.copy(final_tiff, destination)
-            print("✅ File successfully copied to 'been' directory with timestamped filename.")
+            # print("✅ File successfully copied to 'been' directory with timestamped filename.")
         else:
             print("❌ Processed file not found. Nothing to copy.")
     except Exception as e:

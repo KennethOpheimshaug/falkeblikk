@@ -15,11 +15,6 @@ except ImportError:
 
 # Set up script path
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
-try:
-    from script import ufos
-except ImportError:
-    print("Error: Could not import 'ufos' from script. Ensure script.py exists and contains ufos data.")
-    ufos = []
 
 # Logging Configuration
 def setup_logging(log_file):
@@ -83,7 +78,7 @@ def save_aircraft_codes(aircraft_codes):
 def main():
     setup_logging(LOG_FILE)
     aircraft_codes = load_aircraft_codes(AIRCRAFT_CODES_PATH)
-    new_entries_count = process_flights(ufos, aircraft_codes)
+    new_entries_count = process_flights([], aircraft_codes)  # Empty list since we don't need to process UFOs here
     
     if new_entries_count > 0:
         save_aircraft_codes(aircraft_codes)
