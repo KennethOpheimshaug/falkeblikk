@@ -2918,5 +2918,25 @@
     "aircraft_code": "H130",
     "model": "Airbus Helicopters H130",
     "engine": "helikopter"
+  },
+  "FA50": {
+    "aircraft_code": "FA50",
+    "model": "DASSAULT Falcon 50",
+    "engine": "jet"
+  },
+  "AERO": {
+    "aircraft_code": "AERO",
+    "model": "Commander 500",
+    "engine": "propeller"
+  },
+  "DH82": {
+    "aircraft_code": "DH82",
+    "model": "DH-82 Tiger Moth",
+    "engine": "propeller"
+  },
+  "JABI": {
+    "aircraft_code": "JABI",
+    "model": "Jabiru SK",
+    "engine": "propeller"
   }
 }

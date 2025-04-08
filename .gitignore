@@ -15,3 +15,6 @@ links.txt
 /logs
 .vscode
 observations.csv
+/FrostAPI/log
+geosint.qgz
+search_results.txt
