@@ -582,7 +582,7 @@ def save_tracking_data_to_db(tracking_data):
                 # Log results
                 log_results(cursor)
 
-    except psygpog2.Error as db_error:
+    except psycopg2.Error as db_error:
         print(f"❌ Database error: {db_error}")
     except Exception as e:
         print(f"❌ Unexpected error: {e}")
