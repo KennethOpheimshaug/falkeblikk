@@ -1,5 +1,5 @@
 from FlightRadar24 import FlightRadar24API
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from dateutil import tz
 from prettytable import PrettyTable
 from progress.spinner import Spinner
@@ -117,10 +117,21 @@ def process_flight_details(flight, details):
     
     # Create LINESTRING from the last 10 minutes of trail data
     path_last_10 = []
-    for trail in trails:
-        if (last_registered_timestamp - trail['ts']) <= 600:
-            # Extract just the coordinate values (longitude latitude)
-            path_last_10.append(f"{trail['lng']} {trail['lat']}")
+    # for trail in trails:
+    #     if (last_registered_timestamp - trail['ts']) <= 600:
+    #         # Extract just the coordinate values (longitude latitude)
+    #         path_last_10.append(f"{trail['lng']} {trail['lat']}")
+    current_time = datetime.now(tz=timezone.utc)
+    ten_minutes_ago = current_time - timedelta(minutes=10)
+
+    for point in trails:
+        timestamp = point["ts"]
+        formatted_time = datetime.fromtimestamp(timestamp, tz=timezone.utc).strftime('%H:%M:%S')
+
+        # Only write row if the timestamp is within the last 10 minutes
+        if datetime.fromtimestamp(timestamp, tz=timezone.utc) >= ten_minutes_ago:
+            # Append the point to the path_last_10 list
+            path_last_10.append(f"{point['lng']} {point['lat']}")
     
     # Create LINESTRING if we have multiple points
     if len(path_last_10) > 1:
@@ -228,6 +239,14 @@ def retrieve_flight_info():
         print(f"❌ Unexpected error: {e}")
 
 def snap_flight_info(prompt):
+    # TODO!!!
+    # [X] Ta nåværende koordinater av fly
+    # [X] Sortere på type fly
+    # [] Finne hele trail på alle flyene i {table_name}
+    # [] Kutte ut fra 10 minutter og utover fra snap
+    # [] Legge det inn i {table_name}
+    # [] 
+    # []
     stop_collecting.set()  # Stop collecting after processing
     resume_collecting.clear()  # Disable collecting until user resumes
     import collectICAO
@@ -238,11 +257,9 @@ def snap_flight_info(prompt):
         print(f"Invalid input: {aircraft_type}. Please enter 'jet', 'helikopter', 'propeller' or 'all.")
         return []
     
-    # Get current date and time for table name
     todays_date = datetime.now().strftime("%d_%H%M")
     table_name = f"flight_{todays_date}"
     
-    # Create new table with dynamic name
     try:
         config = load_config()
         config['sslmode'] = 'disable'

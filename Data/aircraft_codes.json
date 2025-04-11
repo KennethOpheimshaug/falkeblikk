@@ -2938,5 +2938,10 @@
     "aircraft_code": "JABI",
     "model": "Jabiru SK",
     "engine": "propeller"
+  },
+  "AN30": {
+    "aircraft_code": "AN30",
+    "model": "ANTONOV",
+    "engine": "propeller"
   }
 }
