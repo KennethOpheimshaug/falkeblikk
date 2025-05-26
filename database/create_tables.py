@@ -15,12 +15,7 @@ def create_tables():
             groundspeed INTEGER NOT NULL,
             registration VARCHAR(20) NOT NULL,
             timestamp INTEGER NOT NULL,
-            formatted_time VARCHAR(250) NOT NULL,
-            closest_timestamps_info JSONB,
-            closest_five GEOGRAPHY NOT NULL,
-            closest_ten GEOGRAPHY NOT NULL,
-            closest_fIfteen GEOGRAPHY,
-            closest_twenty GEOGRAPHY
+            formatted_time VARCHAR(250) NOT NULL
         )
         """,
         """         
@@ -34,12 +29,7 @@ def create_tables():
             groundspeed INTEGER NOT NULL,
             registration VARCHAR(20) NOT NULL,
             timestamp INTEGER NOT NULL,
-            formatted_time VARCHAR(250) NOT NULL,
-            closest_timestamps_info JSONB NOT NULL,
-            closest_five GEOGRAPHY NOT NULL,
-            closest_ten GEOGRAPHY NOT NULL,
-            closest_fIfteen GEOGRAPHY,
-            closest_twenty GEOGRAPHY
+            formatted_time VARCHAR(250) NOT NULL
         )
         """,
         """         
@@ -53,12 +43,7 @@ def create_tables():
             groundspeed INTEGER NOT NULL,
             registration VARCHAR(20) NOT NULL,
             timestamp INTEGER NOT NULL,
-            formatted_time VARCHAR(250) NOT NULL,
-            closest_timestamps_info JSONB NOT NULL,
-            closest_five GEOGRAPHY NOT NULL,
-            closest_ten GEOGRAPHY NOT NULL,
-            closest_fIfteen GEOGRAPHY,
-            closest_twenty GEOGRAPHY
+            formatted_time VARCHAR(250) NOT NULL
         )
         """,
         """

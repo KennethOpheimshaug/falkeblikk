@@ -2943,5 +2943,15 @@
     "aircraft_code": "AN30",
     "model": "ANTONOV",
     "engine": "propeller"
+  },
+  "YK50": {
+    "aircraft_code": "YK50",
+    "model": "Yak-50",
+    "engine": "propeller"
+  },
+  "C501": {
+    "aircraft_code": "C501",
+    "model": "501 Citation 1SP",
+    "engine": "jet"
   }
 }

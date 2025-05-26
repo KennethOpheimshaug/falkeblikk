@@ -101,7 +101,7 @@ Add relevant coordinates for each relevant aircraft.
 [X] Add previous coordinate in an expanding trail-list.
 [-] Seperate different aircraft-types
 
-[] Snapshot-function: When activated - create a snapshot of current flights in a selected area.
+[X] Snapshot-function: When activated - create a snapshot of current flights in a selected area.
 [X] If an aircraft has a trail, it shows intervals in two different types: 1) Show intervals for 300 and 600 seconds. 5 and 10 minutes. 2) Show intervals for 300, 600, 900 and 1200 seconds. 5, 10, 15 and 20 minutes.
 [X] Create tables for jets, propellers and helicopters in DB.
 [X] When snap-function is ran: put jets, helicopters and propeller-aircraft in separate tables.
@@ -109,8 +109,8 @@ Add relevant coordinates for each relevant aircraft.
 [] Handle args.
 [X] Type of aircraft
 [] lightning etc.
-[] Connect and handle weatherdata from Frost-API.
-[] When UFO is found - add to new ufo-table with corresponding icon.
+[X] Connect and handle weatherdata from Frost-API.
+[X] When UFO is found - add to new ufo-table with corresponding icon.
 [] Add meny-functionality so that user can tabdown in a meny for what one wants to do when? See AX-testbed for tips and implementation.
 
 # FlightRadarAPI:
