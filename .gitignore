@@ -18,3 +18,5 @@ observations.csv
 /FrostAPI/log
 geosint.qgz
 search_results.txt
+search_results_coordinates.txt
+/thumbnails

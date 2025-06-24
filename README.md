@@ -51,7 +51,7 @@ It needs to be run by the OSGeo4W python interpreter, see how to run from termin
         handle_overlay.py
 
 
-
+    ### DEPRECATED - USE PYQGIS FOR THIS ###
     How to run from terminal:
         C:\OSGeo4W\apps\Python312\python.exe c:/Users/KennethOpheimshaug/Dev/geosint/Qgis/convertion.py
         C:\OSGeo4W\apps\Python312\python.exe c:/Users/KennethOpheimshaug/Dev/geosint/Qgis/handle_overlay.py

@@ -419,14 +419,14 @@ def collect_aircraft_coordinates():
         for flight in flights:
             if flight.aircraft_code == 'GRND' or flight.on_ground == 1 or flight.altitude == 0 or is_glider(flight):
                 continue
-            print("##############################")
-            print("New flight found: ", flight.id)
-            print("destination_airport_iata: ", flight.destination_airport_iata)
-            print("Aircraft code ", flight.aircraft_code)
-            # print("On ground ", flight.on_ground) #0 is in air, 1 is on ground
-            print("Altitude: ", flight.altitude)
-            print("vertical speed: ", flight.vertical_speed)
-            print("Ground speed: ", flight.ground_speed)
+            # print("##############################")
+            # print("New flight found: ", flight.id)
+            # print("destination_airport_iata: ", flight.destination_airport_iata)
+            # print("Aircraft code ", flight.aircraft_code)
+            # # print("On ground ", flight.on_ground) #0 is in air, 1 is on ground
+            # print("Altitude: ", flight.altitude)
+            # print("vertical speed: ", flight.vertical_speed)
+            # print("Ground speed: ", flight.ground_speed)
 
 
         if tracking_data is None:
