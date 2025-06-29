@@ -15,13 +15,45 @@ import requests
 import json
 import os
 from datetime import datetime, timedelta, timezone
+import concurrent.futures
+import threading
+from typing import List, Dict, Tuple, Optional
 
 # Windy API authentication key
 # auth: pRCaj7iE2XyUCFZOhVAilhU3anLTPzkX 
 
-# Bounding box coordinates for Norway
-# Format: {north_latitude},{east_longitude},{south_latitude},{west_longitude}
-norwaycoordinateBounds = 63.91, 12.72, 57.95, 4.72
+# Global session for connection reuse
+session = requests.Session()
+session.headers.update({
+    'accept': 'application/json',
+    'x-windy-api-key': 'pRCaj7iE2XyUCFZOhVAilhU3anLTPzkX'
+})
+
+# Thread-safe print lock
+print_lock = threading.Lock()
+
+def thread_safe_print(message):
+    """Thread-safe printing for concurrent operations"""
+    with print_lock:
+        print(message)
+
+def parse_timestamp(timestamp_str):
+    """
+    Utility function to parse timestamp strings consistently
+    
+    Args:
+        timestamp_str (str): ISO format timestamp string
+    
+    Returns:
+        datetime: Parsed datetime object, or None if parsing fails
+    """
+    if not timestamp_str:
+        return None
+    try:
+        # Parse ISO format timestamp and convert to UTC
+        return datetime.fromisoformat(timestamp_str.replace('Z', '+00:00')).replace(tzinfo=None)
+    except ValueError:
+        return None
 
 def check_recent_webcams(data, hours=1):
     """
@@ -52,33 +84,22 @@ def check_recent_webcams(data, hours=1):
     for webcam in data['webcams']:
         # Extract timestamp string from webcam data
         last_updated_str = webcam.get('lastUpdatedOn')
-        if last_updated_str:
-            try:
-                # Parse ISO format timestamp and convert to UTC
-                last_updated = datetime.fromisoformat(last_updated_str.replace('Z', '+00:00'))
-                last_updated = last_updated.replace(tzinfo=None)  # Remove timezone info for comparison
-                
-                # Check if webcam was updated within the specified time window
-                if last_updated >= threshold:
-                    recent_webcams.append(webcam)
-                    
-            except ValueError as e:
-                # Handle invalid timestamp formats
-                print(f"Error parsing timestamp for webcam {webcam.get('title', 'Unknown')}: {e}")
-        print(f"Webcams updated within the last {hours} hour(s): {len(recent_webcams)}")
+        last_updated = parse_timestamp(last_updated_str)
+        
+        if last_updated and last_updated >= threshold:
+            recent_webcams.append(webcam)
+        elif not last_updated and last_updated_str:
+            print(f"Error parsing timestamp for webcam {webcam.get('title', 'Unknown')}")
+    
+    print(f"Webcams updated within the last {hours} hour(s): {len(recent_webcams)}")
     
     # Display details of recently updated webcams
     for webcam in recent_webcams:
         last_updated_str = webcam.get('lastUpdatedOn', 'N/A')
-        if last_updated_str != 'N/A':
-            try:
-                # Parse timestamp and format to show only time
-                last_updated = datetime.fromisoformat(last_updated_str.replace('Z', '+00:00'))
-                time_only = last_updated.strftime('%H:%M:%S')  # Format as HH:MM:SS
-                print(f"- {webcam.get('title', 'Unknown')}: {time_only}")
-            except ValueError:
-                # Fallback to raw timestamp if parsing fails
-                print(f"- {webcam.get('title', 'Unknown')}: {last_updated_str}")
+        last_updated = parse_timestamp(last_updated_str)
+        if last_updated:
+            time_only = last_updated.strftime('%H:%M:%S')  # Format as HH:MM:SS
+            print(f"- {webcam.get('title', 'Unknown')}: {time_only}")
         else:
             print(f"- {webcam.get('title', 'Unknown')}: {last_updated_str}")
     
@@ -97,12 +118,6 @@ def get_all_webcams_data():
     # Windy API endpoint for webcam data
     url = 'https://api.windy.com/webcams/api/v3/webcams'
     
-    # HTTP headers required for API authentication
-    headers = {
-        'accept': 'application/json',
-        'x-windy-api-key': 'pRCaj7iE2XyUCFZOhVAilhU3anLTPzkX'
-    }
-    
     # Initialize data collection variables
     all_webcams = []  # Master list to store all webcam data
     limit = 50  # Number of webcams per API request (max allowed by API)
@@ -110,20 +125,21 @@ def get_all_webcams_data():
     
     # Iterate through all pages to collect complete dataset
     for page in range(total_pages):
-        # API request parameters for this page
+        # API request parameters for this page - include images and location data
         params = {
             'lang': 'en',  # Language for webcam titles and descriptions
             'limit': limit,  # Number of results per page
             'offset': page * limit,  # Skip previous pages' results
             'bbox': '63.91,12.72,57.95,4.72',  # Bounding box for Norway
             'continents': 'EU',  # Filter to European continent
-            'countries': 'NO'  # Filter to Norway only
+            'countries': 'NO',  # Filter to Norway only
+            'include': 'images,location'  # Include image URLs and location data to reduce API calls later
         }
         
         try:
             print(f"Fetching page {page + 1}/{total_pages} (offset: {page * limit})")
-            # Make HTTP GET request to Windy API
-            response = requests.get(url, params=params, headers=headers)
+            # Make HTTP GET request to Windy API using session for connection reuse
+            response = session.get(url, params=params)
             response.raise_for_status()  # Raise exception for HTTP errors
             
             # Parse JSON response
@@ -169,18 +185,13 @@ def get_webcams_data():
         'offset': 0,  # Start from first result (no pagination)
         'bbox': '63.91,12.72,57.95,4.72',  # Norway bounding box
         'continents': 'EU',  # European continent filter
-        'countries': 'NO'  # Norway country filter
-    }
-    
-    # HTTP headers with API key
-    headers = {
-        'accept': 'application/json',
-        'x-windy-api-key': 'pRCaj7iE2XyUCFZOhVAilhU3anLTPzkX'
+        'countries': 'NO',  # Norway country filter
+        'include': 'images,location'  # Include image URLs and location data
     }
     
     try:
-        # Make API request
-        response = requests.get(url, params=params, headers=headers)
+        # Make API request using session
+        response = session.get(url, params=params)
         response.raise_for_status()  # Check for HTTP errors
         
         # Parse JSON response
@@ -203,88 +214,176 @@ def get_webcams_data():
         print(f"Error parsing JSON: {e}")
         return None
 
-def get_image(webcam_id):
+def calculate_time_since_update(timestamp_str):
     """
-    Get current thumbnail image URL and location data for a specific webcam
-    
-    This function makes a detailed API call for a single webcam to retrieve
-    its thumbnail image URL, geographical coordinates, and last update timestamp.
+    Calculate human-readable time since last update and minutes for filename
     
     Args:
-        webcam_id (str): Unique identifier for the webcam
+        timestamp_str (str): ISO format timestamp string
     
     Returns:
-        dict: Dictionary containing thumbnail_url, latitude, longitude, and timestamp
-        None: If webcam not found or error occurs
+        tuple: (time_str, minutes) - human readable string and minutes as integer
     """
-    # Construct API endpoint for specific webcam
-    url = f'https://api.windy.com/webcams/api/v3/webcams/{webcam_id}'
+    if not timestamp_str or timestamp_str == 'N/A':
+        return 'N/A', 0
     
-    # Request parameters to include specific data types
-    params = {
-        'lang': 'en',  # Language setting
-        'include': 'images,location'  # Request image URLs and location data
-    }
+    last_updated = parse_timestamp(timestamp_str)
+    if not last_updated:
+        return 'N/A', 0
     
-    # HTTP headers with authentication
-    headers = {
-        'accept': 'application/json',
-        'x-windy-api-key': 'pRCaj7iE2XyUCFZOhVAilhU3anLTPzkX'
-    }
+    now = datetime.utcnow()
+    time_diff = (now - last_updated).total_seconds()
     
-    try:
-        # Make API request for specific webcam
-        response = requests.get(url, params=params, headers=headers)
-        response.raise_for_status()  # Check for HTTP errors
-        
-        data = response.json()
-        result = {}
-        
-        # Extract thumbnail URL from nested JSON structure
-        # Path: data.images.current.thumbnail
-        if 'images' in data and 'current' in data['images'] and 'thumbnail' in data['images']['current']:
-            thumbnail_url = data['images']['current']['thumbnail']
-            result['thumbnail_url'] = thumbnail_url
-            print(f"Thumbnail URL for webcam {webcam_id}: {thumbnail_url}")
-        else:
-            # No thumbnail available for this webcam
-            print(f"No thumbnail found for webcam {webcam_id}")
-            return None
-            
-        # Extract geographical coordinates
-        if 'location' in data:
-            location = data['location']
-            result['latitude'] = location.get('latitude')
-            result['longitude'] = location.get('longitude')
-        
-        # Extract last update timestamp
-        result['lastUpdatedOn'] = data.get('lastUpdatedOn')
-        
-        return result
-            
-    except requests.exceptions.RequestException as e:
-        # Handle network/HTTP errors
-        print(f"Error retrieving image data for webcam {webcam_id}: {e}")
-        return None
-    except json.JSONDecodeError as e:
-        # Handle JSON parsing errors
-        print(f"Error parsing JSON for webcam {webcam_id}: {e}")
-        return None
+    # Convert to minutes and seconds
+    minutes = int(time_diff // 60)
+    seconds = int(time_diff % 60)
+    time_str = f"updated {minutes} minutes and {seconds} seconds ago"
+    
+    return time_str, minutes
 
-def get_thumbnails_urls(webcam_data, limit=None):
+def check_existing_thumbnail(latitude, longitude, minutes, thumbnails_folder):
+    """
+    Check if a thumbnail with the same coordinates and timestamp already exists
+    
+    Args:
+        latitude (float): Webcam latitude
+        longitude (float): Webcam longitude
+        minutes (int): Minutes since last update
+        thumbnails_folder (str): Path to thumbnails directory
+    
+    Returns:
+        bool: True if file already exists, False otherwise
+    """
+    filename = f"{latitude},{longitude} - {minutes} minutes ago.jpg"
+    filepath = os.path.join(thumbnails_folder, filename)
+    return os.path.exists(filepath)
+
+def filter_valid_webcams(webcam_data: Dict) -> List[Dict]:
+    """
+    Pre-filter webcam data to only include webcams with valid thumbnail and location data
+    
+    Args:
+        webcam_data (dict): Dictionary containing 'webcams' list
+    
+    Returns:
+        list: List of valid webcam objects with required data
+    """
+    if not webcam_data or 'webcams' not in webcam_data:
+        return []
+    
+    valid_webcams = []
+    for webcam in webcam_data['webcams']:
+        # Check for required thumbnail URL
+        has_thumbnail = (
+            'images' in webcam and 
+            'current' in webcam['images'] and 
+            'thumbnail' in webcam['images']['current'] and
+            webcam['images']['current']['thumbnail']
+        )
+        
+        # Check for required location data
+        has_location = (
+            'location' in webcam and
+            webcam['location'].get('latitude') is not None and
+            webcam['location'].get('longitude') is not None
+        )
+        
+        if has_thumbnail and has_location:
+            valid_webcams.append(webcam)
+    
+    return valid_webcams
+
+def download_single_thumbnail(webcam_data: Tuple[int, Dict, str]) -> Dict:
+    """
+    Download a single thumbnail image (designed for concurrent execution)
+    
+    Args:
+        webcam_data: Tuple of (index, webcam_dict, thumbnails_folder)
+    
+    Returns:
+        dict: Result with success status and metadata
+    """
+    index, webcam, thumbnails_folder = webcam_data
+    
+    # Extract data
+    webcam_id = webcam.get('webcamId')
+    title = webcam.get('title', 'Unknown')
+    last_updated_str = webcam.get('lastUpdatedOn', 'N/A')
+    
+    # Get thumbnail URL and location (already validated in filter)
+    thumbnail_url = webcam['images']['current']['thumbnail']
+    location = webcam['location']
+    latitude = location['latitude']
+    longitude = location['longitude']
+    
+    # Calculate time since update
+    time_str, minutes = calculate_time_since_update(last_updated_str)
+    
+    # Create thumbnail metadata
+    thumbnail_item = {
+        'webcamId': webcam_id,
+        'title': title,
+        'thumbnail_url': thumbnail_url,
+        'latitude': latitude,
+        'longitude': longitude,
+        'lastUpdatedOn': last_updated_str
+    }
+    
+    # Create metadata string for file output
+    metadata_string = f"{title}. Location: {latitude}, {longitude}. {time_str}. WebcamID: {webcam_id}. LastUpdated: {last_updated_str}: {thumbnail_url}"
+    
+    # Check if file already exists
+    if check_existing_thumbnail(latitude, longitude, minutes, thumbnails_folder):
+        return {
+            'status': 'skipped',
+            'index': index,
+            'title': title,
+            'thumbnail_item': thumbnail_item,
+            'metadata_string': metadata_string,
+            'filename': f"{latitude},{longitude} - {minutes} minutes ago.jpg"
+        }
+    
+    # Download the image
+    try:
+        img_response = session.get(thumbnail_url)
+        img_response.raise_for_status()
+        
+        filename = f"{latitude},{longitude} - {minutes} minutes ago.jpg"
+        filepath = os.path.join(thumbnails_folder, filename)
+        
+        with open(filepath, 'wb') as img_file:
+            img_file.write(img_response.content)
+        
+        return {
+            'status': 'downloaded',
+            'index': index,
+            'title': title,
+            'thumbnail_item': thumbnail_item,
+            'metadata_string': metadata_string,
+            'filename': filename,
+            'filepath': filepath
+        }
+        
+    except requests.exceptions.RequestException as e:
+        return {
+            'status': 'error',
+            'index': index,
+            'title': title,
+            'thumbnail_item': thumbnail_item,
+            'metadata_string': metadata_string,
+            'error': str(e)
+        }
+
+def get_thumbnails_urls(webcam_data, limit=None, max_workers=10):
     """
     Process webcam data to download thumbnail images and generate metadata files
     
-    This is the main processing function that:
-    - Extracts thumbnail URLs for each webcam
-    - Downloads and saves images to local filesystem
-    - Calculates time since last update
-    - Generates filenames with coordinate and timestamp info
-    - Creates a text file with all metadata for QGIS integration
+    Optimized version with concurrent downloads and batch processing for maximum performance.
     
     Args:
         webcam_data (dict): Dictionary containing 'webcams' list
         limit (int, optional): Maximum number of webcams to process. None = process all
+        max_workers (int): Maximum number of concurrent download threads (default: 10)
     
     Returns:
         list: List of thumbnail dictionaries with metadata
@@ -294,115 +393,86 @@ def get_thumbnails_urls(webcam_data, limit=None):
         print("No webcam data available")
         return []
     
-    # Initialize processing variables
-    thumbnails = []  # List to store processed thumbnail metadata
+    # Pre-filter to only valid webcams
+    print("Filtering webcams with valid data...")
+    valid_webcams = filter_valid_webcams(webcam_data)
     
-    # Determine how many webcams to process
-    if limit is None:
-        webcams_to_process = webcam_data['webcams']  # Process all webcams
-    else:
-        webcams_to_process = webcam_data['webcams'][:limit]  # Process limited number
+    if not valid_webcams:
+        print("No valid webcams found with thumbnail and location data")
+        return []
     
-    print(f"Getting thumbnails for {len(webcams_to_process)} webcams...")
+    # Apply limit if specified
+    if limit is not None:
+        valid_webcams = valid_webcams[:limit]
     
-    # Create output directory for thumbnail images
+    print(f"Processing {len(valid_webcams)} valid webcams with {max_workers} concurrent workers...")
+    
+    # Create output directory
     thumbnails_folder = "thumbnails"
     if not os.path.exists(thumbnails_folder):
         os.makedirs(thumbnails_folder)
         print(f"Created folder: {thumbnails_folder}")
     
-    # Initialize list for thumbnail URL metadata (for text file output)
+    # Prepare data for concurrent processing
+    webcam_tasks = [(i, webcam, thumbnails_folder) for i, webcam in enumerate(valid_webcams)]
+    
+    # Process downloads concurrently
+    thumbnails = []
     thumbnail_urls_data = []
+    downloaded_count = 0
+    skipped_count = 0
+    error_count = 0
     
-    # Process each webcam individually
-    for i, webcam in enumerate(webcams_to_process):
-        # Extract basic webcam information
-        webcam_id = webcam.get('webcamId')
-        title = webcam.get('title', 'Unknown')
-        last_updated_str = webcam.get('lastUpdatedOn', 'N/A')
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+        # Submit all tasks
+        future_to_webcam = {executor.submit(download_single_thumbnail, task): task for task in webcam_tasks}
         
-        print(f"Processing {i+1}/{len(webcams_to_process)}: {title}")
-        
-        # Get detailed image and location data for this webcam
-        image_data = get_image(webcam_id)
-        if image_data:  # Only proceed if we successfully got image data
+        # Process completed tasks
+        for future in concurrent.futures.as_completed(future_to_webcam):
+            result = future.result()
             
-            # Create thumbnail metadata object
-            thumbnail_item = {
-                'webcamId': webcam_id,
-                'title': title,
-                'thumbnail_url': image_data['thumbnail_url'],
-                'latitude': image_data.get('latitude'),
-                'longitude': image_data.get('longitude'),
-                'lastUpdatedOn': image_data.get('lastUpdatedOn', last_updated_str)
-            }
-            thumbnails.append(thumbnail_item)
+            # Add thumbnail metadata
+            thumbnails.append(result['thumbnail_item'])
+            thumbnail_urls_data.append(result['metadata_string'])
             
-            # Extract coordinates and timestamp for filename and metadata
-            lat = image_data.get('latitude', 'N/A')
-            lon = image_data.get('longitude', 'N/A')
-            last_updated_timestamp = image_data.get('lastUpdatedOn', last_updated_str)
-            
-            # Calculate human-readable time since last update
-            time_str = 'N/A'
-            minutes = 0  # Default value for filename
-            if last_updated_timestamp != 'N/A':
-                try:
-                    # Parse timestamp and calculate time difference
-                    last_updated = datetime.fromisoformat(last_updated_timestamp.replace('Z', '+00:00'))
-                    now = datetime.utcnow()
-                    time_diff = (now - last_updated.replace(tzinfo=None)).total_seconds()
-                    
-                    # Convert to minutes and seconds
-                    minutes = int(time_diff // 60)
-                    seconds = int(time_diff % 60)
-                    time_str = f"updated {minutes} minutes and {seconds} seconds ago"
-                except ValueError:
-                    # Handle timestamp parsing errors
-                    time_str = 'N/A'
-            
-            # Create formatted string for thumbnail_urls.txt file
-            thumbnail_urls_data.append(f"{title}. Location: {lat}, {lon}. {time_str}. WebcamID: {webcam_id}. LastUpdated: {last_updated_timestamp}: {image_data['thumbnail_url']}")
-            
-            # Download the thumbnail image immediately
-            try:
-                # Request the actual image file
-                img_response = requests.get(image_data['thumbnail_url'])
-                img_response.raise_for_status()  # Check for HTTP errors
-                
-                # Create filename with coordinates and timestamp (compatible with thumbails.py)
-                filename = f"{lat},{lon} - {minutes} minutes ago.jpg"
-                
-                # Save image to thumbnails folder
-                filepath = os.path.join(thumbnails_folder, filename)
-                with open(filepath, 'wb') as img_file:
-                    img_file.write(img_response.content)  # Write binary image data
-                
-                print(f"  Downloaded {i+1}/{len(webcams_to_process)}: {filepath}")
-                
-            except requests.exceptions.RequestException as e:
-                # Handle image download errors
-                print(f"  Error downloading {i+1}/{len(webcams_to_process)} - {title}: {e}")
-            
-    print(f"Successfully processed {len(thumbnails)} thumbnails out of {len(webcams_to_process)} webcams")
+            # Handle result based on status
+            if result['status'] == 'downloaded':
+                downloaded_count += 1
+                thread_safe_print(f"  ✓ Downloaded {result['index']+1}/{len(valid_webcams)}: {result['filename']}")
+            elif result['status'] == 'skipped':
+                skipped_count += 1
+                thread_safe_print(f"  ⏭ Skipped {result['index']+1}/{len(valid_webcams)}: {result['filename']} (already exists)")
+            elif result['status'] == 'error':
+                error_count += 1
+                thread_safe_print(f"  ❌ Error {result['index']+1}/{len(valid_webcams)}: {result['title']} - {result['error']}")
     
-    # Save all thumbnail metadata to text file for external use
+    # Print summary statistics
+    print(f"\n📊 Processing Summary:")
+    print(f"   Total processed: {len(thumbnails)}")
+    print(f"   Downloaded: {downloaded_count}")
+    print(f"   Skipped (already exist): {skipped_count}")
+    print(f"   Errors: {error_count}")
+    
+    # Save metadata to file
     with open("thumbnail_urls.txt", "w", encoding="utf-8") as f:
-        f.write("\n".join(thumbnail_urls_data) + "\n")    
-    print(f"Thumbnail URLs saved to thumbnail_urls.txt")
+        f.write("\n".join(thumbnail_urls_data) + "\n")
+    print(f"   Thumbnail URLs saved to thumbnail_urls.txt")
     
     return thumbnails
 
-def main():
+def main(max_workers=10):
     """
     Main function to orchestrate the complete webcam data retrieval and processing workflow
     
     This function coordinates the entire process:
     1. Fetches all available webcam data from Windy API (paginated)
     2. Analyzes which webcams have been updated recently
-    3. Downloads thumbnail images for all webcams
+    3. Downloads thumbnail images for all webcams using concurrent processing
     4. Generates metadata files for QGIS integration
     5. Provides progress feedback and summary statistics
+    
+    Args:
+        max_workers (int): Maximum number of concurrent download threads (default: 10)
     
     Output files created:
     - thumbnails/ directory with all downloaded images
@@ -410,32 +480,35 @@ def main():
     
     The process is designed to be robust and handle API errors gracefully.
     """
-    print("Starting webcam data retrieval...")
+    print("🚀 Starting optimized webcam data retrieval...")
     
     # Step 1: Fetch complete dataset from Windy API
-    print("Fetching all webcam data...")
+    print("📡 Fetching all webcam data...")
     data = get_all_webcams_data()  # Get all pages of webcam data
     
     # Validate that we got data before proceeding
     if not data:
-        print("Failed to retrieve webcam data. Exiting.")
+        print("❌ Failed to retrieve webcam data. Exiting.")
         return
     
     # Step 2: Analyze recent activity (optional analysis step)
-    print("\nChecking for recent webcam updates...")
+    print("\n🔍 Checking for recent webcam updates...")
     recent_webcams = check_recent_webcams(data, hours=1)  # Find webcams updated in last hour
     
     # Step 3: Process all webcams to download thumbnails and create metadata
-    print("\nStarting thumbnail download process...")
-    thumbnails = get_thumbnails_urls(data)  # Process all webcams (no limit)
+    print(f"\n⚡ Starting concurrent thumbnail download process with {max_workers} workers...")
+    thumbnails = get_thumbnails_urls(data, max_workers=max_workers)  # Process all webcams with concurrency
     
     # Step 4: Display completion summary
-    print(f"\nProcess completed! Downloaded {len(thumbnails)} thumbnails.")
-    print("Files created:")
-    print("- thumbnails/ (folder with all thumbnail images)")
-    print("- thumbnail_urls.txt (list of all thumbnail URLs and metadata)")
+    print(f"\n✅ Process completed! Processed {len(thumbnails)} webcams.")
+    print("📁 Files created:")
+    print("   - thumbnails/ (folder with all thumbnail images)")
+    print("   - thumbnail_urls.txt (list of all thumbnail URLs and metadata)")
+    print(f"🔧 Used {max_workers} concurrent workers for optimal performance")
 
 # Script entry point - only run main() when script is executed directly
 if __name__ == "__main__":
-    main()
+    # You can adjust max_workers based on your system capabilities
+    # Default: 10 workers, can be increased for faster systems
+    main(max_workers=15)  # Increased from 10 for better performance
 
