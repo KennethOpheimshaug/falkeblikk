@@ -7,7 +7,7 @@ from psycopg2 import connect
 from datetime import datetime
 
 # TODO 
-# Denne henter ut nedbørsinfo for 602 værstasjoner som er sør for Trondheim. 
+# Denne henter ut nedbørsinfo for 600 værstasjoner som er sør for Trondheim. 
 #
 # Må korrigere for tid - mistenker 2 timer diff i tidspunktet. 
 #
@@ -227,3 +227,71 @@ create_table_with_date()
 for batch in batch_sources(baseID_list, batch_size=50):
     get_rain_observations(batch)
     time.sleep(0.1)  # Optional: Add a delay to avoid overwhelming the API
+    
+
+
+# Deprecated weather stations: 
+# {
+#             "@type": "SensorSystem",
+#             "id": "SN47730",
+#             "name": "E134 FJÆRA",
+#             "shortName": "E134 Fjæra",
+#             "country": "Norge",
+#             "countryCode": "NO",
+#             "wmoId": 0,
+#             "geometry": {
+#                 "@type": "Point",
+#                 "coordinates": [
+#                     6.3815,
+#                     59.8735
+#                 ],
+#                 "Nearest": false
+#             },
+#             "distance": 0,
+#             "masl": 4,
+#             "validFrom": "2018-01-23T00:00:00Z",
+#             "validTo": "0001-01-01T00:00:00Z",
+#             "county": "VESTLAND",
+#             "countyId": 46,
+#             "municipality": "ETNE",
+#             "municipalityId": 4611,
+#             "stationHolders": [
+#                 "STATENS VEGVESEN"
+#             ],
+#             "externalIds": [
+#                 "1730",
+#                 "3000008"
+#             ],
+#             "icaoCodes": null,
+#             "shipCodes": null,
+#             "wigosId": "0-578-0-47730"
+#         },
+
+
+# {
+#       "@type": "SensorSystem",
+#       "id": "SN61062",
+#       "name": "TOMREFJORD",
+#       "shortName": "Tomrefjord ",
+#       "country": "Norge",
+#       "countryCode": "NO",
+#       "wmoId": 0,
+#       "geometry": {
+#         "@type": "Point",
+#         "coordinates": [6.9247, 62.6062],
+#         "Nearest": false
+#       },
+#       "distance": 0,
+#       "masl": 3,
+#       "validFrom": "2019-10-23T00:00:00Z",
+#       "validTo": "0001-01-01T00:00:00Z",
+#       "county": "MØRE OG ROMSDAL",
+#       "countyId": 15,
+#       "municipality": "VESTNES",
+#       "municipalityId": 1535,
+#       "stationHolders": ["VESTNES KOMMUNE"],
+#       "externalIds": ["518101039"],
+#       "icaoCodes": null,
+#       "shipCodes": null,
+#       "wigosId": "0-578-0-61062"
+#     }

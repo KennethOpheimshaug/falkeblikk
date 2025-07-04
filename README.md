@@ -1,14 +1,17 @@
-# 🌍 GEOSINT - Geospatial Intelligence Toolkit
+# 🌍 Falkeblikk - Geospatial Intelligence Toolkit
 
 <div align="center">
 
 ```
-                       _       _
-   __ _  ___  ___  ___(_)_ __ | |_
-  / _` |/ _ \/ _ \/ __| | '_ \| __|
- | (_| |  __/ (_) \__ \ | | | | |_
-  \__, |\___|\___/|___/_|_| |_|\__|
-  |___/
+______ ___   _      _   __ _____     ______ _     _____ _   __ _   __
+|  ___/ _ \ | |    | | / /|  ___| _  | ___ \ |   |_   _| | / /| | / /
+| |_ / /_\ \| |    | |/ / | |__ _| |_| |_/ / |     | | | |/ / | |/ /
+|  _||  _  || |    |    \ |  __|_   _| ___ \ |     | | |    \ |    \
+| |  | | | || |____| |\  \| |___ |_| | |_/ / |_____| |_| |\  \| |\  \
+\_|  \_| |_/\_____/\_| \_/\____/     \____/\_____/\___/\_| \_/\_| \_/
+
+
+Forsamling av Alskens Lure Knep samt Etteretning pluss Besynderlige Løsninger for Integrering og Kreasjoner til Kart
 ```
 
 **A comprehensive toolkit for automated geospatial data collection, processing, and visualization**
@@ -38,7 +41,7 @@
 
 ## 🎯 Overview
 
-GEOSINT is a powerful geospatial intelligence platform designed for real-time data collection and analysis. The system integrates multiple Norwegian data sources including weather stations, webcams, radar imagery, and aircraft registries to provide comprehensive situational awareness through QGIS visualization.
+FALK is a powerful geospatial intelligence platform designed for real-time data collection and analysis. The system integrates multiple Norwegian data sources including weather stations, webcams, radar imagery, and aircraft registries to provide comprehensive situational awareness through QGIS visualization.
 
 **Primary Use Cases:**
 
@@ -84,7 +87,7 @@ GEOSINT is a powerful geospatial intelligence platform designed for real-time da
 ## 🏗️ Architecture
 
 ```
-GEOSINT/
+FALK/
 ├── 🌦️  FrostAPI/           # Weather data collection
 │   ├── weather.py          # Station data retrieval
 │   ├── overlay.py          # Radar processing
@@ -121,8 +124,8 @@ GEOSINT/
 
 ```bash
 # Clone repository
-git clone https://github.com/KennethOlsen87/geosint.git
-cd geosint
+git clone https://github.com/KennethOlsen87/falkeblikk.git
+cd falkeblikk
 
 # Install dependencies
 pip install -r requirements.txt
@@ -294,9 +297,9 @@ python-qgis-ltr --version
 
 ```sql
 -- PostgreSQL setup for data persistence
-CREATE DATABASE geosint;
-CREATE USER geosint_user WITH PASSWORD 'your_password';
-GRANT ALL PRIVILEGES ON DATABASE geosint TO geosint_user;
+CREATE DATABASE falkeblikk;
+CREATE USER falkeblikk_user WITH PASSWORD 'your_password';
+GRANT ALL PRIVILEGES ON DATABASE falkeblikk TO falkeblikk_user;
 ```
 
 ---
@@ -417,7 +420,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 For questions, issues, or contributions:
 
-- **Issues**: [GitHub Issues](https://github.com/KennethOlsen87/geosint/issues)
+- **Issues**: [GitHub Issues](https://github.com/KennethOlsen87/falkeblikk/issues)
 - **Documentation**: Check the `Usage.md` file for detailed module documentation
 - **Email**: [Your contact information]
 
@@ -425,7 +428,7 @@ For questions, issues, or contributions:
 
 <div align="center">
 
-**GEOSINT** - _Empowering geospatial intelligence through automation_
+**FALKE+BLIKK** - _Empowering geospatial intelligence through automation_
 
 ⭐ Star this repository if you find it useful!
 
