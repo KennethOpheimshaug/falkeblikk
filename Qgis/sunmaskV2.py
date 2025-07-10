@@ -2,11 +2,16 @@
 
 # Sunmask calculation script for GRASS GIS using Norwegian UTM DEM files.
 
+
+# About 2 minutes per Dem with 100 x 100 resolution. 
+# 5 files takes 10 minutes to process.
+
 # USAGE:
 #    C:\OSGeo4W\bin\python-qgis-ltr.bat sunmaskV2.py
 
 # This script performs automated sunmask (shadow) calculation using:
-# - DEM file: 6603_2_10m_z32 from C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32
+# - DEM files: 6603_2_10m_z32, 6603_1_10m_z32, 6603_3_10m_z32, 6603_4_10m_z32, 6604_3_10m_z32
+# - Source directory: C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32
 # - Date/Time: 2024-05-07 05:45:00 (timezone +2)
 # - Resolution: 100m
 # - Output: C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes\sunmask_*.tif
@@ -34,39 +39,60 @@ from handle_overlay import initialize_qgis_application, load_project, setup_laye
 
 def import_dem():
     """
-    Import DEM file "6603_2_10m_z32" from "C:\\Users\\KennethOpheimshaug\\Downloads\\DTM10 UTM32"
-    and print out info (CRS, pixel size, etc).
+    Import multiple DEM files from "C:\\Users\\KennethOpheimshaug\\Downloads\\DTM10 UTM32"
+    and print out info (CRS, pixel size, etc) for each.
     
     Returns:
-        str: Path to the DEM file if found, None otherwise
+        list: List of paths to found DEM files, empty list if none found
     """
-    print("🔍 Importing DEM file 6603_2_10m_z32...")
+    print("🔍 Importing multiple DEM files...")
     
     # Directory containing DEM files
     dem_directory = r"C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32"
     
     if not os.path.exists(dem_directory):
         print(f"❌ DEM directory not found: {dem_directory}")
-        return None
+        return []
     
-    # Look for the specific DEM file with raster extensions only
+    # List of DEM files to process
+    dem_filenames = [
+        "6603_2_10m_z32.tif",  # Current/original
+        "6603_1_10m_z32.tif",
+        "6603_3_10m_z32.tif", 
+        "6603_4_10m_z32.tif",
+        "6604_3_10m_z32.tif"
+    ]
+    
+    print(f"📁 Searching for {len(dem_filenames)} DEM files in: {dem_directory}")
+    
+    # Look for each DEM file with raster extensions
     raster_extensions = ['.tif', '.tiff', '.img', '.bil', '.hgt', '.dem']
-    dem_file = None
+    found_dem_files = []
     
-    # First try the exact .tif file
-    tif_file = os.path.join(dem_directory, "6603_2_10m_z32.tif")
-    if os.path.exists(tif_file):
-        dem_file = tif_file
-    else:
-        # Look for other raster formats
-        for ext in raster_extensions:
-            candidate = os.path.join(dem_directory, f"6603_2_10m_z32{ext}")
-            if os.path.exists(candidate):
-                dem_file = candidate
-                break
+    for dem_filename in dem_filenames:
+        dem_file = None
+        base_name = os.path.splitext(dem_filename)[0]  # Remove extension for searching
+        
+        # First try the exact .tif file
+        tif_file = os.path.join(dem_directory, dem_filename)
+        if os.path.exists(tif_file):
+            dem_file = tif_file
+        else:
+            # Look for other raster formats
+            for ext in raster_extensions:
+                candidate = os.path.join(dem_directory, f"{base_name}{ext}")
+                if os.path.exists(candidate):
+                    dem_file = candidate
+                    break
+        
+        if dem_file:
+            found_dem_files.append(dem_file)
+            print(f"✅ Found: {os.path.basename(dem_file)}")
+        else:
+            print(f"⚠️  Missing: {dem_filename}")
     
-    if not dem_file:
-        print(f"❌ DEM file '6603_2_10m_z32' not found in {dem_directory}")
+    if not found_dem_files:
+        print(f"❌ No DEM files found in {dem_directory}")
         # List available files for debugging
         all_files = os.listdir(dem_directory)
         print(f"📁 Available files in directory:")
@@ -74,93 +100,103 @@ def import_dem():
             print(f"   - {file}")
         if len(all_files) > 10:
             print(f"   ... and {len(all_files) - 10} more files")
-        return None
-    print(f"✅ Found DEM file: {os.path.basename(dem_file)}")
+        return []
     
-    # Open the DEM file with GDAL
-    try:
-        dataset = gdal.Open(dem_file, gdal.GA_ReadOnly)
-        if dataset is None:
-            print(f"❌ Failed to open DEM file with GDAL: {dem_file}")
-            return None
+    print(f"\n📊 Processing {len(found_dem_files)} DEM files...")
+    
+    # Process each found DEM file and get detailed information
+    processed_dem_files = []
+    
+    for i, dem_file in enumerate(found_dem_files, 1):
+        print(f"\n📊 DEM {i}/{len(found_dem_files)}: {os.path.basename(dem_file)}")
         
-        print(f"\n📊 DEM Information:")
-        print(f"   File path: {dem_file}")
-        print(f"   File size: {os.path.getsize(dem_file) / (1024*1024):.2f} MB")
-        
-        # Get basic raster information
-        width = dataset.RasterXSize
-        height = dataset.RasterYSize
-        bands = dataset.RasterCount
-        
-        print(f"   Dimensions: {width} x {height} pixels")
-        print(f"   Bands: {bands}")
-        
-        # Get geotransform (pixel size and origin)
-        geotransform = dataset.GetGeoTransform()
-        if geotransform:
-            origin_x = geotransform[0]
-            origin_y = geotransform[3]
-            pixel_width = geotransform[1]
-            pixel_height = geotransform[5]
+        # Open the DEM file with GDAL
+        try:
+            dataset = gdal.Open(dem_file, gdal.GA_ReadOnly)
+            if dataset is None:
+                print(f"❌ Failed to open DEM file with GDAL: {dem_file}")
+                continue
             
-            print(f"   Origin: ({origin_x:.2f}, {origin_y:.2f})")
-            print(f"   Pixel size: {pixel_width:.2f} x {abs(pixel_height):.2f} meters")
+            print(f"   File path: {dem_file}")
+            print(f"   File size: {os.path.getsize(dem_file) / (1024*1024):.2f} MB")
             
-            # Calculate extent
-            max_x = origin_x + width * pixel_width
-            min_y = origin_y + height * pixel_height
-            print(f"   Extent: {origin_x:.2f}, {min_y:.2f}, {max_x:.2f}, {origin_y:.2f}")
-        
-        # Get projection information
-        projection = dataset.GetProjection()
-        if projection:
-            srs = osr.SpatialReference(wkt=projection)
+            # Get basic raster information
+            width = dataset.RasterXSize
+            height = dataset.RasterYSize
+            bands = dataset.RasterCount
             
-            # Get EPSG code if available
-            epsg_code = srs.GetAttrValue('AUTHORITY', 1) if srs.GetAttrValue('AUTHORITY', 0) == 'EPSG' else None
+            print(f"   Dimensions: {width} x {height} pixels")
+            print(f"   Bands: {bands}")
             
-            print(f"   CRS: {srs.GetAttrValue('PROJCS') or srs.GetAttrValue('GEOGCS') or 'Unknown'}")
-            if epsg_code:
-                print(f"   EPSG Code: {epsg_code}")
-            
-            # Get UTM zone if applicable
-            utm_zone = srs.GetUTMZone()
-            if utm_zone:
-                print(f"   UTM Zone: {utm_zone}")
-        
-        # Get band statistics
-        if bands > 0:
-            band = dataset.GetRasterBand(1)
-            if band:
-                band_type = gdal.GetDataTypeName(band.DataType)
-                print(f"   Data type: {band_type}")
+            # Get geotransform (pixel size and origin)
+            geotransform = dataset.GetGeoTransform()
+            if geotransform:
+                origin_x = geotransform[0]
+                origin_y = geotransform[3]
+                pixel_width = geotransform[1]
+                pixel_height = geotransform[5]
                 
-                # Get nodata value
-                nodata = band.GetNoDataValue()
-                if nodata is not None:
-                    print(f"   NoData value: {nodata}")
+                print(f"   Origin: ({origin_x:.2f}, {origin_y:.2f})")
+                print(f"   Pixel size: {pixel_width:.2f} x {abs(pixel_height):.2f} meters")
                 
-                # Calculate statistics
-                try:
-                    stats = band.GetStatistics(True, True)
-                    if stats:
-                        min_val, max_val, mean_val, std_val = stats
-                        print(f"   Elevation range: {min_val:.2f} - {max_val:.2f} meters")
-                        print(f"   Mean elevation: {mean_val:.2f} meters")
-                        print(f"   Standard deviation: {std_val:.2f} meters")
-                except Exception as e:
-                    print(f"   Statistics calculation failed: {str(e)}")
-        
-        # Close the dataset
-        dataset = None
-        
-        print(f"\n✅ DEM import completed successfully!")
-        return dem_file
-        
-    except Exception as e:
-        print(f"❌ Error reading DEM file: {str(e)}")
-        return None
+                # Calculate extent
+                max_x = origin_x + width * pixel_width
+                min_y = origin_y + height * pixel_height
+                print(f"   Extent: {origin_x:.2f}, {min_y:.2f}, {max_x:.2f}, {origin_y:.2f}")
+            
+            # Get projection information
+            projection = dataset.GetProjection()
+            if projection:
+                srs = osr.SpatialReference(wkt=projection)
+                
+                # Get EPSG code if available
+                epsg_code = srs.GetAttrValue('AUTHORITY', 1) if srs.GetAttrValue('AUTHORITY', 0) == 'EPSG' else None
+                
+                print(f"   CRS: {srs.GetAttrValue('PROJCS') or srs.GetAttrValue('GEOGCS') or 'Unknown'}")
+                if epsg_code:
+                    print(f"   EPSG Code: {epsg_code}")
+                
+                # Get UTM zone if applicable
+                utm_zone = srs.GetUTMZone()
+                if utm_zone:
+                    print(f"   UTM Zone: {utm_zone}")
+            
+            # Get band statistics
+            if bands > 0:
+                band = dataset.GetRasterBand(1)
+                if band:
+                    band_type = gdal.GetDataTypeName(band.DataType)
+                    print(f"   Data type: {band_type}")
+                    
+                    # Get nodata value
+                    nodata = band.GetNoDataValue()
+                    if nodata is not None:
+                        print(f"   NoData value: {nodata}")
+                    
+                    # Calculate statistics
+                    try:
+                        stats = band.GetStatistics(True, True)
+                        if stats:
+                            min_val, max_val, mean_val, std_val = stats
+                            print(f"   Elevation range: {min_val:.2f} - {max_val:.2f} meters")
+                            print(f"   Mean elevation: {mean_val:.2f} meters")
+                            print(f"   Standard deviation: {std_val:.2f} meters")
+                    except Exception as e:
+                        print(f"   Statistics calculation failed: {str(e)}")
+            
+            # Close the dataset
+            dataset = None
+            
+            # Add to processed list
+            processed_dem_files.append(dem_file)
+            print(f"✅ DEM {i} processed successfully!")
+            
+        except Exception as e:
+            print(f"❌ Error reading DEM file: {str(e)}")
+            continue
+    
+    print(f"\n✅ DEM import completed! Successfully processed {len(processed_dem_files)}/{len(found_dem_files)} files")
+    return processed_dem_files
     
 
 
@@ -696,18 +732,25 @@ def verify_grass_region_vs_dem(grass_session, dem_file_path):
         traceback.print_exc()
 
 
-def import_dem_to_grass(dem_file_path, grass_session, output_name="dem_imported"):
+def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
     """
     Import DEM raster file into GRASS GIS using r.in.gdal.
     
     Args:
         dem_file_path (str): Path to the DEM file to import
         grass_session (dict): GRASS session info from grass_setUp()
-        output_name (str): Name for the imported raster in GRASS
+        output_name (str, optional): Name for the imported raster in GRASS. 
+                                   If None, will be generated from DEM filename.
         
     Returns:
-        str: Full GRASS raster name with mapset (e.g., "dem_imported@auto_20250710_0747") or None if failed
+        str: Full GRASS raster name with mapset (e.g., "dem_6603_2_10m_z32@auto_20250710_0747") or None if failed
     """
+    # Generate output name from DEM filename if not provided
+    if output_name is None:
+        dem_basename = os.path.splitext(os.path.basename(dem_file_path))[0]
+        # Replace any problematic characters for GRASS naming
+        output_name = f"dem_{dem_basename}".replace('-', '_').replace(' ', '_')
+    
     print(f"📥 Importing DEM to GRASS GIS using r.in.gdal...")
     print(f"   DEM file: {os.path.basename(dem_file_path)}")
     print(f"   GRASS output name: {output_name}")
@@ -837,18 +880,29 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name="dem_imported"
         return None
 
 
-def sunmask(grass_session, dem_layer_name, output_name="sunmask_output"):
+def sunmask(grass_session, dem_layer_name, output_name=None):
     """
     Run r.sunmask on the imported DEM layer in GRASS GIS.
     
     Args:
         grass_session (dict): GRASS session info from grass_setUp()
         dem_layer_name (str): Name of the DEM layer in GRASS (e.g., "dem_6603_2_10m_z32@auto_20250710_0747")
-        output_name (str): Name for the output sunmask raster in GRASS
+        output_name (str, optional): Name for the output sunmask raster in GRASS.
+                                   If None, will be generated from DEM layer name.
         
     Returns:
-        str: Full GRASS sunmask layer name with mapset or None if failed
+        dict: Dictionary with 'grass_layer' (full GRASS layer name) and 'output_file' (path to exported GeoTIFF) or None if failed
     """
+    # Generate output name from DEM layer name if not provided
+    if output_name is None:
+        # Extract base name from DEM layer (remove @mapset if present)
+        dem_base = dem_layer_name.split('@')[0] if '@' in dem_layer_name else dem_layer_name
+        # Replace 'dem_' with 'sunmask_' to create unique sunmask name
+        if dem_base.startswith('dem_'):
+            output_name = dem_base.replace('dem_', 'sunmask_', 1)
+        else:
+            output_name = f"sunmask_{dem_base}"
+    
     print(f"☀️ Running r.sunmask on DEM layer...")
     print(f"   DEM layer: {dem_layer_name}")
     print(f"   Output name: {output_name}")
@@ -924,12 +978,12 @@ def sunmask(grass_session, dem_layer_name, output_name="sunmask_output"):
         
         cmd_str = " ".join(sunmask_cmd)
         print(f"   Command: {cmd_str}")
-        print(f"   ⚠️  Note: r.sunmask can take 5-15 minutes for large DEMs at 100m resolution")
+        print(f"   ⚠️  Note: r.sunmask typically takes 1-3 minutes for DEMs at 100m resolution")
         print(f"   ⚠️  Progress bar shows estimated progress - actual time may vary")
         
-        # Start progress bar in background thread with better timing estimate
+        # Start progress bar in background thread with 2-minute estimate
         progress_dict = {'completed': False, 'error': False, 'start_time': time.time()}
-        progress_thread = threading.Thread(target=progress_bar_thread, args=(progress_dict, 900))  # 15 minute estimate
+        progress_thread = threading.Thread(target=progress_bar_thread, args=(progress_dict, 120))  # 2 minute estimate
         progress_thread.daemon = True
         progress_thread.start()
         
@@ -1004,9 +1058,11 @@ def sunmask(grass_session, dem_layer_name, output_name="sunmask_output"):
             output_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"
             os.makedirs(output_dir, exist_ok=True)
             
-            # Generate output filename with timestamp and DEM info
+            # Generate output filename with timestamp and DEM identifier
             timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-            output_filename = f"sunmask_2024_05_07_0545_{timestamp}.tif"
+            # Extract DEM identifier from output_name for filename
+            dem_identifier = output_name.replace('sunmask_', '').replace('_', '')
+            output_filename = f"sunmask_{dem_identifier}_2024_05_07_0545_{timestamp}.tif"
             output_path = os.path.join(output_dir, output_filename)
             
             print(f"   Output directory: {output_dir}")
@@ -1014,66 +1070,42 @@ def sunmask(grass_session, dem_layer_name, output_name="sunmask_output"):
             print(f"   Full output path: {output_path}")
             
             # Step 3a: Create a properly scaled version for visualization
-            # r.sunmask outputs: 0=shadow, 1=sunlight
-            # We want: 0=shadow (black), 255=sunlight (white)
             print("   📊 Step 3a: Creating visualization-friendly version...")
-            
             scaled_output_name = f"{output_name}_scaled"
-            
-            # Use r.mapcalc to scale values: shadows=0 (black), sunlight=255 (white)
+
+            # Use r.mapcalc to scale values: shadows=255 (black), sunlight=0 (white)
             mapcalc_cmd = [
-                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                r"C:\\PROGRA~1\\QGIS34~1.6\\bin\\grass84.bat",
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "r.mapcalc",
-                f"expression={scaled_output_name} = {output_name} * 255",
+                f"expression={scaled_output_name} = if({output_name} == 0, 0, 255)",
                 "--overwrite"
             ]
-            
-            mapcalc_cmd_str = " ".join(mapcalc_cmd)
-            print(f"   Command: {mapcalc_cmd_str}")
-            
-            mapcalc_result = subprocess.run(
-                mapcalc_cmd,
-                capture_output=True,
-                text=True,
-                env=grass_session['env'],
-                timeout=60
-            )
-            
-            if mapcalc_result.returncode == 0:
-                print("✅ Scaled sunmask created successfully")
-                if mapcalc_result.stdout:
-                    print(f"   Output: {mapcalc_result.stdout.strip()}")
-                export_layer = scaled_output_name
-            else:
-                print("⚠️  Warning: Could not create scaled version, using original")
-                if mapcalc_result.stderr:
-                    print(f"   stderr: {mapcalc_result.stderr}")
-                export_layer = output_name
-            
+            subprocess.run(mapcalc_cmd, capture_output=True, text=True, env=grass_session['env'], timeout=60)
+
+            # ⚠️ Skipping r.colors to prevent multi-band export issue
+            export_layer = scaled_output_name
+
             # Step 3b: Export the scaled version using r.out.gdal
             print("   📤 Step 3b: Exporting to GeoTIFF...")
             export_cmd = [
-                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                r"C:\\PROGRA~1\\QGIS34~1.6\\bin\\grass84.bat",
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "r.out.gdal",
                 f"input={export_layer}",
                 f"output={output_path}",
                 "format=GTiff",
-                "type=Byte",  # Now properly scaled 0-255
-                "createopt=COMPRESS=LZW,TILED=YES",  # Add compression for smaller files
+                "type=Byte",
+                "createopt=COMPRESS=LZW,TILED=YES,NBITS=8,PHOTOMETRIC=MINISBLACK",
                 "--overwrite"
             ]
-            
-            export_cmd_str = " ".join(export_cmd)
-            print(f"   Command: {export_cmd_str}")
-            
+
             export_result = subprocess.run(
                 export_cmd,
                 capture_output=True,
                 text=True,
                 env=grass_session['env'],
-                timeout=120  # 2 minute timeout for export
+                timeout=120
             )
             
             if export_result.returncode == 0:
@@ -1107,6 +1139,7 @@ def sunmask(grass_session, dem_layer_name, output_name="sunmask_output"):
                     f"output={output_path}",
                     "format=GTiff",
                     "type=Byte",
+                    "createopt=PHOTOMETRIC=MINISBLACK",
                     "--overwrite"
                 ]
                 
@@ -1130,11 +1163,14 @@ def sunmask(grass_session, dem_layer_name, output_name="sunmask_output"):
                     if fallback_result.stderr:
                         print(f"   stderr: {fallback_result.stderr}")
             
-            # Return full GRASS layer name with mapset
+            # Return both GRASS layer name and output file path
             sunmask_layer_full = f"{output_name}@{grass_session['mapset']}"
             print(f"\n✅ Sunmask calculation completed: '{sunmask_layer_full}'")
             print(f"📁 Exported to: {output_path}")
-            return sunmask_layer_full
+            return {
+                'grass_layer': sunmask_layer_full,
+                'output_file': output_path
+            }
             
         else:
             print(f"❌ r.sunmask failed (return code: {result.returncode})")
@@ -1165,23 +1201,23 @@ def sunmask(grass_session, dem_layer_name, output_name="sunmask_output"):
             progress_thread.join(timeout=1)
 
 
-def progress_bar_thread(progress_dict, total_time=900):
+def progress_bar_thread(progress_dict, total_time=120):
     """
     Background thread to display progress bar for r.sunmask calculation.
     
     Args:
         progress_dict (dict): Shared dictionary to control progress
-        total_time (int): Estimated total time in seconds
+        total_time (int): Estimated total time in seconds (default: 120 = 2 minutes)
     """
-    # More realistic phases for r.sunmask calculation
+    # Realistic phases for r.sunmask calculation (2-minute estimate)
     phases = [
-        ("Initializing sunmask calculation", 10),
-        ("Reading elevation data and setting region", 30),
-        ("Calculating solar position and parameters", 20),
-        ("Computing sun angles and shadow geometry", 60),
-        ("Processing terrain shadows (main calculation)", 600),
-        ("Generating final shadow mask", 120),
-        ("Writing output raster to disk", 60)
+        ("Initializing sunmask calculation", 5),
+        ("Reading elevation data and setting region", 10),
+        ("Calculating solar position and parameters", 8),
+        ("Computing sun angles and shadow geometry", 12),
+        ("Processing terrain shadows (main calculation)", 70),
+        ("Generating final shadow mask", 10),
+        ("Writing output raster to disk", 5)
     ]
     
     start_time = time.time()
@@ -1224,8 +1260,8 @@ def progress_bar_thread(progress_dict, total_time=900):
         
         # After all phases, show that we're still working but near completion
         if elapsed >= total_time:
-            current_progress = 95 + min((elapsed - total_time) / 120, 4)  # Slowly increase from 95% to 99%
-            current_phase = "Finalizing calculation (may take extra time for large areas)"
+            current_progress = 95 + min((elapsed - total_time) / 60, 4)  # Slowly increase from 95% to 99% over extra minute
+            current_phase = "Finalizing calculation (may take extra time for complex terrain)"
         
         # Cap progress at 99% until actual completion
         current_progress = min(current_progress, 99.0)
@@ -1307,19 +1343,72 @@ def grass_cleanup(grass_session):
 
 
 if __name__ == "__main__":
-    # Test the import_dem function
-    dem_path = import_dem()
+    # Import all DEM files
+    dem_files = import_dem()
     grass_session = None
-    sunmask_layer = None  # Initialize to avoid NameError in finally block
+    successful_sunmasks = []  # Track successful sunmask calculations
     
     try:
-        if dem_path:
-            print("\n" + "="*50)
-            # Test the grass_setUp function
-            grass_session = grass_setUp(dem_path)
+        if not dem_files:
+            print(f"\n❌ No DEM files found, exiting...")
+            sys.exit(1)
+        
+        print(f"\n🚀 Starting sunmask processing for {len(dem_files)} DEM files...")
+        
+        # Process each DEM file
+        for i, dem_path in enumerate(dem_files, 1):
+            print(f"\n{'='*80}")
+            print(f"🗺️  PROCESSING DEM {i}/{len(dem_files)}: {os.path.basename(dem_path)}")
+            print(f"{'='*80}")
             
-            if grass_session:
-                print(f"\n🎉 GRASS setup successful!")
+            # Check if sunmask already exists for this DEM to prevent duplicates
+            dem_basename = os.path.splitext(os.path.basename(dem_path))[0]
+            output_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"
+            
+            # Look for existing sunmask files for this DEM
+            existing_pattern = os.path.join(output_dir, f"sunmask*{dem_basename}*.tif")
+            existing_files = glob.glob(existing_pattern)
+            
+            if existing_files:
+                print(f"⚠️  Sunmask already exists for DEM '{dem_basename}':")
+                for existing_file in existing_files:
+                    print(f"   - {os.path.basename(existing_file)}")
+                
+                # Ask user if they want to skip or overwrite
+                print(f"🤔 Choose action:")
+                print(f"   [s] Skip this DEM (recommended to avoid duplicates)")
+                print(f"   [o] Overwrite existing sunmask")
+                print(f"   [a] Process anyway (will create additional sunmask)")
+                
+                # For automated processing, default to skip
+                choice = 's'  # Default to skip to prevent duplicates
+                print(f"   → Automatically choosing 's' (skip) to prevent duplicates")
+                
+                if choice.lower() == 's':
+                    print(f"⏭️  Skipping DEM {i}/{len(dem_files)}: {os.path.basename(dem_path)}")
+                    continue
+                elif choice.lower() == 'o':
+                    print(f"🗑️  Will overwrite existing sunmask files for this DEM")
+                    # Remove existing files
+                    for existing_file in existing_files:
+                        try:
+                            os.remove(existing_file)
+                            print(f"   Removed: {os.path.basename(existing_file)}")
+                        except Exception as e:
+                            print(f"   ❌ Could not remove {existing_file}: {e}")
+                else:  # choice == 'a'
+                    print(f"⚠️  Processing anyway - this will create additional sunmask files")
+            
+            try:
+                # Step 1: Set up GRASS environment for this DEM
+                print(f"\n📍 Step 1: Setting up GRASS environment...")
+                grass_session = grass_setUp(dem_path)
+                
+                if not grass_session:
+                    print(f"❌ GRASS setup failed for {os.path.basename(dem_path)}, skipping...")
+                    continue
+                
+                print(f"✅ GRASS setup successful!")
                 print(f"   DEM file: {dem_path}")
                 print(f"   GRASS database: {grass_session['gisdb']}")
                 print(f"   Location: {grass_session['location']}")
@@ -1329,32 +1418,65 @@ if __name__ == "__main__":
                 # Verify GRASS region vs DEM coordinates
                 verify_grass_region_vs_dem(grass_session, dem_path)
                 
-                print("\n" + "="*50)
-                # Test the import_dem_to_grass function
-                grass_dem_layer = import_dem_to_grass(dem_path, grass_session, "dem_6603_2_10m_z32")
+                # Step 2: Import DEM to GRASS
+                print(f"\n📥 Step 2: Importing DEM to GRASS...")
+                grass_dem_layer = import_dem_to_grass(dem_path, grass_session)
                 
-                if grass_dem_layer:
-                    print("\n" + "="*50)
-                    # Test the sunmask function
-                    sunmask_layer = sunmask(grass_session, grass_dem_layer, "sunmask_2024_05_07_0545")
-                    
-                    if sunmask_layer:
-                        print(f"\n🎉 Complete sunmask workflow successful!")
-                        print(f"   DEM file: {dem_path}")
-                        print(f"   GRASS database: {grass_session['gisdb']}")
-                        print(f"   Location: {grass_session['location']}")
-                        print(f"   Mapset: {grass_session['mapset']}")
-                        print(f"   GRASS DEM layer: {grass_dem_layer}")
-                        print(f"   GRASS sunmask layer: {sunmask_layer}")
-                        print(f"   Date/Time: 2024-05-07 05:45:00 (timezone +2)")
-                    else:
-                        print(f"\n❌ Sunmask calculation failed")
+                if not grass_dem_layer:
+                    print(f"❌ DEM import to GRASS failed for {os.path.basename(dem_path)}, skipping...")
+                    continue
+                
+                print(f"✅ DEM imported successfully: {grass_dem_layer}")
+                
+                # Step 3: Run sunmask calculation
+                print(f"\n☀️ Step 3: Running sunmask calculation...")
+                sunmask_result = sunmask(grass_session, grass_dem_layer)
+                
+                if sunmask_result:
+                    print(f"✅ Sunmask calculation successful!")
+                    print(f"   DEM file: {os.path.basename(dem_path)}")
+                    print(f"   GRASS DEM layer: {grass_dem_layer}")
+                    print(f"   GRASS sunmask layer: {sunmask_result['grass_layer']}")
+                    print(f"   Date/Time: 2024-05-07 05:45:00 (timezone +2)")
+                    successful_sunmasks.append({
+                        'dem_file': dem_path,
+                        'grass_dem_layer': grass_dem_layer,
+                        'sunmask_layer': sunmask_result['grass_layer'],
+                        'output_file': sunmask_result['output_file']  # Track the generated file
+                    })
                 else:
-                    print(f"\n❌ DEM import to GRASS failed")
-            else:
-                print(f"\n❌ GRASS setup failed")
-        else:
-            print(f"\n❌ DEM import failed, skipping GRASS setup")
+                    print(f"❌ Sunmask calculation failed for {os.path.basename(dem_path)}")
+                    
+            except Exception as e:
+                print(f"❌ Error processing DEM {os.path.basename(dem_path)}: {e}")
+                traceback.print_exc()
+                
+            finally:
+                # Clean up GRASS session for this DEM
+                if grass_session:
+                    grass_cleanup(grass_session)
+                    grass_session = None
+        
+        # Summary of results
+        print(f"\n{'='*80}")
+        print(f"📊 PROCESSING SUMMARY")
+        print(f"{'='*80}")
+        print(f"   Total DEM files: {len(dem_files)}")
+        print(f"   Successful sunmasks: {len(successful_sunmasks)}")
+        print(f"   Failed sunmasks: {len(dem_files) - len(successful_sunmasks)}")
+        
+        if successful_sunmasks:
+            print(f"\n✅ Successfully processed sunmasks:")
+            for i, result in enumerate(successful_sunmasks, 1):
+                dem_name = os.path.basename(result['dem_file'])
+                print(f"   {i}. {dem_name} → {result['sunmask_layer']}")
+                print(f"      Output: {os.path.basename(result['output_file'])}")
+        
+        if len(successful_sunmasks) < len(dem_files):
+            failed_files = [dem for dem in dem_files if not any(os.path.basename(dem) == os.path.basename(result['dem_file']) for result in successful_sunmasks)]
+            print(f"\n❌ Failed to process:")
+            for dem in failed_files:
+                print(f"   - {os.path.basename(dem)}")
 
     except KeyboardInterrupt:
         print("\n⚠️  Process interrupted by user")
@@ -1366,15 +1488,15 @@ if __name__ == "__main__":
         sys.exit(1)
     
     finally:
-        # Always clean up the GRASS session
+        # Final cleanup
         if grass_session:
-            print("\n" + "="*50)
             grass_cleanup(grass_session)
 
-    # Step 2: Load generated sunmask into QGIS project (if sunmask was successful)
-    if sunmask_layer and os.path.exists(r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"):
-        print("\n" + "="*50)
-        print("📋 Step 2: Loading sunmask into QGIS project...")
+    # Step 4: Load all generated sunmasks into QGIS project
+    if successful_sunmasks and os.path.exists(r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"):
+        print(f"\n{'='*80}")
+        print("📋 Step 4: Loading all sunmasks into QGIS project...")
+        print(f"{'='*80}")
         
         qgs = None
         try:
@@ -1382,7 +1504,7 @@ if __name__ == "__main__":
             qgs = initialize_qgis_application()
             if not qgs:
                 print("❌ Cannot initialize QGIS environment")
-                print("💡 QGIS functionality skipped - sunmask file is available at:")
+                print("💡 QGIS functionality skipped - sunmask files are available at:")
                 print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
             else:
                 # Configuration paths
@@ -1403,48 +1525,79 @@ if __name__ == "__main__":
                     else:
                         print(f"✅ Layer group '{group_name}' created/found")
                         
-                        # Find and add the latest sunmask file
-                        sunmask_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"
-                        sunmask_files = glob.glob(os.path.join(sunmask_dir, "sunmask_*.tif"))
-                        
-                        if sunmask_files:
-                            # Get the most recent sunmask file
-                            latest_sunmask = max(sunmask_files, key=os.path.getctime)
-                            
+                        # Add only the newly generated sunmask files
+                        if successful_sunmasks:
+                            added_layers = 0
                             try:
                                 from qgis.core import QgsRasterLayer
                                 
-                                # Create raster layer
-                                layer_name = f"Sunmask_{datetime.datetime.now().strftime('%d_%H%M%S')}"
-                                raster_layer = QgsRasterLayer(latest_sunmask, layer_name)
-                                
-                                if raster_layer.isValid():
-                                    # Add layer to the group
-                                    project.addMapLayer(raster_layer, False)
-                                    group.addLayer(raster_layer)
-                                    print(f"✅ Added sunmask layer: {layer_name}")
-                                    print(f"   File: {os.path.basename(latest_sunmask)}")
+                                # Add each newly generated sunmask file as a layer
+                                for result in successful_sunmasks:
+                                    sunmask_file = result['output_file']
                                     
+                                    # Skip if file doesn't exist
+                                    if not os.path.exists(sunmask_file):
+                                        print(f"⚠️  Skipping missing file: {os.path.basename(sunmask_file)}")
+                                        continue
+                                        
+                                    try:
+                                        # Extract DEM identifier from filename for layer naming
+                                        filename = os.path.basename(sunmask_file)
+                                        # Create more descriptive layer name
+                                        dem_basename = os.path.splitext(os.path.basename(result['dem_file']))[0]
+                                        layer_name = f"Sunmask_{dem_basename}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+                                        
+                                        # Check if any layer for this DEM already exists in the group (robust duplicate prevention)
+                                        existing_layers = [child.layer().name() for child in group.children() if hasattr(child, 'layer') and child.layer()]
+                                        dem_pattern = f"Sunmask_{dem_basename}"
+                                        
+                                        # Check if any existing layer starts with the DEM pattern
+                                        existing_for_dem = [layer for layer in existing_layers if layer.startswith(dem_pattern)]
+                                        if existing_for_dem:
+                                            print(f"⚠️  Sunmask layer for DEM '{dem_basename}' already exists:")
+                                            for existing in existing_for_dem:
+                                                print(f"     - {existing}")
+                                            print(f"   Skipping duplicate to prevent multiple layers for same DEM...")
+                                            continue
+                                        
+                                        # Create raster layer
+                                        raster_layer = QgsRasterLayer(sunmask_file, layer_name)
+                                        
+                                        if raster_layer.isValid():
+                                            # Add layer to the group
+                                            project.addMapLayer(raster_layer, False)
+                                            group.addLayer(raster_layer)
+                                            added_layers += 1
+                                            print(f"✅ Added sunmask layer: {layer_name}")
+                                            print(f"   File: {os.path.basename(sunmask_file)}")
+                                        else:
+                                            print(f"❌ Could not create valid raster layer from: {sunmask_file}")
+                                            
+                                    except Exception as layer_e:
+                                        print(f"❌ Error adding layer {sunmask_file}: {layer_e}")
+                                
+                                if added_layers > 0:
                                     # Save project
                                     try:
                                         project.write()
-                                        print(f"✅ Project saved with sunmask layer")
+                                        print(f"✅ Project saved with {added_layers} new sunmask layers")
                                     except Exception as e:
                                         print(f"⚠️  Warning: Could not save project: {e}")
                                 else:
-                                    print(f"❌ Could not create valid raster layer from: {latest_sunmask}")
+                                    print("ℹ️  No new sunmask layers were added (may already exist)")
                                     
                             except ImportError as e:
                                 print(f"❌ Could not import QGIS classes: {e}")
-                                print("💡 Sunmask file is available for manual loading:")
-                                print(f"   {latest_sunmask}")
+                                print("💡 Sunmask files are available for manual loading:")
+                                for result in successful_sunmasks:
+                                    print(f"   {result['output_file']}")
                         else:
-                            print("❌ No sunmask files found to add to project")
+                            print("❌ No successful sunmask calculations to add to project")
                             
         except Exception as e:
             print(f"❌ Error during QGIS integration: {e}")
-            print("💡 Sunmask calculation completed successfully, but QGIS integration failed")
-            print("   You can manually load the sunmask file into QGIS:")
+            print("💡 Sunmask calculations completed successfully, but QGIS integration failed")
+            print("   You can manually load the sunmask files into QGIS:")
             print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
             
         finally:
@@ -1457,6 +1610,11 @@ if __name__ == "__main__":
                     print(f"⚠️  Error during QGIS cleanup: {e}")
 
 # Final completion message
-print(f"\n🎉 Sunmask workflow completed!")
+print(f"\n🎉 Multi-DEM Sunmask workflow completed!")
 print(f"💡 Generated files are available at:")
 print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+if successful_sunmasks:
+    print(f"🌄 Successfully processed {len(successful_sunmasks)} DEM files:")
+    for result in successful_sunmasks:
+        print(f"   - {os.path.basename(result['dem_file'])}")
+
