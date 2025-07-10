@@ -1,0 +1,1360 @@
+#!/usr/bin/env python3
+
+# Sunmask calculation script for GRASS GIS using Norwegian UTM DEM files.
+
+# USAGE:
+#    C:\OSGeo4W\bin\python-qgis-ltr.bat sunmaskV2.py
+
+# This script performs automated sunmask (shadow) calculation using:
+# - DEM file: 6603_2_10m_z32 from C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32
+# - Date/Time: 2024-05-07 05:45:00 (timezone +2)
+# - Resolution: 100m
+# - Output: C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes\sunmask_*.tif
+
+# Features:
+# - Automated GRASS location/mapset setup
+# - Real-time progress bar during calculation
+# - Proper shadow visualization (black shadows, white sunlight)
+# - Compressed GeoTIFF export
+
+import os
+import glob
+import subprocess
+import sys
+import tempfile
+import datetime
+import traceback
+from osgeo import gdal, osr
+import threading
+import time
+
+
+def import_dem():
+    """
+    Import DEM file "6603_2_10m_z32" from "C:\\Users\\KennethOpheimshaug\\Downloads\\DTM10 UTM32"
+    and print out info (CRS, pixel size, etc).
+    
+    Returns:
+        str: Path to the DEM file if found, None otherwise
+    """
+    print("🔍 Importing DEM file 6603_2_10m_z32...")
+    
+    # Directory containing DEM files
+    dem_directory = r"C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32"
+    
+    if not os.path.exists(dem_directory):
+        print(f"❌ DEM directory not found: {dem_directory}")
+        return None
+    
+    # Look for the specific DEM file with raster extensions only
+    raster_extensions = ['.tif', '.tiff', '.img', '.bil', '.hgt', '.dem']
+    dem_file = None
+    
+    # First try the exact .tif file
+    tif_file = os.path.join(dem_directory, "6603_2_10m_z32.tif")
+    if os.path.exists(tif_file):
+        dem_file = tif_file
+    else:
+        # Look for other raster formats
+        for ext in raster_extensions:
+            candidate = os.path.join(dem_directory, f"6603_2_10m_z32{ext}")
+            if os.path.exists(candidate):
+                dem_file = candidate
+                break
+    
+    if not dem_file:
+        print(f"❌ DEM file '6603_2_10m_z32' not found in {dem_directory}")
+        # List available files for debugging
+        all_files = os.listdir(dem_directory)
+        print(f"📁 Available files in directory:")
+        for file in all_files[:10]:  # Show first 10 files
+            print(f"   - {file}")
+        if len(all_files) > 10:
+            print(f"   ... and {len(all_files) - 10} more files")
+        return None
+    print(f"✅ Found DEM file: {os.path.basename(dem_file)}")
+    
+    # Open the DEM file with GDAL
+    try:
+        dataset = gdal.Open(dem_file, gdal.GA_ReadOnly)
+        if dataset is None:
+            print(f"❌ Failed to open DEM file with GDAL: {dem_file}")
+            return None
+        
+        print(f"\n📊 DEM Information:")
+        print(f"   File path: {dem_file}")
+        print(f"   File size: {os.path.getsize(dem_file) / (1024*1024):.2f} MB")
+        
+        # Get basic raster information
+        width = dataset.RasterXSize
+        height = dataset.RasterYSize
+        bands = dataset.RasterCount
+        
+        print(f"   Dimensions: {width} x {height} pixels")
+        print(f"   Bands: {bands}")
+        
+        # Get geotransform (pixel size and origin)
+        geotransform = dataset.GetGeoTransform()
+        if geotransform:
+            origin_x = geotransform[0]
+            origin_y = geotransform[3]
+            pixel_width = geotransform[1]
+            pixel_height = geotransform[5]
+            
+            print(f"   Origin: ({origin_x:.2f}, {origin_y:.2f})")
+            print(f"   Pixel size: {pixel_width:.2f} x {abs(pixel_height):.2f} meters")
+            
+            # Calculate extent
+            max_x = origin_x + width * pixel_width
+            min_y = origin_y + height * pixel_height
+            print(f"   Extent: {origin_x:.2f}, {min_y:.2f}, {max_x:.2f}, {origin_y:.2f}")
+        
+        # Get projection information
+        projection = dataset.GetProjection()
+        if projection:
+            srs = osr.SpatialReference(wkt=projection)
+            
+            # Get EPSG code if available
+            epsg_code = srs.GetAttrValue('AUTHORITY', 1) if srs.GetAttrValue('AUTHORITY', 0) == 'EPSG' else None
+            
+            print(f"   CRS: {srs.GetAttrValue('PROJCS') or srs.GetAttrValue('GEOGCS') or 'Unknown'}")
+            if epsg_code:
+                print(f"   EPSG Code: {epsg_code}")
+            
+            # Get UTM zone if applicable
+            utm_zone = srs.GetUTMZone()
+            if utm_zone:
+                print(f"   UTM Zone: {utm_zone}")
+        
+        # Get band statistics
+        if bands > 0:
+            band = dataset.GetRasterBand(1)
+            if band:
+                band_type = gdal.GetDataTypeName(band.DataType)
+                print(f"   Data type: {band_type}")
+                
+                # Get nodata value
+                nodata = band.GetNoDataValue()
+                if nodata is not None:
+                    print(f"   NoData value: {nodata}")
+                
+                # Calculate statistics
+                try:
+                    stats = band.GetStatistics(True, True)
+                    if stats:
+                        min_val, max_val, mean_val, std_val = stats
+                        print(f"   Elevation range: {min_val:.2f} - {max_val:.2f} meters")
+                        print(f"   Mean elevation: {mean_val:.2f} meters")
+                        print(f"   Standard deviation: {std_val:.2f} meters")
+                except Exception as e:
+                    print(f"   Statistics calculation failed: {str(e)}")
+        
+        # Close the dataset
+        dataset = None
+        
+        print(f"\n✅ DEM import completed successfully!")
+        return dem_file
+        
+    except Exception as e:
+        print(f"❌ Error reading DEM file: {str(e)}")
+        return None
+    
+
+
+
+
+def grass_setUp(dem_file_path):
+    """
+    Set up a new GRASS mapset and configure the region to match the DEM file coordinates.
+    Uses GRASS Python API for more reliable initialization.
+    
+    Args:
+        dem_file_path (str): Path to the DEM file to use for region setup
+        
+    Returns:
+        dict: GRASS environment and session info or None if failed
+    """
+    print("🌱 Setting up GRASS GIS environment...")
+    
+    if not dem_file_path or not os.path.exists(dem_file_path):
+        print(f"❌ DEM file not found: {dem_file_path}")
+        return None
+    
+    print(f"   DEM file: {os.path.basename(dem_file_path)}")
+    
+    try:
+        # Add GRASS Python path
+        print("\n📍 Step 1: Setting up GRASS Python environment...")
+        
+        # Set up GRASS environment first
+        grass_env = os.environ.copy()
+        gisbase = r'C:\PROGRA~1\QGIS34~1.6\apps\grass\grass84'
+        grass_env['GISBASE'] = gisbase
+        grass_env['GDAL_DATA'] = r'C:\PROGRA~1\QGIS34~1.6\share\gdal'
+        grass_env['PROJ_LIB'] = r'C:\PROGRA~1\QGIS34~1.6\share\proj'
+        grass_env['PATH'] = r'C:\PROGRA~1\QGIS34~1.6\bin;C:\PROGRA~1\QGIS34~1.6\apps\grass\grass84\bin;C:\PROGRA~1\QGIS34~1.6\apps\grass\grass84\lib;' + grass_env.get('PATH', '')
+        
+        # Update current process environment
+        os.environ.update(grass_env)
+        
+        try:
+            grass_python_path = subprocess.check_output(
+                [r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat", "--config", "python_path"], 
+                text=True,
+                timeout=30,
+                env=grass_env
+            ).strip()
+            if grass_python_path and grass_python_path not in sys.path:
+                sys.path.insert(0, grass_python_path)
+                print(f"   GRASS Python path added: {grass_python_path}")
+        except Exception as e:
+            print(f"⚠️  Could not get GRASS Python path: {e}")
+            # Try adding common GRASS Python paths
+            potential_paths = [
+                os.path.join(gisbase, 'etc', 'python'),
+                os.path.join(gisbase, 'gui', 'wxpython'),
+            ]
+            for path in potential_paths:
+                if os.path.exists(path) and path not in sys.path:
+                    sys.path.insert(0, path)
+                    print(f"   Added potential GRASS path: {path}")
+        
+        # Try to import GRASS Python bindings
+        grass_session = None
+        try:
+            import grass.script as gs
+            import grass.script.setup as gsetup
+            print("✅ GRASS Python bindings imported successfully")
+            use_grass_api = True
+        except ImportError as e:
+            print(f"⚠️  Could not import GRASS bindings: {e}")
+            print("   Falling back to subprocess approach...")
+            use_grass_api = False
+        
+        # Use a simpler GRASS database location to avoid Windows path issues
+        gisdb = r"C:\temp\grassdb"
+        
+        # Create mapset name with auto prefix and timestamp
+        now = datetime.datetime.now()
+        timestamp = now.strftime("%Y%m%d_%H%M")
+        mapset = f"auto_{timestamp}"
+        
+        location_name = "sunmask_location"
+        location_path = os.path.join(gisdb, location_name)
+        mapset_path = os.path.join(location_path, mapset)
+        
+        # Ensure the base directory exists
+        os.makedirs(gisdb, exist_ok=True)
+        
+        print(f"   GRASS database: {gisdb}")
+        print(f"   Location: {location_name}")
+        print(f"   Mapset: {mapset}")
+        print(f"   Location path: {location_path}")
+        print(f"   Mapset path: {mapset_path}")
+        
+        if use_grass_api:
+            # Step 2: Create location and initialize session using GRASS Python API
+            print("\n🗺️  Step 2: Creating location and initializing session...")
+            
+            # Get DEM CRS for location creation
+            dataset = gdal.Open(dem_file_path, gdal.GA_ReadOnly)
+            if dataset is None:
+                print(f"❌ Failed to open DEM for CRS detection")
+                return None
+            
+            # Get EPSG code from DEM
+            projection = dataset.GetProjection()
+            epsg_code = None
+            if projection:
+                from osgeo import osr
+                srs = osr.SpatialReference(wkt=projection)
+                epsg_code = srs.GetAttrValue('AUTHORITY', 1) if srs.GetAttrValue('AUTHORITY', 0) == 'EPSG' else None
+                
+                if epsg_code:
+                    print(f"   Detected EPSG code: {epsg_code}")
+                else:
+                    print(f"⚠️  Could not detect EPSG code from DEM")
+            
+            dataset = None  # Close dataset
+            
+            try:
+                # Create location if it doesn't exist
+                if not os.path.exists(location_path):
+                    print(f"   Creating location directory: {location_path}")
+                    if epsg_code:
+                        print(f"   Using gs.create_project with EPSG:{epsg_code}")
+                        gs.create_project(location_path, epsg=int(epsg_code))
+                        print(f"✅ Location created with EPSG:{epsg_code}")
+                    else:
+                        # Create location from georeferenced file
+                        print(f"   Using gs.create_project with DEM file")
+                        gs.create_project(location_path, filename=dem_file_path)
+                        print(f"✅ Location created from DEM file")
+                else:
+                    print(f"✅ Location already exists: {location_path}")
+                
+                # Initialize GRASS session using the proper API
+                print(f"   Initializing GRASS session for {gisdb}/{location_name}/{mapset}...")
+                grass_session = gsetup.init(gisdb, location_name, mapset)
+                print(f"✅ GRASS session initialized successfully")
+                
+                # Test if we can run a basic GRASS command
+                print(f"   Testing GRASS environment...")
+                try:
+                    gisenv = gs.gisenv()
+                    print(f"   GISDBASE: {gisenv.get('GISDBASE', 'unknown')}")
+                    print(f"   LOCATION_NAME: {gisenv.get('LOCATION_NAME', 'unknown')}")
+                    print(f"   MAPSET: {gisenv.get('MAPSET', 'unknown')}")
+                except Exception as test_e:
+                    print(f"⚠️  Warning: Could not test GRASS environment: {test_e}")
+                
+                # Store session info for cleanup
+                session_info = {
+                    'session': grass_session,
+                    'gisdb': gisdb,
+                    'location': location_name,
+                    'mapset': mapset,
+                    'location_path': location_path,
+                    'mapset_path': mapset_path,
+                    'env': grass_env,  # Add the env key that other functions expect
+                    'use_api': True
+                }
+                
+            except Exception as e:
+                print(f"❌ Failed to create location/session with GRASS API: {e}")
+                print(f"   Error details: {type(e).__name__}: {str(e)}")
+                print("   Falling back to subprocess approach...")
+                use_grass_api = False
+                grass_session = None
+        
+        if not use_grass_api:
+            # Fallback to subprocess approach
+            print("\n📍 Step 2: Creating GRASS location using subprocess...")
+            
+            if not os.path.exists(location_path):
+                print(f"   Creating new location from DEM file...")
+                print(f"   This may take a few minutes for large DEM files...")
+                
+                # Ensure parent directory exists
+                os.makedirs(os.path.dirname(location_path), exist_ok=True)
+                
+                # Use a more direct approach to GRASS with shorter paths
+                create_location_cmd = [
+                    r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                    "-c", dem_file_path,
+                    "-e", location_path
+                ]
+                
+                cmd_str = " ".join(create_location_cmd)
+                print(f"   Command: {cmd_str}")
+                
+                try:
+                    result = subprocess.run(
+                        create_location_cmd,
+                        capture_output=True,
+                        text=True,
+                        timeout=120,  # 2 minute timeout - works in our test
+                        shell=False  # Don't use shell to avoid path issues
+                    )
+                    
+                    if result.returncode == 0:
+                        print("✅ GRASS location created successfully")
+                        if result.stdout:
+                            print(f"   Output: {result.stdout.strip()}")
+                        if result.stderr:
+                            # Show warnings but don't fail for them
+                            stderr_lines = result.stderr.strip().split('\n')
+                            for line in stderr_lines:
+                                if line.strip():
+                                    print(f"   Warning: {line.strip()}")
+                    else:
+                        print(f"❌ Failed to create GRASS location (return code: {result.returncode})")
+                        if result.stderr:
+                            print(f"   stderr: {result.stderr}")
+                        if result.stdout:
+                            print(f"   stdout: {result.stdout}")
+                        return None
+                        
+                except subprocess.TimeoutExpired:
+                    print(f"❌ Location creation timed out after 2 minutes")
+                    print(f"   The DEM file might be too large or there's a system issue")
+                    return None
+                except Exception as e:
+                    print(f"❌ Error during location creation: {e}")
+                    return None
+            else:
+                print(f"✅ GRASS location already exists: {location_path}")
+            
+            # Verify location was created properly
+            if not os.path.exists(location_path):
+                print(f"❌ Location directory was not created: {location_path}")
+                return None
+            
+            # Check if PERMANENT mapset exists
+            permanent_path = os.path.join(location_path, "PERMANENT")
+            if not os.path.exists(permanent_path):
+                print(f"❌ PERMANENT mapset not found: {permanent_path}")
+                return None
+            else:
+                print(f"✅ PERMANENT mapset verified: {permanent_path}")
+            
+            # Step 3: Create new mapset
+            print(f"\n📁 Step 3: Creating new mapset '{mapset}'...")
+            
+            create_mapset_cmd = [
+                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                permanent_path,  # Use the full path to PERMANENT
+                "--exec", "g.mapset",
+                "-c", mapset
+            ]
+            
+            cmd_str = " ".join(create_mapset_cmd)
+            print(f"   Command: {cmd_str}")
+            
+            try:
+                result = subprocess.run(
+                    create_mapset_cmd,
+                    capture_output=True,
+                    text=True,
+                    timeout=60  # 1 minute timeout for mapset creation
+                )
+                
+                if result.returncode == 0:
+                    print(f"✅ Mapset '{mapset}' created successfully")
+                    if result.stdout:
+                        print(f"   Output: {result.stdout.strip()}")
+                    if result.stderr:
+                        # Show warnings but don't fail for them
+                        stderr_lines = result.stderr.strip().split('\n')
+                        for line in stderr_lines:
+                            if line.strip():
+                                print(f"   Warning: {line.strip()}")
+                else:
+                    print(f"❌ Failed to create mapset (return code: {result.returncode})")
+                    if result.stderr:
+                        print(f"   stderr: {result.stderr}")
+                    if result.stdout:
+                        print(f"   stdout: {result.stdout}")
+                    return None
+                    
+            except subprocess.TimeoutExpired:
+                print(f"❌ Mapset creation timed out after 1 minute")
+                return None
+            except Exception as e:
+                print(f"❌ Error during mapset creation: {e}")
+                return None
+            
+            # Store session info for subprocess approach
+            session_info = {
+                'session': None,
+                'gisdb': gisdb,
+                'location': location_name,
+                'mapset': mapset,
+                'location_path': location_path,
+                'mapset_path': mapset_path,
+                'env': grass_env,  # Add the env key that other functions expect
+                'use_api': False
+            }
+        
+        # Step 3: Verify mapset was created
+        if not os.path.exists(mapset_path):
+            print(f"❌ Mapset directory was not created: {mapset_path}")
+            return None
+        
+        print(f"✅ Mapset directory verified: {mapset_path}")
+        
+        # Step 4: Set GRASS region to DEM extent with 100m resolution
+        print("\n🗺️  Step 3: Setting GRASS region to DEM extent with 100m resolution...")
+        
+        # Get DEM extent using GDAL
+        dataset = gdal.Open(dem_file_path, gdal.GA_ReadOnly)
+        if dataset is None:
+            print(f"❌ Failed to open DEM for extent calculation")
+            return None
+        
+        # Get geotransform and calculate extent
+        geotransform = dataset.GetGeoTransform()
+        width = dataset.RasterXSize
+        height = dataset.RasterYSize
+        
+        if geotransform:
+            origin_x = geotransform[0]
+            origin_y = geotransform[3]
+            pixel_width = geotransform[1]
+            pixel_height = geotransform[5]
+            
+            # Calculate extent
+            west = origin_x
+            east = origin_x + width * pixel_width
+            north = origin_y
+            south = origin_y + height * pixel_height
+            
+            print(f"   DEM extent: W={west:.2f}, E={east:.2f}, S={south:.2f}, N={north:.2f}")
+            print(f"   DEM native resolution: {abs(pixel_width):.2f}m x {abs(pixel_height):.2f}m")
+            print(f"   Setting GRASS region resolution to: 100m x 100m")
+        else:
+            print(f"❌ Could not get DEM geotransform")
+            return None
+        
+        dataset = None  # Close dataset
+        
+        # Set GRASS region using --exec pattern with 100m resolution in the new mapset
+        region_cmd = [
+            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            os.path.join(gisdb, location_name, mapset),
+            "--exec", "g.region",
+            f"w={west}",
+            f"e={east}",
+            f"s={south}",
+            f"n={north}",
+            f"res=100",  # Set resolution to 100 meters
+            "-a",  # Align region to resolution
+            "-p"   # Print region settings
+        ]
+        
+        cmd_str = " ".join(region_cmd)
+        print(f"   Command: {cmd_str}")
+        
+        result = subprocess.run(
+            region_cmd,
+            capture_output=True,
+            text=True,
+            env=grass_env,
+            timeout=60
+        )
+        
+        if result.returncode == 0:
+            print("✅ GRASS region set successfully")
+            if result.stdout:
+                print("   Region settings:")
+                # Parse and display key region information
+                lines = result.stdout.strip().split('\n')
+                for line in lines:
+                    if any(keyword in line.lower() for keyword in ['projection:', 'zone:', 'north:', 'south:', 'east:', 'west:', 'rows:', 'cols:']):
+                        print(f"     {line.strip()}")
+        else:
+            print(f"⚠️  Warning: Could not set GRASS region (return code: {result.returncode})")
+            if result.stderr:
+                print(f"   stderr: {result.stderr}")
+            if result.stdout:
+                print(f"   stdout: {result.stdout}")
+        
+        print(f"\n✅ GRASS setup completed!")
+        print(f"   Database: {session_info['gisdb']}")
+        print(f"   Location: {session_info['location']}")
+        print(f"   Mapset: {session_info['mapset']}")
+        print(f"   Full mapset path: {session_info['mapset_path']}")
+        print(f"   Using API: {session_info['use_api']}")
+        
+        return session_info
+        
+    except subprocess.TimeoutExpired:
+        print("❌ GRASS setup timed out")
+        return None
+    except Exception as e:
+        print(f"❌ Error during GRASS setup: {str(e)}")
+        traceback.print_exc()
+        return None
+
+
+def verify_grass_region_vs_dem(grass_session, dem_file_path):
+    """
+    Verify that GRASS region matches DEM coordinates exactly.
+    
+    Args:
+        grass_session (dict): GRASS session info
+        dem_file_path (str): Path to DEM file
+    """
+    print("\n🔍 Verifying GRASS region vs DEM coordinates...")
+    
+    try:
+        # Step 1: Get current GRASS region info
+        print("\n📍 Current GRASS region:")
+        region_cmd = [
+            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "g.region", "-p"
+        ]
+        
+        result = subprocess.run(
+            region_cmd,
+            capture_output=True,
+            text=True,
+            env=grass_session['env'],
+            timeout=30
+        )
+        
+        if result.returncode == 0:
+            grass_info = {}
+            lines = result.stdout.strip().split('\n')
+            for line in lines:
+                line = line.strip()
+                if ':' in line:
+                    key, value = line.split(':', 1)
+                    grass_info[key.strip().lower()] = value.strip()
+                    print(f"   {line}")
+            
+            # Step 2: Get DEM coordinates using GDAL
+            print("\n📊 DEM file coordinates:")
+            dataset = gdal.Open(dem_file_path, gdal.GA_ReadOnly)
+            if dataset is None:
+                print(f"❌ Failed to open DEM for verification")
+                return
+            
+            # Get geotransform and calculate extent
+            geotransform = dataset.GetGeoTransform()
+            width = dataset.RasterXSize
+            height = dataset.RasterYSize
+            
+            if geotransform:
+                origin_x = geotransform[0]
+                origin_y = geotransform[3]
+                pixel_width = geotransform[1]
+                pixel_height = geotransform[5]
+                
+                # Calculate extent
+                west = origin_x
+                east = origin_x + width * pixel_width
+                north = origin_y
+                south = origin_y + height * pixel_height
+                
+                print(f"   west: {west}")
+                print(f"   east: {east}")
+                print(f"   north: {north}")
+                print(f"   south: {south}")
+                print(f"   rows: {height}")
+                print(f"   cols: {width}")
+                print(f"   nsres: {abs(pixel_height)}")
+                print(f"   ewres: {abs(pixel_width)}")
+                
+                # Step 3: Compare values
+                print("\n🔍 Comparison (GRASS vs DEM):")
+                
+                # Extract numeric values from GRASS region
+                try:
+                    grass_west = float(grass_info.get('west', '0'))
+                    grass_east = float(grass_info.get('east', '0'))
+                    grass_north = float(grass_info.get('north', '0'))
+                    grass_south = float(grass_info.get('south', '0'))
+                    grass_rows = int(grass_info.get('rows', '0'))
+                    grass_cols = int(grass_info.get('cols', '0'))
+                    grass_nsres = float(grass_info.get('nsres', '0'))
+                    grass_ewres = float(grass_info.get('ewres', '0'))
+                    
+                    # Tolerance for floating point comparison
+                    tolerance = 0.01
+                    
+                    def compare_values(name, grass_val, dem_val, tolerance=tolerance):
+                        diff = abs(grass_val - dem_val)
+                        status = "✅" if diff <= tolerance else "❌"
+                        print(f"   {name:<8} GRASS: {grass_val:>12.2f} | DEM: {dem_val:>12.2f} | Diff: {diff:>8.2f} {status}")
+                        return diff <= tolerance
+                    
+                    all_match = True
+                    all_match &= compare_values("West", grass_west, west)
+                    all_match &= compare_values("East", grass_east, east)
+                    all_match &= compare_values("North", grass_north, north)
+                    all_match &= compare_values("South", grass_south, south)
+                    all_match &= compare_values("NSRes", grass_nsres, abs(pixel_height))
+                    all_match &= compare_values("EWRes", grass_ewres, abs(pixel_width))
+                    
+                    # Compare integer values
+                    rows_match = grass_rows == height
+                    cols_match = grass_cols == width
+                    
+                    print(f"   {'Rows':<8} GRASS: {grass_rows:>12d} | DEM: {height:>12d} | Match: {'✅' if rows_match else '❌'}")
+                    print(f"   {'Cols':<8} GRASS: {grass_cols:>12d} | DEM: {width:>12d} | Match: {'✅' if cols_match else '❌'}")
+                    
+                    all_match &= rows_match
+                    all_match &= cols_match
+                    
+                    if all_match:
+                        print("\n🎉 Perfect match! GRASS region exactly matches DEM coordinates.")
+                    else:
+                        print("\n⚠️  Mismatch detected between GRASS region and DEM coordinates.")
+                        
+                except (ValueError, KeyError) as e:
+                    print(f"❌ Error parsing GRASS region values: {e}")
+                
+            else:
+                print(f"❌ Could not get DEM geotransform")
+            
+            dataset = None  # Close dataset
+            
+        else:
+            print(f"❌ Failed to get GRASS region info:")
+            if result.stderr:
+                print(f"   stderr: {result.stderr}")
+            if result.stdout:
+                print(f"   stdout: {result.stdout}")
+    
+    except Exception as e:
+        print(f"❌ Error during verification: {str(e)}")
+        traceback.print_exc()
+
+
+def import_dem_to_grass(dem_file_path, grass_session, output_name="dem_imported"):
+    """
+    Import DEM raster file into GRASS GIS using r.in.gdal.
+    
+    Args:
+        dem_file_path (str): Path to the DEM file to import
+        grass_session (dict): GRASS session info from grass_setUp()
+        output_name (str): Name for the imported raster in GRASS
+        
+    Returns:
+        str: Full GRASS raster name with mapset (e.g., "dem_imported@auto_20250710_0747") or None if failed
+    """
+    print(f"📥 Importing DEM to GRASS GIS using r.in.gdal...")
+    print(f"   DEM file: {os.path.basename(dem_file_path)}")
+    print(f"   GRASS output name: {output_name}")
+    print(f"   GRASS location: {grass_session['location']}")
+    print(f"   GRASS mapset: {grass_session['mapset']}")
+    
+    try:
+        # Ensure DEM file exists and use absolute path
+        dem_file_path = os.path.abspath(dem_file_path)
+        if not os.path.exists(dem_file_path):
+            print(f"❌ DEM file not found: {dem_file_path}")
+            return None
+        
+        # Step 1: Import DEM to GRASS using r.in.gdal with --exec pattern
+        print("\n📥 Step 1: Importing DEM to GRASS...")
+        
+        # Use grass84 --exec to run r.in.gdal in the session
+        grass_cmd = [
+            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "r.in.gdal",
+            f"input={dem_file_path}",
+            f"output={output_name}",
+            "-o",    # Override projection check
+            "--overwrite"    # Overwrite existing
+        ]
+        
+        cmd_str = " ".join(grass_cmd)
+        print(f"   Command: {cmd_str}")
+        
+        # Execute r.in.gdal with GRASS session
+        result = subprocess.run(
+            grass_cmd, 
+            capture_output=True, 
+            text=True, 
+            env=grass_session['env'],
+            timeout=300  # 5 minute timeout for large files
+        )
+        
+        if result.returncode == 0:
+            print("✅ DEM imported successfully to GRASS")
+            if result.stdout:
+                print(f"   Output: {result.stdout.strip()}")
+            
+            # Step 2: Set region to imported raster extent but maintain 100m resolution
+            print("\n📐 Step 2: Setting region to imported raster extent with 100m resolution...")
+            region_raster_cmd = [
+                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+                "--exec", "g.region",
+                f"raster={output_name}",
+                "res=100",  # Force 100m resolution
+                "-a",  # Align region to resolution
+                "-p"   # Print region settings
+            ]
+            
+
+            region_result = subprocess.run(
+                region_raster_cmd,
+                capture_output=True,
+                text=True,
+                env=grass_session['env'],
+                timeout=30
+            )
+            
+            if region_result.returncode == 0:
+                print("✅ Region set to imported raster extent with 100m resolution")
+                if region_result.stdout:
+                    print("   Region settings:")
+                    # Parse and display key region information
+                    lines = region_result.stdout.strip().split('\n')
+                    for line in lines:
+                        if any(keyword in line.lower() for keyword in ['projection:', 'zone:', 'north:', 'south:', 'east:', 'west:', 'rows:', 'cols:']):
+                            print(f"     {line.strip()}")
+            else:
+                print("⚠️  Warning: Could not set region to raster")
+                if region_result.stderr:
+                    print(f"   stderr: {region_result.stderr}")
+            
+            # Step 3: Verify the imported raster
+            print("\n🔍 Step 3: Verifying imported raster...")
+            info_cmd = [
+                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+                "--exec", "r.info",
+                f"map={output_name}"
+            ]
+            
+            info_result = subprocess.run(
+                info_cmd,
+                capture_output=True,
+                text=True,
+                env=grass_session['env'],
+                timeout=30
+            )
+            
+            if info_result.returncode == 0:
+                print("✅ Raster info retrieved successfully")
+                if info_result.stdout:
+                    print("   Raster information:")
+                    lines = info_result.stdout.strip().split('\n')
+                    for line in lines:
+                        if any(keyword in line.lower() for keyword in ['rows:', 'cols:', 'north:', 'south:', 'east:', 'west:', 'datatype:', 'range:']):
+                            print(f"     {line.strip()}")
+            else:
+                print("⚠️  Warning: Could not retrieve raster info")
+            
+            # Return full GRASS layer name with mapset
+            grass_layer_full = f"{output_name}@{grass_session['mapset']}"
+            print(f"\n✅ DEM import completed: '{grass_layer_full}'")
+            return grass_layer_full
+            
+        else:
+            print(f"❌ DEM import failed: r.in.gdal error (return code: {result.returncode})")
+            if result.stdout:
+                print(f"   stdout: {result.stdout}")
+            if result.stderr:
+                print(f"   stderr: {result.stderr}")
+            return None
+            
+    except subprocess.TimeoutExpired:
+        print("❌ DEM import failed: r.in.gdal timed out")
+        return None
+    except Exception as e:
+        print(f"❌ DEM import error: {str(e)}")
+        traceback.print_exc()
+        return None
+
+
+def sunmask(grass_session, dem_layer_name, output_name="sunmask_output"):
+    """
+    Run r.sunmask on the imported DEM layer in GRASS GIS.
+    
+    Args:
+        grass_session (dict): GRASS session info from grass_setUp()
+        dem_layer_name (str): Name of the DEM layer in GRASS (e.g., "dem_6603_2_10m_z32@auto_20250710_0747")
+        output_name (str): Name for the output sunmask raster in GRASS
+        
+    Returns:
+        str: Full GRASS sunmask layer name with mapset or None if failed
+    """
+    print(f"☀️ Running r.sunmask on DEM layer...")
+    print(f"   DEM layer: {dem_layer_name}")
+    print(f"   Output name: {output_name}")
+    print(f"   Date/Time: 2024-05-07 05:45:00 (timezone +2)")
+    print(f"   GRASS location: {grass_session['location']}")
+    print(f"   GRASS mapset: {grass_session['mapset']}")
+    
+    try:
+        # Step 1: Set region to the imported DEM raster
+        print("\n📐 Step 1: Setting region to imported DEM raster...")
+        
+        # Extract just the layer name without mapset for g.region
+        if '@' in dem_layer_name:
+            elevation_layer = dem_layer_name.split('@')[0]
+        else:
+            elevation_layer = dem_layer_name
+        
+        # Set region to the imported DEM raster extent but maintain 100m resolution
+        region_cmd = [
+            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "g.region",
+            f"raster={elevation_layer}",
+            "res=100",  # Force 100m resolution
+            "-a",  # Align region to resolution
+            "-p"   # Print region settings
+        ]
+        
+        region_cmd_str = " ".join(region_cmd)
+        print(f"   Command: {region_cmd_str}")
+        
+        region_result = subprocess.run(
+            region_cmd,
+            capture_output=True,
+            text=True,
+            env=grass_session['env'],
+            timeout=30
+        )
+        
+        if region_result.returncode == 0:
+            print("✅ Region set to imported DEM raster extent with 100m resolution")
+            if region_result.stdout:
+                print("   Region settings:")
+                # Parse and display key region information
+                lines = region_result.stdout.strip().split('\n')
+                for line in lines:
+                    if any(keyword in line.lower() for keyword in ['projection:', 'zone:', 'north:', 'south:', 'east:', 'west:', 'rows:', 'cols:']):
+                        print(f"     {line.strip()}")
+        else:
+            print("⚠️  Warning: Could not set region to DEM raster")
+            if region_result.stderr:
+                print(f"   stderr: {region_result.stderr}")
+        
+        # Step 2: Run r.sunmask with specified date and time
+        print("\n☀️ Step 2: Running r.sunmask...")
+        
+        # Use grass84 --exec to run r.sunmask in the session
+        sunmask_cmd = [
+            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "r.sunmask",
+            f"elevation={elevation_layer}",
+            "year=2024",
+            "month=05",
+            "day=07",
+            "hour=05",
+            "minute=45",
+            "second=0",
+            "timezone=2",
+            f"output={output_name}",
+            "--overwrite"    # Overwrite existing
+        ]
+        
+        cmd_str = " ".join(sunmask_cmd)
+        print(f"   Command: {cmd_str}")
+        print(f"   ⚠️  Note: r.sunmask can take 5-15 minutes for large DEMs at 100m resolution")
+        print(f"   ⚠️  Progress bar shows estimated progress - actual time may vary")
+        
+        # Start progress bar in background thread with better timing estimate
+        progress_dict = {'completed': False, 'error': False, 'start_time': time.time()}
+        progress_thread = threading.Thread(target=progress_bar_thread, args=(progress_dict, 900))  # 15 minute estimate
+        progress_thread.daemon = True
+        progress_thread.start()
+        
+        # Execute r.sunmask with GRASS session (increase timeout for large DEMs)
+        start_time = time.time()
+        result = subprocess.run(
+            sunmask_cmd, 
+            capture_output=True, 
+            text=True, 
+            env=grass_session['env'],
+            timeout=1200  # 20 minute timeout for sunmask calculation
+        )
+        end_time = time.time()
+        
+        # Stop progress bar immediately after command completes
+        if result.returncode == 0:
+            progress_dict['completed'] = True
+        else:
+            progress_dict['error'] = True
+        
+        # Wait a bit for progress bar to show completion, then continue
+        time.sleep(1)
+        
+        # Clear the progress line before showing results
+        print("\r" + " " * 80 + "\r", end="")  # Clear progress line
+        
+        if result.returncode == 0:
+            actual_time = end_time - start_time
+            print(f"✅ r.sunmask completed successfully in {actual_time:.1f} seconds ({actual_time/60:.1f} minutes)")
+            if result.stdout:
+                print("   Output:")
+                # Show relevant output lines
+                lines = result.stdout.strip().split('\n')
+                for line in lines:
+                    if any(keyword in line.lower() for keyword in ['solar position', 'sun azimuth', 'sun angle', 'sunrise', 'sunset', 'calculating', 'writing']):
+                        print(f"     {line.strip()}")
+            
+            # Step 2: Verify the output raster
+            print("\n🔍 Step 2: Verifying sunmask output...")
+            info_cmd = [
+                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+                "--exec", "r.info",
+                f"map={output_name}"
+            ]
+            
+            info_result = subprocess.run(
+                info_cmd,
+                capture_output=True,
+                text=True,
+                env=grass_session['env'],
+                timeout=30
+            )
+            
+            if info_result.returncode == 0:
+                print("✅ Sunmask raster info retrieved successfully")
+                if info_result.stdout:
+                    print("   Sunmask raster information:")
+                    lines = info_result.stdout.strip().split('\n')
+                    for line in lines:
+                        if any(keyword in line.lower() for keyword in ['rows:', 'cols:', 'north:', 'south:', 'east:', 'west:', 'datatype:', 'range:']):
+                            print(f"     {line.strip()}")
+            else:
+                print("⚠️  Warning: Could not retrieve sunmask raster info")
+                if info_result.stderr:
+                    print(f"   stderr: {info_result.stderr}")
+            
+            # Step 3: Export sunmask to GeoTIFF file
+            print("\n📤 Step 3: Processing and exporting sunmask to GeoTIFF...")
+            
+            # Create output directory if it doesn't exist
+            output_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"
+            os.makedirs(output_dir, exist_ok=True)
+            
+            # Generate output filename with timestamp and DEM info
+            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+            output_filename = f"sunmask_2024_05_07_0545_{timestamp}.tif"
+            output_path = os.path.join(output_dir, output_filename)
+            
+            print(f"   Output directory: {output_dir}")
+            print(f"   Output filename: {output_filename}")
+            print(f"   Full output path: {output_path}")
+            
+            # Step 3a: Create a properly scaled version for visualization
+            # r.sunmask outputs: 0=shadow, 1=sunlight
+            # We want: 0=shadow (black), 255=sunlight (white)
+            print("   📊 Step 3a: Creating visualization-friendly version...")
+            
+            scaled_output_name = f"{output_name}_scaled"
+            
+            # Use r.mapcalc to scale values: shadows=0 (black), sunlight=255 (white)
+            mapcalc_cmd = [
+                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+                "--exec", "r.mapcalc",
+                f"expression={scaled_output_name} = {output_name} * 255",
+                "--overwrite"
+            ]
+            
+            mapcalc_cmd_str = " ".join(mapcalc_cmd)
+            print(f"   Command: {mapcalc_cmd_str}")
+            
+            mapcalc_result = subprocess.run(
+                mapcalc_cmd,
+                capture_output=True,
+                text=True,
+                env=grass_session['env'],
+                timeout=60
+            )
+            
+            if mapcalc_result.returncode == 0:
+                print("✅ Scaled sunmask created successfully")
+                if mapcalc_result.stdout:
+                    print(f"   Output: {mapcalc_result.stdout.strip()}")
+                export_layer = scaled_output_name
+            else:
+                print("⚠️  Warning: Could not create scaled version, using original")
+                if mapcalc_result.stderr:
+                    print(f"   stderr: {mapcalc_result.stderr}")
+                export_layer = output_name
+            
+            # Step 3b: Export the scaled version using r.out.gdal
+            print("   📤 Step 3b: Exporting to GeoTIFF...")
+            export_cmd = [
+                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+                "--exec", "r.out.gdal",
+                f"input={export_layer}",
+                f"output={output_path}",
+                "format=GTiff",
+                "type=Byte",  # Now properly scaled 0-255
+                "createopt=COMPRESS=LZW,TILED=YES",  # Add compression for smaller files
+                "--overwrite"
+            ]
+            
+            export_cmd_str = " ".join(export_cmd)
+            print(f"   Command: {export_cmd_str}")
+            
+            export_result = subprocess.run(
+                export_cmd,
+                capture_output=True,
+                text=True,
+                env=grass_session['env'],
+                timeout=120  # 2 minute timeout for export
+            )
+            
+            if export_result.returncode == 0:
+                print("✅ Sunmask exported successfully to GeoTIFF")
+                if export_result.stdout:
+                    print(f"   Export output: {export_result.stdout.strip()}")
+                
+                # Verify the exported file exists
+                if os.path.exists(output_path):
+                    file_size = os.path.getsize(output_path) / (1024 * 1024)  # Size in MB
+                    print(f"✅ Exported file verified: {output_path}")
+                    print(f"   File size: {file_size:.2f} MB")
+                    print(f"   📊 Pixel values: 0 = Shadow (Black), 255 = Sunlight (White)")
+                    print(f"   🎨 The exported file should display shadows in black and sunlit areas in white")
+                else:
+                    print(f"⚠️  Warning: Exported file not found: {output_path}")
+            else:
+                print("⚠️  Warning: Could not export sunmask to GeoTIFF")
+                if export_result.stderr:
+                    print(f"   stderr: {export_result.stderr}")
+                if export_result.stdout:
+                    print(f"   stdout: {export_result.stdout}")
+                
+                # Try to export the original unscaled version as fallback
+                print("   🔄 Attempting to export original unscaled version as fallback...")
+                fallback_cmd = [
+                    r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                    os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+                    "--exec", "r.out.gdal",
+                    f"input={output_name}",
+                    f"output={output_path}",
+                    "format=GTiff",
+                    "type=Byte",
+                    "--overwrite"
+                ]
+                
+                fallback_result = subprocess.run(
+                    fallback_cmd,
+                    capture_output=True,
+                    text=True,
+                    env=grass_session['env'],
+                    timeout=120
+                )
+                
+                if fallback_result.returncode == 0:
+                    print("✅ Fallback export successful (values: 0=shadow, 1=sunlight)")
+                    if os.path.exists(output_path):
+                        file_size = os.path.getsize(output_path) / (1024 * 1024)
+                        print(f"✅ Fallback file verified: {output_path}")
+                        print(f"   File size: {file_size:.2f} MB")
+                        print(f"   ⚠️  Note: Pixel values are 0=shadow, 1=sunlight (may appear very dark)")
+                else:
+                    print("❌ Fallback export also failed")
+                    if fallback_result.stderr:
+                        print(f"   stderr: {fallback_result.stderr}")
+            
+            # Return full GRASS layer name with mapset
+            sunmask_layer_full = f"{output_name}@{grass_session['mapset']}"
+            print(f"\n✅ Sunmask calculation completed: '{sunmask_layer_full}'")
+            print(f"📁 Exported to: {output_path}")
+            return sunmask_layer_full
+            
+        else:
+            print(f"❌ r.sunmask failed (return code: {result.returncode})")
+            if result.stdout:
+                print(f"   stdout: {result.stdout}")
+            if result.stderr:
+                print(f"   stderr: {result.stderr}")
+            return None
+            
+    except subprocess.TimeoutExpired:
+        progress_dict['error'] = True
+        time.sleep(1)  # Let progress bar show error
+        print("\r" + " " * 80 + "\r", end="")  # Clear progress line
+        print("❌ r.sunmask failed: calculation timed out")
+        return None
+    except Exception as e:
+        progress_dict['error'] = True
+        time.sleep(1)  # Let progress bar show error
+        print("\r" + " " * 80 + "\r", end="")  # Clear progress line
+        print(f"❌ Sunmask calculation error: {str(e)}")
+        traceback.print_exc()
+        return None
+    finally:
+        # Ensure progress thread is properly terminated
+        if 'progress_thread' in locals() and progress_thread.is_alive():
+            progress_dict['completed'] = True
+            progress_dict['error'] = True
+            progress_thread.join(timeout=1)
+
+
+def progress_bar_thread(progress_dict, total_time=900):
+    """
+    Background thread to display progress bar for r.sunmask calculation.
+    
+    Args:
+        progress_dict (dict): Shared dictionary to control progress
+        total_time (int): Estimated total time in seconds
+    """
+    # More realistic phases for r.sunmask calculation
+    phases = [
+        ("Initializing sunmask calculation", 10),
+        ("Reading elevation data and setting region", 30),
+        ("Calculating solar position and parameters", 20),
+        ("Computing sun angles and shadow geometry", 60),
+        ("Processing terrain shadows (main calculation)", 600),
+        ("Generating final shadow mask", 120),
+        ("Writing output raster to disk", 60)
+    ]
+    
+    start_time = time.time()
+    current_progress = 0
+    phase_index = -1
+    current_phase = "Starting calculation..."
+    last_update_time = start_time
+    
+    # Print initial phase
+    print(f"\n   📊 {current_phase}")
+    
+    while not progress_dict.get('completed', False) and not progress_dict.get('error', False):
+        current_time = time.time()
+        elapsed = current_time - start_time
+        
+        # Update only every 0.5 seconds to reduce flickering
+        if current_time - last_update_time < 0.5:
+            time.sleep(0.1)
+            continue
+        
+        last_update_time = current_time
+        
+        # Calculate progress based on phases
+        cumulative_time = 0
+        new_phase_index = phase_index
+        
+        for i, (phase_name, phase_duration) in enumerate(phases):
+            if elapsed >= cumulative_time and elapsed < cumulative_time + phase_duration:
+                phase_progress = (elapsed - cumulative_time) / phase_duration
+                current_progress = ((cumulative_time + (elapsed - cumulative_time)) / total_time) * 100
+                current_phase = phase_name
+                new_phase_index = i
+                break
+            cumulative_time += phase_duration
+        
+        # Print phase change message
+        if new_phase_index != phase_index and new_phase_index >= 0:
+            phase_index = new_phase_index
+            print(f"\n   📊 {current_phase}...")
+        
+        # After all phases, show that we're still working but near completion
+        if elapsed >= total_time:
+            current_progress = 95 + min((elapsed - total_time) / 120, 4)  # Slowly increase from 95% to 99%
+            current_phase = "Finalizing calculation (may take extra time for large areas)"
+        
+        # Cap progress at 99% until actual completion
+        current_progress = min(current_progress, 99.0)
+        
+        # Display progress bar
+        bar_width = 40
+        filled_width = int(bar_width * current_progress / 100)
+        bar = "█" * filled_width + "░" * (bar_width - filled_width)
+        
+        # Add animated indicator for active processing
+        spinner_chars = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+        spinner_idx = int(elapsed * 2) % len(spinner_chars)
+        spinner = spinner_chars[spinner_idx]
+        
+        # Show elapsed time
+        elapsed_str = f"{int(elapsed//60):02d}:{int(elapsed%60):02d}"
+        
+        # Estimate remaining time
+        if current_progress > 5:
+            estimated_total = elapsed / (current_progress / 100)
+            remaining = max(0, estimated_total - elapsed)
+            remaining_str = f"~{int(remaining//60):02d}:{int(remaining%60):02d}"
+        else:
+            remaining_str = "??:??"
+        
+        print(f"\r   {spinner} [{bar}] {current_progress:.1f}% | {elapsed_str} elapsed | {remaining_str} remaining", end="", flush=True)
+        
+        time.sleep(0.5)
+    
+    # Final progress update
+    elapsed = time.time() - start_time
+    elapsed_str = f"{int(elapsed//60):02d}:{int(elapsed%60):02d}"
+    
+    if progress_dict.get('completed', False):
+        bar = "█" * bar_width
+        print(f"\r   ✅ [{bar}] 100.0% | {elapsed_str} total | Sunmask calculation completed!")
+        print()  # Add newline for clean output
+    elif progress_dict.get('error', False):
+        # Don't overwrite error messages, just add a newline if needed
+        if not progress_dict.get('error_printed', False):
+            print(f"\r   ❌ [{bar[:filled_width]}{'░' * (bar_width-filled_width)}] {current_progress:.1f}% | {elapsed_str} | Calculation failed")
+            print()
+    
+    # Thread cleanup
+    return
+
+
+def grass_cleanup(grass_session):
+    """
+    Clean up a GRASS session properly.
+    
+    Args:
+        grass_session (dict): GRASS session info from grass_setUp()
+    """
+    if not grass_session:
+        return
+    
+    print("🧹 Cleaning up GRASS session...")
+    
+    try:
+        # If using GRASS Python API, call the session finish method
+        if grass_session.get('use_api', False) and grass_session.get('session'):
+            try:
+                session = grass_session['session']
+                if hasattr(session, 'finish'):
+                    session.finish()
+                    print("✅ GRASS API session finished")
+                elif hasattr(session, '__exit__'):
+                    session.__exit__(None, None, None)
+                    print("✅ GRASS API session context exited")
+            except Exception as e:
+                print(f"⚠️  Error finishing GRASS API session: {e}")
+        
+        # Additional cleanup if needed
+        print("✅ GRASS session cleanup completed")
+        
+    except Exception as e:
+        print(f"⚠️  Error during GRASS cleanup: {e}")
+
+
+if __name__ == "__main__":
+    # Test the import_dem function
+    dem_path = import_dem()
+    grass_session = None
+    
+    try:
+        if dem_path:
+            print("\n" + "="*50)
+            # Test the grass_setUp function
+            grass_session = grass_setUp(dem_path)
+            
+            if grass_session:
+                print(f"\n🎉 GRASS setup successful!")
+                print(f"   DEM file: {dem_path}")
+                print(f"   GRASS database: {grass_session['gisdb']}")
+                print(f"   Location: {grass_session['location']}")
+                print(f"   Mapset: {grass_session['mapset']}")
+                print(f"   Using API: {grass_session.get('use_api', False)}")
+                
+                # Verify GRASS region vs DEM coordinates
+                verify_grass_region_vs_dem(grass_session, dem_path)
+                
+                print("\n" + "="*50)
+                # Test the import_dem_to_grass function
+                grass_dem_layer = import_dem_to_grass(dem_path, grass_session, "dem_6603_2_10m_z32")
+                
+                if grass_dem_layer:
+                    print("\n" + "="*50)
+                    # Test the sunmask function
+                    sunmask_layer = sunmask(grass_session, grass_dem_layer, "sunmask_2024_05_07_0545")
+                    
+                    if sunmask_layer:
+                        print(f"\n🎉 Complete sunmask workflow successful!")
+                        print(f"   DEM file: {dem_path}")
+                        print(f"   GRASS database: {grass_session['gisdb']}")
+                        print(f"   Location: {grass_session['location']}")
+                        print(f"   Mapset: {grass_session['mapset']}")
+                        print(f"   GRASS DEM layer: {grass_dem_layer}")
+                        print(f"   GRASS sunmask layer: {sunmask_layer}")
+                        print(f"   Date/Time: 2024-05-07 05:45:00 (timezone +2)")
+                    else:
+                        print(f"\n❌ Sunmask calculation failed")
+                else:
+                    print(f"\n❌ DEM import to GRASS failed")
+            else:
+                print(f"\n❌ GRASS setup failed")
+        else:
+            print(f"\n❌ DEM import failed, skipping GRASS setup")
+    
+    finally:
+        # Always clean up the GRASS session
+        if grass_session:
+            print("\n" + "="*50)
+            grass_cleanup(grass_session)
+

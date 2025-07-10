@@ -1,12 +1,8 @@
-# GEOSINT - Usage Guide
-
-**Author:** Kenneth Opheimshaug | **Version:** 2.0 | **Updated:** June 2025
-
----
+# FALKE+BLIKK - Usage Guide
 
 ## Overview
 
-GEOSINT is a geospatial intelligence toolkit for automated data collection and QGIS visualization. Start with the modules below in order.
+FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection and QGIS visualization. Start with the modules below in order.
 
 ---
 
@@ -78,7 +74,7 @@ GEOSINT is a geospatial intelligence toolkit for automated data collection and Q
 
 ## QGIS Integration
 
-- Load `thumbnails.csv` as point layer
+- Load `preview.csv` as point layer
 - Set "Raster image marker" symbology
-- Point to `thumbnails/` folder for images
+- Point to `preview_folder/` folder for images
 - Enable temporal controller for time-based data
