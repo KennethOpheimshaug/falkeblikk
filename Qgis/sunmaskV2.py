@@ -28,6 +28,9 @@ from osgeo import gdal, osr
 import threading
 import time
 
+# Import QGIS overlay handling functions
+from handle_overlay import initialize_qgis_application, load_project, setup_layer_group
+
 
 def import_dem():
     """
@@ -1307,6 +1310,7 @@ if __name__ == "__main__":
     # Test the import_dem function
     dem_path = import_dem()
     grass_session = None
+    sunmask_layer = None  # Initialize to avoid NameError in finally block
     
     try:
         if dem_path:
@@ -1351,6 +1355,15 @@ if __name__ == "__main__":
                 print(f"\n❌ GRASS setup failed")
         else:
             print(f"\n❌ DEM import failed, skipping GRASS setup")
+
+    except KeyboardInterrupt:
+        print("\n⚠️  Process interrupted by user")
+        sys.exit(1)
+        
+    except Exception as e:
+        print(f"\n❌ Unexpected error in main workflow: {e}")
+        traceback.print_exc()
+        sys.exit(1)
     
     finally:
         # Always clean up the GRASS session
@@ -1358,3 +1371,92 @@ if __name__ == "__main__":
             print("\n" + "="*50)
             grass_cleanup(grass_session)
 
+    # Step 2: Load generated sunmask into QGIS project (if sunmask was successful)
+    if sunmask_layer and os.path.exists(r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"):
+        print("\n" + "="*50)
+        print("📋 Step 2: Loading sunmask into QGIS project...")
+        
+        qgs = None
+        try:
+            # Initialize QGIS environment
+            qgs = initialize_qgis_application()
+            if not qgs:
+                print("❌ Cannot initialize QGIS environment")
+                print("💡 QGIS functionality skipped - sunmask file is available at:")
+                print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+            else:
+                # Configuration paths
+                project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
+                group_name = "Sunmask Layers"
+                
+                # Load project
+                project = load_project(project_path)
+                if not project:
+                    print("❌ Cannot load QGIS project")
+                    print("💡 Sunmask files are available at:")
+                    print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+                else:
+                    # Set up layer group for sunmask layers
+                    group = setup_layer_group(project, group_name)
+                    if not group:
+                        print("❌ Cannot create layer group")
+                    else:
+                        print(f"✅ Layer group '{group_name}' created/found")
+                        
+                        # Find and add the latest sunmask file
+                        sunmask_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"
+                        sunmask_files = glob.glob(os.path.join(sunmask_dir, "sunmask_*.tif"))
+                        
+                        if sunmask_files:
+                            # Get the most recent sunmask file
+                            latest_sunmask = max(sunmask_files, key=os.path.getctime)
+                            
+                            try:
+                                from qgis.core import QgsRasterLayer
+                                
+                                # Create raster layer
+                                layer_name = f"Sunmask_{datetime.datetime.now().strftime('%d_%H%M%S')}"
+                                raster_layer = QgsRasterLayer(latest_sunmask, layer_name)
+                                
+                                if raster_layer.isValid():
+                                    # Add layer to the group
+                                    project.addMapLayer(raster_layer, False)
+                                    group.addLayer(raster_layer)
+                                    print(f"✅ Added sunmask layer: {layer_name}")
+                                    print(f"   File: {os.path.basename(latest_sunmask)}")
+                                    
+                                    # Save project
+                                    try:
+                                        project.write()
+                                        print(f"✅ Project saved with sunmask layer")
+                                    except Exception as e:
+                                        print(f"⚠️  Warning: Could not save project: {e}")
+                                else:
+                                    print(f"❌ Could not create valid raster layer from: {latest_sunmask}")
+                                    
+                            except ImportError as e:
+                                print(f"❌ Could not import QGIS classes: {e}")
+                                print("💡 Sunmask file is available for manual loading:")
+                                print(f"   {latest_sunmask}")
+                        else:
+                            print("❌ No sunmask files found to add to project")
+                            
+        except Exception as e:
+            print(f"❌ Error during QGIS integration: {e}")
+            print("💡 Sunmask calculation completed successfully, but QGIS integration failed")
+            print("   You can manually load the sunmask file into QGIS:")
+            print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+            
+        finally:
+            # Clean up QGIS resources
+            if qgs:
+                try:
+                    qgs.exitQgis()
+                    print("✅ QGIS resources cleaned up")
+                except Exception as e:
+                    print(f"⚠️  Error during QGIS cleanup: {e}")
+
+# Final completion message
+print(f"\n🎉 Sunmask workflow completed!")
+print(f"💡 Generated files are available at:")
+print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
