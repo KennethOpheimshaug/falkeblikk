@@ -2,17 +2,24 @@
 
 # Sunmask calculation script for GRASS GIS using Norwegian UTM DEM files.
 
-# About 2 minutes per DEM with 100 x 100 resolution. 
-# 24 Vestland DEM files will take approximately 48 minutes to process.
+# 50 x 50 takes about 18-20 minutes per DEM.
+
+# About 4-6 minutes per DEM with 100 x 100 resolution. 
+# Processing time varies by area size (Vestland: 24 files ≈ ~50 minutes).
+# Processing time varies by area size (Rogaland: 12 files ≈ ~35 minutes).
 
 # USAGE:
 #    C:\OSGeo4W\bin\python-qgis-ltr.bat sunmaskV2.py
 
 # This script performs automated sunmask (shadow) calculation using:
-# - Vestland DEM files: 24 total files covering the Vestland region
+# - Interactive area selection from Norwegian regions
 # - Source directory: C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32
 # - Date/Time: 2024-05-07 05:45:00 (timezone +2)
 # - Resolution: 100m
+# - Output: C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes\sunmask_*.tif
+
+# Available regions: vestland, rogaland, agder, telemark, buskerud, 
+#                   osloAkershusVestfoldOstfold, moreOgRomsdal, trondelag, innlandet
 # - Output: C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes\sunmask_*.tif
 
 # Features:
@@ -31,15 +38,223 @@ import traceback
 from osgeo import gdal, osr
 import threading
 import time
+import importlib.util
+
+# For interactive menu
+try:
+    import keyboard
+    KEYBOARD_AVAILABLE = True
+except ImportError:
+    KEYBOARD_AVAILABLE = False
+    print("⚠️  'keyboard' module not available. Using fallback input method.")
 
 # Import QGIS overlay handling functions
 from handle_overlay import initialize_qgis_application, load_project, setup_layer_group
 
 
-def import_dem():
+def load_dem_lists():
+    """
+    Load DEM file lists from fylkeslister_dem_oversikt.py
+    
+    Returns:
+        dict: Dictionary with area names as keys and DEM file lists as values
+    """
+    # Get the path to fylkeslister_dem_oversikt.py
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    data_dir = os.path.join(current_dir, '..', 'Data')
+    fylkeslister_path = os.path.join(data_dir, 'fylkeslister_dem_oversikt.py')
+    
+    if not os.path.exists(fylkeslister_path):
+        print(f"❌ Could not find fylkeslister_dem_oversikt.py at: {fylkeslister_path}")
+        return {}
+    
+    try:
+        # Load the module
+        spec = importlib.util.spec_from_file_location("fylkeslister_dem_oversikt", fylkeslister_path)
+        fylkeslister_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fylkeslister_module)
+        
+        # Extract the DEM lists
+        dem_lists = {
+            'vestland': fylkeslister_module.vestland,
+            'rogaland': fylkeslister_module.rogaland,
+            'agder': fylkeslister_module.agder,
+            'telemark': fylkeslister_module.telemark,
+            'buskerud': fylkeslister_module.buskerud,
+            'osloAkershusVestfoldOstfold': fylkeslister_module.osloAkershusVestfoldOstfold,
+            'moreOgRomsdal': fylkeslister_module.moreOgRomsdal,
+            'trondelag': fylkeslister_module.trondelag,
+            'innlandet': fylkeslister_module.innlandet
+        }
+        
+        print(f"✅ Successfully loaded DEM lists from fylkeslister_dem_oversikt.py")
+        return dem_lists
+        
+    except Exception as e:
+        print(f"❌ Error loading fylkeslister_dem_oversikt.py: {e}")
+        return {}
+
+
+def display_menu(options, selected_index):
+    """
+    Display the menu with current selection highlighted
+    
+    Args:
+        options (list): List of menu options
+        selected_index (int): Currently selected option index
+    """
+    # Clear screen (works on both Windows and Unix)
+    os.system('cls' if os.name == 'nt' else 'clear')
+    
+    print("🗺️  Geosint Sunmask Analysis")
+    print("=" * 50)
+    print("Choose an area of interest for performing sunmask analysis on:")
+    print()
+    
+    for i, option in enumerate(options):
+        if i == selected_index:
+            print(f"  ► {option} ◄")  # Highlighted option
+        else:
+            print(f"    {option}")
+    
+    print()
+    if KEYBOARD_AVAILABLE:
+        print("Use ↑/↓ arrow keys to navigate, Enter to confirm")
+    else:
+        print("Type the number (0-{}) and press Enter to select".format(len(options)-1))
+
+
+def interactive_menu_keyboard(options):
+    """
+    Interactive menu using keyboard module for arrow key navigation
+    
+    Args:
+        options (list): List of menu options
+        
+    Returns:
+        str: Selected option
+    """
+    selected_index = 0
+    
+    while True:
+        display_menu(options, selected_index)
+        
+        # Wait for key press
+        event = keyboard.read_event()
+        
+        if event.event_type == keyboard.KEY_DOWN:
+            if event.name == 'up':
+                selected_index = (selected_index - 1) % len(options)
+            elif event.name == 'down':
+                selected_index = (selected_index + 1) % len(options)
+            elif event.name == 'enter':
+                return options[selected_index]
+            elif event.name == 'esc':
+                print("\n❌ Menu cancelled by user")
+                sys.exit(0)
+
+
+def interactive_menu_fallback(options):
+    """
+    Fallback interactive menu using standard input (no arrow keys)
+    
+    Args:
+        options (list): List of menu options
+        
+    Returns:
+        str: Selected option
+    """
+    while True:
+        display_menu(options, -1)  # No highlighting
+        
+        print("\nAvailable options:")
+        for i, option in enumerate(options):
+            print(f"  {i}: {option}")
+        
+        try:
+            choice = input(f"\nEnter your choice (0-{len(options)-1}): ").strip()
+            choice_index = int(choice)
+            
+            if 0 <= choice_index < len(options):
+                return options[choice_index]
+            else:
+                print(f"❌ Invalid choice. Please enter a number between 0 and {len(options)-1}")
+                input("Press Enter to continue...")
+                
+        except ValueError:
+            print("❌ Invalid input. Please enter a number.")
+            input("Press Enter to continue...")
+        except KeyboardInterrupt:
+            print("\n❌ Menu cancelled by user")
+            sys.exit(0)
+
+
+def select_area_interactive():
+    """
+    Interactive area selection menu
+    
+    Returns:
+        tuple: (area_name, dem_file_list) or (None, None) if cancelled
+    """
+    print("🚀 Loading DEM area options...")
+    
+    # Load DEM lists from fylkeslister_dem_oversikt.py
+    dem_lists = load_dem_lists()
+    
+    if not dem_lists:
+        print("❌ Could not load DEM lists. Exiting.")
+        return None, None
+    
+    # Get list of available areas
+    options = list(dem_lists.keys())
+    
+    # Show interactive menu
+    try:
+        if KEYBOARD_AVAILABLE:
+            selected_area = interactive_menu_keyboard(options)
+        else:
+            selected_area = interactive_menu_fallback(options)
+            
+        selected_dem_list = dem_lists[selected_area]
+        
+        # Clear screen and show selection
+        os.system('cls' if os.name == 'nt' else 'clear')
+        print("✅ Area Selection Confirmed")
+        print("=" * 50)
+        print(f"Selected area: {selected_area}")
+        print(f"Number of DEM files: {len(selected_dem_list)}")
+        print()
+        
+        # Show first few DEM files as preview
+        print("DEM files to process:")
+        for i, dem_file in enumerate(selected_dem_list[:5]):
+            print(f"  • {dem_file}")
+        
+        if len(selected_dem_list) > 5:
+            print(f"  ... and {len(selected_dem_list) - 5} more files")
+        
+        print()
+        confirm = input("Continue with this selection? (y/N): ").strip().lower()
+        
+        if confirm in ['y', 'yes']:
+            return selected_area, selected_dem_list
+        else:
+            print("❌ Selection cancelled by user")
+            return None, None
+            
+    except Exception as e:
+        print(f"❌ Error in menu selection: {e}")
+        return None, None
+
+
+def import_dem(dem_filenames=None):
     """
     Import multiple DEM files from "C:\\Users\\KennethOpheimshaug\\Downloads\\DTM10 UTM32"
     and print out info (CRS, pixel size, etc) for each.
+    
+    Args:
+        dem_filenames (list, optional): List of DEM filenames to process. 
+                                      If None, will use interactive menu to select.
     
     Returns:
         list: List of paths to found DEM files, empty list if none found
@@ -53,52 +268,24 @@ def import_dem():
         print(f"❌ DEM directory not found: {dem_directory}")
         return []
     
-    # List of DEM files to process
-    dem_filenames = [
-        "6603_2_10m_z32.tif",  # Current/original
-        "6603_1_10m_z32.tif",
-        "6603_3_10m_z32.tif", 
-        "6603_4_10m_z32.tif",
-        "6604_3_10m_z32.tif"
-    ]
-
-    # List of Vestland-DEM files (24 total)
-    vestlandDEM = [
-        "6602_1_10m_z32.tif",  # Current/original
-        "6602_2_10m_z32.tif",
-        "6603_1_10m_z32.tif", 
-        "6603_3_10m_z32.tif",
-        "6603_2_10m_z32.tif",
-        "6603_4_10m_z32.tif",
-        "6604_4_10m_z32.tif",
-        "6702_2_10m_z32.tif",
-        "6702_1_10m_z32.tif",
-        "6703_2_10m_z32.tif",
-        "6703_1_10m_z32.tif",
-        "6703_3_10m_z32.tif",
-        "6703_4_10m_z32.tif",
-        "6704_3_10m_z32.tif",
-        "6704_4_10m_z32.tif",
-        "6802_2_10m_z32.tif",
-        "6802_1_10m_z32.tif",
-        "6803_1_10m_z32.tif",
-        "6803_3_10m_z32.tif",
-        "6803_2_10m_z32.tif",
-        "6803_4_10m_z32.tif",
-        "6804_3_10m_z32.tif",
-        "6804_4_10m_z32.tif",
-        "6902_2_10m_z32.tif"
-    ]
+    # Get DEM filenames from interactive menu if not provided
+    if dem_filenames is None:
+        print("No DEM list provided. Starting interactive area selection...")
+        area_name, dem_filenames = select_area_interactive()
+        
+        if dem_filenames is None:
+            print("❌ No area selected. Exiting.")
+            return []
+        
+        print(f"📁 Processing {area_name} area with {len(dem_filenames)} DEM files")
     
-    # print(f"📁 Searching for {len(dem_filenames)} DEM files in: {dem_directory}")
-    print(f"📁 Searching for {len(vestlandDEM)} DEM files in: {dem_directory}")
+    print(f"📁 Searching for {len(dem_filenames)} DEM files in: {dem_directory}")
     
     # Look for each DEM file with raster extensions
     raster_extensions = ['.tif', '.tiff', '.img', '.bil', '.hgt', '.dem']
     found_dem_files = []
     
-    # for dem_filename in dem_filenames:
-    for dem_filename in vestlandDEM:
+    for dem_filename in dem_filenames:
         dem_file = None
         base_name = os.path.splitext(dem_filename)[0]  # Remove extension for searching
         
@@ -1529,6 +1716,7 @@ if __name__ == "__main__":
         print("\n⚠️  Process interrupted by user")
         sys.exit(1)
         
+           
     except Exception as e:
         print(f"\n❌ Unexpected error in main workflow: {e}")
         traceback.print_exc()

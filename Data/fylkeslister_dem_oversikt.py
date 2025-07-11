@@ -1,5 +1,5 @@
 # List of Vestland-DEM files (24 total)
-vestlandDEM = [
+vestland = [
     "6602_1_10m_z32.tif",
     "6602_2_10m_z32.tif",
     "6603_1_10m_z32.tif", 
@@ -27,7 +27,7 @@ vestlandDEM = [
 ]
 
 # List of Rogaland-DEM files (12 total)
-rogalandDEM = [
+rogaland = [
     "6403_4_10m_z32.tif",
     "6403_3_10m_z32.tif",
     "6403_1_10m_z32.tif",
@@ -43,7 +43,7 @@ rogalandDEM = [
 ]
 
 # List of Agder-DEM files (16 total)
-agderDEM = [
+agder = [
     "6403_4_10m_z32.tif",
     "6403_3_10m_z32.tif",
     "6403_2_10m_z32.tif",
@@ -63,7 +63,7 @@ agderDEM = [
     ]
 
 # List of Telemark-DEM files (11 total)
-telemarkDEM = [
+telemark = [
     "6504_1_10m_z32.tif",
     "6504_2_10m_z32.tif",
     "6504_4_10m_z32.tif",
@@ -78,7 +78,7 @@ telemarkDEM = [
 ]
 
 # List of Buskerud-DEM files (14 total)
-buskerudDEM = [
+buskerud = [
     "6505_1_10m_z32.tif",
     "6505_4_10m_z32.tif",
     "6604_1_10m_z32.tif",
@@ -96,7 +96,7 @@ buskerudDEM = [
 ]
 
 # List of Oslo, Akershus, Vestfold and Østfold-DEM files (16 total)
-osloAkershusVestfoldOstfoldDEM = [
+osloAkershusVestfoldOstfold = [
     "6505_2_10m_z32.tif",
     "6505_1_10m_z32.tif",
     "6505_4_10m_z32.tif",
@@ -116,7 +116,7 @@ osloAkershusVestfoldOstfoldDEM = [
 ]
 
 # List of Møre og Romsdal-DEM files (16 total)
-moreOgRomsdalDEM = [
+moreOgRomsdal = [
     "6803_1_10m_z32.tif",
     "6803_4_10m_z32.tif",
     "6804_4_10m_z32.tif",
@@ -136,7 +136,7 @@ moreOgRomsdalDEM = [
 ]
 
 # List of Trøndelag-DEM files (35 total)
-trondelagDEM = [
+trondelag = [
     "6904_1_10m_z32.tif",
     "6905_1_10m_z32.tif",
     "6905_2_10m_z32.tif",
@@ -175,7 +175,7 @@ trondelagDEM = [
     ]
 
 # List of Innlandet-DEM files (34 total)
-innlandetDEM = [
+innlandet = [
     "6605_1_10m_z32.tif",
     "6606_1_10m_z32.tif",
     "6606_2_10m_z32.tif",
