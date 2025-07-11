@@ -2,15 +2,14 @@
 
 # Sunmask calculation script for GRASS GIS using Norwegian UTM DEM files.
 
-
-# About 2 minutes per Dem with 100 x 100 resolution. 
-# 5 files takes 10 minutes to process.
+# About 2 minutes per DEM with 100 x 100 resolution. 
+# 24 Vestland DEM files will take approximately 48 minutes to process.
 
 # USAGE:
 #    C:\OSGeo4W\bin\python-qgis-ltr.bat sunmaskV2.py
 
 # This script performs automated sunmask (shadow) calculation using:
-# - DEM files: 6603_2_10m_z32, 6603_1_10m_z32, 6603_3_10m_z32, 6603_4_10m_z32, 6604_3_10m_z32
+# - Vestland DEM files: 24 total files covering the Vestland region
 # - Source directory: C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32
 # - Date/Time: 2024-05-07 05:45:00 (timezone +2)
 # - Resolution: 100m
@@ -62,14 +61,44 @@ def import_dem():
         "6603_4_10m_z32.tif",
         "6604_3_10m_z32.tif"
     ]
+
+    # List of Vestland-DEM files (24 total)
+    vestlandDEM = [
+        "6602_1_10m_z32.tif",  # Current/original
+        "6602_2_10m_z32.tif",
+        "6603_1_10m_z32.tif", 
+        "6603_3_10m_z32.tif",
+        "6603_2_10m_z32.tif",
+        "6603_4_10m_z32.tif",
+        "6604_4_10m_z32.tif",
+        "6702_2_10m_z32.tif",
+        "6702_1_10m_z32.tif",
+        "6703_2_10m_z32.tif",
+        "6703_1_10m_z32.tif",
+        "6703_3_10m_z32.tif",
+        "6703_4_10m_z32.tif",
+        "6704_3_10m_z32.tif",
+        "6704_4_10m_z32.tif",
+        "6802_2_10m_z32.tif",
+        "6802_1_10m_z32.tif",
+        "6803_1_10m_z32.tif",
+        "6803_3_10m_z32.tif",
+        "6803_2_10m_z32.tif",
+        "6803_4_10m_z32.tif",
+        "6804_3_10m_z32.tif",
+        "6804_4_10m_z32.tif",
+        "6902_2_10m_z32.tif"
+    ]
     
-    print(f"📁 Searching for {len(dem_filenames)} DEM files in: {dem_directory}")
+    # print(f"📁 Searching for {len(dem_filenames)} DEM files in: {dem_directory}")
+    print(f"📁 Searching for {len(vestlandDEM)} DEM files in: {dem_directory}")
     
     # Look for each DEM file with raster extensions
     raster_extensions = ['.tif', '.tiff', '.img', '.bil', '.hgt', '.dem']
     found_dem_files = []
     
-    for dem_filename in dem_filenames:
+    # for dem_filename in dem_filenames:
+    for dem_filename in vestlandDEM:
         dem_file = None
         base_name = os.path.splitext(dem_filename)[0]  # Remove extension for searching
         
@@ -1353,12 +1382,25 @@ if __name__ == "__main__":
             print(f"\n❌ No DEM files found, exiting...")
             sys.exit(1)
         
-        print(f"\n🚀 Starting sunmask processing for {len(dem_files)} DEM files...")
+        print(f"\n🚀 Starting sunmask processing for {len(dem_files)} Vestland DEM files...")
+        print(f"⏱️  Estimated processing time: ~{len(dem_files) * 2} minutes (2 min per DEM)")
+        print(f"📅 Date/Time for sunmask: 2024-05-07 05:45:00 (timezone +2)")
+        print(f"📏 Resolution: 100m x 100m")
+        print(f"💾 Output directory: C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+        
+        # Track batch statistics
+        batch_start_time = datetime.datetime.now()
+        skipped_count = 0
+        failed_count = 0
         
         # Process each DEM file
         for i, dem_path in enumerate(dem_files, 1):
+            # Calculate overall progress
+            progress_percent = ((i-1) / len(dem_files)) * 100
+            
             print(f"\n{'='*80}")
-            print(f"🗺️  PROCESSING DEM {i}/{len(dem_files)}: {os.path.basename(dem_path)}")
+            print(f"🗺️  PROCESSING DEM {i}/{len(dem_files)} ({progress_percent:.1f}%): {os.path.basename(dem_path)}")
+            print(f"📊 Batch Progress: {len(successful_sunmasks)} completed, {skipped_count} skipped, {failed_count} failed")
             print(f"{'='*80}")
             
             # Check if sunmask already exists for this DEM to prevent duplicates
@@ -1386,6 +1428,7 @@ if __name__ == "__main__":
                 
                 if choice.lower() == 's':
                     print(f"⏭️  Skipping DEM {i}/{len(dem_files)}: {os.path.basename(dem_path)}")
+                    skipped_count += 1
                     continue
                 elif choice.lower() == 'o':
                     print(f"🗑️  Will overwrite existing sunmask files for this DEM")
@@ -1406,6 +1449,7 @@ if __name__ == "__main__":
                 
                 if not grass_session:
                     print(f"❌ GRASS setup failed for {os.path.basename(dem_path)}, skipping...")
+                    failed_count += 1
                     continue
                 
                 print(f"✅ GRASS setup successful!")
@@ -1450,6 +1494,7 @@ if __name__ == "__main__":
             except Exception as e:
                 print(f"❌ Error processing DEM {os.path.basename(dem_path)}: {e}")
                 traceback.print_exc()
+                failed_count += 1
                 
             finally:
                 # Clean up GRASS session for this DEM
@@ -1463,7 +1508,9 @@ if __name__ == "__main__":
         print(f"{'='*80}")
         print(f"   Total DEM files: {len(dem_files)}")
         print(f"   Successful sunmasks: {len(successful_sunmasks)}")
-        print(f"   Failed sunmasks: {len(dem_files) - len(successful_sunmasks)}")
+        print(f"   Skipped (duplicates): {skipped_count}")
+        print(f"   Failed: {failed_count}")
+        print(f"   Success rate: {(len(successful_sunmasks)/len(dem_files))*100:.1f}%")
         
         if successful_sunmasks:
             print(f"\n✅ Successfully processed sunmasks:")
@@ -1609,9 +1656,22 @@ if __name__ == "__main__":
                 except Exception as e:
                     print(f"⚠️  Error during QGIS cleanup: {e}")
 
-# Final completion message
-print(f"\n🎉 Multi-DEM Sunmask workflow completed!")
-print(f"💡 Generated files are available at:")
+# Final completion message with batch statistics
+batch_end_time = datetime.datetime.now()
+batch_duration = batch_end_time - batch_start_time
+total_processed = len(successful_sunmasks)
+total_files = len(dem_files)
+
+print(f"\n🎉 Vestland DEM Sunmask workflow completed!")
+print(f"� Batch Statistics:")
+print(f"   Total DEM files: {total_files}")
+print(f"   Successfully processed: {total_processed}")
+print(f"   Skipped (duplicates): {skipped_count}")
+print(f"   Failed: {failed_count}")
+print(f"   Success rate: {(total_processed/total_files)*100:.1f}%")
+print(f"   Total processing time: {batch_duration}")
+print(f"   Average time per DEM: {batch_duration/max(1, total_processed)}")
+print(f"💾 Generated files are available at:")
 print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
 if successful_sunmasks:
     print(f"🌄 Successfully processed {len(successful_sunmasks)} DEM files:")
