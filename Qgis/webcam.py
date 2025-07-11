@@ -12,13 +12,12 @@ Usage: C:\OSGeo4W\bin\python-qgis-ltr.bat webcam.py
 """
 
 import os
-import sys
 import requests
 import json
-from datetime import datetime, timedelta
+from datetime import datetime
 import concurrent.futures
 import threading
-from typing import List, Dict, Tuple, Optional
+from typing import List, Dict, Tuple
 
 # =============================================================================
 # WEBCAM DOWNLOAD FUNCTIONS
