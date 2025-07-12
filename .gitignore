@@ -1,4 +1,5 @@
 database.ini
+.env
 connect.py
 config.py
 __pycache__

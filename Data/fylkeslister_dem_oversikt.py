@@ -42,7 +42,7 @@ rogaland = [
     "6503_2_10m_z32.tif"
 ]
 
-# List of Agder-DEM files (16 total)
+# List of Agder-DEM files (17 total)
 agder = [
     "6403_4_10m_z32.tif",
     "6403_3_10m_z32.tif",
@@ -58,6 +58,7 @@ agder = [
     "6504_4_10m_z32.tif",
     "6504_3_10m_z32.tif",
     "6505_3_10m_z32.tif",
+    "6404_1_10m_z32.tif",
     "6603_2_10m_z32.tif",
     "6604_3_10m_z32.tif"
     ]
