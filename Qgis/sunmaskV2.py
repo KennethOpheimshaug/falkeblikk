@@ -7,6 +7,15 @@
 # About 4-6 minutes per DEM with 100 x 100 resolution. 
 # Processing time varies by area size (Vestland: 24 files ≈ ~50 minutes).
 # Processing time varies by area size (Rogaland: 12 files ≈ ~35 minutes).
+# Processing time varies by area size (Buskerund: 14 files ≈ ~43 minutes).
+# Processing time varies by area size (Telemark: 11 files ≈ ~30 minutes).
+# Processing time varies by area size (OsloAkershusVestfoldOstfold: 16 files ≈ ~57 minutes).
+# Processing time varies by area size (Innlandet: 34 files ≈ ~120 minutes).
+# Processing time varies by area size (MoreOgRomsdal: 16 files ≈ ~45 minutes).
+# Processing time varies by area size (Trondelag: 35 files ≈ ~116 minutes).
+
+
+# Processing time varies by area size (Agder: 16 files ≈ ~ minutes).
 
 # USAGE:
 #    C:\OSGeo4W\bin\python-qgis-ltr.bat sunmaskV2.py
@@ -31,14 +40,29 @@
 import os
 import glob
 import subprocess
-import sys
-import tempfile
-import datetime
-import traceback
 from osgeo import gdal, osr
-import threading
+import shutil  # Add for directory removal
 import time
+import datetime
+import threading
+import sys
+import traceback
 import importlib.util
+
+# Import email functionality from Utils
+try:
+    sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'Utils'))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("utils_email", 
+                                                 os.path.join(os.path.dirname(__file__), '..', 'Utils', 'email.py'))
+    utils_email = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(utils_email)
+    send_email = utils_email.send_email
+except (ImportError, FileNotFoundError, AttributeError):
+    # Fallback if email module not found or doesn't have send_email function
+    def send_email(*args, **kwargs):
+        print("⚠️  Email functionality not available")
+        pass
 
 # For interactive menu
 try:
@@ -106,7 +130,7 @@ def display_menu(options, selected_index):
     # Clear screen (works on both Windows and Unix)
     os.system('cls' if os.name == 'nt' else 'clear')
     
-    print("🗺️  Geosint Sunmask Analysis")
+    print("🗺️  Falke+Blikk Sunmask Analysis")
     print("=" * 50)
     print("Choose an area of interest for performing sunmask analysis on:")
     print()
@@ -1096,7 +1120,7 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
         return None
 
 
-def sunmask(grass_session, dem_layer_name, output_name=None):
+def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None):
     """
     Run r.sunmask on the imported DEM layer in GRASS GIS.
     
@@ -1105,6 +1129,7 @@ def sunmask(grass_session, dem_layer_name, output_name=None):
         dem_layer_name (str): Name of the DEM layer in GRASS (e.g., "dem_6603_2_10m_z32@auto_20250710_0747")
         output_name (str, optional): Name for the output sunmask raster in GRASS.
                                    If None, will be generated from DEM layer name.
+        file_info (dict, optional): Dictionary with 'current' and 'total' file counts for progress display
         
     Returns:
         dict: Dictionary with 'grass_layer' (full GRASS layer name) and 'output_file' (path to exported GeoTIFF) or None if failed
@@ -1199,7 +1224,7 @@ def sunmask(grass_session, dem_layer_name, output_name=None):
         
         # Start progress bar in background thread with 2-minute estimate
         progress_dict = {'completed': False, 'error': False, 'start_time': time.time()}
-        progress_thread = threading.Thread(target=progress_bar_thread, args=(progress_dict, 120))  # 2 minute estimate
+        progress_thread = threading.Thread(target=progress_bar_thread, args=(progress_dict, 120, file_info))  # 2 minute estimate with file info
         progress_thread.daemon = True
         progress_thread.start()
         
@@ -1383,6 +1408,10 @@ def sunmask(grass_session, dem_layer_name, output_name=None):
             sunmask_layer_full = f"{output_name}@{grass_session['mapset']}"
             print(f"\n✅ Sunmask calculation completed: '{sunmask_layer_full}'")
             print(f"📁 Exported to: {output_path}")
+            
+            # Perform cleanup of GRASS location after successful export
+            cleanup_grass_location(grass_session, output_path)
+            
             return {
                 'grass_layer': sunmask_layer_full,
                 'output_file': output_path
@@ -1394,6 +1423,9 @@ def sunmask(grass_session, dem_layer_name, output_name=None):
                 print(f"   stdout: {result.stdout}")
             if result.stderr:
                 print(f"   stderr: {result.stderr}")
+            
+            # Clean up on error
+            cleanup_on_error(grass_session, f"r.sunmask failed with return code: {result.returncode}")
             return None
             
     except subprocess.TimeoutExpired:
@@ -1401,6 +1433,9 @@ def sunmask(grass_session, dem_layer_name, output_name=None):
         time.sleep(1)  # Let progress bar show error
         print("\r" + " " * 80 + "\r", end="")  # Clear progress line
         print("❌ r.sunmask failed: calculation timed out")
+        
+        # Clean up on timeout
+        cleanup_on_error(grass_session, "r.sunmask calculation timed out")
         return None
     except Exception as e:
         progress_dict['error'] = True
@@ -1408,6 +1443,9 @@ def sunmask(grass_session, dem_layer_name, output_name=None):
         print("\r" + " " * 80 + "\r", end="")  # Clear progress line
         print(f"❌ Sunmask calculation error: {str(e)}")
         traceback.print_exc()
+        
+        # Clean up on exception
+        cleanup_on_error(grass_session, f"Exception during sunmask calculation: {str(e)}")
         return None
     finally:
         # Ensure progress thread is properly terminated
@@ -1417,13 +1455,14 @@ def sunmask(grass_session, dem_layer_name, output_name=None):
             progress_thread.join(timeout=1)
 
 
-def progress_bar_thread(progress_dict, total_time=120):
+def progress_bar_thread(progress_dict, total_time=120, file_info=None):
     """
     Background thread to display progress bar for r.sunmask calculation.
     
     Args:
         progress_dict (dict): Shared dictionary to control progress
         total_time (int): Estimated total time in seconds (default: 120 = 2 minutes)
+        file_info (dict, optional): Dictionary with 'current' and 'total' file counts
     """
     # Realistic phases for r.sunmask calculation (2-minute estimate)
     phases = [
@@ -1443,7 +1482,10 @@ def progress_bar_thread(progress_dict, total_time=120):
     last_update_time = start_time
     
     # Print initial phase
-    print(f"\n   📊 {current_phase}")
+    if file_info:
+        print(f"\n   📊 Files done: {file_info['current'] - 1} / {file_info['total']} | {current_phase}")
+    else:
+        print(f"\n   📊 {current_phase}")
     
     while not progress_dict.get('completed', False) and not progress_dict.get('error', False):
         current_time = time.time()
@@ -1472,7 +1514,10 @@ def progress_bar_thread(progress_dict, total_time=120):
         # Print phase change message
         if new_phase_index != phase_index and new_phase_index >= 0:
             phase_index = new_phase_index
-            print(f"\n   📊 {current_phase}...")
+            if file_info:
+                print(f"\n   📊 Files done: {file_info['current'] - 1} / {file_info['total']} | {current_phase}...")
+            else:
+                print(f"\n   📊 {current_phase}...")
         
         # After all phases, show that we're still working but near completion
         if elapsed >= total_time:
@@ -1503,7 +1548,12 @@ def progress_bar_thread(progress_dict, total_time=120):
         else:
             remaining_str = "??:??"
         
-        print(f"\r   {spinner} [{bar}] {current_progress:.1f}% | {elapsed_str} elapsed | {remaining_str} remaining", end="", flush=True)
+        # Prepare file progress string if available
+        file_progress_str = ""
+        if file_info:
+            file_progress_str = f"Files done: {file_info['current'] - 1} / {file_info['total']} | "
+        
+        print(f"\r   {spinner} [{bar}] {current_progress:.1f}% | {file_progress_str}{elapsed_str} elapsed | {remaining_str} remaining", end="", flush=True)
         
         time.sleep(0.5)
     
@@ -1513,7 +1563,10 @@ def progress_bar_thread(progress_dict, total_time=120):
     
     if progress_dict.get('completed', False):
         bar = "█" * bar_width
-        print(f"\r   ✅ [{bar}] 100.0% | {elapsed_str} total | Sunmask calculation completed!")
+        file_progress_str = ""
+        if file_info:
+            file_progress_str = f"Files done: {file_info['current']} / {file_info['total']} | "
+        print(f"\r   ✅ [{bar}] 100.0% | {file_progress_str}{elapsed_str} total | Sunmask calculation completed!")
         print()  # Add newline for clean output
     elif progress_dict.get('error', False):
         # Don't overwrite error messages, just add a newline if needed
@@ -1558,6 +1611,151 @@ def grass_cleanup(grass_session):
         print(f"⚠️  Error during GRASS cleanup: {e}")
 
 
+def cleanup_grass_location(grass_session, output_file_path=None):
+    """
+    Clean up GRASS location directory after successful sunmask creation.
+    
+    This function removes the temporary GRASS location directory created in 
+    C:\\temp\\grassdb\\sunmask_location after confirming that the sunmask output 
+    file exists in C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes
+    
+    Args:
+        grass_session (dict): GRASS session info from grass_setUp()
+        output_file_path (str, optional): Path to the output sunmask file to verify it exists
+        
+    Returns:
+        bool: True if cleanup was successful, False otherwise
+    """
+    print("\n🧹 Starting GRASS location cleanup...")
+    
+    if not grass_session:
+        print("❌ No GRASS session provided for cleanup")
+        return False
+    
+    location_path = grass_session.get('location_path')
+    if not location_path:
+        print("❌ No location path found in GRASS session")
+        return False
+    
+    # Verify that the output file exists before cleanup (if path provided)
+    if output_file_path:
+        if not os.path.exists(output_file_path):
+            print(f"❌ Output file not found, skipping cleanup to preserve GRASS data: {output_file_path}")
+            return False
+        else:
+            file_size = os.path.getsize(output_file_path) / (1024 * 1024)  # Size in MB
+            print(f"✅ Output file verified: {os.path.basename(output_file_path)} ({file_size:.2f} MB)")
+    
+    # Check if location directory exists
+    if not os.path.exists(location_path):
+        print(f"✅ Location directory already cleaned up: {location_path}")
+        return True
+    
+    try:
+        print(f"   Removing GRASS location: {location_path}")
+        print(f"   This includes all mapsets and temporary data...")
+        
+        # Use shutil.rmtree to remove the entire directory tree
+        shutil.rmtree(location_path)
+        
+        # Verify deletion
+        if not os.path.exists(location_path):
+            print(f"✅ GRASS location successfully removed: {location_path}")
+            
+            # Also try to remove the parent grassdb directory if it's empty
+            grassdb_path = grass_session.get('gisdb')
+            if grassdb_path and os.path.exists(grassdb_path):
+                try:
+                    # Check if grassdb directory is empty
+                    if not os.listdir(grassdb_path):
+                        os.rmdir(grassdb_path)
+                        print(f"✅ Empty GRASS database directory also removed: {grassdb_path}")
+                    else:
+                        print(f"ℹ️  GRASS database directory contains other data, keeping: {grassdb_path}")
+                except OSError:
+                    print(f"ℹ️  Could not remove GRASS database directory (may contain other data): {grassdb_path}")
+            
+            return True
+        else:
+            print(f"⚠️  Location directory still exists after removal attempt: {location_path}")
+            return False
+            
+    except PermissionError as e:
+        print(f"❌ Permission denied while removing GRASS location: {e}")
+        print(f"   You may need to manually remove: {location_path}")
+        return False
+    except Exception as e:
+        print(f"❌ Error during GRASS location cleanup: {e}")
+        print(f"   You may need to manually remove: {location_path}")
+        return False
+
+
+def cleanup_on_error(grass_session, error_message=""):
+    """
+    Clean up GRASS location directory when an error occurs during processing.
+    
+    Args:
+        grass_session (dict): GRASS session info from grass_setUp()
+        error_message (str): Optional error message for logging
+    """
+    print(f"\n🧹 Performing error cleanup...")
+    if error_message:
+        print(f"   Reason: {error_message}")
+    
+    if grass_session:
+        location_path = grass_session.get('location_path')
+        if location_path and os.path.exists(location_path):
+            try:
+                shutil.rmtree(location_path)
+                print(f"✅ Cleaned up GRASS location after error: {location_path}")
+            except Exception as cleanup_error:
+                print(f"⚠️  Could not clean up GRASS location: {cleanup_error}")
+                print(f"   Manual cleanup may be needed: {location_path}")
+
+
+def send_error_notification(error_message, dem_file=None, context="Unknown"):
+    """
+    Send email notification when an error occurs during sunmask processing.
+    
+    Args:
+        error_message (str): The error message to include
+        dem_file (str, optional): Path to the DEM file being processed when error occurred
+        context (str): Context where the error occurred (e.g., "GRASS setup", "DEM import", "Sunmask calculation")
+    """
+    try:
+        subject = f"❌ Sunmask Processing Error - {context}"
+        
+        body = f"""An error occurred during sunmask processing:
+
+❌ Error Context: {context}
+🔍 Error Message: {error_message}
+
+"""
+        if dem_file:
+            body += f"📁 DEM File: {os.path.basename(dem_file)}\n"
+            body += f"📍 Full Path: {dem_file}\n\n"
+        
+        body += f"""⏰ Timestamp: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
+💻 Computer: {os.environ.get('COMPUTERNAME', 'Unknown computer')}
+
+This is an automated error notification from the Falke+Blikk Sunmask Processing System.
+
+Best regards,
+Falke+Blikk Error Monitoring System
+"""
+        
+        # Send the error notification email (but don't let email errors break the main process)
+        send_email(
+            to_email='kennetholsen87@gmail.com',
+            subject=subject,
+            body=body
+        )
+        print(f"📧 Error notification email sent")
+        
+    except Exception as email_error:
+        print(f"⚠️  Could not send error notification email: {email_error}")
+
+
 if __name__ == "__main__":
     # Import all DEM files
     dem_files = import_dem()
@@ -1567,6 +1765,10 @@ if __name__ == "__main__":
     try:
         if not dem_files:
             print(f"\n❌ No DEM files found, exiting...")
+            send_error_notification(
+                error_message="No DEM files found in the specified directory or selected area",
+                context="DEM File Discovery"
+            )
             sys.exit(1)
         
         print(f"\n🚀 Starting sunmask processing for {len(dem_files)} Vestland DEM files...")
@@ -1636,6 +1838,12 @@ if __name__ == "__main__":
                 
                 if not grass_session:
                     print(f"❌ GRASS setup failed for {os.path.basename(dem_path)}, skipping...")
+                    # Note: grass_setUp handles its own cleanup when setup fails
+                    send_error_notification(
+                        error_message="GRASS GIS environment setup failed",
+                        dem_file=dem_path,
+                        context="GRASS Setup"
+                    )
                     failed_count += 1
                     continue
                 
@@ -1655,13 +1863,22 @@ if __name__ == "__main__":
                 
                 if not grass_dem_layer:
                     print(f"❌ DEM import to GRASS failed for {os.path.basename(dem_path)}, skipping...")
+                    # Clean up GRASS session on DEM import failure
+                    cleanup_on_error(grass_session, "DEM import to GRASS failed")
+                    send_error_notification(
+                        error_message="Failed to import DEM file into GRASS GIS",
+                        dem_file=dem_path,
+                        context="DEM Import"
+                    )
+                    failed_count += 1
                     continue
                 
                 print(f"✅ DEM imported successfully: {grass_dem_layer}")
                 
                 # Step 3: Run sunmask calculation
                 print(f"\n☀️ Step 3: Running sunmask calculation...")
-                sunmask_result = sunmask(grass_session, grass_dem_layer)
+                file_info = {'current': i, 'total': len(dem_files)}
+                sunmask_result = sunmask(grass_session, grass_dem_layer, file_info=file_info)
                 
                 if sunmask_result:
                     print(f"✅ Sunmask calculation successful!")
@@ -1675,12 +1892,28 @@ if __name__ == "__main__":
                         'sunmask_layer': sunmask_result['grass_layer'],
                         'output_file': sunmask_result['output_file']  # Track the generated file
                     })
+                        
                 else:
                     print(f"❌ Sunmask calculation failed for {os.path.basename(dem_path)}")
+                    # Note: cleanup is already handled in the sunmask function for failed calculations
+                    send_error_notification(
+                        error_message="r.sunmask calculation failed",
+                        dem_file=dem_path,
+                        context="Sunmask Calculation"
+                    )
+                    failed_count += 1
                     
             except Exception as e:
                 print(f"❌ Error processing DEM {os.path.basename(dem_path)}: {e}")
                 traceback.print_exc()
+                # Clean up GRASS session on general exception
+                if 'grass_session' in locals() and grass_session:
+                    cleanup_on_error(grass_session, f"Exception during DEM processing: {str(e)}")
+                send_error_notification(
+                    error_message=f"Unexpected error during processing: {str(e)}",
+                    dem_file=dem_path,
+                    context="General Processing"
+                )
                 failed_count += 1
                 
             finally:
@@ -1859,10 +2092,90 @@ print(f"   Failed: {failed_count}")
 print(f"   Success rate: {(total_processed/total_files)*100:.1f}%")
 print(f"   Total processing time: {batch_duration}")
 print(f"   Average time per DEM: {batch_duration/max(1, total_processed)}")
+print(f"🧹 Cleanup: GRASS temporary locations automatically removed after each successful calculation")
 print(f"💾 Generated files are available at:")
 print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
 if successful_sunmasks:
     print(f"🌄 Successfully processed {len(successful_sunmasks)} DEM files:")
     for result in successful_sunmasks:
         print(f"   - {os.path.basename(result['dem_file'])}")
+
+# Send email notification about completion
+print(f"\n📧 Sending completion notification email...")
+try:
+    # Determine the area name from the batch processing 
+    area_name = "Norwegian Region"  # Default fallback
+    
+    # Try to extract area information from DEM files
+    if successful_sunmasks:
+        # Simple heuristic to determine region from DEM filenames
+        first_dem = os.path.basename(successful_sunmasks[0]['dem_file'])
+        if any(name in first_dem.lower() for name in ['vestland', 'vest']):
+            area_name = "Vestland"
+        elif any(name in first_dem.lower() for name in ['rogaland', 'roga']):
+            area_name = "Rogaland"
+        elif any(name in first_dem.lower() for name in ['agder']):
+            area_name = "Agder"
+        elif any(name in first_dem.lower() for name in ['telemark', 'tele']):
+            area_name = "Telemark"
+        elif any(name in first_dem.lower() for name in ['buskerud', 'busk']):
+            area_name = "Buskerud"
+        elif any(name in first_dem.lower() for name in ['oslo', 'akers', 'vestfold', 'ostfold']):
+            area_name = "Oslo/Akershus/Vestfold/Østfold"
+        elif any(name in first_dem.lower() for name in ['more', 'romsdal']):
+            area_name = "Møre og Romsdal"
+        elif any(name in first_dem.lower() for name in ['trondelag', 'trond']):
+            area_name = "Trøndelag"
+        elif any(name in first_dem.lower() for name in ['innlandet', 'innl']):
+            area_name = "Innlandet"
+    
+    # Create email subject and body
+    subject = f"🌄 Sunmask Processing Completed - {area_name}"
+    
+    body = f"""Sunmask processing has been completed successfully!
+
+📊 Batch Statistics:
+• Total DEM files: {total_files}
+• Successfully processed: {total_processed}
+• Skipped (duplicates): {skipped_count}
+• Failed: {failed_count}
+• Success rate: {(total_processed/total_files)*100:.1f}%
+• Total processing time: {batch_duration}
+• Average time per DEM: {batch_duration/max(1, total_processed)}
+
+🌄 Successfully processed DEM files:"""
+    
+    if successful_sunmasks:
+        body += "\n"
+        for result in successful_sunmasks:
+            body += f"   • {os.path.basename(result['dem_file'])}\n"
+    
+    body += f"""
+💾 Generated files are available at:
+   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes
+
+🧹 GRASS temporary locations have been automatically cleaned up.
+
+Date/Time: {batch_end_time.strftime('%Y-%m-%d %H:%M:%S')}
+Processing completed on: {os.environ.get('COMPUTERNAME', 'Unknown computer')}
+
+Best regards,
+Falke+Blikk Sunmask Processing System
+"""
+    
+    # Send the email
+    email_success = send_email(
+        to_email='kennetholsen87@gmail.com',
+        subject=subject,
+        body=body
+    )
+    
+    if email_success:
+        print(f"✅ Completion notification email sent successfully!")
+    else:
+        print(f"⚠️  Failed to send completion notification email")
+        
+except Exception as e:
+    print(f"⚠️  Error sending completion notification email: {e}")
+    print(f"   Processing completed successfully, but email notification failed")
 
