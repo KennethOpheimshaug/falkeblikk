@@ -26,20 +26,18 @@ vestland = [
     "6902_2_10m_z32.tif"
 ]
 
-# List of Rogaland-DEM files (12 total)
+# List of Rogaland-DEM files (10 total)
 rogaland = [
-    "6403_4_10m_z32.tif",
     "6403_1_10m_z32.tif",
-    "6503_1_10m_z32.tif",
-    "6502_2_10m_z32.tif",
+    "6403_4_10m_z32.tif",
     "6502_1_10m_z32.tif",
+    "6502_2_10m_z32.tif",
     "6503_1_10m_z32.tif",
     "6503_2_10m_z32.tif",
-    "6503_4_10m_z32.tif",
     "6503_3_10m_z32.tif", 
-    "6603_3_10m_z32.tif",
+    "6503_4_10m_z32.tif",
     "6603_2_10m_z32.tif",
-    "6503_2_10m_z32.tif"
+    "6603_3_10m_z32.tif"
 ]
 
 # List of Agder-DEM files (17 total)
