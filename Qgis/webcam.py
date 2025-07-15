@@ -18,6 +18,10 @@ from datetime import datetime
 import concurrent.futures
 import threading
 from typing import List, Dict, Tuple
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # =============================================================================
 # WEBCAM DOWNLOAD FUNCTIONS
@@ -27,7 +31,7 @@ from typing import List, Dict, Tuple
 session = requests.Session()
 session.headers.update({
     'accept': 'application/json',
-    'x-windy-api-key': 'pRCaj7iE2XyUCFZOhVAilhU3anLTPzkX'
+    'x-windy-api-key': os.getenv('WINDY_KEY')
 })
 
 # Thread-safe print lock

@@ -48,12 +48,12 @@ try:
     if utils_dir not in sys.path:
         sys.path.insert(0, utils_dir)
     
-    email_utils_path = os.path.join(utils_dir, 'email_utils.py')
-    print(f"🔍 Looking for email module at: {email_utils_path}")
+    email_sender_path = os.path.join(utils_dir, 'email_sender.py')
+    print(f"🔍 Looking for email module at: {email_sender_path}")
     
-    if os.path.exists(email_utils_path):
+    if os.path.exists(email_sender_path):
         # Import the email module using importlib to avoid naming conflicts
-        spec = importlib.util.spec_from_file_location("utils_email", email_utils_path)
+        spec = importlib.util.spec_from_file_location("utils_email", email_sender_path)
         utils_email = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(utils_email)
         send_email = utils_email.send_email
@@ -130,7 +130,7 @@ try:
                 email_available = False
             
     else:
-        print(f"❌ Email module file not found at: {email_utils_path}")
+        print(f"❌ Email module file not found at: {email_sender_path}")
         email_available = False
         
 except (ImportError, FileNotFoundError, AttributeError) as e:
@@ -141,7 +141,7 @@ except (ImportError, FileNotFoundError, AttributeError) as e:
 if not email_available or send_email is None:
     def send_email(*args, **kwargs):
         print("⚠️  Email functionality not available - email module not loaded properly")
-        print("   Please check that Utils/email_utils.py exists and email credentials are configured")
+        print("   Please check that Utils/email_sender.py exists and email credentials are configured")
         return False
 else:
     # Test if credentials are actually available by checking if they exist
@@ -156,6 +156,31 @@ else:
                 return False
     except:
         pass
+
+def import_dem_with_area():
+    """
+    Import DEM files and capture the selected area name.
+    
+    Returns:
+        tuple: (dem_files, selected_area) where dem_files is a list of DEM file paths
+               and selected_area is the name of the selected geographic area
+    """
+    # Import the select_area_interactive function from sunmaskV2
+    from sunmaskV2 import select_area_interactive
+    
+    print("🚀 Loading DEM area options...")
+    area_name, dem_filenames = select_area_interactive()
+    
+    if dem_filenames is None:
+        print("❌ No area selected. Exiting.")
+        return [], None
+    
+    print(f"📁 Processing {area_name} area with {len(dem_filenames)} DEM files")
+    
+    # Now call the regular import_dem with the selected filenames
+    dem_files = import_dem(dem_filenames)
+    
+    return dem_files, area_name
 
 def send_success_notification(successful_count, total_count, elapsed_time, successful_results):
     """
@@ -255,11 +280,12 @@ def process_single_dem(dem_path_info):
         return None
 
 def main():
-    dem_files = import_dem()
+    dem_files, selected_area = import_dem_with_area()
     if not dem_files:
         print("❌ No DEM files found. Exiting.")
         return
 
+    print(f"📍 Selected area: {selected_area}")
     total = len(dem_files)
     indexed_dems = [(dem, i+1, total) for i, dem in enumerate(dem_files)]
 
@@ -284,10 +310,11 @@ def main():
             try:
                 result = future.result()
                 if result:
-                    # Create result dictionary with both output file and original DEM info
+                    # Create result dictionary with both output file and original DEM info, plus selected area
                     result_info = {
                         'output_file': result,
-                        'dem_file': dem_path
+                        'dem_file': dem_path,
+                        'selected_area': selected_area
                     }
                     successful_results.append(result_info)
                 completed_count += 1
@@ -325,7 +352,7 @@ def main():
                 
                 # Configuration paths
                 project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
-                group_name = "Sunmask layers"  # Fixed to match your requirement (lowercase 'l')
+                group_name = "Sunmask Layers"
                 
                 # Verify project file exists
                 if not os.path.exists(project_path):
@@ -368,18 +395,19 @@ def main():
                                         try:
                                             # Extract DEM identifier from filename for layer naming
                                             filename = os.path.basename(sunmask_file)
-                                            # Create more descriptive layer name
+                                            # Create more descriptive layer name with selected area
                                             dem_basename = os.path.splitext(os.path.basename(result['dem_file']))[0]
-                                            layer_name = f"Sunmask_{dem_basename}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+                                            selected_area = result.get('selected_area', 'unknown_area')
+                                            layer_name = f"Sunmask_{selected_area}_{datetime.datetime.now().strftime('%m%d_%H%M%S')}"
                                             
                                             # Check if any layer for this DEM already exists in the group (robust duplicate prevention)
                                             existing_layers = [child.layer().name() for child in group.children() if hasattr(child, 'layer') and child.layer()]
-                                            dem_pattern = f"Sunmask_{dem_basename}"
+                                            dem_pattern = f"Sunmask_{selected_area}_{dem_basename}"
                                             
                                             # Check if any existing layer starts with the DEM pattern
                                             existing_for_dem = [layer for layer in existing_layers if layer.startswith(dem_pattern)]
                                             if existing_for_dem:
-                                                print(f"⚠️  Sunmask layer for DEM '{dem_basename}' already exists:")
+                                                print(f"⚠️  Sunmask layer for DEM '{dem_basename}' in area '{selected_area}' already exists:")
                                                 for existing in existing_for_dem:
                                                     print(f"     - {existing}")
                                                 print(f"   Skipping duplicate to prevent multiple layers for same DEM...")
@@ -445,11 +473,6 @@ def main():
         
         if not email_available:
             print("⚠️  Email functionality not available")
-            print("💡 To enable email notifications:")
-            print("   1. Copy .env.template to .env in the project root")
-            print("   2. Edit .env and add your Gmail credentials")
-            print("   3. Use Gmail App Password (not regular password)")
-            print("   4. Install python-dotenv if not available: pip install python-dotenv")
         else:
             send_success_notification(successful_count, total, elapsed, successful_results)
 
