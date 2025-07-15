@@ -37,6 +37,67 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from sunmaskV2 import import_dem, grass_setUp, import_dem_to_grass, sunmask, send_error_notification
 from handle_overlay import initialize_qgis_application, load_project, setup_layer_group
 
+def extract_sunmask_parameters():
+    """
+    Extract sunmask calculation parameters from the sunmaskV2.py sunmask function.
+    This dynamically reads the actual parameters used in the r.sunmask command.
+    
+    Returns:
+        dict: Dictionary containing sunmask parameters (year, month, day, hour, minute, second, timezone)
+    """
+    try:
+        # Read the sunmaskV2.py file to extract the sunmask_cmd parameters
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        sunmask_v2_path = os.path.join(current_dir, 'sunmaskV2.py')
+        
+        if not os.path.exists(sunmask_v2_path):
+            print(f"⚠️  Warning: Could not find sunmaskV2.py at {sunmask_v2_path}")
+            # Return default values as fallback
+            return {
+                'year': 2024, 'month': 5, 'day': 7, 
+                'hour': 5, 'minute': 45, 'second': 0, 'timezone': 2
+            }
+        
+        # Read the file and extract sunmask_cmd parameters
+        with open(sunmask_v2_path, 'r', encoding='utf-8') as f:
+            content = f.read()
+        
+        # Find the sunmask_cmd construction
+        import re
+        
+        # Extract each parameter using regex patterns
+        patterns = {
+            'year': r'"year=(\d+)"',
+            'month': r'"month=(\d+)"',
+            'day': r'"day=(\d+)"',
+            'hour': r'"hour=(\d+)"',
+            'minute': r'"minute=(\d+)"',
+            'second': r'"second=(\d+)"',
+            'timezone': r'"timezone=(\d+)"'
+        }
+        
+        params = {}
+        for param_name, pattern in patterns.items():
+            match = re.search(pattern, content)
+            if match:
+                params[param_name] = int(match.group(1))
+            else:
+                print(f"⚠️  Warning: Could not extract {param_name} from sunmaskV2.py")
+                # Set default values
+                defaults = {'year': 2024, 'month': 5, 'day': 7, 'hour': 5, 'minute': 45, 'second': 0, 'timezone': 2}
+                params[param_name] = defaults.get(param_name, 0)
+        
+        print(f"📅 Extracted sunmask parameters: {params['year']}-{params['month']:02d}-{params['day']:02d} {params['hour']:02d}:{params['minute']:02d}:{params['second']:02d} (timezone +{params['timezone']})")
+        return params
+        
+    except Exception as e:
+        print(f"⚠️  Warning: Error extracting sunmask parameters: {e}")
+        # Return default values as fallback
+        return {
+            'year': 2024, 'month': 5, 'day': 7, 
+            'hour': 5, 'minute': 45, 'second': 0, 'timezone': 2
+        }
+
 # Import email functionality from Utils
 email_available = False
 send_email = None
@@ -182,7 +243,7 @@ def import_dem_with_area():
     
     return dem_files, area_name
 
-def send_success_notification(successful_count, total_count, elapsed_time, successful_results):
+def send_success_notification(successful_count, total_count, elapsed_time, successful_results, sunmask_params):
     """
     Send email notification when all sunmask processing is completed successfully.
     
@@ -191,6 +252,7 @@ def send_success_notification(successful_count, total_count, elapsed_time, succe
         total_count (int): Total number of DEMs attempted
         elapsed_time (float): Total processing time in seconds
         successful_results (list): List of successful result dictionaries
+        sunmask_params (dict): Sunmask calculation parameters
     """
     try:
         subject = f"✅ Sunmask Processing Completed - {successful_count}/{total_count} files processed"
@@ -213,7 +275,7 @@ Generated Sunmask Files:
         
         body += f"""
 📊 Processing Details:
-- Date/Time Used for Shadow Calculation: 2024-05-07 05:45:00 (timezone +2)
+- Date/Time Used for Shadow Calculation: {sunmask_params['year']}-{sunmask_params['month']:02d}-{sunmask_params['day']:02d} {sunmask_params['hour']:02d}:{sunmask_params['minute']:02d}:{sunmask_params['second']:02d} (timezone +{sunmask_params['timezone']})
 - Resolution: 100m grid
 - Shadow Representation: Black = shadows, White = sunlight areas
 - Output Format: Compressed GeoTIFF
@@ -280,6 +342,9 @@ def process_single_dem(dem_path_info):
         return None
 
 def main():
+    # Extract sunmask parameters dynamically from sunmaskV2.py
+    sunmask_params = extract_sunmask_parameters()
+    
     dem_files, selected_area = import_dem_with_area()
     if not dem_files:
         print("❌ No DEM files found. Exiting.")
@@ -381,7 +446,7 @@ def main():
                             if successful_results:
                                 added_layers = 0
                                 try:
-                                    from qgis.core import QgsRasterLayer
+                                    from qgis.core import QgsRasterLayer, QgsSingleBandGrayRenderer, QgsContrastEnhancement
                                     
                                     # Add each newly generated sunmask file as a layer
                                     for result in successful_results:
@@ -395,14 +460,16 @@ def main():
                                         try:
                                             # Extract DEM identifier from filename for layer naming
                                             filename = os.path.basename(sunmask_file)
-                                            # Create more descriptive layer name with selected area
+                                            # Create more descriptive layer name with selected area and sunmask calculation time
                                             dem_basename = os.path.splitext(os.path.basename(result['dem_file']))[0]
                                             selected_area = result.get('selected_area', 'unknown_area')
-                                            layer_name = f"Sunmask_{selected_area}_{datetime.datetime.now().strftime('%m%d_%H%M%S')}"
+                                            # Use the sunmask calculation date/time parameters dynamically
+                                            sunmask_time_str = f"{sunmask_params['month']:02d}{sunmask_params['day']:02d}_{sunmask_params['hour']:02d}{sunmask_params['minute']:02d}"
+                                            layer_name = f"Sunmask_{selected_area}_{sunmask_time_str}"
                                             
                                             # Check if any layer for this DEM already exists in the group (robust duplicate prevention)
                                             existing_layers = [child.layer().name() for child in group.children() if hasattr(child, 'layer') and child.layer()]
-                                            dem_pattern = f"Sunmask_{selected_area}_{dem_basename}"
+                                            dem_pattern = f"Sunmask_{selected_area}_{filename}_{sunmask_time_str}"
                                             
                                             # Check if any existing layer starts with the DEM pattern
                                             existing_for_dem = [layer for layer in existing_layers if layer.startswith(dem_pattern)]
@@ -417,6 +484,22 @@ def main():
                                             raster_layer = QgsRasterLayer(sunmask_file, layer_name)
                                             
                                             if raster_layer.isValid():
+                                                # Setting the correct symbology for the raster layer
+                                                provider = raster_layer.dataProvider()
+                                                band = 1
+
+                                                renderer = QgsSingleBandGrayRenderer(provider, band)
+                                                renderer.setGradient(QgsSingleBandGrayRenderer.WhiteToBlack)
+                                                
+                                                contrast = QgsContrastEnhancement(provider.dataType(band))
+                                                contrast.setMinimumValue(0)
+                                                contrast.setMaximumValue(1)
+                                                contrast.setContrastEnhancementAlgorithm(QgsContrastEnhancement.StretchToMinimumMaximum)
+                                                
+                                                renderer.setContrastEnhancement(contrast)
+                                                raster_layer.setRenderer(renderer)
+                                                raster_layer.triggerRepaint()
+ 
                                                 # Add layer to the group
                                                 project.addMapLayer(raster_layer, False)
                                                 group.addLayer(raster_layer)
@@ -474,7 +557,7 @@ def main():
         if not email_available:
             print("⚠️  Email functionality not available")
         else:
-            send_success_notification(successful_count, total, elapsed, successful_results)
+            send_success_notification(successful_count, total, elapsed, successful_results, sunmask_params)
 
 if __name__ == "__main__":
     main()
