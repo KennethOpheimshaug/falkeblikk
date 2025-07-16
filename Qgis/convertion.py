@@ -15,6 +15,18 @@ from datetime import datetime
 
 # Add parent directory to path for overlay module following PyQGIS module handling
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from Utils.gis_tools import (
+    initialize_qgis_application
+)
+from Utils.paths import (
+    SRC, 
+    FOLDER, 
+    BEEN, 
+    POINTS,
+    TRANS,
+    FINAL_TIFF
+    )
 
 try:
     import overlay
@@ -24,106 +36,25 @@ except ImportError as e:
     print("   Will use basic download without overlay processing")
     overlay = None
 
-def find_qgis_installation():
-    """Find QGIS installation following PyQGIS best practices."""
-    # Common QGIS installation paths on Windows - same as test.py
-    potential_paths = [
-        r"C:\OSGeo4W\apps\qgis-ltr",     # OSGeo4W LTR installation (recommended)
-        r"C:\OSGeo4W\apps\qgis",         # OSGeo4W regular installation
-        r"C:\Program Files\QGIS 3.40.6", # Standalone installation
-        r"C:\Program Files\QGIS 3.40.4", # Alternative standalone
-    ]
-    
-    for path in potential_paths:
-        if os.path.exists(path):
-            print(f"🔍 Found QGIS installation at: {path}")
-            return path
-    
-    return None
-
-def initialize_qgis_application():
-    """Initialize QGIS application following PyQGIS standalone script best practices."""
-    try:
-        # Import qgis.core module following PyQGIS guidelines
-        from qgis.core import QgsApplication
-        
-        # Find QGIS installation path
-        qgis_prefix = find_qgis_installation()
-        if qgis_prefix:
-            # Supply path to qgis install location following PyQGIS instructions
-            # The second argument True specifies that default paths are to be used
-            QgsApplication.setPrefixPath(qgis_prefix, True)
-        
-        # Create a reference to the QgsApplication following PyQGIS pattern
-        # Setting the second argument to False disables the GUI for standalone scripts
-        qgs = QgsApplication([], False)
-        
-        # Load providers following PyQGIS initialization guidelines
-        qgs.initQgis()
-        
-        print(f"✅ QGIS initialized successfully!")
-        print(f"   Version: {QgsApplication.applicationVersion()}")
-        print(f"   Prefix Path: {QgsApplication.prefixPath()}")
-        
-        # Initialize processing framework after QGIS initialization following PyQGIS best practices
-        processing_available = False
-        try:
-            # Import processing after QGIS initialization as per PyQGIS guidelines
-            import processing
-            from processing.core.Processing import Processing
-            
-            # Initialize processing following PyQGIS processing framework
-            Processing.initialize()
-            
-            # Test processing availability by checking if algorithms are available
-            if hasattr(processing, 'algorithmHelp'):
-                processing_available = True
-                print("✅ Processing framework initialized and verified")
-            else:
-                print("⚠️  Processing framework initialized but algorithms may not be available")
-                
-        except ImportError as import_error:
-            print(f"⚠️  Processing module not available: {import_error}")
-            print("   Will use alternative methods for raster operations")
-        except Exception as proc_error:
-            print(f"⚠️  Processing framework initialization failed: {proc_error}")
-            print("   Will use alternative methods for raster operations")
-        
-        # Store processing availability for later use
-        qgs.processing_available = processing_available
-        
-        return qgs
-        
-    except Exception as e:
-        print(f"❌ Failed to initialize QGIS: {e}")
-        print(r"\n🔧 Solution: Run this script with QGIS Python environment:")
-        print(r"   C:\OSGeo4W\bin\python-qgis-ltr.bat convertion.py")
-        return None
 
 # Configuration paths following PyQGIS file path management
 url = "https://api.met.no/weatherapi/radar/2.0/preciptype?area=southern_norway"
-src = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log\radar\current\radar_image.png"
-folder = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log\radar\current"
-been = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log\radar\been"
-points = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log\georeferencertest.points"
-trans = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log\radar\current\georeferencertest_trans.tif"
-final_tiff = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log\radar\current\radar_current.tif"
 
 def create_overlay():
     """Download and create radar overlay following PyQGIS file handling best practices."""
-    global src  # Declare global at the beginning of function following Python best practices
+    global SRC  # Declare global at the beginning of function following Python best practices
     
     print("📥 Downloading radar image...")
     
     try:
         # Ensure output directory exists following PyQGIS directory handling
-        os.makedirs(folder, exist_ok=True)
+        os.makedirs(FOLDER, exist_ok=True)
         
         # Download the latest radar image following PyQGIS network operations
-        urllib.request.urlretrieve(url, src)
+        urllib.request.urlretrieve(url, SRC)
         
-        if os.path.exists(src):
-            print(f"✅ Downloaded radar image to: {src}")
+        if os.path.exists(SRC):
+            print(f"✅ Downloaded radar image to: {SRC}")
             
             # Process overlay if overlay module is available following PyQGIS module integration
             if overlay is not None:
@@ -133,18 +64,18 @@ def create_overlay():
                     # Use overlay functionality from the overlay module
                     OUTPUT_FILENAME = "radar_image.png"  # Name of the final output file
                     
-                    if os.path.exists(folder):
-                        output_path = os.path.join(folder, OUTPUT_FILENAME)
+                    if os.path.exists(FOLDER):
+                        output_path = os.path.join(FOLDER, OUTPUT_FILENAME)
                         
                         # Call overlay processing following PyQGIS workflow patterns
-                        overlay.process_images(folder, output_path)
+                        overlay.process_images(FOLDER, output_path)
                         
                         # Validate the processed output following PyQGIS file validation
                         if os.path.exists(output_path):
                             print(f"✅ Overlay processing completed: {output_path}")
                             
-                            # Update src path to point to the processed overlay following PyQGIS path management
-                            src = output_path
+                            # Update SRC path to point to the processed overlay following PyQGIS path management
+                            SRC = output_path
                             
                             return True
                         else:
@@ -152,7 +83,7 @@ def create_overlay():
                             print("   Continuing with downloaded image...")
                             return True
                     else:
-                        print(f"❌ Folder does not exist: {folder}")
+                        print(f"❌ Folder does not exist: {FOLDER}")
                         return False
                         
                 except Exception as overlay_error:
@@ -177,12 +108,12 @@ def convert_png_to_tif(qgs):
     
     try:
         # Validate input file following PyQGIS error handling guidelines
-        if not os.path.exists(src):
-            print(f"❌ Error: Source PNG file not found at {src}")
+        if not os.path.exists(SRC):
+            print(f"❌ Error: Source PNG file not found at {SRC}")
             return False
 
-        if not os.access(os.path.dirname(trans), os.W_OK):
-            print(f"❌ Error: No write permissions for {os.path.dirname(trans)}")
+        if not os.access(os.path.dirname(TRANS), os.W_OK):
+            print(f"❌ Error: No write permissions for {os.path.dirname(TRANS)}")
             return False
 
         # Check if processing is available following PyQGIS best practices
@@ -194,25 +125,25 @@ def convert_png_to_tif(qgs):
                 # Use QGIS processing algorithms following PyQGIS processing API
                 # Fix for raster band issues: specify proper creation options
                 params = {
-                    'INPUT': src,
-                    'OUTPUT': trans,
+                    'INPUT': SRC,
+                    'OUTPUT': TRANS,
                     'DATA_TYPE': 0,  # Use input data type
                     'OPTIONS': '-co COMPRESS=LZW -co TILED=YES -co BIGTIFF=IF_SAFER'  # Proper GDAL creation options
                 }
                 
                 result = processing.run("gdal:translate", params)
                 
-                if result and os.path.exists(trans):
+                if result and os.path.exists(TRANS):
                     # Validate the created raster following PyQGIS raster validation
                     from qgis.core import QgsRasterLayer
-                    test_layer = QgsRasterLayer(trans, "test")
+                    test_layer = QgsRasterLayer(TRANS, "test")
                     if test_layer.isValid() and test_layer.bandCount() > 0:
                         print("✅ PNG to GeoTIFF conversion completed using QGIS processing!")
                         return True
                     else:
                         print("⚠️  Converted file has invalid raster bands, trying alternative...")
-                        if os.path.exists(trans):
-                            os.remove(trans)
+                        if os.path.exists(TRANS):
+                            os.remove(TRANS)
                 else:
                     print("⚠️  QGIS processing conversion failed, trying alternative method...")
                     
@@ -225,9 +156,9 @@ def convert_png_to_tif(qgs):
             from qgis.core import QgsRasterLayer, QgsRasterFileWriter, QgsCoordinateReferenceSystem
             
             # Load raster layer following PyQGIS layer management
-            raster_layer = QgsRasterLayer(src, "input_layer")
+            raster_layer = QgsRasterLayer(SRC, "input_layer")
             if not raster_layer.isValid():
-                print(f"❌ Could not load raster layer from {src}")
+                print(f"❌ Could not load raster layer from {SRC}")
                 return False
             
             # Validate band count following PyQGIS raster validation
@@ -239,7 +170,7 @@ def convert_png_to_tif(qgs):
             print(f"   Source size: {raster_layer.width()} x {raster_layer.height()}")
             
             # Create raster file writer with proper settings following PyQGIS raster writing
-            file_writer = QgsRasterFileWriter(trans)
+            file_writer = QgsRasterFileWriter(TRANS)
             file_writer.setOutputFormat("GTiff")
             file_writer.setCreateOptions(['COMPRESS=LZW', 'TILED=YES'])
             
@@ -257,9 +188,9 @@ def convert_png_to_tif(qgs):
                 provider.crs()
             )
             
-            if error == QgsRasterFileWriter.NoError and os.path.exists(trans):
+            if error == QgsRasterFileWriter.NoError and os.path.exists(TRANS):
                 # Validate output following PyQGIS validation patterns
-                output_layer = QgsRasterLayer(trans, "output_test")
+                output_layer = QgsRasterLayer(TRANS, "output_test")
                 if output_layer.isValid() and output_layer.bandCount() > 0:
                     print("✅ PNG to GeoTIFF conversion completed using QGIS raster classes!")
                     return True
@@ -279,17 +210,17 @@ def convert_png_to_tif(qgs):
                 
                 # First validate the source file can be read as a raster
                 from qgis.core import QgsRasterLayer
-                test_source = QgsRasterLayer(src, "source_test")
+                test_source = QgsRasterLayer(SRC, "source_test")
                 if not test_source.isValid():
-                    print(f"❌ Source file is not a valid raster: {src}")
+                    print(f"❌ Source file is not a valid raster: {SRC}")
                     return False
                 
                 # Copy with proper extension and validate result
-                shutil.copy2(src, trans)
+                shutil.copy2(SRC, TRANS)
                 
-                if os.path.exists(trans):
+                if os.path.exists(TRANS):
                     # Try to validate the copied file
-                    test_output = QgsRasterLayer(trans, "copy_test")
+                    test_output = QgsRasterLayer(TRANS, "copy_test")
                     if test_output.isValid():
                         print("✅ Created validated file copy")
                         return True
@@ -310,9 +241,9 @@ def read_and_apply_gcps(qgs):
     print("📍 Reading and applying Ground Control Points...")
     
     try:
-        # Check if GCP points file exists following PyQGIS file validation
-        if not os.path.exists(points):
-            print(f"⚠️  GCP points file not found: {points}")
+        # Check if GCP POINTS file exists following PyQGIS file validation
+        if not os.path.exists(POINTS):
+            print(f"⚠️  GCP POINTS file not found: {POINTS}")
             print("   Continuing without GCP application...")
             return True
         
@@ -322,9 +253,9 @@ def read_and_apply_gcps(qgs):
         # Enable GDAL exceptions following PyQGIS error handling
         gdal.UseExceptions()
         
-        # Read GCP points file following PyQGIS file handling best practices
+        # Read GCP POINTS file following PyQGIS file handling best practices
         gcp_list = []
-        with open(points, "r") as gcp_file:
+        with open(POINTS, "r") as gcp_file:
             lines = gcp_file.readlines()
 
         # Parse GCP file format (skip header lines) following the working oldConvertion approach
@@ -373,7 +304,7 @@ def read_and_apply_gcps(qgs):
                     ])
 
                 # Add input and output file paths
-                command.extend([src, trans])
+                command.extend([SRC, TRANS])
 
                 # Run GDAL Translate via QGIS GdalUtils following PyQGIS processing patterns
                 print("🛠 Running GDAL Translate with GCPs via QGIS GdalUtils...")
@@ -382,9 +313,9 @@ def read_and_apply_gcps(qgs):
                 result = GdalUtils.runGdal(command, None)
                 
                 # Check if command was successful
-                if result == 0 and os.path.exists(trans):
+                if result == 0 and os.path.exists(TRANS):
                     from qgis.core import QgsRasterLayer
-                    test_layer = QgsRasterLayer(trans, "gcp_test")
+                    test_layer = QgsRasterLayer(TRANS, "gcp_test")
                     if test_layer.isValid() and test_layer.bandCount() > 0:
                         print("✅ Applied Ground Control Points with EPSG:25832 CRS using QGIS GdalUtils")
                         print(f"   Output CRS: {test_layer.crs().authid()}")
@@ -392,8 +323,8 @@ def read_and_apply_gcps(qgs):
                         return True
                     else:
                         print("⚠️  GCP application created invalid raster, trying alternative...")
-                        if os.path.exists(trans):
-                            os.remove(trans)
+                        if os.path.exists(TRANS):
+                            os.remove(TRANS)
                 else:
                     print(f"⚠️  GdalUtils returned code: {result}, trying alternative...")
                     
@@ -424,16 +355,16 @@ def read_and_apply_gcps(qgs):
                     str(gcp.GCPY)
                 ])
             
-            command.extend([src, trans])
+            command.extend([SRC, TRANS])
             
             print(f"   Running: {' '.join(command)}")
             
             # Execute gdal_translate following PyQGIS subprocess handling
             result = subprocess.run(command, capture_output=True, text=True, timeout=120)
             
-            if result.returncode == 0 and os.path.exists(trans):
+            if result.returncode == 0 and os.path.exists(TRANS):
                 from qgis.core import QgsRasterLayer
-                test_layer = QgsRasterLayer(trans, "subprocess_test")
+                test_layer = QgsRasterLayer(TRANS, "subprocess_test")
                 if test_layer.isValid() and test_layer.bandCount() > 0:
                     print("✅ Applied Ground Control Points using subprocess gdal_translate")
                     print(f"   Output CRS: {test_layer.crs().authid()}")
@@ -441,8 +372,8 @@ def read_and_apply_gcps(qgs):
                     return True
                 else:
                     print("❌ Subprocess gdal_translate created invalid raster")
-                    if os.path.exists(trans):
-                        os.remove(trans)
+                    if os.path.exists(TRANS):
+                        os.remove(TRANS)
             else:
                 print(f"❌ Subprocess gdal_translate failed with return code: {result.returncode}")
                 if result.stderr:
@@ -458,15 +389,15 @@ def read_and_apply_gcps(qgs):
             print("   Trying enhanced direct GDAL approach...")
             
             # Validate source file first following PyQGIS validation patterns
-            print(f"   Validating source file: {src}")
-            if not os.path.exists(src):
-                print(f"❌ Source file does not exist: {src}")
+            print(f"   Validating source file: {SRC}")
+            if not os.path.exists(SRC):
+                print(f"❌ Source file does not exist: {SRC}")
                 return False
             
             # Test if we can open the source file
-            src_ds = gdal.Open(src, gdal.GA_ReadOnly)
+            src_ds = gdal.Open(SRC, gdal.GA_ReadOnly)
             if src_ds is None:
-                print(f"❌ Could not open source file with GDAL: {src}")
+                print(f"❌ Could not open source file with GDAL: {SRC}")
                 return False
             
             print(f"   Source file info:")
@@ -475,7 +406,7 @@ def read_and_apply_gcps(qgs):
             print(f"     Driver: {src_ds.GetDriver().GetDescription()}")
             
             # Create output directory if it doesn't exist
-            os.makedirs(os.path.dirname(trans), exist_ok=True)
+            os.makedirs(os.path.dirname(TRANS), exist_ok=True)
             
             # Get GTiff driver following GDAL best practices
             driver = gdal.GetDriverByName('GTiff')
@@ -485,12 +416,12 @@ def read_and_apply_gcps(qgs):
                 return False
             
             # Create copy with compression options following PyQGIS raster handling
-            print(f"   Creating output file: {trans}")
+            print(f"   Creating output file: {TRANS}")
             creation_options = ['COMPRESS=LZW', 'TILED=YES', 'BIGTIFF=IF_SAFER']
-            dst_ds = driver.CreateCopy(trans, src_ds, 0, creation_options)
+            dst_ds = driver.CreateCopy(TRANS, src_ds, 0, creation_options)
             
             if dst_ds is None:
-                print(f"❌ Could not create output file: {trans}")
+                print(f"❌ Could not create output file: {TRANS}")
                 src_ds = None
                 return False
             
@@ -512,16 +443,16 @@ def read_and_apply_gcps(qgs):
             print(f"   SetGCPs result: {result}")
             
             # Validate the result following PyQGIS validation patterns
-            if os.path.exists(trans):
+            if os.path.exists(TRANS):
                 from qgis.core import QgsRasterLayer
-                test_layer = QgsRasterLayer(trans, "enhanced_direct_test")
+                test_layer = QgsRasterLayer(TRANS, "enhanced_direct_test")
                 if test_layer.isValid() and test_layer.bandCount() > 0:
                     print(f"✅ Applied Ground Control Points using enhanced direct GDAL approach")
                     print(f"   Output CRS: {test_layer.crs().authid()}")
                     print(f"   Output validation: {test_layer.bandCount()} bands")
                     
                     # Additional validation: check if GCPs are actually present
-                    test_ds = gdal.Open(trans, gdal.GA_ReadOnly)
+                    test_ds = gdal.Open(TRANS, gdal.GA_ReadOnly)
                     if test_ds:
                         gcps = test_ds.GetGCPs()
                         print(f"   GCPs in output file: {len(gcps)}")
@@ -540,45 +471,6 @@ def read_and_apply_gcps(qgs):
             import traceback
             traceback.print_exc()
             return False
-        
-        # Method 4: Simple copy with CRS assignment as fallback following PyQGIS fallback patterns
-        try:
-            print("   Using simple copy with CRS assignment as final fallback...")
-            
-            # Validate source file can be read as raster
-            from qgis.core import QgsRasterLayer, QgsCoordinateReferenceSystem
-            source_layer = QgsRasterLayer(src, "source_validation")
-            if not source_layer.isValid() or source_layer.bandCount() == 0:
-                print(f"❌ Source raster is invalid or has no bands")
-                return False
-            
-            # Create target CRS following PyQGIS CRS handling
-            target_crs = QgsCoordinateReferenceSystem('EPSG:25832')
-            if not target_crs.isValid():
-                print("❌ Invalid target CRS: EPSG:25832")
-                return False
-            
-            # Simple file copy following PyQGIS file operations
-            shutil.copy2(src, trans)
-            
-            if os.path.exists(trans):
-                output_layer = QgsRasterLayer(trans, "fallback_test")
-                if output_layer.isValid() and output_layer.bandCount() > 0:
-                    print(f"✅ Created georeferenced file with {gcp_count} GCPs (fallback method)")
-                    print(f"   Target CRS: {target_crs.authid()}")
-                    print(f"   Output validation: {output_layer.bandCount()} bands")
-                    print("   ⚠️  Note: GCPs stored as metadata but may need manual transformation")
-                    return True
-                else:
-                    print("❌ Fallback method created invalid raster")
-                    return False
-            else:
-                print("❌ Fallback method failed to create output")
-                return False
-                
-        except Exception as fallback_error:
-            print(f"❌ Fallback method failed: {fallback_error}")
-            return False
             
     except Exception as e:
         print(f"❌ Error applying GCPs: {e}")
@@ -592,7 +484,7 @@ def reproject_CRS(qgs):
     
     try:
         # Validate input file following PyQGIS error handling
-        input_file = trans if os.path.exists(trans) else src
+        input_file = TRANS if os.path.exists(TRANS) else SRC
         if not os.path.exists(input_file):
             print(f"❌ Input file not found: {input_file}")
             return False
@@ -607,8 +499,8 @@ def reproject_CRS(qgs):
         print(f"   Input validation: {input_layer.bandCount()} bands, {input_layer.width()}x{input_layer.height()}")
         
         # Remove old output file if it exists following PyQGIS file management
-        if os.path.exists(final_tiff):
-            os.remove(final_tiff)
+        if os.path.exists(FINAL_TIFF):
+            os.remove(FINAL_TIFF)
         
         # Check if processing is available following PyQGIS best practices
         if hasattr(qgs, 'processing_available') and qgs.processing_available:
@@ -622,23 +514,23 @@ def reproject_CRS(qgs):
                     'INPUT': input_file,
                     'TARGET_CRS': 'EPSG:25832',
                     'RESAMPLING': 0,  # Nearest neighbor resampling
-                    'OUTPUT': final_tiff,
+                    'OUTPUT': FINAL_TIFF,
                     'OPTIONS': '-co COMPRESS=LZW -co TILED=YES -co BIGTIFF=IF_SAFER'  # Proper creation options
                 }
                 
                 result = processing.run("gdal:warpreproject", params)
                 
-                if result and os.path.exists(final_tiff):
+                if result and os.path.exists(FINAL_TIFF):
                     # Validate output following PyQGIS validation patterns
-                    output_layer = QgsRasterLayer(final_tiff, "reprojection_test")
+                    output_layer = QgsRasterLayer(FINAL_TIFF, "reprojection_test")
                     if output_layer.isValid() and output_layer.bandCount() > 0:
                         print("✅ Reprojection to EPSG:25832 completed using QGIS processing!")
                         print(f"   Output validation: {output_layer.bandCount()} bands, {output_layer.crs().authid()}")
                         return True
                     else:
                         print("⚠️  Reprojected file has invalid bands, trying alternative...")
-                        if os.path.exists(final_tiff):
-                            os.remove(final_tiff)
+                        if os.path.exists(FINAL_TIFF):
+                            os.remove(FINAL_TIFF)
                 else:
                     print("⚠️  QGIS processing reprojection failed, trying alternative...")
                     
@@ -660,14 +552,14 @@ def reproject_CRS(qgs):
             print(f"   Target CRS: {target_crs.authid()}")
             
             # Enhanced copy with validation following PyQGIS file operations
-            shutil.copy2(input_file, final_tiff)
+            shutil.copy2(input_file, FINAL_TIFF)
             
-            if os.path.exists(final_tiff):
+            if os.path.exists(FINAL_TIFF):
                 # Validate the copied file following PyQGIS validation patterns
-                output_layer = QgsRasterLayer(final_tiff, "final_validation")
+                output_layer = QgsRasterLayer(FINAL_TIFF, "final_validation")
                 if output_layer.isValid() and output_layer.bandCount() > 0:
                     print(f"✅ Created reprojected file (alternative method)")
-                    print(f"   Output: {final_tiff}")
+                    print(f"   Output: {FINAL_TIFF}")
                     print(f"   Output validation: {output_layer.bandCount()} bands")
                     return True
                 else:
@@ -689,11 +581,11 @@ def cleanup_temp_files():
     """Clean up temporary files following PyQGIS resource management best practices."""
     print("🧹 Cleaning up temporary files...")
     
-    temp_files = [trans, src]
+    temp_files = [TRANS, SRC]
     
     for temp_file in temp_files:
         try:
-            if os.path.exists(temp_file) and temp_file != final_tiff:
+            if os.path.exists(temp_file) and temp_file != FINAL_TIFF:
                 os.remove(temp_file)
                 print(f"   Removed: {os.path.basename(temp_file)}")
         except Exception as e:
@@ -704,20 +596,20 @@ def copy_processed_file():
     print("📦 Archiving processed file...")
     
     try:
-        if not os.path.exists(final_tiff):
+        if not os.path.exists(FINAL_TIFF):
             print("❌ Final processed file not found for archiving")
             return False
         
         # Ensure archive directory exists following PyQGIS directory handling
-        os.makedirs(been, exist_ok=True)
+        os.makedirs(BEEN, exist_ok=True)
         
         # Generate timestamp for filename
         timestamp = datetime.now().strftime("%m%d_%H%M")
         destination_filename = f"{timestamp}.tif"
-        destination = os.path.join(been, destination_filename)
+        destination = os.path.join(BEEN, destination_filename)
         
         # Copy file to archive directory
-        shutil.copy2(final_tiff, destination)
+        shutil.copy2(FINAL_TIFF, destination)
         
         print(f"✅ Archived to: {destination}")
         return True
@@ -752,9 +644,9 @@ def main():
         if not create_overlay():
             success = False
         
-        # Step 2: Apply GCPs if points file exists, otherwise simple conversion
+        # Step 2: Apply GCPs if POINTS file exists, otherwise simple conversion
         if success:
-            if os.path.exists(points):
+            if os.path.exists(POINTS):
                 print("📍 Applying Ground Control Points (GCPs)...")
                 success = read_and_apply_gcps(qgs)  # Pass qgs instance
             else:
@@ -776,7 +668,7 @@ def main():
         print(r"\n" + "=" * 50)
         if success:
             print("🎉 Radar image conversion completed successfully!")
-            print(f"📄 Final output: {final_tiff}")
+            print(f"📄 Final output: {FINAL_TIFF}")
         else:
             print("❌ Radar image conversion failed!")
             sys.exit(1)

@@ -34,3 +34,13 @@ FROSTAPI_DIR = os.path.join(BASE_DIR, "FrostAPI")
 PRECIPITATION_BASES_FILE = os.path.join(FROSTAPI_DIR, "precipitationBases.json")
 SUNSHINE_BASES_FILE = os.path.join(FROSTAPI_DIR, "sunshineBases.json")
 TEMPERATURE_BASES_FILE = os.path.join(FROSTAPI_DIR, "temperatureBases.json")
+
+
+# Radar directory
+SRC = os.path.join(FROSTAPI_DIR, "log", "radar", "current", "radar_image.png")
+FOLDER = os.path.join(FROSTAPI_DIR, "log", "radar", "current")
+BEEN = os.path.join(FROSTAPI_DIR, "log", "radar", "been")
+POINTS = os.path.join(FROSTAPI_DIR, "log", "georeferencertest.points")
+TRANS = os.path.join(FROSTAPI_DIR, "log", "radar", "current", "georeferencertest_trans.tif")
+FINAL_TIFF = os.path.join(FROSTAPI_DIR, "log", "radar", "current", "radar_current.tif")
+

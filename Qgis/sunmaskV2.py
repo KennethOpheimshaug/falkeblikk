@@ -37,29 +37,21 @@ import sys
 import traceback
 import importlib.util
 
-# Import email functionality from Utils
-try:
-    sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'Utils'))
-    spec = importlib.util.spec_from_file_location("utils_email", 
-                                                 os.path.join(os.path.dirname(__file__), '..', 'Utils', 'email_sender.py'))
-    utils_email = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(utils_email)
-    send_email = utils_email.send_email
-except (ImportError, FileNotFoundError, AttributeError):
-    def send_email(*args, **kwargs):
-        print("⚠️  Email functionality not available")
-        pass
 
-# For interactive menu
 try:
     import keyboard
     KEYBOARD_AVAILABLE = True
 except ImportError:
     KEYBOARD_AVAILABLE = False
-    print("⚠️  'keyboard' module not available. Using fallback input method.")
-
-# Import QGIS overlay handling functions
-from handle_overlay import initialize_qgis_application, load_project, setup_layer_group
+    
+# Import email functionality from Utils
+# try:
+utils_path = os.path.join(os.path.dirname(__file__), '..', 'Utils')
+sys.path.append(utils_path)
+    
+    # Import the modules
+from email_sender import send_email
+from gis_tools import initialize_qgis_application, load_project, setup_layer_group
 
 
 def load_dem_lists():
@@ -444,14 +436,24 @@ def grass_setUp(dem_file_path, location_name=None):
         return None
     
     try:
-        # Set up GRASS environment first
+        # Set up GRASS environment first with improved PROJ handling
         grass_env = os.environ.copy()
         gisbase = r'C:\PROGRA~1\QGIS34~1.6\apps\grass\grass84'
         grass_env['GISBASE'] = gisbase
         grass_env['GDAL_DATA'] = r'C:\PROGRA~1\QGIS34~1.6\share\gdal'
         grass_env['PROJ_LIB'] = r'C:\PROGRA~1\QGIS34~1.6\share\proj'
+        grass_env['PROJ_DATA'] = r'C:\PROGRA~1\QGIS34~1.6\share\proj'
+        
+        # Enhanced PROJ compatibility settings
         grass_env['PROJ_SKIP_READ_USER_WRITABLE_DIRECTORY'] = 'YES'
         grass_env['PROJ_IGNORE_VERSION'] = 'YES'
+        grass_env['PROJ_NETWORK'] = 'OFF'
+        grass_env['PROJ_DATABASE_PATH'] = r'C:\PROGRA~1\QGIS34~1.6\share\proj\proj.db'
+        
+        # Override any conflicting PROJ paths
+        if 'PROJ_LIB' in os.environ and 'OSGeo4W' in os.environ['PROJ_LIB']:
+            print("💡 Detected conflicting OSGeo4W PROJ installation, overriding...")
+        
         grass_env['PATH'] = r'C:\PROGRA~1\QGIS34~1.6\bin;C:\PROGRA~1\QGIS34~1.6\apps\grass\grass84\bin;C:\PROGRA~1\QGIS34~1.6\apps\grass\grass84\lib;' + grass_env.get('PATH', '')
         
         # Update current process environment
@@ -475,14 +477,10 @@ def grass_setUp(dem_file_path, location_name=None):
             for path in potential_paths:
                 if os.path.exists(path) and path not in sys.path:
                     sys.path.insert(0, path)
-        
-        # Try to import GRASS Python bindings
-        try:
-            import grass.script as gs
-            import grass.script.setup as gsetup
-            use_grass_api = True
-        except ImportError:
-            use_grass_api = False
+          # Skip GRASS Python API and always use subprocess approach for reliability
+        # The API has issues with multi-threading and session management
+        use_grass_api = False
+        print("💡 Using subprocess approach for GRASS operations (more reliable in multi-threaded environment)")
         
         # Use a simpler GRASS database location to avoid Windows path issues
         gisdb = r"C:\temp\grassdb"
@@ -503,154 +501,176 @@ def grass_setUp(dem_file_path, location_name=None):
         # Ensure the base directory exists
         os.makedirs(gisdb, exist_ok=True)
         
-        if use_grass_api:
-            # Step 2: Create location and initialize session using GRASS Python API
-            # Get DEM CRS for location creation
-            dataset = gdal.Open(dem_file_path, gdal.GA_ReadOnly)
-            if dataset is None:
-                print(f"❌ Failed to open DEM for CRS detection")
-                return None
-            
-            # Get EPSG code from DEM
-            projection = dataset.GetProjection()
-            epsg_code = None
-            if projection:
-                from osgeo import osr
-                srs = osr.SpatialReference(wkt=projection)
-                epsg_code = srs.GetAttrValue('AUTHORITY', 1) if srs.GetAttrValue('AUTHORITY', 0) == 'EPSG' else None
-            
-            dataset = None  # Close dataset
-            
-            try:
-                # Create location if it doesn't exist
-                if not os.path.exists(location_path):
-                    if epsg_code:
-                        gs.create_project(location_path, epsg=int(epsg_code))
-                    else:
-                        gs.create_project(location_path, filename=dem_file_path)
-                
-                # Initialize GRASS session using the proper API
-                grass_session = gsetup.init(gisdb, location_name, mapset)
-                
-                # Store session info for cleanup
-                session_info = {
-                    'session': grass_session,
-                    'gisdb': gisdb,
-                    'location': location_name,
-                    'mapset': mapset,
-                    'location_path': location_path,
-                    'mapset_path': mapset_path,
-                    'env': grass_env,
-                    'use_api': True
-                }
-                
-            except Exception as e:
-                print(f"❌ Failed to create location/session with GRASS API: {e}")
-                # Check for specific PROJ database version error
-                error_msg = str(e)
-                if "DATABASE.LAYOUT.VERSION.MINOR" in error_msg or "proj_" in error_msg.lower():
-                    print(f"💡 Detected PROJ-related error, switching to subprocess approach")
-                use_grass_api = False
-                grass_session = None
+        # Use subprocess approach with enhanced PROJ handling
+        print("🔄 Creating GRASS location using subprocess...")
         
-        if not use_grass_api:
-            # Fallback to subprocess approach
-            if not os.path.exists(location_path):
-                # Ensure parent directory exists
-                os.makedirs(os.path.dirname(location_path), exist_ok=True)
-                
-                create_location_cmd = [
-                    r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
-                    "-c", dem_file_path,
-                    "-e", location_path
-                ]
-                
-                try:
-                    result = subprocess.run(
-                        create_location_cmd,
-                        capture_output=True,
-                        text=True,
-                        timeout=120,
-                        shell=False,
-                        env=grass_env
-                    )
-                    
-                    if result.returncode == 0:
-                        pass  # Success
-                    else:
-                        stderr_msg = result.stderr.strip() if result.stderr else ""
-                        if "DATABASE.LAYOUT.VERSION.MINOR" in stderr_msg:
-                            # Try with alternative PROJ environment
-                            alt_grass_env = grass_env.copy()
-                            alt_grass_env['PROJ_LIB'] = r'C:\OSGeo4W\share\proj'
-                            alt_grass_env['PROJ_DATA'] = r'C:\OSGeo4W\share\proj'
-                            
-                            alt_result = subprocess.run(
-                                create_location_cmd,
-                                capture_output=True,
-                                text=True,
-                                timeout=120,
-                                shell=False,
-                                env=alt_grass_env
-                            )
-                            
-                            if alt_result.returncode == 0:
-                                grass_env = alt_grass_env
-                            else:
-                                return None
-                        else:
-                            return None
-                        
-                except subprocess.TimeoutExpired:
-                    print(f"❌ Location creation timed out")
-                    return None
-                except Exception:
-                    return None
+        if not os.path.exists(location_path):
+            # Ensure parent directory exists
+            os.makedirs(os.path.dirname(location_path), exist_ok=True)
             
-            # Verify location was created properly
-            if not os.path.exists(location_path):
-                return None
-            
-            # Check if PERMANENT mapset exists
-            permanent_path = os.path.join(location_path, "PERMANENT")
-            if not os.path.exists(permanent_path):
-                return None
-            
-            # Create new mapset
-            create_mapset_cmd = [
+            create_location_cmd = [
                 r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
-                permanent_path,
-                "--exec", "g.mapset",
-                "-c", mapset
+                "-c", dem_file_path,
+                "-e", location_path
             ]
             
+            print("🔨 Creating GRASS location using subprocess...")
+            
+            # Try with primary environment first
             try:
                 result = subprocess.run(
-                    create_mapset_cmd,
+                    create_location_cmd,
                     capture_output=True,
                     text=True,
-                    timeout=60
+                    timeout=120,
+                    shell=False,
+                    env=grass_env
                 )
                 
-                if result.returncode != 0:
-                    return None
+                if result.returncode == 0:
+                    print("✅ Location created successfully with primary environment")
+                else:
+                    stderr_msg = result.stderr.strip() if result.stderr else ""
+                    stdout_msg = result.stdout.strip() if result.stdout else ""
+                    
+                    # Check for PROJ-related errors in both stderr and stdout
+                    proj_error_keywords = [
+                        "DATABASE.LAYOUT.VERSION.MINOR",
+                        "proj_get_authorities_from_database", 
+                        "PROJ installation",
+                        "proj.db"
+                    ]
+                    
+                    if any(keyword in stderr_msg or keyword in stdout_msg for keyword in proj_error_keywords):
+                        print(f"💡 Detected PROJ database error in subprocess, trying alternative environments...")
+                        
+                        # Try multiple alternative PROJ environment configurations
+                        alt_configs = [
+                            # Configuration 1: Use OSGeo4W PROJ
+                            {
+                                'PROJ_LIB': r'C:\OSGeo4W\share\proj',
+                                'PROJ_DATA': r'C:\OSGeo4W\share\proj',
+                                'PROJ_DATABASE_PATH': r'C:\OSGeo4W\share\proj\proj.db'
+                            },
+                            # Configuration 2: Disable PROJ database completely
+                            {
+                                'PROJ_SKIP_READ_USER_WRITABLE_DIRECTORY': 'YES',
+                                'PROJ_IGNORE_VERSION': 'YES',
+                                'PROJ_NETWORK': 'OFF',
+                                'PROJ_DATABASE_PATH': ''
+                            },
+                            # Configuration 3: Force legacy mode
+                            {
+                                'PROJ_LIB': r'C:\PROGRA~1\QGIS34~1.6\share\proj',
+                                'PROJ_NETWORK': 'OFF',
+                                'PROJ_IGNORE_VERSION': 'YES',
+                                'PROJ_SKIP_READ_USER_WRITABLE_DIRECTORY': 'YES'
+                            }
+                        ]
+                        
+                        success = False
+                        for i, alt_config in enumerate(alt_configs, 1):
+                            print(f"   Trying configuration {i}...")
+                            alt_grass_env = grass_env.copy()
+                            alt_grass_env.update(alt_config)
+                            
+                            try:
+                                alt_result = subprocess.run(
+                                    create_location_cmd,
+                                    capture_output=True,
+                                    text=True,
+                                    timeout=120,
+                                    shell=False,
+                                    env=alt_grass_env
+                                )
+                                
+                                if alt_result.returncode == 0:
+                                    print(f"✅ Location created successfully with configuration {i}")
+                                    grass_env = alt_grass_env  # Use this environment going forward
+                                    success = True
+                                    break
+                                else:
+                                    print(f"   Configuration {i} failed")
+                                    
+                            except subprocess.TimeoutExpired:
+                                print(f"   Configuration {i} timed out")
+                                continue
+                            except Exception as e:
+                                print(f"   Configuration {i} error: {e}")
+                                continue
+                        
+                        if not success:
+                            print(f"❌ All PROJ configurations failed, cannot create location")
+                            return None
+                            
+                    else:
+                        print(f"❌ Location creation failed for non-PROJ reason:")
+                        print(f"   stdout: {stdout_msg}")
+                        print(f"   stderr: {stderr_msg}")
+                        return None
                     
             except subprocess.TimeoutExpired:
+                print(f"❌ Location creation timed out")
                 return None
-            except Exception:
+            except Exception as e:
+                print(f"❌ Location creation failed with exception: {e}")
                 return None
+        
+        # Verify location was created properly
+        if not os.path.exists(location_path):
+            return None
+        
+        # Check if PERMANENT mapset exists
+        permanent_path = os.path.join(location_path, "PERMANENT")
+        if not os.path.exists(permanent_path):
+            return None
+        
+        # Create new mapset with enhanced error handling
+        print("🔨 Creating GRASS mapset...")
+        create_mapset_cmd = [
+            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            permanent_path,
+            "--exec", "g.mapset",
+            "-c", mapset
+        ]
+        
+        try:
+            result = subprocess.run(
+                create_mapset_cmd,
+                capture_output=True,
+                text=True,
+                timeout=60,
+                env=grass_env
+            )
             
-            # Store session info for subprocess approach
-            session_info = {
-                'session': None,
-                'gisdb': gisdb,
-                'location': location_name,
-                'mapset': mapset,
-                'location_path': location_path,
-                'mapset_path': mapset_path,
-                'env': grass_env,
-                'use_api': False
-            }
+            if result.returncode == 0:
+                print("✅ Mapset created successfully")
+            else:
+                stderr_msg = result.stderr.strip() if result.stderr else ""
+                stdout_msg = result.stdout.strip() if result.stdout else ""
+                print(f"❌ Mapset creation failed:")
+                print(f"   stdout: {stdout_msg}")
+                print(f"   stderr: {stderr_msg}")
+                return None
+                
+        except subprocess.TimeoutExpired:
+            print(f"❌ Mapset creation timed out")
+            return None
+        except Exception as e:
+            print(f"❌ Mapset creation failed with exception: {e}")
+            return None
+        
+        # Store session info for subprocess approach
+        session_info = {
+            'session': None,
+            'gisdb': gisdb,
+            'location': location_name,
+            'mapset': mapset,
+            'location_path': location_path,
+            'mapset_path': mapset_path,
+            'env': grass_env,
+            'use_api': False
+        }
         
         # Verify mapset was created
         if not os.path.exists(mapset_path):
@@ -683,6 +703,7 @@ def grass_setUp(dem_file_path, location_name=None):
         dataset = None  # Close dataset
         
         # Set GRASS region using --exec pattern with 100m resolution in the new mapset
+        print("🗺️ Setting GRASS region to DEM extent...")
         region_cmd = [
             r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
             os.path.join(gisdb, location_name, mapset),
@@ -696,15 +717,36 @@ def grass_setUp(dem_file_path, location_name=None):
             "-p"
         ]
         
-        subprocess.run(
-            region_cmd,
-            capture_output=True,
-            text=True,
-            env=grass_env,
-            timeout=60
-        )
+        try:
+            result = subprocess.run(
+                region_cmd,
+                capture_output=True,
+                text=True,
+                env=grass_env,
+                timeout=60
+            )
+            
+            if result.returncode == 0:
+                print("✅ GRASS region set successfully")
+            else:
+                stderr_msg = result.stderr.strip() if result.stderr else ""
+                stdout_msg = result.stdout.strip() if result.stdout else ""
+                print(f"⚠️ Warning: Region setting had issues but continuing...")
+                if stderr_msg:
+                    print(f"   stderr: {stderr_msg}")
+                if stdout_msg:
+                    print(f"   stdout: {stdout_msg}")
+                    
+        except subprocess.TimeoutExpired:
+            print(f"⚠️ Warning: Region setting timed out but continuing...")
+        except Exception as e:
+            print(f"⚠️ Warning: Region setting failed ({e}) but continuing...")
         
-        print(f"✅ GRASS setup completed!")
+        print(f"✅ GRASS setup completed successfully!")
+        print(f"   📂 Location: {location_path}")
+        print(f"   📁 Mapset: {mapset}")
+        print(f"   🌍 Environment: {'API' if session_info.get('use_api') else 'Subprocess'}")
+        
         return session_info
         
     except subprocess.TimeoutExpired:

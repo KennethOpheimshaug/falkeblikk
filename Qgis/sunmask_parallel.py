@@ -8,7 +8,7 @@ It's designed to work with the QGIS Python environment and GRASS GIS.
 Key Features:
 - Uses ThreadPoolExecutor instead of multiprocessing for better QGIS compatibility
 - Creates unique GRASS locations for each thread to avoid conflicts
-- Limits concurrent threads to 3 for GRASS GIS stability
+- Limits concurrent threads to 4 for GRASS GIS stability
 - Provides real-time progress feedback
 - Handles errors gracefully with notifications
 
@@ -32,10 +32,14 @@ import time
 import uuid
 import threading
 import datetime
-import importlib.util
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from sunmaskV2 import import_dem, grass_setUp, import_dem_to_grass, sunmask, send_error_notification
-from handle_overlay import initialize_qgis_application, load_project, setup_layer_group
+utils_path = os.path.join(os.path.dirname(__file__), '..', 'Utils')
+sys.path.append(utils_path)
+from gis_tools import initialize_qgis_application, load_project, setup_layer_group
+from email_sender import send_email
+
+
 
 def extract_sunmask_parameters():
     """
@@ -98,125 +102,71 @@ def extract_sunmask_parameters():
             'hour': 5, 'minute': 45, 'second': 0, 'timezone': 2
         }
 
-# Import email functionality from Utils
-email_available = False
-send_email = None
-
 try:
-    # Add the Utils directory to the Python path
-    utils_dir = os.path.join(os.path.dirname(__file__), '..', 'Utils')
-    utils_dir = os.path.abspath(utils_dir)
-    if utils_dir not in sys.path:
-        sys.path.insert(0, utils_dir)
+    from dotenv import load_dotenv
     
-    email_sender_path = os.path.join(utils_dir, 'email_sender.py')
-    print(f"🔍 Looking for email module at: {email_sender_path}")
+    # Load .env file from the project root
+    env_file_path = os.path.join(os.path.dirname(__file__), '..', '.env')
+    env_file_path = os.path.abspath(env_file_path)
     
-    if os.path.exists(email_sender_path):
-        # Import the email module using importlib to avoid naming conflicts
-        spec = importlib.util.spec_from_file_location("utils_email", email_sender_path)
-        utils_email = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(utils_email)
-        send_email = utils_email.send_email
-        email_available = True
-        print("✅ Email functionality loaded successfully")
+    if os.path.exists(env_file_path):
+        load_dotenv(env_file_path)
+        print(f"✅ Loading environment variables from: {env_file_path}")
+    else:
+        print(f"⚠️  .env file not found at: {env_file_path}")
+        print("   Trying to load from current directory...")
+        load_dotenv()  # Try to load from current directory
+    
+    email_user = os.getenv('EMAIL_USER')
+    email_pass = os.getenv('EMAIL_PASS')
+    
+    if not email_user or not email_pass:
+        print("⚠️  Warning: EMAIL_USER or EMAIL_PASS not found in environment variables")
+        print("   Email functionality may not work properly without proper credentials")
+        print(f"   EMAIL_USER: {'✅ Found' if email_user else '❌ Missing'}")
+        print(f"   EMAIL_PASS: {'✅ Found' if email_pass else '❌ Missing'}")
         
-        # Check if environment variables are available
-        try:
-            from dotenv import load_dotenv
-            
-            # Load .env file from the project root
-            env_file_path = os.path.join(os.path.dirname(__file__), '..', '.env')
-            env_file_path = os.path.abspath(env_file_path)
-            
-            if os.path.exists(env_file_path):
-                load_dotenv(env_file_path)
-                print(f"✅ Loading environment variables from: {env_file_path}")
-            else:
-                print(f"⚠️  .env file not found at: {env_file_path}")
-                print("   Trying to load from current directory...")
-                load_dotenv()  # Try to load from current directory
-            
-            email_user = os.getenv('EMAIL_USER')
-            email_pass = os.getenv('EMAIL_PASS')
-            
-            if not email_user or not email_pass:
-                print("⚠️  Warning: EMAIL_USER or EMAIL_PASS not found in environment variables")
-                print("   Email functionality may not work properly without proper credentials")
-                print(f"   EMAIL_USER: {'✅ Found' if email_user else '❌ Missing'}")
-                print(f"   EMAIL_PASS: {'✅ Found' if email_pass else '❌ Missing'}")
+        # If .env variables are missing, check if they might have quotes that need stripping
+        if not email_user:
+            raw_user = os.getenv('EMAIL_USER')
+            if raw_user:
+                # Try stripping quotes
+                email_user = raw_user.strip("'\"")
                 
-                # If .env variables are missing, check if they might have quotes that need stripping
-                if not email_user:
-                    raw_user = os.getenv('EMAIL_USER')
-                    if raw_user:
-                        # Try stripping quotes
-                        email_user = raw_user.strip("'\"")
-                        
-                if not email_pass:
-                    raw_pass = os.getenv('EMAIL_PASS')
-                    if raw_pass:
-                        # Try stripping quotes
-                        email_pass = raw_pass.strip("'\"")
-                        
-                # Final check after cleaning
-                if email_user and email_pass:
-                    print("✅ Email credentials found after cleaning quotes")
-                    
-            else:
-                print("✅ Email credentials found in environment variables")
-                # Clean any potential quotes from the values
-                email_user = email_user.strip("'\"") if email_user else email_user
-                email_pass = email_pass.strip("'\"") if email_pass else email_pass
+        if not email_pass:
+            raw_pass = os.getenv('EMAIL_PASS')
+            if raw_pass:
+                # Try stripping quotes
+                email_pass = raw_pass.strip("'\"")
                 
-        except ImportError as e:
-            print(f"⚠️  Warning: python-dotenv not available: {e}")
-            print("   Using system environment variables only")
-            
-            # Try to get from system environment variables as fallback
-            email_user = os.getenv('EMAIL_USER')
-            email_pass = os.getenv('EMAIL_PASS')
-            
-            # Clean quotes if present
-            if email_user:
-                email_user = email_user.strip("'\"")
-            if email_pass:
-                email_pass = email_pass.strip("'\"")
-            
-            if email_user and email_pass:
-                print("✅ Found email credentials in system environment variables")
-            else:
-                print("❌ No email credentials found in system environment variables")
-                # Set flag to indicate email is not properly configured
-                email_available = False
+        # Final check after cleaning
+        if email_user and email_pass:
+            print("✅ Email credentials found after cleaning quotes")
             
     else:
-        print(f"❌ Email module file not found at: {email_sender_path}")
-        email_available = False
+        print("✅ Email credentials found in environment variables")
+        # Clean any potential quotes from the values
+        email_user = email_user.strip("'\"") if email_user else email_user
+        email_pass = email_pass.strip("'\"") if email_pass else email_pass
         
-except (ImportError, FileNotFoundError, AttributeError) as e:
-    print(f"⚠️  Could not load email functionality: {e}")
-    email_available = False
-
-# Fallback function if email is not available
-if not email_available or send_email is None:
-    def send_email(*args, **kwargs):
-        print("⚠️  Email functionality not available - email module not loaded properly")
-        print("   Please check that Utils/email_sender.py exists and email credentials are configured")
-        return False
-else:
-    # Test if credentials are actually available by checking if they exist
-    try:
-        test_user = os.getenv('EMAIL_USER', '').strip("'\"")
-        test_pass = os.getenv('EMAIL_PASS', '').strip("'\"")
-        if not test_user or not test_pass:
-            print("⚠️  Email credentials not properly configured")
-            email_available = False
-            def send_email(*args, **kwargs):
-                print("⚠️  Email functionality not available - credentials missing")
-                return False
-    except:
-        pass
+except ImportError as e:
+    print(f"⚠️  Warning: python-dotenv not available: {e}")
+    print("   Using system environment variables only")
+    
+    # Try to get from system environment variables as fallback
+    email_user = os.getenv('EMAIL_USER')
+    email_pass = os.getenv('EMAIL_PASS')
+    
+    # Clean quotes if present
+    if email_user:
+        email_user = email_user.strip("'\"")
+    if email_pass:
+        email_pass = email_pass.strip("'\"")
+    
+    if email_user and email_pass:
+        print("✅ Found email credentials in system environment variables")
+    else:
+        print("❌ No email credentials found in system environment variables")
 
 def import_dem_with_area():
     """
@@ -355,7 +305,7 @@ def main():
     indexed_dems = [(dem, i+1, total) for i, dem in enumerate(dem_files)]
 
     # Limit concurrent threads for GRASS GIS stability (GRASS doesn't handle high concurrency well)
-    max_workers = min(3, os.cpu_count() - 1 if os.cpu_count() > 1 else 1)  # Max 3 threads to reduce conflicts
+    max_workers = min(4, os.cpu_count() - 1 if os.cpu_count() > 1 else 1)  # Max 4 threads to reduce conflicts
     print(f"🧠 Starting parallel processing with {max_workers} worker threads (limited for GRASS GIS stability)")
     print(f"   Total DEM files to process: {total}")
 
@@ -553,11 +503,7 @@ def main():
     # Send success notification email after all processing and QGIS integration is complete
     if successful_results:
         print(f"\n📧 Sending completion notification email...")
-        
-        if not email_available:
-            print("⚠️  Email functionality not available")
-        else:
-            send_success_notification(successful_count, total, elapsed, successful_results, sunmask_params)
+        send_success_notification(successful_count, total, elapsed, successful_results, sunmask_params)
 
 if __name__ == "__main__":
     main()

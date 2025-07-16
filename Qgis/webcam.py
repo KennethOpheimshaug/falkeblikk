@@ -12,6 +12,7 @@ Usage: C:\OSGeo4W\bin\python-qgis-ltr.bat webcam.py
 """
 
 import os
+import sys
 import requests
 import json
 from datetime import datetime
@@ -19,6 +20,13 @@ import concurrent.futures
 import threading
 from typing import List, Dict, Tuple
 from dotenv import load_dotenv
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from Utils.gis_tools import (
+    initialize_qgis_application,
+    load_project,
+    setup_layer_group
+)
 
 # Load environment variables from .env file
 load_dotenv()
@@ -341,74 +349,6 @@ def create_webcam_csv():
     print(f"   Records: {len(rows) - 1}")
     
     return output_csv
-
-# =============================================================================
-# QGIS INTEGRATION FUNCTIONS (from simple_webcam_qgis.py)
-# =============================================================================
-
-def find_qgis_installation():
-    """Find QGIS installation following geosint best practices."""
-    potential_paths = [
-        r"C:\OSGeo4W\apps\qgis-ltr",
-        r"C:\OSGeo4W\apps\qgis",
-        r"C:\Program Files\QGIS 3.40.6",
-        r"C:\Program Files\QGIS 3.40.4",
-    ]
-    
-    for path in potential_paths:
-        if os.path.exists(path):
-            print(f"🔍 Found QGIS installation at: {path}")
-            return path
-    
-    return None
-
-def initialize_qgis_application():
-    """Initialize QGIS application."""
-    try:
-        from qgis.core import QgsApplication
-        
-        qgis_prefix = find_qgis_installation()
-        if qgis_prefix:
-            QgsApplication.setPrefixPath(qgis_prefix, True)
-        
-        qgs = QgsApplication([], False)
-        qgs.initQgis()
-        
-        print(f"✅ QGIS initialized successfully!")
-        print(f"   Version: {QgsApplication.applicationVersion()}")
-        
-        return qgs
-        
-    except Exception as e:
-        print(f"❌ Failed to initialize QGIS: {e}")
-        return None
-
-def load_project(project_path):
-    """Load QGIS project."""
-    try:
-        from qgis.core import QgsProject
-        
-        project = QgsProject.instance()
-        project_path = os.path.abspath(project_path)
-        
-        if not os.path.exists(project_path):
-            print(f"❌ Project file not found at: {project_path}")
-            return None
-        
-        project_path_qgis = project_path.replace('\\', '/')
-        
-        if not project.read(project_path_qgis):
-            print(f"❌ Failed to load project")
-            return None
-        
-        print("✅ Project loaded successfully")
-        print(f"   Title: {project.title()}")
-        
-        return project
-        
-    except Exception as e:
-        print(f"❌ Error loading project: {e}")
-        return None
 
 def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
     """Create a permanent GeoPackage layer from CSV data."""
@@ -804,9 +744,6 @@ def main():
         setup_raster_marker_symbology(layer)
         
         # Step 4.6: Debug layer setup
-        debug_layer_setup(layer)
-        
-        # Debug layer setup
         debug_layer_setup(layer)
         
         # Step 5: Analyze layer information
