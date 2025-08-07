@@ -2953,5 +2953,30 @@
     "aircraft_code": "C501",
     "model": "501 Citation 1SP",
     "engine": "jet"
+  },
+  "S450": {
+    "aircraft_code": "S450",
+    "model": "Aero-East-Europe SILA-450",
+    "engine": "propeller"
+  },
+  "L40": {
+    "aircraft_code": "L40",
+    "model": "Orličan L-40 Meta Sokol",
+    "engine": ""
+  },
+  "LJ55": {
+    "aircraft_code": "LJ55",
+    "model": "Learjet 55",
+    "engine": "jet"
+  },
+  "M700": {
+    "aircraft_code": "M700",
+    "model": "M700 Fury",
+    "engine": "propeller"
+  },
+  "STCH": {
+    "aircraft_code": "STCH",
+    "model": "Fly Synthesis Storch",
+    "engine": "propeller"
   }
 }

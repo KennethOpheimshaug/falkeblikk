@@ -12,7 +12,7 @@
 # - Interactive area selection from Norwegian regions
 # - Source directory: C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32
 # - Date/Time: 2024-05-07 05:45:00 (timezone +2)
-# - Resolution: 100m
+# - Resolution: 50m (configurable)
 # - Output: C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes\sunmask_*.tif
 
 # Available regions: vestland, rogaland, agder, telemark, buskerud, 
@@ -43,6 +43,14 @@ try:
     KEYBOARD_AVAILABLE = True
 except ImportError:
     KEYBOARD_AVAILABLE = False
+
+# Import colorama for Windows terminal compatibility
+try:
+    from colorama import init, Cursor
+    init()  # Initialize colorama
+    COLORAMA_AVAILABLE = True
+except ImportError:
+    COLORAMA_AVAILABLE = False
     
 # Import email functionality from Utils
 # try:
@@ -50,8 +58,21 @@ utils_path = os.path.join(os.path.dirname(__file__), '..', 'Utils')
 sys.path.append(utils_path)
     
     # Import the modules
-from email_sender import send_email
-from gis_tools import initialize_qgis_application, load_project, setup_layer_group
+try:
+    from email_sender import send_email
+    EMAIL_SENDER_AVAILABLE = True
+except ImportError as e:
+    print(f"⚠️ Email sender not available: {e}")
+    EMAIL_SENDER_AVAILABLE = False
+    def send_email(*args, **kwargs):
+        print("📧 Email sending skipped (email_sender not available)")
+
+try:
+    from gis_tools import initialize_qgis_application, load_project, setup_layer_group
+    GIS_TOOLS_AVAILABLE = True
+except ImportError as e:
+    print(f"⚠️ GIS tools not available: {e}")
+    GIS_TOOLS_AVAILABLE = False
 
 
 def load_dem_lists():
@@ -416,7 +437,7 @@ def import_dem(dem_filenames=None):
     print(f"\n✅ DEM import completed! Successfully processed {len(processed_dem_files)}/{len(found_dem_files)} files")
     return processed_dem_files
 
-def grass_setUp(dem_file_path, location_name=None):
+def grass_setUp(dem_file_path, location_name=None, resolution=100):
     """
     Set up a new GRASS mapset and configure the region to match the DEM file coordinates.
     Uses GRASS Python API for more reliable initialization.
@@ -425,6 +446,7 @@ def grass_setUp(dem_file_path, location_name=None):
         dem_file_path (str): Path to the DEM file to use for region setup
         location_name (str, optional): Custom location name for multiprocessing isolation. 
                                      Defaults to "sunmask_location"
+        resolution (int, optional): Resolution in meters for GRASS region. Defaults to 100.
         
     Returns:
         dict: GRASS environment and session info or None if failed
@@ -669,14 +691,15 @@ def grass_setUp(dem_file_path, location_name=None):
             'location_path': location_path,
             'mapset_path': mapset_path,
             'env': grass_env,
-            'use_api': False
+            'use_api': False,
+            'resolution': resolution
         }
         
         # Verify mapset was created
         if not os.path.exists(mapset_path):
             return None
         
-        # Set GRASS region to DEM extent with 100m resolution
+        # Set GRASS region to DEM extent with configurable resolution
         dataset = gdal.Open(dem_file_path, gdal.GA_ReadOnly)
         if dataset is None:
             return None
@@ -702,8 +725,8 @@ def grass_setUp(dem_file_path, location_name=None):
         
         dataset = None  # Close dataset
         
-        # Set GRASS region using --exec pattern with 100m resolution in the new mapset
-        print("🗺️ Setting GRASS region to DEM extent...")
+        # Set GRASS region using --exec pattern with configurable resolution in the new mapset
+        print(f"🗺️ Setting GRASS region to DEM extent with {resolution}m resolution...")
         region_cmd = [
             r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
             os.path.join(gisdb, location_name, mapset),
@@ -712,7 +735,7 @@ def grass_setUp(dem_file_path, location_name=None):
             f"e={east}",
             f"s={south}",
             f"n={north}",
-            f"res=100",
+            f"res={resolution}",
             "-a",
             "-p"
         ]
@@ -945,13 +968,14 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
         if result.returncode == 0:
             print("✅ DEM imported successfully to GRASS")
             
-            # Set region to imported raster extent but maintain 100m resolution
+            # Set region to imported raster extent but maintain configured resolution
+            resolution = grass_session.get('resolution', 100)  # Default to 100m if not specified
             region_raster_cmd = [
                 r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "g.region",
                 f"raster={output_name}",
-                "res=100",
+                f"res={resolution}",
                 "-a",
                 "-p"
             ]
@@ -996,7 +1020,7 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
         return None
 
 
-def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None):
+def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, custom_output_dir=None):
     """
     Run r.sunmask on the imported DEM layer in GRASS GIS.
     
@@ -1006,6 +1030,8 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None):
         output_name (str, optional): Name for the output sunmask raster in GRASS.
                                    If None, will be generated from DEM layer name.
         file_info (dict, optional): Dictionary with 'current' and 'total' file counts for progress display
+        custom_output_dir (str, optional): Custom output directory for the GeoTIFF file.
+                                         If None, uses default sunmaskRes directory.
         
     Returns:
         dict: Dictionary with 'grass_layer' (full GRASS layer name) and 'output_file' (path to exported GeoTIFF) or None if failed
@@ -1029,13 +1055,14 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None):
         else:
             elevation_layer = dem_layer_name
         
-        # Set region to the imported DEM raster extent but maintain 100m resolution
+        # Set region to the imported DEM raster extent but maintain configured resolution
+        resolution = grass_session.get('resolution', 100)  # Default to 100m if not specified
         region_cmd = [
             r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "g.region",
             f"raster={elevation_layer}",
-            "res=100",
+            f"res={resolution}",
             "-a",
             "-p"
         ]
@@ -1109,7 +1136,10 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None):
             )
             
             # Export sunmask to GeoTIFF file
-            output_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"
+            if custom_output_dir:
+                output_dir = custom_output_dir
+            else:
+                output_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"
             os.makedirs(output_dir, exist_ok=True)
             
             # Generate output filename
@@ -1251,9 +1281,14 @@ def progress_bar_thread(progress_dict, total_seconds, file_info=None):
     
     # Print initial phase
     if file_info:
-        print(f"\n   📊 Files done: {file_info['current'] - 1} / {file_info['total']} | {current_phase}")
+        sys.stdout.write(f"   📊 Files done: {file_info['current'] - 1} / {file_info['total']} | {current_phase}\n")
+        sys.stdout.flush()
     else:
-        print(f"\n   📊 {current_phase}")
+        sys.stdout.write(f"   📊 {current_phase}\n")
+        sys.stdout.flush()
+    
+    # Track if we've started showing the progress bar yet
+    progress_bar_started = False
     
     while not progress_dict.get('completed', False) and not progress_dict.get('error', False):
         current_time = time.time()
@@ -1283,9 +1318,13 @@ def progress_bar_thread(progress_dict, total_seconds, file_info=None):
         if new_phase_index != phase_index and new_phase_index >= 0:
             phase_index = new_phase_index
             if file_info:
-                print(f"\n   📊 Files done: {file_info['current'] - 1} / {file_info['total']} | {current_phase}...")
+                sys.stdout.write(f"\r\033[K   📊 Files done: {file_info['current'] - 1} / {file_info['total']} | {current_phase}...")
+                sys.stdout.flush()
+                progress_bar_started = True
             else:
-                print(f"\n   📊 {current_phase}...")
+                sys.stdout.write(f"\r\033[K   📊 {current_phase}...")
+                sys.stdout.flush()
+                progress_bar_started = True
         
         # After all phases, show that we're still working but near completion
         if elapsed >= total_seconds:
@@ -1321,7 +1360,9 @@ def progress_bar_thread(progress_dict, total_seconds, file_info=None):
         if file_info:
             file_progress_str = f"Files done: {file_info['current'] - 1} / {file_info['total']} | "
         
-        print(f"\r   {spinner} [{bar}] {current_progress:.1f}% | {file_progress_str}{elapsed_str} elapsed | {remaining_str} remaining", end="", flush=True)
+        # Clear the line and print progress bar
+        sys.stdout.write(f"\r\033[K   {spinner} [{bar}] {current_progress:.1f}% | {file_progress_str}{elapsed_str} elapsed | {remaining_str} remaining")
+        sys.stdout.flush()
         
         time.sleep(0.5)
     
@@ -1334,13 +1375,13 @@ def progress_bar_thread(progress_dict, total_seconds, file_info=None):
         file_progress_str = ""
         if file_info:
             file_progress_str = f"Files done: {file_info['current']} / {file_info['total']} | "
-        print(f"\r   ✅ [{bar}] 100.0% | {file_progress_str}{elapsed_str} total | Sunmask calculation completed!")
-        print()  # Add newline for clean output
+        sys.stdout.write(f"\r\033[K   ✅ [{bar}] 100.0% | {file_progress_str}{elapsed_str} total | Sunmask calculation completed!\n")
+        sys.stdout.flush()
     elif progress_dict.get('error', False):
         # Don't overwrite error messages, just add a newline if needed
         if not progress_dict.get('error_printed', False):
-            print(f"\r   ❌ [{bar[:filled_width]}{'░' * (bar_width-filled_width)}] {current_progress:.1f}% | {elapsed_str} | Calculation failed")
-            print()
+            sys.stdout.write(f"\r\033[K   ❌ [{bar[:filled_width]}{'░' * (bar_width-filled_width)}] {current_progress:.1f}% | {elapsed_str} | Calculation failed\n")
+            sys.stdout.flush()
     
     # Thread cleanup
     return
@@ -1461,6 +1502,9 @@ Falke+Blikk Error Monitoring System
 
 
 if __name__ == "__main__":
+    # Configuration
+    DEFAULT_RESOLUTION = 50  # Resolution in meters
+    
     # Import all DEM files
     dem_files = import_dem()
     grass_session = None
@@ -1478,7 +1522,7 @@ if __name__ == "__main__":
         print(f"\n🚀 Starting sunmask processing for {len(dem_files)} Vestland DEM files...")
         print(f"⏱️  Estimated processing time: ~{len(dem_files) * 2} minutes (2 min per DEM)")
         print(f"📅 Date/Time for sunmask: 2024-05-07 05:45:00 (timezone +2)")
-        print(f"📏 Resolution: 100m x 100m")
+        print(f"📏 Resolution: {DEFAULT_RESOLUTION}m x {DEFAULT_RESOLUTION}m")
         print(f"💾 Output directory: C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
         
         # Track batch statistics
@@ -1538,7 +1582,7 @@ if __name__ == "__main__":
             try:
                 # Step 1: Set up GRASS environment for this DEM
                 print(f"\n📍 Step 1: Setting up GRASS environment...")
-                grass_session = grass_setUp(dem_path)
+                grass_session = grass_setUp(dem_path, resolution=DEFAULT_RESOLUTION)
                 
                 if not grass_session:
                     print(f"❌ GRASS setup failed for {os.path.basename(dem_path)}, skipping...")

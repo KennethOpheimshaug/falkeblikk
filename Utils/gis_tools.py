@@ -125,23 +125,6 @@ def find_qgis_installation():
     
     return None
 
-def find_qgis_installation():
-    """Find QGIS installation following PyQGIS best practices."""
-    # Common QGIS installation paths on Windows - same as test.py
-    potential_paths = [
-        r"C:\OSGeo4W\apps\qgis-ltr",     # OSGeo4W LTR installation (recommended)
-        r"C:\OSGeo4W\apps\qgis",         # OSGeo4W regular installation
-        r"C:\Program Files\QGIS 3.40.6", # Standalone installation
-        r"C:\Program Files\QGIS 3.40.4", # Alternative standalone
-    ]
-    
-    for path in potential_paths:
-        if os.path.exists(path):
-            print(f"🔍 Found QGIS installation at: {path}")
-            return path
-    
-    return None
-
 def initialize_qgis_application():
     """Initialize QGIS application following PyQGIS standalone script best practices."""
     try:
