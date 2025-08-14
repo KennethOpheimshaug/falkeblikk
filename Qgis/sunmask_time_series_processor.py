@@ -37,7 +37,7 @@ import time
 
 # Default configuration
 DEFAULT_CONFIG = {
-    'dem_filename': '6503_2_10m_z32.tif',
+    'dem_filename': '6605_3_10m_z32.tif', 
     'dem_directory': r'C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32',
     'output_base_dir': r'C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes',
     'project_file': r'C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz',
@@ -47,7 +47,12 @@ DEFAULT_CONFIG = {
     'time_interval_minutes': 5,
     'start_time': '05:00:00',
     'end_time': '06:15:00',
-    'resolution': 100  # Resolution in meters (50x50 = ~18-20 min per calculation, 100x100 = ~4-6 min)
+    'resolution': 100,  # Resolution in meters (50x50 = ~18-20 min per calculation, 100x100 = ~4-6 min)
+    # Cabin layer path (used for Sunrise cabin intersections)
+    'cabin_layer_path': r'C:/Users/KennethOpheimshaug/Documents/alle_fritidsboliger__matrikkelen.gpkg|layername=alle_fritidsboliger__matrikkelen',
+    # Extra specific times to always include (HH:MM:SS), regardless of interval/range
+    # Ensures creation of layers like "Sunmask Dawn + 20 min" and "+ 25 min"
+    'extra_times': ['06:20:00', '06:25:00', '06:35:00', '06:45:00', '06:50:00', '07:00:00']
 }
 
 # QGIS installation paths
@@ -124,12 +129,34 @@ def initialize_qgis_environment():
                         qgis_initialized = True
                         QGIS_AVAILABLE = True
                         
-                        # Try to import processing module
+                        # -----------------------------------------------------------------
+                        # Attempt to prepare Processing framework (providers, algorithms)
+                        # -----------------------------------------------------------------
                         try:
-                            from qgis import processing
-                            print(f"✅ QGIS Processing module available")
-                        except Exception as proc_error:
-                            print(f"⚠️ QGIS Processing limited: {proc_error}")
+                            # Add potential plugin paths (Processing lives in plugins folder)
+                            plugin_path = os.path.join(qgis_path, 'plugins')
+                            if os.path.isdir(plugin_path) and plugin_path not in sys.path:
+                                sys.path.append(plugin_path)
+                                print(f"🧩 Added plugin path: {plugin_path}")
+
+                            # Native provider registration (does not require 'processing' import)
+                            try:
+                                from qgis.analysis import QgsNativeAlgorithms
+                                reg = QgsApplication.processingRegistry()
+                                if reg and not any(p.id() == 'native' for p in reg.providers()):
+                                    reg.addProvider(QgsNativeAlgorithms())
+                                    print("✅ Registered native processing provider")
+                            except Exception as native_err:
+                                print(f"⚠️ Native provider registration issue: {native_err}")
+
+                            # Try to import full processing module (optional but nice to have)
+                            try:
+                                from qgis import processing  # noqa: F401
+                                print("✅ 'processing' module import succeeded")
+                            except Exception as proc_error:
+                                print(f"⚠️ 'processing' module not fully available: {proc_error}")
+                        except Exception as prep_err:
+                            print(f"⚠️ Processing preparation error: {prep_err}")
                         
                         break
                     except Exception as e:
@@ -150,6 +177,7 @@ def initialize_qgis_environment():
         else:
             print("✅ QGIS already initialized")
             QGIS_AVAILABLE = True
+        
             
         return qgs, QGIS_AVAILABLE
         
@@ -206,11 +234,119 @@ def import_dependencies():
     
     return dependencies
 
+
+def ensure_processing_initialized():
+    """Ensure the QGIS Processing plugin and native provider are loaded.
+
+    Returns:
+        bool: True if processing (and native provider) are available.
+    """
+    try:
+        from qgis.core import QgsApplication
+        # Import processing module
+        try:
+            from qgis import processing  # noqa: F401
+        except Exception as e:
+            print(f"⚠️ Failed importing 'processing' module: {e}")
+            return False
+
+        # Initialize processing framework (older QGIS versions need this)
+        try:
+            from processing.core.Processing import Processing  # type: ignore
+            # If providers list empty or no instance, (re)initialize
+            if not getattr(Processing, '_instance', None):
+                Processing.initialize()
+                print("✅ Processing framework initialized")
+        except Exception as init_err:
+            # Not fatal if already initialized
+            print(f"⚠️ Processing initialize message: {init_err}")
+
+        # Ensure native provider present
+        try:
+            reg = QgsApplication.processingRegistry()
+            if reg is None:
+                print("❌ Processing registry unavailable")
+                return False
+            if not any(p.id() == 'native' for p in reg.providers()):
+                try:
+                    from qgis.analysis import QgsNativeAlgorithms
+                    reg.addProvider(QgsNativeAlgorithms())
+                    print("✅ Native provider registered (ensure_processing_initialized)")
+                except Exception as prov_err:
+                    print(f"❌ Could not register native provider: {prov_err}")
+                    return False
+        except Exception as reg_err:
+            print(f"❌ Registry/provider access error: {reg_err}")
+            return False
+
+        # Final lightweight capability test
+        try:
+            from qgis import processing
+            if not hasattr(processing, 'run'):  # pragma: no cover
+                print("❌ processing.run not available after initialization")
+                return False
+        except Exception as final_err:
+            print(f"❌ Final processing check failed: {final_err}")
+            return False
+
+        return True
+    except Exception as e:
+        print(f"❌ Unexpected processing init failure: {e}")
+        return False
+
+def force_initialize_processing(extra_plugin_paths=None):
+    """Force-load the Processing plugin and native provider.
+
+    Args:
+        extra_plugin_paths (list|None): Optional list of plugin paths to append to sys.path
+    Returns:
+        bool: True if processing.run is available afterwards.
+    """
+    try:
+        if extra_plugin_paths:
+            for p in extra_plugin_paths:
+                if p and os.path.isdir(p) and p not in sys.path:
+                    sys.path.append(p)
+        # Typical plugin locations relative to QGIS install roots
+        for root in QGIS_PATHS:
+            for rel in ("python", os.path.join("python","plugins"), "plugins"):
+                cand = os.path.join(root, rel)
+                if os.path.isdir(cand) and cand not in sys.path:
+                    sys.path.append(cand)
+        from qgis.core import QgsApplication
+        try:
+            import processing  # noqa: F401
+        except Exception:
+            # If direct import fails, try loading via plugin manager (in desktop this would load plugin; headless may not)
+            pass
+        try:
+            from processing.core.Processing import Processing  # type: ignore
+            if not getattr(Processing, '_instance', None):
+                Processing.initialize()
+        except Exception:
+            pass
+        # Ensure native provider
+        try:
+            reg = QgsApplication.processingRegistry()
+            if reg and not any(p.id() == 'native' for p in reg.providers()):
+                from qgis.analysis import QgsNativeAlgorithms
+                reg.addProvider(QgsNativeAlgorithms())
+        except Exception:
+            pass
+        # Final test
+        try:
+            import processing  # noqa: F401
+            return hasattr(processing, 'run')
+        except Exception:
+            return False
+    except Exception:
+        return False
+
 # =============================================================================
 # TIME SERIES GENERATION
 # =============================================================================
 
-def generate_time_series(start_time, end_time, interval_minutes):
+def generate_time_series(start_time, end_time, interval_minutes, extra_times=None):
     """
     Generate time series for sunmask analysis.
     
@@ -233,29 +369,27 @@ def generate_time_series(start_time, end_time, interval_minutes):
     while current_time <= end_dt:
         time_str = current_time.strftime("%H:%M:%S")
         pattern = current_time.strftime("%H%M")
-        
-        # Generate descriptive labels
-        if current_time.hour < 5 or (current_time.hour == 5 and current_time.minute < 30):
-            label = "Pre-Dawn"
-        elif current_time.hour == 5 and current_time.minute >= 30:
-            label = "Early Dawn"
-        elif current_time.hour == 6 and current_time.minute < 30:
-            label = "Dawn"
-        else:
-            label = "Morning"
-        
-        # Add minute offset to label if not at the hour
-        if current_time.minute > 0:
-            label += f" + {current_time.minute} min"
-        
-        time_versions.append({
-            'time': time_str,
-            'label': label,
-            'expected_pattern': pattern
-        })
-        
+        # Simple label equals local time HH:MM
+        label = time_str[:5]
+        time_versions.append({'time': time_str, 'label': label, 'expected_pattern': pattern})
         current_time += timedelta(minutes=interval_minutes)
     
+    # Include any extra specific times (e.g., Dawn +20 and +25)
+    if extra_times:
+        for t in extra_times:
+            try:
+                extra_dt = datetime.strptime(t, "%H:%M:%S")
+                time_str = extra_dt.strftime("%H:%M:%S")
+                pattern = extra_dt.strftime("%H%M")
+                label = time_str[:5]
+                if not any(v['time'] == time_str for v in time_versions):
+                    time_versions.append({'time': time_str, 'label': label, 'expected_pattern': pattern})
+            except Exception:
+                continue
+
+    # Sort chronologically by time
+    time_versions.sort(key=lambda v: v['time'])
+
     return time_versions
 
 # =============================================================================
@@ -304,20 +438,27 @@ def execute_grass_sunmask_calculation(grass_session, grass_dem_layer, time_confi
             "--overwrite"
         ]
         
-        # Execute with progress tracking
+        # Execute with progress tracking (estimate based on resolution)
+        res = 100
+        try:
+            res = int(grass_session.get('resolution', 100))
+        except Exception:
+            res = 100
+        # Heuristic: 50m can take much longer; give a generous estimate for the progress bar
+        est_seconds = 7200 if res <= 50 else 1800  # 2h for 50m; 30m for >=100m
         progress_dict = {'completed': False, 'error': False, 'start_time': time.time()}
         progress_thread = threading.Thread(
-            target=progress_bar_thread, 
-            args=(progress_dict, 1200, file_info)  # 20 minutes for 50x50m resolution
+            target=progress_bar_thread,
+            args=(progress_dict, est_seconds, file_info)
         )
         progress_thread.daemon = True
         progress_thread.start()
         
+        # Run without a hard timeout to avoid aborting long 50m runs
         result = subprocess.run(
             sunmask_command,
             capture_output=True,
             text=True,
-            timeout=1200,  # 20 minutes for 50x50m resolution (vs 4-6 min for 100x100m)
             cwd=grass_session['location_path']
         )
         
@@ -769,13 +910,19 @@ def attempt_qgis_difference(vector_layer1, vector_layer2, output_file):
             print(f"   ❌ Invalid input layers")
             return None
         
-        print(f"   � Computing difference...")
+        print(f"   🧮 Computing difference...")
+        # Align QGIS grid snapping to our configured resolution (e.g., 50 m)
+        grid_size = DEFAULT_CONFIG.get('resolution')
+        if not isinstance(grid_size, (int, float)) or grid_size <= 0:
+            grid_size = None
+        if grid_size:
+            print(f"   📏 Grid size (snap): {grid_size}")
         try:
             result = processing.run("native:difference", {
                 'INPUT': layer2,
                 'OVERLAY': layer1,
                 'OUTPUT': output_file,
-                'GRID_SIZE': None
+                'GRID_SIZE': grid_size
             })
             
             if os.path.exists(output_file):
@@ -850,11 +997,15 @@ def attempt_alternative_difference(layer1, layer2, output_file):
         buffered_layer2 = buffered_layer2_result['OUTPUT']
         
         # Try difference again
+        # Use same grid snapping as main path
+        grid_size = DEFAULT_CONFIG.get('resolution')
+        if not isinstance(grid_size, (int, float)) or grid_size <= 0:
+            grid_size = None
         result = processing.run("native:difference", {
             'INPUT': buffered_layer2,
             'OVERLAY': buffered_layer1,
             'OUTPUT': output_file,
-            'GRID_SIZE': None
+            'GRID_SIZE': grid_size
         })
         
         if os.path.exists(output_file):
@@ -935,6 +1086,11 @@ def import_vector_to_grass(grass_session, vector_file, layer_name):
 def calculate_grass_overlay(grass_session, vector1, vector2, output_name):
     """Calculate overlay using GRASS v.overlay."""
     try:
+        # Use session/configured resolution as snapping threshold to align geometry grid
+        snap_threshold = grass_session.get('resolution') if isinstance(grass_session, dict) else None
+        if not isinstance(snap_threshold, (int, float)) or snap_threshold <= 0:
+            snap_threshold = DEFAULT_CONFIG.get('resolution', 0)
+        snap_arg = f"snap={float(snap_threshold)}" if snap_threshold else None
         command = [
             DEFAULT_CONFIG['grass_executable'],
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
@@ -945,6 +1101,9 @@ def calculate_grass_overlay(grass_session, vector1, vector2, output_name):
             "operator=not",
             "--overwrite"
         ]
+        if snap_arg:
+            # Insert snap before overwrite to be safe
+            command.insert(-1, snap_arg)
         
         result = subprocess.run(command, capture_output=True, text=True, timeout=120)
         return result.returncode == 0
@@ -1076,56 +1235,77 @@ def integrate_layers_into_qgis_project(successful_outputs, difference_results=No
     
     try:
         print("\n🗺️ Integrating layers into QGIS project...")
-        
-        # Initialize QGIS application
-        from gis_tools import initialize_qgis_application, load_project, setup_layer_group
-        
+
+        from gis_tools import initialize_qgis_application, load_project, setup_layer_group  # noqa: F401
+
         qgs_app = initialize_qgis_application()
         if not qgs_app:
             print("❌ Failed to initialize QGIS application")
             return False
-        
-        # Load project
+
         project = load_project(DEFAULT_CONFIG['project_file'])
         if not project:
             print("❌ Failed to load project")
             return False
-        
-        # Setup layer groups (only create if they don't exist)
+
         diff_group = get_or_create_layer_group(project, "Sunmask Analysis")
         if not diff_group:
             print("❌ Failed to create main group")
             return False
-        
-        # Create sub-groups (only if they don't exist)
+
         raster_group = get_or_create_subgroup(diff_group, "Raster Layers")
         vector_group = get_or_create_subgroup(diff_group, "Vector Layers")
         diff_layer_group = get_or_create_subgroup(diff_group, "Difference Layers")
-        
+        fixed_layer_group = get_or_create_subgroup(diff_group, "Fixed Geometry Layers")
+        sunrise_group = get_or_create_subgroup(diff_group, "Sunrise cabins")
+
         print("✅ Layer groups ready:")
         print("   📁 Sunmask Analysis")
         print("      📁 Raster Layers")
         print("      📁 Vector Layers")
         print("      📁 Difference Layers")
-        
-        # Add layers to groups
+        print("      📁 Fixed Geometry Layers")
+        print("      📁 Sunrise cabins")
+
         raster_count = add_raster_layers_to_group(project, raster_group, successful_outputs)
         vector_count = add_vector_layers_to_group(project, vector_group, successful_outputs)
         diff_count = add_difference_layers_to_group(project, diff_layer_group, difference_results)
-        
-        # Save project
+
+        fixed_count = 0
+        sunrise_count = 0
+        if difference_results:
+            try:
+                first_diff_path = difference_results[0].get('diff_result', {}).get('diff_file') if difference_results else None
+                if first_diff_path:
+                    diff_dir = os.path.dirname(first_diff_path)
+                    difference_results = fix_difference_geometries(difference_results, diff_dir)
+                    fixed_count = add_fixed_difference_layers_to_group(project, fixed_layer_group, difference_results)
+                    cabin_path = DEFAULT_CONFIG.get('cabin_layer_path')
+                    if cabin_path and sunrise_group:
+                        sunrise_count = intersect_fixed_layers_with_cabins(
+                            project,
+                            sunrise_group,
+                            difference_results,
+                            cabin_path,
+                            diff_dir
+                        )
+            except Exception as fix_err:
+                print(f"⚠️ Geometry fixing / sunrise integration failed: {fix_err}")
+
         if not project.write():
             print("⚠️ Failed to save project")
         else:
             print("✅ Project saved successfully")
-        
+
         print(f"\n📊 Integration Summary:")
         print(f"   🗺️ Raster layers: {raster_count}")
         print(f"   📐 Vector layers: {vector_count}")
         print(f"   🔀 Difference layers: {diff_count}")
-        
+        print(f"   🛠️ Fixed difference layers: {fixed_count}")
+        print(f"   🌅 Sunrise cabin layers: {sunrise_count}")
+
         return True
-        
+
     except Exception as e:
         print(f"❌ Error integrating layers: {e}")
         return False
@@ -1226,6 +1406,237 @@ def add_difference_layers_to_group(project, group, difference_results):
     
     return count
 
+def fix_difference_geometries(difference_results, output_dir):
+    """Run native:fixgeometries on each difference layer and store results.
+
+    Args:
+        difference_results (list): List of difference result dicts (each contains diff_result with diff_file)
+        output_dir (str): Directory where fixed files will be written
+
+    Returns:
+        list: Updated difference_results with 'fixed_result' entries added where successful
+    """
+    if not difference_results:
+        return difference_results
+
+    # Ensure processing framework and native provider are ready
+    if not ensure_processing_initialized():
+        print("⚠️ Processing framework unavailable. Skipping geometry fixing stage.")
+        return difference_results
+
+    # Import processing after ensured initialization
+    try:
+        from qgis import processing
+    except Exception as e:
+        print(f"⚠️ Processing import failed post-initialization: {e}")
+        return difference_results
+
+    print("\n🛠️ Fixing geometries for difference layers...")
+    for diff in difference_results:
+        diff_info = diff.get('diff_result') or {}
+        diff_file = diff_info.get('diff_file')
+        if not diff_file or not os.path.exists(diff_file):
+            continue
+
+        # Skip if already fixed
+        if diff.get('fixed_result', {}).get('fixed_file'):
+            continue
+
+        base_name = os.path.splitext(os.path.basename(diff_file))[0]
+        fixed_filename = f"{base_name}_fixed.gpkg"
+        fixed_path = os.path.join(output_dir, fixed_filename)
+
+        # If file exists, trust it and attach
+        if os.path.exists(fixed_path):
+            size_mb = os.path.getsize(fixed_path)/(1024*1024)
+            diff['fixed_result'] = {
+                'fixed_file': fixed_path,
+                'size_mb': size_mb,
+                'from_cache': True
+            }
+            print(f"   ♻️ Using cached fixed layer: {fixed_filename} ({size_mb:.2f} MB)")
+            continue
+
+        try:
+            layer = QgsVectorLayer(diff_file, base_name, 'ogr')
+            if not layer.isValid():
+                print(f"   ❌ Invalid layer, skip: {diff_file}")
+                continue
+
+            print(f"   🔧 Fixing: {os.path.basename(diff_file)} -> {fixed_filename}")
+            try:
+                # Preferred path: processing.run
+                if hasattr(processing, 'run'):
+                    processing.run("native:fixgeometries", {
+                        'INPUT': layer,
+                        'OUTPUT': fixed_path
+                    })
+                else:
+                    raise RuntimeError("processing.run not available")
+            except Exception as alg_err:
+                # Fallback attempt using algorithm instance directly (rarely needed)
+                print(f"      ⚠️ Primary fixgeometries call failed: {alg_err}")
+                try:
+                    from qgis.core import (QgsApplication, QgsProcessingContext, QgsProcessingFeedback)
+                    reg = QgsApplication.processingRegistry()
+                    alg = reg.algorithmById("native:fixgeometries") if reg else None
+                    if not alg:
+                        raise RuntimeError("native:fixgeometries algorithm not found in registry")
+                    context = QgsProcessingContext()
+                    feedback = QgsProcessingFeedback()
+                    params = {'INPUT': layer, 'OUTPUT': fixed_path}
+                    alg.run(params, context, feedback)
+                except Exception as fb_err:
+                    print(f"      ❌ Fix geometries failed (fallback): {fb_err}")
+                    continue
+
+            # Validate output
+            if os.path.exists(fixed_path):
+                size_mb = os.path.getsize(fixed_path)/(1024*1024)
+                diff['fixed_result'] = {
+                    'fixed_file': fixed_path,
+                    'size_mb': size_mb,
+                    'from_cache': False
+                }
+                print(f"      ✅ Fixed saved: {fixed_filename} ({size_mb:.2f} MB)")
+            else:
+                print(f"      ❌ Fixed file not created: {fixed_filename}")
+        except Exception as e:
+            print(f"   ❌ Error fixing {diff_file}: {e}")
+
+    return difference_results
+
+def add_fixed_difference_layers_to_group(project, group, difference_results):
+    """Add fixed geometry difference layers to the specified group."""
+    count = 0
+    if not difference_results:
+        return count
+    for diff in difference_results:
+        fixed_info = diff.get('fixed_result') or {}
+        fixed_file = fixed_info.get('fixed_file')
+        if not fixed_file or not os.path.exists(fixed_file):
+            continue
+
+        layer_name = f"Fixed {diff.get('from_label','?')} → {diff.get('to_label','?')}"
+
+        if layer_exists_in_group(group, layer_name):
+            count += 1
+            continue
+
+        layer = create_sunmask_vector_layer(fixed_file, layer_name)
+        if layer:
+            try:
+                project.addMapLayer(layer, False)
+                group.addLayer(layer)
+                count += 1
+                diff['fixed_result']['qgis_layer'] = layer
+                print(f"   ✅ Added fixed difference: {layer.name()}")
+            except Exception as e:
+                print(f"   ⚠️ Failed to add fixed layer {layer_name}: {e}")
+    return count
+
+# -----------------------------------------------------------------------------
+# Sunrise cabins intersection
+# -----------------------------------------------------------------------------
+def intersect_fixed_layers_with_cabins(project, sunrise_group, difference_results, cabin_layer_path, output_dir):
+    """Run intersection (native:intersection) between cabin layer and each fixed difference layer.
+
+    Produces a new layer named "Sunrise <from_label> → <to_label>" added under Sunrise Cabins group.
+    Existing outputs are reused.
+    """
+    if not difference_results:
+        return 0
+    # First attempt normal initialization
+    init_ok = ensure_processing_initialized()
+    if not init_ok:
+        print("⚠️ Initial processing init failed, forcing load...")
+        if not force_initialize_processing():
+            print("❌ Unable to initialize Processing - aborting intersections")
+            return 0
+    try:
+        from qgis import processing  # noqa: F401
+    except Exception as e:
+        print(f"❌ Processing module still unavailable: {e}")
+        return 0
+
+    cabin_layer = QgsVectorLayer(cabin_layer_path, "Cabins", "ogr")
+    if not cabin_layer.isValid():
+        print(f"❌ Cabin layer invalid: {cabin_layer_path}")
+        return 0
+
+    added = 0
+    print("\n🌅 Intersections with cabins (Sunrise Cabins)...")
+    for diff in difference_results:
+        fixed_info = diff.get('fixed_result') or {}
+        fixed_file = fixed_info.get('fixed_file')
+        if not fixed_file or not os.path.exists(fixed_file):
+            continue
+        from_label = diff.get('from_label', '?')
+        to_label = diff.get('to_label', '?')
+        layer_name = f"Sunrise {from_label} → {to_label}"
+        if layer_exists_in_group(sunrise_group, layer_name):
+            added += 1
+            continue
+        sunrise_filename = f"sunrise_{from_label.replace(' ', '_')}-{to_label.replace(' ', '_')}.gpkg".replace('→','-')
+        sunrise_path = os.path.join(output_dir, sunrise_filename)
+        if os.path.exists(sunrise_path):
+            sunrise_layer = create_sunmask_vector_layer(sunrise_path, layer_name)
+            if sunrise_layer:
+                project.addMapLayer(sunrise_layer, False)
+                sunrise_group.addLayer(sunrise_layer)
+                diff['sunrise_result'] = {
+                    'sunrise_file': sunrise_path,
+                    'size_mb': os.path.getsize(sunrise_path)/(1024*1024),
+                    'from_cache': True
+                }
+                added += 1
+                continue
+        print(f"   🔁 Intersection: {os.path.basename(fixed_file)} ∩ cabins → {sunrise_filename}")
+        try:
+            params = {
+                'INPUT': cabin_layer,
+                'INPUT_FIELDS': [],
+                'OVERLAY': fixed_file,
+                'OVERLAY_FIELDS': [],
+                'OVERLAY_FIELDS_PREFIX': '',
+                'GRID_SIZE': None,
+                'OUTPUT': sunrise_path
+            }
+            res = processing.run("native:intersection", params)
+        except Exception as inter_err:
+            # Retry path if plugin not loaded
+            if 'Processing plugin has not been loaded' in str(inter_err):
+                print("      ⚠️ Processing not loaded (first attempt). Forcing re-init and retry...")
+                if force_initialize_processing():
+                    try:
+                        from qgis import processing as _processing  # re-import
+                        res = _processing.run("native:intersection", params)
+                    except Exception as inter_err2:
+                        print(f"   ❌ Retry failed {layer_name}: {inter_err2}")
+                        continue
+                else:
+                    print("   ❌ Forced processing init failed")
+                    continue
+            else:
+                print(f"   ❌ Intersection error {layer_name}: {inter_err}")
+                continue
+        out_path = res.get('OUTPUT') if isinstance(res, dict) else sunrise_path
+        if out_path and os.path.exists(out_path):
+            sunrise_layer = create_sunmask_vector_layer(out_path, layer_name)
+            if sunrise_layer:
+                project.addMapLayer(sunrise_layer, False)
+                sunrise_group.addLayer(sunrise_layer)
+                diff['sunrise_result'] = {
+                    'sunrise_file': out_path,
+                    'size_mb': os.path.getsize(out_path)/(1024*1024),
+                    'from_cache': False
+                }
+                added += 1
+                print(f"   ✅ Sunrise layer created: {layer_name}")
+        else:
+            print(f"   ❌ No output produced for {layer_name}")
+    return added
+
 # =============================================================================
 # MAIN PROCESSING LOGIC
 # =============================================================================
@@ -1258,9 +1669,10 @@ def process_sunmask_time_series(config=None):
     
     # Generate time series
     time_versions = generate_time_series(
-        config['start_time'], 
-        config['end_time'], 
-        config['time_interval_minutes']
+    config['start_time'], 
+    config['end_time'], 
+    config['time_interval_minutes'],
+    config.get('extra_times')
     )
     
     print(f"⏰ Processing {len(time_versions)} time intervals:")
@@ -1566,10 +1978,6 @@ def print_processing_summary(successful_outputs, difference_results, dem_filenam
         print(f"   🗺️ Integrated into QGIS project")
     
     print(f"   📁 Output directory: {output_dir}")
-
-# =============================================================================
-# ENTRY POINT
-# =============================================================================
 
 # =============================================================================
 # STANDALONE GEOMETRY FIXING UTILITIES
