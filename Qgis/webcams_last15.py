@@ -8,7 +8,7 @@ This script:
 
 Must be run with QGIS Python environment for QGIS integration.
 
-Usage: C:\OSGeo4W\bin\python-qgis-ltr.bat webcam.py
+Usage: C:\OSGeo4W\bin\python-qgis-ltr.bat webcams_last15.py
 """
 
 import os
@@ -16,16 +16,22 @@ import sys
 import requests
 import json
 from datetime import datetime, timedelta
-# concurrent.futures not needed in minimal mode
-import concurrent.futures  # noqa: F401
 import threading
 from typing import List, Dict, Tuple, Optional  # Tuple only needed in commented section
 from dotenv import load_dotenv
 from collections import defaultdict
 
-# QGIS integration imports disabled in minimal mode
-# sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-# from Utils.gis_tools import initialize_qgis_application, load_project, setup_layer_group
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from Utils.gis_tools import (
+    initialize_qgis_application,
+    load_project,
+    setup_layer_group
+)
+
+from Utils.utils import (
+    parse_timestamp,
+    format_last_updated
+)
 
 # Load environment variables from .env file
 load_dotenv()
@@ -42,37 +48,37 @@ session.headers.update({
 })
 
 # Thread-safe print lock
-print_lock = threading.Lock()
+# print_lock = threading.Lock()
 
-def thread_safe_print(message):
-    """Thread-safe printing for concurrent operations"""
-    with print_lock:
-        print(message)
+# def thread_safe_print(message):
+#     """Thread-safe printing for concurrent operations"""
+#     with print_lock:
+#         print(message)
 
-def parse_timestamp(timestamp_str):
-    """Parse timestamp strings consistently"""
-    if not timestamp_str:
-        return None
-    try:
-        return datetime.fromisoformat(timestamp_str.replace('Z', '+00:00')).replace(tzinfo=None)
-    except ValueError:
-        return None
+# def parse_timestamp(timestamp_str):
+#     """Parse timestamp strings consistently"""
+#     if not timestamp_str:
+#         return None
+#     try:
+#         return datetime.fromisoformat(timestamp_str.replace('Z', '+00:00')).replace(tzinfo=None)
+#     except ValueError:
+#         return None
 
-def format_last_updated(timestamp_str: str, hour_offset: int = 2) -> str:
-    """Format ISO timestamp to 'Day Mon - HHMM' adding hour_offset hours.
+# def format_last_updated(timestamp_str: str, hour_offset: int = 2) -> str:
+#     """Format ISO timestamp to 'Day Mon - HHMM' adding hour_offset hours.
 
-    Args:
-        timestamp_str: ISO 8601 string (e.g., '2025-08-15T07:00:34.000Z')
-        hour_offset: Hours to add to UTC (default 2)
+#     Args:
+#         timestamp_str: ISO 8601 string (e.g., '2025-08-15T07:00:34.000Z')
+#         hour_offset: Hours to add to UTC (default 2)
 
-    Returns:
-        Formatted string or 'Unknown'
-    """
-    dt = parse_timestamp(timestamp_str)
-    if not dt:
-        return 'Unknown'
-    dt_local = dt + timedelta(hours=hour_offset)
-    return dt_local.strftime('%d %b - %H%M')
+#     Returns:
+#         Formatted string or 'Unknown'
+#     """
+#     dt = parse_timestamp(timestamp_str)
+#     if not dt:
+#         return 'Unknown'
+#     dt_local = dt + timedelta(hours=hour_offset)
+#     return dt_local.strftime('%d %b - %H%M')
 
 def get_all_webcams_data():
     """Retrieve all webcam data from Windy API by paginating through all pages"""
@@ -116,50 +122,50 @@ def get_all_webcams_data():
     print(f"Total webcams retrieved: {len(all_webcams)}")
     return {'webcams': all_webcams}
 
-def calculate_time_since_update(timestamp_str):
-    """Calculate time since last update and minutes for filename"""
-    if not timestamp_str or timestamp_str == 'N/A':
-        return 'N/A', 0
+# def calculate_time_since_update(timestamp_str):
+#     """Calculate time since last update and minutes for filename"""
+#     if not timestamp_str or timestamp_str == 'N/A':
+#         return 'N/A', 0
     
-    last_updated = parse_timestamp(timestamp_str)
-    if not last_updated:
-        return 'N/A', 0
+#     last_updated = parse_timestamp(timestamp_str)
+#     if not last_updated:
+#         return 'N/A', 0
     
-    now = datetime.utcnow()
-    time_diff = (now - last_updated).total_seconds()
-    minutes = int(time_diff // 60)
-    seconds = int(time_diff % 60)
-    time_str = f"updated {minutes} minutes and {seconds} seconds ago"
+#     now = datetime.utcnow()
+#     time_diff = (now - last_updated).total_seconds()
+#     minutes = int(time_diff // 60)
+#     seconds = int(time_diff % 60)
+#     time_str = f"updated {minutes} minutes and {seconds} seconds ago"
     
-    return time_str, minutes
+#     return time_str, minutes
 
-def filter_valid_webcams(webcam_data: Dict) -> List[Dict]:
-    """Pre-filter webcam data to only include webcams with valid preview and location data"""
-    if not webcam_data or 'webcams' not in webcam_data:
-        return []
+# def filter_valid_webcams(webcam_data: Dict) -> List[Dict]:
+#     """Pre-filter webcam data to only include webcams with valid preview and location data"""
+#     if not webcam_data or 'webcams' not in webcam_data:
+#         return []
     
-    valid_webcams = []
-    for webcam in webcam_data['webcams']:
-        has_thumbnail = False
+#     valid_webcams = []
+#     for webcam in webcam_data['webcams']:
+#         has_thumbnail = False
         
-        if 'images' in webcam and 'current' in webcam['images']:
-            current_images = webcam['images']['current']
+#         if 'images' in webcam and 'current' in webcam['images']:
+#             current_images = webcam['images']['current']
             
-            if 'preview' in current_images and current_images['preview']:
-                has_thumbnail = True
-            elif 'thumbnail' in current_images and current_images['thumbnail']:
-                has_thumbnail = True
+#             if 'preview' in current_images and current_images['preview']:
+#                 has_thumbnail = True
+#             elif 'thumbnail' in current_images and current_images['thumbnail']:
+#                 has_thumbnail = True
         
-        has_location = (
-            'location' in webcam and
-            webcam['location'].get('latitude') is not None and
-            webcam['location'].get('longitude') is not None
-        )
+#         has_location = (
+#             'location' in webcam and
+#             webcam['location'].get('latitude') is not None and
+#             webcam['location'].get('longitude') is not None
+#         )
         
-        if has_thumbnail and has_location:
-            valid_webcams.append(webcam)
+#         if has_thumbnail and has_location:
+#             valid_webcams.append(webcam)
     
-    return valid_webcams
+#     return valid_webcams
 
 def filtered_cams(webcam_data: Dict | List[Dict], max_age_minutes: int = 15) -> List[Dict]:
     """Return webcams updated within the last `max_age_minutes` minutes.
@@ -285,84 +291,9 @@ def fylkesgrenser(output_path: str = "fylker.geojson", *, crs: str = "EPSG:4326"
         print(f"❌ Feil ved nedlasting av fylkesgrenser: {e}")
         return None
 
-"""===== BEGIN COMMENTED OUT FULL WORKFLOW FUNCTIONS (MINIMAL MODE) ====="""
 
-def download_single_thumbnail(webcam_data: Tuple[int, Dict, str]) -> Dict:  # pragma: no cover
-    """(Disabled) Download a single preview image"""
-    index, webcam, preview_folder = webcam_data
-    
-    webcam_id = webcam.get('webcamId')
-    title = webcam.get('title', 'Unknown')
-    last_updated_str = webcam.get('lastUpdatedOn', 'N/A')
-    
-    current_images = webcam['images']['current']
-    
-    if 'preview' in current_images and current_images['preview']:
-        thumbnail_url = current_images['preview']
-        image_type = "preview"
-    elif 'thumbnail' in current_images and current_images['thumbnail']:
-        thumbnail_url = current_images['thumbnail']
-        image_type = "thumbnail"
-    else:
-        return {
-            'status': 'error',
-            'index': index,
-            'title': title,
-            'error': 'No valid image URL found'
-        }
-    
-    location = webcam['location']
-    latitude = location['latitude']
-    longitude = location['longitude']
-    
-    time_str, minutes = calculate_time_since_update(last_updated_str)
-    
-    thumbnail_item = {
-        'webcamId': webcam_id,
-        'title': title,
-        'thumbnail_url': thumbnail_url,
-        'image_type': image_type,
-        'latitude': latitude,
-        'longitude': longitude,
-        'lastUpdatedOn': last_updated_str
-    }
-    
-    metadata_string = f"{title}. Location: {latitude}, {longitude}. {time_str}. ImageType: {image_type}. WebcamID: {webcam_id}. LastUpdated: {last_updated_str}: {thumbnail_url}"
-    
-    # Create filename
-    filename = f"{latitude}_{longitude}___{minutes}_minutes_ago.jpg"
-    filepath = os.path.join(preview_folder, filename)
-    
-    # Download the image (no need to check if exists since we cleaned up old images)
-    try:
-        img_response = session.get(thumbnail_url)
-        img_response.raise_for_status()
-        
-        with open(filepath, 'wb') as img_file:
-            img_file.write(img_response.content)
-        
-        return {
-            'status': 'downloaded',
-            'index': index,
-            'title': title,
-            'thumbnail_item': thumbnail_item,
-            'metadata_string': metadata_string,
-            'filename': filename,
-            'filepath': filepath
-        }
-        
-    except requests.exceptions.RequestException as e:
-        return {
-            'status': 'error',
-            'index': index,
-            'title': title,
-            'thumbnail_item': thumbnail_item,
-            'metadata_string': metadata_string,
-            'error': str(e)
-        }
-
-def get_script_directory():  # pragma: no cover
-    """(Disabled) Get script directory"""
+def get_script_directory():
+    """Get the directory where this script is located."""
     if '__file__' in globals():
         script_dir = os.path.dirname(os.path.abspath(__file__))
     else:
@@ -373,140 +304,310 @@ def get_script_directory():  # pragma: no cover
     print(f"🔍 Script directory detected as: {script_dir}")
     return script_dir
 
-def download_webcam_images(webcam_data, max_workers=10):  # pragma: no cover
-    """(Disabled) Download webcam images"""
-    valid_webcams = filter_valid_webcams(webcam_data)
-    
-    if not valid_webcams:
-        print("No valid webcams found with preview and location data")
-        return []
-    
-    print(f"Processing {len(valid_webcams)} valid webcams with {max_workers} concurrent workers...")
-    
-    # Create output directory
+def create_webcam_csv():
+    """Create CSV file with webcam metadata"""
     script_dir = get_script_directory()
-    # Create preview_folder in the same directory as the script
-    preview_folder = os.path.join(script_dir, "preview_folder")
-    
-    print(f"📂 Target preview folder: {preview_folder}")
-    
-    if not os.path.exists(preview_folder):
-        os.makedirs(preview_folder)
-        print(f"✅ Created folder: {preview_folder}")
-    else:
-        # Delete all existing images in the folder
-        print("🧹 Cleaning up old images...")
-        print(f"   Looking in: {preview_folder}")
-        
-        if not os.path.exists(preview_folder):
-            print(f"⚠️ Preview folder does not exist: {preview_folder}")
-            os.makedirs(preview_folder)
-            print(f"✅ Created folder: {preview_folder}")
-        else:
-            deleted_count = 0
-            files_in_folder = os.listdir(preview_folder)
-            print(f"   Found {len(files_in_folder)} items in folder")
-            
-            for filename in files_in_folder:
-                if filename.lower().endswith(('.jpg', '.jpeg', '.png')):
-                    file_path = os.path.join(preview_folder, filename)
-                    try:
-                        os.remove(file_path)
-                        deleted_count += 1
-                        print(f"   🗑️ Deleted: {filename}")
-                    except Exception as e:
-                        print(f"   ⚠️ Could not delete {filename}: {e}")
-            
-            if deleted_count > 0:
-                print(f"✅ Deleted {deleted_count} old images from preview folder")
-            else:
-                print("📂 No old images found to delete")
-    
-    # Prepare data for concurrent processing
-    webcam_tasks = [(i, webcam, preview_folder) for i, webcam in enumerate(valid_webcams)]
-    
-    # Process downloads concurrently
-    thumbnails = []
-    downloaded_count = 0
-    error_count = 0
-    
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
-        future_to_webcam = {executor.submit(download_single_thumbnail, task): task for task in webcam_tasks}
-        
-        for future in concurrent.futures.as_completed(future_to_webcam):
-            result = future.result()
-            
-            thumbnails.append(result['thumbnail_item'])
-            
-            if result['status'] == 'downloaded':
-                downloaded_count += 1
-                thread_safe_print(f"  ✓ Downloaded {result['index']+1}/{len(valid_webcams)}: {result['filename']}")
-            elif result['status'] == 'error':
-                error_count += 1
-                thread_safe_print(f"  ❌ Error {result['index']+1}/{len(valid_webcams)}: {result['title']} - {result['error']}")
-    
-    print(f"\n📊 Download Summary:")
-    print(f"   Total processed: {len(thumbnails)}")
-    print(f"   Downloaded: {downloaded_count}")
-    print(f"   Errors: {error_count}")
-    
-    return thumbnails
+    image_root = os.path.join(script_dir, "Filtered webcams")
+    # All temporary CSV/layer artifacts go into dedicated webcams15 folder
+    temp_dir = os.path.join(script_dir, "webcams15")
+    os.makedirs(temp_dir, exist_ok=True)
+    output_csv = os.path.join(temp_dir, "preview15.csv")
 
-def create_webcam_csv():  # pragma: no cover
-    """(Disabled) Create CSV metadata"""
-    script_dir = get_script_directory()
-    # Create files in the same directory as the script
-    image_folder = os.path.join(script_dir, "preview_folder")
-    output_csv = os.path.join(script_dir, "preview.csv")
-    
-    if not os.path.exists(image_folder):
-        print(f"❌ Image folder not found: {image_folder}")
+    if not os.path.isdir(image_root):
+        print(f"❌ Image root folder not found: {image_root}")
         return None
-    
+
     rows = ["latitude,longitude,filename,image_path"]
-    
-    for fname in os.listdir(image_folder):
-        if fname.lower().endswith(".jpg"):
+    allowed_ext = {".jpg", ".jpeg", ".png"}
+
+    # Walk all county subfolders (Agder, Akershus, ...). Images can also exist directly under root.
+    for root, _dirs, files in os.walk(image_root):
+        for fname in files:
+            ext = os.path.splitext(fname)[1].lower()
+            if ext not in allowed_ext:
+                continue
             try:
-                # Parse filename format: lat_lon___minutes_minutes_ago.jpg
-                parts = fname.replace(".jpg", "").split("___")
-                if len(parts) >= 2:
-                    coord_part = parts[0]
-                    lat_str, lon_str = coord_part.split("_")
-                    
-                    lat = float(lat_str)
-                    lon = float(lon_str)
-                    
-                    full_image_path = os.path.join(image_folder, fname).replace("\\", "/")
-                    rows.append(f"{lat},{lon},{fname},{full_image_path}")
-                    
+                name_no_ext = os.path.splitext(fname)[0]
+                # Expected pattern: <lat>_<lon> - HHMM[optional_suffix]
+                if " - " not in name_no_ext:
+                    raise ValueError("filename missing ' - ' separator")
+                coord_part, _time_part = name_no_ext.split(" - ", 1)
+                # coord_part: <lat>_<lon>
+                if "_" not in coord_part:
+                    raise ValueError("coord part missing underscore")
+                lat_str, lon_str = coord_part.split("_", 1)
+                lat = float(lat_str)
+                lon = float(lon_str)
+                full_image_path = os.path.join(root, fname).replace("\\", "/")
+                rows.append(f"{lat},{lon},{fname},{full_image_path}")
             except Exception as e:
                 print(f"⚠️ Skipping: {fname} — Error: {e}")
-    
-    with open(output_csv, "w") as f:
-        f.write("\n".join(rows))
-    
-    print(f"✅ CSV created: {output_csv}")
-    print(f"   Records: {len(rows) - 1}")
-    
+
+    # Write CSV
+    try:
+        with open(output_csv, "w", encoding="utf-8") as f:
+            f.write("\n".join(rows))
+        print(f"✅ CSV created: {output_csv}")
+        print(f"   Records: {len(rows) - 1}")
+    except Exception as e:
+        print(f"❌ Failed to write CSV '{output_csv}': {e}")
+        return None
+
     return output_csv
 
-def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):  # pragma: no cover
-    """Disabled placeholder (QGIS-dependent)."""
-    return None
+def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
+    """Create a permanent GeoPackage layer from CSV data."""
+    try:
+        from qgis.core import (
+            QgsVectorLayer, QgsField, QgsFeature, QgsPointXY, QgsGeometry,
+            QgsVectorFileWriter
+        )
+        from PyQt5.QtCore import QVariant
+        import csv, re
 
-def setup_layer_group(project, group_name):  # pragma: no cover
-    """Disabled placeholder (QGIS-dependent)."""
-    return None
+        output_dir = os.path.dirname(csv_path)
+        file_slug = re.sub(r"[^0-9A-Za-z_\-]+", "_", layer_name.replace(" ", "_")) or "layer"
+        gpkg_path = os.path.join(output_dir, f"{file_slug}.gpkg")
 
-def main():  # minimal main
-    print("🚀 Minimal Windy Webcam Freshness Check")
+        temp_layer = QgsVectorLayer("Point?crs=EPSG:4326", layer_name, "memory")
+        if not temp_layer.isValid():
+            print("❌ Failed to create temporary memory layer")
+            return None
+
+        provider = temp_layer.dataProvider()
+        provider.addAttributes([
+            QgsField("latitude", QVariant.Double),
+            QgsField("longitude", QVariant.Double),
+            QgsField("filename", QVariant.String),
+            QgsField("image_path", QVariant.String)
+        ])
+        temp_layer.updateFields()
+
+        feats = []
+        with open(csv_path, 'r', encoding='utf-8') as csvfile:
+            reader = csv.DictReader(csvfile)
+            for row in reader:
+                try:
+                    lat = float(row['latitude']); lon = float(row['longitude'])
+                except (ValueError, KeyError):
+                    continue
+                f = QgsFeature()
+                f.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(lon, lat)))
+                f.setAttributes([lat, lon, row.get('filename', ''), row.get('image_path', '')])
+                feats.append(f)
+        provider.addFeatures(feats)
+        temp_layer.updateExtents()
+        feat_count = len(feats)
+        if feat_count == 0:
+            print("⚠️ No features in CSV; skipping layer creation")
+            return None
+        print(f"📄 CSV '{os.path.basename(csv_path)}' -> {feat_count} feature(s)")
+
+        # Decide overwrite action
+        exists = os.path.exists(gpkg_path)
+        options = QgsVectorFileWriter.SaveVectorOptions()
+        options.driverName = "GPKG"
+        options.fileEncoding = "UTF-8"
+        options.layerName = layer_name
+        if exists:
+            options.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteLayer
+        else:
+            options.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteFile
+
+        result = QgsVectorFileWriter.writeAsVectorFormatV3(
+            temp_layer,
+            gpkg_path,
+            temp_layer.transformContext(),
+            options
+        )
+
+        if isinstance(result, tuple) and len(result) >= 2:
+            err_code, err_msg = result[0], result[1]
+            if err_code != QgsVectorFileWriter.NoError:
+                print(f"❌ Writer error {err_code}: {err_msg}")
+                print("   ↪️ Falling back to memory layer (not persistent).")
+                return temp_layer
+
+        if not os.path.exists(gpkg_path):
+            print(f"❌ Expected GPKG not found: {gpkg_path}; using memory layer.")
+            return temp_layer
+
+        permanent_layer = QgsVectorLayer(gpkg_path, layer_name, "ogr")
+        if not permanent_layer.isValid():
+            fallback_name = os.path.splitext(os.path.basename(gpkg_path))[0]
+            permanent_layer = QgsVectorLayer(gpkg_path, fallback_name, "ogr")
+        if not permanent_layer.isValid():
+            print("❌ Could not load GPKG layer even after fallback; using memory layer.")
+            return temp_layer
+
+        print(f"✅ Persistent layer created: {permanent_layer.name()} (features: {permanent_layer.featureCount()})")
+        return permanent_layer
+    except Exception as e:
+        print(f"❌ Error creating permanent layer: {e}")
+        import traceback; traceback.print_exc()
+        return None
+
+def setup_raster_marker_symbology(layer, image_dir: str | None = None):
+    """Configure raster marker symbology with a data-defined image path per county.
+
+    Args:
+        layer: QgsVectorLayer to configure
+        image_dir: Directory containing images for this layer. If None, fallback legacy path is used.
+
+    Returns:
+        bool: True if successful, False otherwise
+    """
+    try:
+        from qgis.core import (
+            QgsMarkerSymbol, QgsRasterMarkerSymbolLayer, QgsProperty,
+            QgsSingleSymbolRenderer, QgsUnitTypes
+        )
+        
+        print(f"🎨 Setting up raster marker symbology...")
+        
+        # Create a raster marker symbol layer
+        raster_marker = QgsRasterMarkerSymbolLayer()
+        
+        # Set basic properties
+        raster_marker.setSize(5000)  # Size in map units
+        raster_marker.setSizeUnit(QgsUnitTypes.RenderMapUnits)
+        raster_marker.setOpacity(1.0)
+        raster_marker.setAngle(0.0)
+        
+        # No static path - will be handled by data-defined properties
+        raster_marker.setPath("")
+        
+        print(f"   📝 Configuring data-defined properties...")
+        
+        # Get the data-defined properties collection
+        dd_properties = raster_marker.dataDefinedProperties()
+        
+        # We now use the 'image_path' attribute directly for the raster path.
+        required_properties = {
+            2: {  # ANGLE property repurposed for dynamic image path
+                'name': 'ANGLE',
+                'expression': '"image_path"',
+                'description': 'Dynamic image path from attribute image_path'
+            },
+            9: {  # SIZE_SCALE property for scale based sizing
+                'name': 'SIZE_SCALE',
+                'expression': 'clamp(100000 / @scale, 100, 800)',
+                'description': 'Scale-dependent sizing'
+            }
+        }
+
+        # Apply each required property
+        for prop_key, prop_config in required_properties.items():
+            try:
+                property_obj = QgsProperty.fromExpression(prop_config['expression'])
+                dd_properties.setProperty(prop_key, property_obj)
+                print(f"      ✅ Added {prop_config['name']} (Key: {prop_key})")
+                print(f"         Expression: '{prop_config['expression']}'")
+            except Exception as prop_error:
+                print(f"      ❌ Failed to add {prop_config['name']}: {prop_error}")
+                return False
+        
+        # Apply the data-defined properties back to the symbol layer
+        raster_marker.setDataDefinedProperties(dd_properties)
+        
+        # Create a marker symbol and add our raster marker layer
+        marker_symbol = QgsMarkerSymbol()
+        marker_symbol.deleteSymbolLayer(0)  # Remove default simple marker
+        marker_symbol.appendSymbolLayer(raster_marker)
+        
+        # Create a single symbol renderer
+        renderer = QgsSingleSymbolRenderer(marker_symbol)
+        
+        # Apply the renderer to the layer
+        layer.setRenderer(renderer)
+        
+        # Trigger layer repaint and refresh
+        layer.triggerRepaint()
+        layer.reload()
+        
+        # Also refresh the map canvas if available
+        try:
+            from qgis.utils import iface
+            if iface:
+                iface.mapCanvas().refresh()
+                iface.layerTreeView().refreshLayerSymbology(layer.id())
+        except:
+            pass  # iface not available in standalone mode
+        
+        print(f"   ✅ Raster marker symbology configured successfully")
+        print(f"      - Symbol type: Raster Image Marker")
+        print(f"      - Dynamic image path: ANGLE property")
+        print(f"      - Scale-dependent sizing: SIZE_SCALE property")
+        
+        return True
+        
+    except Exception as e:
+        print(f"❌ Failed to setup raster marker symbology: {e}")
+        import traceback
+        traceback.print_exc()
+        return False
+
+def debug_layer_setup(layer):
+    """Debug function to verify layer setup and image paths"""
+    try:
+        print(f"\n🔍 Debug: Layer Setup Verification")
+        print(f"   Layer name: {layer.name()}")
+        print(f"   Layer valid: {layer.isValid()}")
+        print(f"   Feature count: {layer.featureCount()}")
+        
+        # Check first few features
+        features = list(layer.getFeatures())[:3]
+        for i, feature in enumerate(features):
+            attrs = feature.attributes()
+            print(f"   Feature {i+1}: {attrs}")
+            if len(attrs) >= 4:
+                image_path = attrs[3]  # image_path field
+                if os.path.exists(image_path):
+                    print(f"     ✅ Image exists: {image_path}")
+                else:
+                    print(f"     ❌ Image missing: {image_path}")
+        
+        # Check renderer
+        renderer = layer.renderer()
+        if renderer:
+            print(f"   Renderer type: {type(renderer).__name__}")
+            symbol = renderer.symbol()
+            if symbol:
+                print(f"   Symbol layers: {symbol.symbolLayerCount()}")
+                for i in range(symbol.symbolLayerCount()):
+                    layer_obj = symbol.symbolLayer(i)
+                    print(f"     Layer {i}: {type(layer_obj).__name__}")
+                    if hasattr(layer_obj, 'dataDefinedProperties'):
+                        dd_props = layer_obj.dataDefinedProperties()
+                        print(f"     Data-defined properties: {dd_props.propertyKeys()}")
+        
+    except Exception as e:
+        print(f"❌ Debug error: {e}")
+        
+def main(): 
+    print("🚀 Windy Webcam Check")
+
+    # ------------------------------------------------------------------
+    # Early cleanup: remove old 'webcams15' folder if it exists so no stale
+    # images linger between runs (user request). Keep behavior for existing
+    # 'Filtered webcams' cleanup later. This runs before any downloads.
+    # ------------------------------------------------------------------
+    try:
+        webcams15_dir = os.path.join(os.path.dirname(__file__), 'webcams15') if '__file__' in globals() else 'webcams15'
+        if os.path.exists(webcams15_dir):
+            import shutil
+            shutil.rmtree(webcams15_dir)
+            print(f"🧹 Fjernet gammel katalog: {webcams15_dir}")
+    except Exception as e:
+        print(f"⚠️ Klarte ikke å rydde 'webcams15' katalog: {e}")
     webcam_data = get_all_webcams_data()
     if not webcam_data or not webcam_data.get('webcams'):
         print("❌ No webcam data retrieved")
         return
     recent_webcams = filtered_cams(webcam_data, 15)
     print(f"\n🕒 Webcams updated within last 15 minutes: {len(recent_webcams)}")
+    
+    # (CSV creation will happen AFTER downloading fresh images to avoid stale entries)
 
     # Ensure fylker geojson exists (download if missing)
     fylker_path = os.path.join(os.path.dirname(__file__), 'fylker.geojson') if '__file__' in globals() else 'fylker.geojson'
@@ -659,6 +760,143 @@ def main():  # minimal main
     if os.path.exists(fylker_path):
         print(f"\n🗺️ Fylkesgrenser brukt: {fylker_path}")
     print("\n✅ Done.")
+
+    # Step 4: QGIS Integration (dynamic subgroups & per-county layers)
+    print("\n🗺️ Step 4: QGIS Integration (per county)...")
+    print("\n📄 Rebuilding master CSV from freshly downloaded images ...")
+    csv_path = create_webcam_csv()
+    if not csv_path:
+        print("❌ Failed to create CSV after downloads – aborting QGIS integration")
+        return
+    qgs = None
+
+    try:
+        qgs = initialize_qgis_application()
+        if not qgs:
+            print("❌ Cannot proceed without QGIS environment")
+            return
+
+        # Configuration
+        project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
+        main_group_name = "Webcams last 15"
+
+        # Load project
+        project = load_project(project_path)
+        if not project:
+            print("❌ Cannot proceed without valid project")
+            return
+
+        # Set up / fetch main layer group
+        main_group = setup_layer_group(project, main_group_name)
+        if not main_group:
+            print("❌ Cannot proceed without valid main group")
+            return
+
+        from qgis.core import QgsProject, QgsLayerTreeGroup
+        import csv as _csv
+
+    # Read the master CSV rows (master CSV is now inside webcams15 directory)
+        county_rows: dict[str, list[dict]] = {}
+        try:
+            with open(csv_path, 'r', encoding='utf-8') as f:
+                reader = _csv.DictReader(f)
+                for row in reader:
+                    img_path = row.get('image_path') or ''
+                    # Derive county name from first directory inside base_folder
+                    try:
+                        rel_path = os.path.relpath(img_path.replace('/', os.sep), base_folder)
+                        parts = rel_path.split(os.sep)
+                        if len(parts) < 2:  # Expect <County>/<file>
+                            continue
+                        county = parts[0]
+                        county_rows.setdefault(county, []).append(row)
+                    except Exception:
+                        continue
+        except Exception as e:
+            print(f"❌ Could not read master CSV for per-county layers: {e}")
+            return
+
+        if not county_rows:
+            print("⚠️ Ingen fylkesmapper funnet for lagopprettelse.")
+            return
+
+        # Helper to find or create subgroup
+        def get_or_create_subgroup(parent_group, name: str):
+            for child in parent_group.children():
+                if isinstance(child, QgsLayerTreeGroup) and child.name() == name:
+                    return child
+            return parent_group.addGroup(name)
+
+        # Remove any old per-county layers (pattern 'webcams for <County>')
+        existing = list(project.mapLayers().values())
+        for lyr in existing:
+            lname = lyr.name()
+            if lname.startswith('webcams for '):
+                print(f"🗑️ Removing old layer: {lname}")
+                project.removeMapLayer(lyr.id())
+
+        created_layers = 0
+        total_features = 0
+        temp_csv_paths: list[str] = []
+
+        for county, rows_list in sorted(county_rows.items()):
+                if not rows_list:
+                    continue
+                subgroup = get_or_create_subgroup(main_group, county)
+                layer_name = f"webcams for {county}"
+                # Write a temporary per-county CSV
+                # Store per-county CSVs alongside master CSV inside webcams15
+                county_csv = os.path.join(os.path.dirname(csv_path), f"preview15_{county}.csv")
+                temp_csv_paths.append(county_csv)
+                try:
+                    with open(county_csv, 'w', encoding='utf-8') as cf:
+                        cf.write('latitude,longitude,filename,image_path\n')
+                        for r in rows_list:
+                            cf.write(f"{r['latitude']},{r['longitude']},{r['filename']},{r['image_path']}\n")
+                except Exception as e:
+                    print(f"⚠️ Skipping county {county} (could not write CSV: {e})")
+                    continue
+
+                layer = create_permanent_layer_from_csv(county_csv, layer_name)
+                if not layer:
+                    print(f"⚠️ Skipping county {county} (layer creation failed)")
+                    continue
+
+                project.addMapLayer(layer, False)
+                subgroup.addLayer(layer)
+                created_layers += 1
+                total_features += layer.featureCount()
+                print(f"✅ Added layer '{layer_name}' with {layer.featureCount()} features to subgroup '{county}'")
+
+                # Optional: apply symbology
+                # Determine county image directory
+                county_image_dir = os.path.join(base_folder, county)
+                setup_raster_marker_symbology(layer, county_image_dir)
+
+        # Save project if at least one layer created
+        if created_layers:
+            project.write()
+            print(f"\n✅ Project saved with {created_layers} per-county layer(s). Total features: {total_features}")
+        else:
+            print("⚠️ No layers created; project not saved.")
+
+        print("\n" + "=" * 60)
+        print("🎉 Per-county integration completed!")
+        print(f"📍 Main Group: {main_group_name}")
+        print(f"🗂️ Subgroups created: {len(county_rows)}")
+        print(f"📊 Layers added: {created_layers}")
+
+    except Exception as e:
+        print(f"\n❌ Unexpected error during per-county integration: {e}")
+        import traceback
+        traceback.print_exc()
+    finally:
+        if qgs:
+            try:
+                qgs.exitQgis()
+                print("✅ QGIS resources cleaned up")
+            except Exception as e:
+                print(f"⚠️ Error during QGIS cleanup: {e}")
 
 if __name__ == "__main__":
     main()
