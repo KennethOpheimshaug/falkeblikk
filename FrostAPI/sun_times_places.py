@@ -18,6 +18,7 @@ import sys
 import os
 import random
 import warnings
+import json
 from datetime import date as _date, datetime, timezone
 from typing import Dict, Any
 try:
@@ -604,6 +605,227 @@ def suncalc(
 	return results
 
 
+def write_suncalc_for_place(
+	place_name: str = "Hjemme (Osvegen 134)",
+	date: str | None = None,
+	output_file: str | None = None,
+	include_phases: bool = True,
+	convert_to_local: bool = True,
+	local_tz: str = "Europe/Oslo",
+	position_time_utc: str = "12:00:00",
+	pretty_json: bool = True,
+) -> tuple[str, Dict[str, Any]]:
+	"""Write full SunCalc info (position + all phases) for a single place to a JSON file.
+
+	Parameters
+	----------
+	place_name : str
+		Name of the place (must exist in global PLACES).
+	date : str | None
+		Date (YYYY-MM-DD). Defaults to today if None.
+	output_file : str | None
+		Explicit output path. If None, one is auto-generated: suncalc_<slug>_<date>.json
+	include_phases : bool
+		Whether to include phase times (recommended True for "all info").
+	convert_to_local : bool
+		Convert phase times to local_tz while also storing *_utc versions.
+	local_tz : str
+		IANA timezone for local conversion.
+	position_time_utc : str
+		UTC time-of-day for instantaneous position (azimuth/altitude).
+	pretty_json : bool
+		If True, write indented JSON.
+
+	Returns
+	-------
+	(path, data_dict)
+		The output file path actually written and the data dict.
+
+	Raises
+	------
+	ValueError
+		If the place_name is not found in PLACES or no data produced.
+	RuntimeError
+		If suncalc computation fails (propagated from suncalc()).
+	"""
+	# Filter PLACES for the requested place
+	filtered = [p for p in PLACES if p[0] == place_name]
+	if not filtered:
+		raise ValueError(f"Place '{place_name}' not found in PLACES")
+
+	query_date = date or _date.today().isoformat()
+
+	# Run suncalc without printing; request only the desired place
+	results = suncalc(
+		date=query_date,
+		places=filtered,
+		print_results=False,
+		position_time_utc=position_time_utc,
+		include_phases=include_phases,
+		convert_to_local=convert_to_local,
+		local_tz=local_tz,
+		pretty=False,
+	)
+	if not results:
+		raise ValueError("No SunCalc results produced")
+	data = results[0]
+
+	# Add metadata
+	data_out = {
+		"generated_at": datetime.utcnow().isoformat() + "Z",
+		"query_date": query_date,
+		"position_time_utc": position_time_utc,
+		"place": place_name,
+		"data": data,
+	}
+
+	def _slug(s: str) -> str:
+		return "".join(ch.lower() if ch.isalnum() else "_" for ch in s).strip("_")
+
+	if output_file is None:
+		slug = _slug(place_name)
+		output_file = f"suncalc_{slug}_{query_date}.json"
+
+	with open(output_file, "w", encoding="utf-8") as f:
+		if pretty_json:
+			json.dump(data_out, f, ensure_ascii=False, indent=2, sort_keys=True)
+		else:
+			json.dump(data_out, f, ensure_ascii=False, separators=(",", ":"))
+
+	return output_file, data_out
+
+
+def print_suncalc_for_place(
+	place_name: str = "Hjemme (Osvegen 134)",
+	date: str | None = None,
+	include_phases: bool = True,
+	convert_to_local: bool = True,
+	local_tz: str = "Europe/Oslo",
+	position_time_utc: str = "12:00:00",
+) -> Dict[str, Any]:
+	"""(Legacy) Detailed phase table printer (kept for reference)."""
+	filtered = [p for p in PLACES if p[0] == place_name]
+	if not filtered:
+		raise ValueError(f"Place '{place_name}' not found in PLACES")
+	query_date = date or _date.today().isoformat()
+	results = suncalc(
+		date=query_date,
+		places=filtered,
+		print_results=False,
+		position_time_utc=position_time_utc,
+		include_phases=include_phases,
+		convert_to_local=convert_to_local,
+		local_tz=local_tz,
+		pretty=False,
+	)
+	if not results:
+		raise RuntimeError("SunCalc returned no data")
+	entry = results[0]
+	return entry
+
+
+def print_full_suncalc_json_for_place(
+	place_name: str = "Hjemme (Osvegen 134)",
+	date: str | None = None,
+	position_time_utc: str = "12:00:00",
+	include_phases: bool = True,
+	utc_only: bool = True,
+) -> Dict[str, Any]:
+	"""Print full JSON-style SunCalc info for a place (no file write).
+
+	Parameters
+	----------
+	utc_only : bool
+		If True, include only *_utc phase keys (mirrors earlier JSON example).
+
+	Returns
+	-------
+	The dict structure printed (same shape as earlier JSON file output).
+	"""
+	filtered = [p for p in PLACES if p[0] == place_name]
+	if not filtered:
+		raise ValueError(f"Place '{place_name}' not found in PLACES")
+	query_date = date or _date.today().isoformat()
+	results = suncalc(
+		date=query_date,
+		places=filtered,
+		print_results=False,
+		position_time_utc=position_time_utc,
+		include_phases=include_phases,
+		convert_to_local=True,  # we capture both, filter later if needed
+		local_tz="Europe/Oslo",
+		pretty=False,
+	)
+	if not results:
+		raise RuntimeError("SunCalc returned no data")
+	data = results[0]
+	# Build data subset
+	data_out: Dict[str, Any] = {
+		"name": data.get("name"),
+		"lat": data.get("lat"),
+		"lon": data.get("lon"),
+		"azimuth": data.get("azimuth"),
+		"altitude": data.get("altitude"),
+	}
+	for k, v in data.items():
+		if k.endswith("_utc"):
+			data_out[k] = v
+		elif not utc_only and k not in data_out and any(s in k for s in ("dawn","sun","solar","dusk","nautical","night","rise","set")):
+			data_out[k] = v
+
+	full = {
+		"generated_at": datetime.utcnow().isoformat() + "Z",
+		"query_date": query_date,
+		"position_time_utc": position_time_utc,
+		"place": place_name,
+		"data": data_out,
+	}
+	# Pretty print JSON
+	print("\n" + json.dumps(full, ensure_ascii=False, indent=2, sort_keys=True))
+	return full
+
+
+def print_full_suncalc_table_for_place(
+	place_name: str = "Hjemme (Osvegen 134)",
+	date: str | None = None,
+	position_time_utc: str = "12:00:00",
+) -> Dict[str, Any]:
+	"""Print a table listing all SunCalc UTC phases for a place with derived HH:MM and HH:MM(+2)."""
+	data = print_full_suncalc_json_for_place(
+		place_name=place_name,
+		date=date,
+		position_time_utc=position_time_utc,
+		utc_only=True,
+	)
+	phases = data.get("data", {})
+	# Collect phase rows (keys ending with _utc and whose value not None)
+	rows: list[tuple[str, str, str, str]] = []
+	for k, v in sorted(phases.items()):
+		if not k.endswith("_utc"):
+			continue
+		val = v if isinstance(v, str) else None
+		# Normalize NaT or empty
+		if not val or val == "NaT":
+			hhmm = "-"
+			adj = "-"
+		else:
+			hhmm = iso_to_hhmm(val)
+			adj = _add_hours_hhmm(hhmm, 2) if hhmm and hhmm != '-' else '-'
+		phase_name = k[:-4]  # strip _utc
+		rows.append((phase_name, val or '-', hhmm, adj))
+	# Determine column widths
+	col1 = max(5, max((len(r[0]) for r in rows), default=5))
+	col2 = max(7, 26)  # ISO length ~ 26-27
+	col3 = 5
+	col4 = 7
+	print("\nSunCalc phases table (UTC) for", place_name)
+	print(f"{'Phase'.ljust(col1)}  {'UTC ISO'.ljust(col2)}  {'HH:MM'.ljust(col3)}  {'HH:MM+2'.ljust(col4)}")
+	print("-" * (col1 + col2 + col3 + col4 + 6))
+	for phase_name, iso_ts, hhmm, adj in rows:
+		print(f"{phase_name.ljust(col1)}  {iso_ts[:col2].ljust(col2)}  {hhmm.ljust(col3)}  {adj.ljust(col4)}")
+	return data
+
+
 def main():
 	# Pick date argument or default to today's local date
 	# Simple arg parsing: if --cabins-south appears, run cabin mode.
@@ -725,6 +947,12 @@ def main():
 			sc_sunset.get(name, "-").ljust(11),
 		]
 		print(" ".join(row_vals))
+
+	# Print full SunCalc JSON + table for home location
+	try:
+		print_full_suncalc_table_for_place(place_name="Hjemme (Osvegen 134)", date=query_date)
+	except Exception as e:
+		print(f"\nFailed to produce SunCalc full table data: {e}")
 
 	# print("\nCabin sunrise/sunset (random 50 south of Trondheim):")
 	# # Coordinates already in WGS84 (lat, lon) from cabins_all_coordinates_wgs84.csv
