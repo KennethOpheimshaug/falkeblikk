@@ -15,9 +15,8 @@ import os
 import sys
 import requests
 import json
-from datetime import datetime, timedelta
-import threading
-from typing import List, Dict, Tuple, Optional  # Tuple only needed in commented section
+from datetime import datetime, timedelta, timezone
+from typing import List, Dict, Optional
 from dotenv import load_dotenv
 from collections import defaultdict
 
@@ -46,39 +45,6 @@ session.headers.update({
     'accept': 'application/json',
     'x-windy-api-key': os.getenv('WINDY_KEY')
 })
-
-# Thread-safe print lock
-# print_lock = threading.Lock()
-
-# def thread_safe_print(message):
-#     """Thread-safe printing for concurrent operations"""
-#     with print_lock:
-#         print(message)
-
-# def parse_timestamp(timestamp_str):
-#     """Parse timestamp strings consistently"""
-#     if not timestamp_str:
-#         return None
-#     try:
-#         return datetime.fromisoformat(timestamp_str.replace('Z', '+00:00')).replace(tzinfo=None)
-#     except ValueError:
-#         return None
-
-# def format_last_updated(timestamp_str: str, hour_offset: int = 2) -> str:
-#     """Format ISO timestamp to 'Day Mon - HHMM' adding hour_offset hours.
-
-#     Args:
-#         timestamp_str: ISO 8601 string (e.g., '2025-08-15T07:00:34.000Z')
-#         hour_offset: Hours to add to UTC (default 2)
-
-#     Returns:
-#         Formatted string or 'Unknown'
-#     """
-#     dt = parse_timestamp(timestamp_str)
-#     if not dt:
-#         return 'Unknown'
-#     dt_local = dt + timedelta(hours=hour_offset)
-#     return dt_local.strftime('%d %b - %H%M')
 
 def get_all_webcams_data():
     """Retrieve all webcam data from Windy API by paginating through all pages"""
@@ -122,51 +88,6 @@ def get_all_webcams_data():
     print(f"Total webcams retrieved: {len(all_webcams)}")
     return {'webcams': all_webcams}
 
-# def calculate_time_since_update(timestamp_str):
-#     """Calculate time since last update and minutes for filename"""
-#     if not timestamp_str or timestamp_str == 'N/A':
-#         return 'N/A', 0
-    
-#     last_updated = parse_timestamp(timestamp_str)
-#     if not last_updated:
-#         return 'N/A', 0
-    
-#     now = datetime.utcnow()
-#     time_diff = (now - last_updated).total_seconds()
-#     minutes = int(time_diff // 60)
-#     seconds = int(time_diff % 60)
-#     time_str = f"updated {minutes} minutes and {seconds} seconds ago"
-    
-#     return time_str, minutes
-
-# def filter_valid_webcams(webcam_data: Dict) -> List[Dict]:
-#     """Pre-filter webcam data to only include webcams with valid preview and location data"""
-#     if not webcam_data or 'webcams' not in webcam_data:
-#         return []
-    
-#     valid_webcams = []
-#     for webcam in webcam_data['webcams']:
-#         has_thumbnail = False
-        
-#         if 'images' in webcam and 'current' in webcam['images']:
-#             current_images = webcam['images']['current']
-            
-#             if 'preview' in current_images and current_images['preview']:
-#                 has_thumbnail = True
-#             elif 'thumbnail' in current_images and current_images['thumbnail']:
-#                 has_thumbnail = True
-        
-#         has_location = (
-#             'location' in webcam and
-#             webcam['location'].get('latitude') is not None and
-#             webcam['location'].get('longitude') is not None
-#         )
-        
-#         if has_thumbnail and has_location:
-#             valid_webcams.append(webcam)
-    
-#     return valid_webcams
-
 def filtered_cams(webcam_data: Dict | List[Dict], max_age_minutes: int = 15) -> List[Dict]:
     """Return webcams updated within the last `max_age_minutes` minutes.
 
@@ -189,20 +110,24 @@ def filtered_cams(webcam_data: Dict | List[Dict], max_age_minutes: int = 15) -> 
         return []
 
     fresh_webcams: List[Dict] = []
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
+    
 
     for cam in webcams_list:
         ts_str = cam.get('lastUpdatedOn') or cam.get('lastUpdated')  # fallback key
         dt = parse_timestamp(ts_str) if ts_str else None
         if not dt:
             continue  # skip if no valid timestamp
+        # If parse_timestamp returns naive dt, assume UTC and make it aware
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
         age_minutes = (now - dt).total_seconds() / 60.0
         if 0 <= age_minutes <= max_age_minutes:
             fresh_webcams.append(cam)
 
     return fresh_webcams
 
-def fylkesgrenser(output_path: str = "fylker.geojson", *, crs: str = "EPSG:4326", overwrite: bool = True, timeout: int = 60) -> Optional[str]:
+def fylkesgrenser(output_path: str = "fylker.geojson", *, crs: str = "EPSG:4326", overwrite: bool = True, timeout: int = 60) -> Optional[str]: 
     """Download Norwegian county (fylke) boundaries as GeoJSON from Geonorge WFS.
 
     Args:
@@ -224,19 +149,13 @@ def fylkesgrenser(output_path: str = "fylker.geojson", *, crs: str = "EPSG:4326"
         "service": "WFS",
         "version": "2.0.0",
         "request": "GetFeature",
-        # According to capabilities, namespace prefix often 'app' or layer is advertised under 'administrative_enheter'.
-        # Empirically, 'administrative_enheter:Fylke' works for this service.
         "typeNames": "administrative_enheter:Fylke",
         "srsName": crs,
-        # GeoJSON sometimes requires 'outputFormat=application/json' or 'json'. We'll try application/json first.
         "outputFormat": "application/json",
     }
 
-    # Use a fresh session to avoid Windy-specific headers
     try:
         print(f"🌐 Henter fylkesgrenser fra Geonorge WFS ({crs}) ...")
-        # Service capabilities indicate only GML output is officially supported.
-        # We'll request GML and, if geopandas is available, convert to GeoJSON.
 
         gml_params = {
             "service": "WFS",
@@ -244,7 +163,6 @@ def fylkesgrenser(output_path: str = "fylker.geojson", *, crs: str = "EPSG:4326"
             "request": "GetFeature",
             "typeNames": "app:Fylke",  # from capabilities Name element
             "srsName": crs,
-            # Leave outputFormat unspecified to get default GML 3.2
         }
         resp = requests.get(wfs_url, params=gml_params, timeout=timeout)
         if resp.status_code != 200:
@@ -263,11 +181,9 @@ def fylkesgrenser(output_path: str = "fylker.geojson", *, crs: str = "EPSG:4326"
             from io import BytesIO
             gdf = gpd.read_file(BytesIO(resp.content))
             feature_count = len(gdf)
-            # If user specified .geojson keep; else write .geojson alongside
             target_geojson = output_path if output_path.lower().endswith('.geojson') else f"{output_path}.geojson"
             gdf.to_file(target_geojson, driver="GeoJSON")
             print(f"✅ Konvertert GML -> GeoJSON: {target_geojson} (features: {feature_count})")
-            # Also optionally keep original GML
             gml_path = target_geojson.replace('.geojson', '.gml')
             with open(gml_path, 'wb') as f:
                 f.write(resp.content)
@@ -291,13 +207,11 @@ def fylkesgrenser(output_path: str = "fylker.geojson", *, crs: str = "EPSG:4326"
         print(f"❌ Feil ved nedlasting av fylkesgrenser: {e}")
         return None
 
-
 def get_script_directory():
     """Get the directory where this script is located."""
     if '__file__' in globals():
         script_dir = os.path.dirname(os.path.abspath(__file__))
     else:
-        # Fallback when __file__ is not available (e.g., when running through QGIS)
         # Use explicit path to the Qgis folder
         script_dir = r"c:\Users\KennethOpheimshaug\Dev\geosint\Qgis"
     
@@ -607,10 +521,13 @@ def main():
     recent_webcams = filtered_cams(webcam_data, 15)
     print(f"\n🕒 Webcams updated within last 15 minutes: {len(recent_webcams)}")
     
-    # (CSV creation will happen AFTER downloading fresh images to avoid stale entries)
-
     # Ensure fylker geojson exists (download if missing)
-    fylker_path = os.path.join(os.path.dirname(__file__), 'fylker.geojson') if '__file__' in globals() else 'fylker.geojson'
+    # Resolve fylker.geojson in the project root Data directory (one level above Qgis)
+    if '__file__' in globals():
+        _project_root = os.path.dirname(os.path.dirname(__file__))  # geosint/
+        fylker_path = os.path.join(_project_root, 'Data', 'fylker.geojson')
+    else:
+        fylker_path = os.path.join('Data', 'fylker.geojson')
     if not os.path.exists(fylker_path):
         fylker_result = fylkesgrenser(fylker_path)
         if not fylker_result:
