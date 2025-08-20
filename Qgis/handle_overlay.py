@@ -4,6 +4,10 @@ QGIS Radar Overlay Handler - Following PyQGIS Best Practices
 This script adds radar images to QGIS as raster layers with temporal properties.
 Must be run with QGIS Python environment following PyQGIS standalone script guidelines.
 
+Uses the available images in FrostAPI/log/radar/been
+Adds the images to QGIS project as raster with temporal properties.
+
+
 Usage: C:\OSGeo4W\bin\python-qgis-ltr.bat handle_overlay.py
 """
 
@@ -144,38 +148,6 @@ def create_temporal_range(timestamp_info):
     except Exception as e:
         print(f"❌ Error creating temporal range: {e}")
         return None
-
-# def load_raster_layer(file_path, layer_name):
-#     """Load raster layer following PyQGIS raster handling best practices."""
-#     try:
-#         # Import PyQGIS raster modules after initialization
-#         from qgis.core import QgsRasterLayer
-        
-#         # Validate file path following PyQGIS file handling
-#         if not os.path.exists(file_path):
-#             print(f"❌ File does not exist: {file_path}")
-#             return None
-        
-#         # Convert path for QGIS following PyQGIS path conventions
-#         file_path_qgis = file_path.replace('\\', '/')
-        
-#         # Load raster layer following PyQGIS raster loading guidelines
-#         raster_layer = QgsRasterLayer(file_path_qgis, layer_name, "gdal")
-        
-#         if not raster_layer.isValid():
-#             print(f"❌ Failed to load raster layer: {raster_layer.error().message()}")
-#             return None
-        
-#         print(f"✅ Raster layer loaded successfully: {layer_name}")
-#         print(f"   CRS: {raster_layer.crs().authid()}")
-#         print(f"   Extent: {raster_layer.extent().toString()}")
-#         print(f"   Size: {raster_layer.width()} x {raster_layer.height()}")
-        
-#         return raster_layer
-        
-#     except Exception as e:
-#         print(f"❌ Error loading raster layer: {e}")
-#         return None
 
 def configure_layer_temporal_properties(raster_layer, temporal_range):
     """Configure layer temporal properties following PyQGIS temporal best practices."""

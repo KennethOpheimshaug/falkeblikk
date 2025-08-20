@@ -1,9 +1,18 @@
-r"""
+"""
 Radar Image Conversion Script - Following PyQGIS Best Practices
 
-This script downloads radar images, converts them to GeoTIFF, applies GCPs, and reprojects.
-Must be run with QGIS Python environment following PyQGIS standalone script guidelines.
+Downloads the latest MET Norway radar (precipitation type) image, optionally post‑processes it via an external overlay module,
+then converts it to GeoTIFF, applies Ground Control Points (if a POINTS file is present),
+reprojects the raster to EPSG:25832 (ETRS89 / UTM zone 32N), archives the result with a timestamp,
+and cleans temporary files. It’s designed as a standalone PyQGIS pipeline and must be run under the QGIS Python environment (e.g. python-qgis-ltr.bat convertion.py).
+Core steps:
+    1) download image,
+    2) either apply GCPs (preferred) or direct PNG→GeoTIFF conversion,
+    3) reprojection,
+    4) archival copy,
+    5) cleanup.
 
+Must be run with QGIS Python environment following PyQGIS standalone script guidelines.
 Usage: C:\OSGeo4W\bin\python-qgis-ltr.bat convertion.py
 """
 
@@ -39,6 +48,7 @@ except ImportError as e:
 
 # Configuration paths following PyQGIS file path management
 url = "https://api.met.no/weatherapi/radar/2.0/preciptype?area=southern_norway"
+# url = "https://api.met.no/weatherapi/radar/2.0/preciptype.gif?area=southern_norway"
 
 def create_overlay():
     """Download and create radar overlay following PyQGIS file handling best practices."""

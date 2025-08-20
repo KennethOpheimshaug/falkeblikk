@@ -3,21 +3,25 @@ import os
 import sys
 import time
 import psycopg2
+import json
 from psycopg2 import connect
-from datetime import datetime
+from datetime import datetime, timedelta, UTC
 
-# TODO 
-# Denne henter ut nedbørsinfo for 600 værstasjoner som er sør for Trondheim. 
-#
-# Må korrigere for tid - mistenker 2 timer diff i tidspunktet. 
-#
-# Kan legge til soltid og temperatur. Andre ting? 
-#
-#
+"""
+Denne henter ut nedbørsinfo for 600 værstasjoner som er sør for Trondheim. 
 
-# PRECIPITATION_BASES_FILE 
-# SUNSHINE_BASES_FILE
-# TEMPERATURE_BASES_FILE
+TODO:
+    Opprette DB-tabell for solskinn - sunshine
+    Opprette DB-tabell for temperatur - temperature
+
+Usage: 
+    C:/Users/KennethOpheimshaug/AppData/Local/Programs/Python/Python313/python.exe c:/Users/KennethOpheimshaug/Dev/geosint/FrostAPI/weather.py
+
+Data-filer:
+    PRECIPITATION_BASES_FILE
+    SUNSHINE_BASES_FILE
+    TEMPERATURE_BASES_FILE
+"""
 
 # Correctly add the Utils directory to the Python path
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -26,9 +30,14 @@ sys.path.append(parent_dir)
 
 from Utils import paths, utils
 from database.config import load_config
+from dotenv import load_dotenv; load_dotenv()  # load .env in one line
 
-# API credentials
-client_id = "2252f091-5d15-4b8b-a918-02faa432a0e3"
+# API credentials (minimal)
+CLIENT_ID = os.getenv("FROST_API_KEY")  # expects key in .env or environment
+if not CLIENT_ID:
+    print("⚠️  Missing CLIENT_ID (set FROST_API_KEY in .env)")
+if not CLIENT_ID:
+    print("⚠️  Missing CLIENT_ID in environment/.env")
 
 # Load weather station data
 precipitation_bases = utils.load_json(paths.PRECIPITATION_BASES_FILE)["data"]
@@ -57,6 +66,14 @@ def get_stations():
     return station_ids, stations
 
 baseID_list , stations = get_stations()
+
+def sun_bases() -> int:
+    """Print and return total count of sunshine bases (no per-base detail)."""
+    total = len(sunshine_bases)
+    print(f"Total sunshine bases: {total}")
+    return total
+
+
 
 def create_table_with_date():
     """Creates the 'rain_observations' table with today's date if it does not exist."""
@@ -170,7 +187,8 @@ def get_rain_observations(batch):
     }
 
     try:
-        r = requests.get(endpoint, params=parameters, auth=(client_id, ''))
+        # Frost API uses HTTP Basic: username=CLIENT_ID, password=CLIENT_ID (or blank if legacy)
+        r = requests.get(endpoint, params=parameters, auth=(CLIENT_ID or '', CLIENT_ID or ''))
         r.raise_for_status()
         json_response = r.json()
 
@@ -220,78 +238,132 @@ def batch_sources(sources, batch_size=50):
     for i in range(0, len(sources), batch_size):
         yield sources[i:i + batch_size]
 
-# 🚀 Ensure the table is created before inserting data
-create_table_with_date()
 
-# Iterate over batches and fetch observations
-for batch in batch_sources(baseID_list, batch_size=50):
-    get_rain_observations(batch)
-    time.sleep(0.1)  # Optional: Add a delay to avoid overwhelming the API
+
+def fetch_sunshine_duration_last_24h(batch_size: int = 50):
+    """Fetch last 24h sunshine duration for all sunshine bases and print a summary table.
+
+    Strategy:
+        1) Primary request uses elements=sum(duration_of_sunshine PT1H) letting the element expression define aggregation.
+        2) On 400 errors for a batch, fallback to raw element duration_of_sunshine with explicit timeresolutions=PT1H then sum client-side.
+
+    Notes:
+        - Uses timezone aware datetimes (UTC) to avoid deprecation warnings.
+        - Prints debug info when a batch fails to aid troubleshooting.
+    """
+    endpoint = 'https://frost.met.no/observations/v0.jsonld'
+    end_time = datetime.now(UTC).replace(microsecond=0)
+    start_time = end_time - timedelta(hours=24)
+    # Frost expects inclusive interval start/end in UTC ISO format
+    reference_interval = f"{start_time.isoformat().replace('+00:00','Z')}/{end_time.isoformat().replace('+00:00','Z')}"
+
+    # Collect source IDs from sunshine bases
+    sunshine_ids = [b.get('id') for b in sunshine_bases if b.get('id')]
+    if not sunshine_ids:
+        print("No sunshine station IDs found.")
+        return
+
+    agg: dict[str, dict] = {}
+
+    def do_batch(batch):
+        # First attempt: aggregated element expression + ISO8601 timeResolution
+        primary_params = {
+            'sources': ','.join(batch),
+            'elements': 'sum(duration_of_sunshine PT1H)',  # aggregated hourly sums
+            'referencetime': reference_interval,
+        }
+        fallback_params = {
+            'sources': ','.join(batch),
+            'elements': 'duration_of_sunshine',  # raw hourly values
+            'referencetime': reference_interval,
+            'timeresolutions': 'PT1H'
+        }
+
+        def run(params, label):
+            try:
+                r = requests.get(endpoint, params=params, auth=(CLIENT_ID or '', CLIENT_ID or ''))
+                r.raise_for_status()
+                return r.json(), None
+            except requests.exceptions.HTTPError as he:
+                # Capture error body for debugging
+                body = None
+                try:
+                    body = r.json()
+                except Exception:
+                    body = r.text if 'r' in locals() else ''
+                return None, (he, body, label, params)
+            except requests.exceptions.RequestException as e:
+                return None, (e, None, label, params)
+
+        js, err = run(primary_params, 'primary')
+        if err:
+            # Log and fallback
+            exc, body, label, params_dbg = err
+            print(f"Primary request failed for batch {batch[0]}..{batch[-1]}: {exc} | params={params_dbg} | body={body}")
+            js, err = run(fallback_params, 'fallback')
+            if err:
+                exc2, body2, label2, params_dbg2 = err
+                print(f"Fallback request failed for batch {batch[0]}..{batch[-1]}: {exc2} | params={params_dbg2} | body={body2}")
+                return
+
+        data = js.get('data', [])
+        for entry in data:
+            source_id = entry.get('sourceId', '')[:-2]
+            for o in entry.get('observations', []):
+                val = o.get('value')
+                unit = o.get('unit')
+                if val is None:
+                    continue
+                rec = agg.setdefault(source_id, {'total': 0.0, 'unit': unit, 'count': 0})
+                rec['total'] += val
+                rec['count'] += 1
+
+    for i in range(0, len(sunshine_ids), batch_size):
+        do_batch(sunshine_ids[i:i + batch_size])
+        time.sleep(0.1)
+
+    if not agg:
+        print("No sunshine data retrieved in last 24h.")
+        return
+
+    # Build table
+    headers = ["Station", "ObsCount", "Total (sec)", "Total (min)"]
+    rows = []
+    for sid, rec in sorted(agg.items()):
+        total_sec = rec['total']
+        rows.append([
+            sid,
+            str(rec['count']),
+            f"{total_sec:.0f}",
+            f"{(total_sec/60):.2f}"
+        ])
+
+    col_widths = [max(len(h), *(len(r[i]) for r in rows)) for i, h in enumerate(headers)]
+    sep = '+' + '+'.join('-'*(w+2) for w in col_widths) + '+'
+    def fmt_row(cells):
+        return '| ' + ' | '.join(cells[i].ljust(col_widths[i]) for i in range(len(cells))) + ' |'
+
+    print(f"Sunshine duration (last 24h UTC interval {reference_interval})")
+    print(sep)
+    print(fmt_row(headers))
+    print(sep)
+    for r in rows:
+        print(fmt_row(r))
+    print(sep)
+    print(f"Stations with data: {len(rows)} / {len(sunshine_ids)}")
+
+def main():
+    """Main entry point: call sun_bases then fetch sunshine stats."""
+    create_table_with_date()
+
+    # Iterate over batches and fetch observations
+    for batch in batch_sources(baseID_list, batch_size=50):
+        get_rain_observations(batch)
+        time.sleep(0.1)  # Optional: Add a delay to avoid overwhelming the API
+    sun_bases()
+    fetch_sunshine_duration_last_24h()
+
+if __name__ == "__main__":
+    main()
     
 
-
-# Deprecated weather stations: 
-# {
-#             "@type": "SensorSystem",
-#             "id": "SN47730",
-#             "name": "E134 FJÆRA",
-#             "shortName": "E134 Fjæra",
-#             "country": "Norge",
-#             "countryCode": "NO",
-#             "wmoId": 0,
-#             "geometry": {
-#                 "@type": "Point",
-#                 "coordinates": [
-#                     6.3815,
-#                     59.8735
-#                 ],
-#                 "Nearest": false
-#             },
-#             "distance": 0,
-#             "masl": 4,
-#             "validFrom": "2018-01-23T00:00:00Z",
-#             "validTo": "0001-01-01T00:00:00Z",
-#             "county": "VESTLAND",
-#             "countyId": 46,
-#             "municipality": "ETNE",
-#             "municipalityId": 4611,
-#             "stationHolders": [
-#                 "STATENS VEGVESEN"
-#             ],
-#             "externalIds": [
-#                 "1730",
-#                 "3000008"
-#             ],
-#             "icaoCodes": null,
-#             "shipCodes": null,
-#             "wigosId": "0-578-0-47730"
-#         },
-
-
-# {
-#       "@type": "SensorSystem",
-#       "id": "SN61062",
-#       "name": "TOMREFJORD",
-#       "shortName": "Tomrefjord ",
-#       "country": "Norge",
-#       "countryCode": "NO",
-#       "wmoId": 0,
-#       "geometry": {
-#         "@type": "Point",
-#         "coordinates": [6.9247, 62.6062],
-#         "Nearest": false
-#       },
-#       "distance": 0,
-#       "masl": 3,
-#       "validFrom": "2019-10-23T00:00:00Z",
-#       "validTo": "0001-01-01T00:00:00Z",
-#       "county": "MØRE OG ROMSDAL",
-#       "countyId": 15,
-#       "municipality": "VESTNES",
-#       "municipalityId": 1535,
-#       "stationHolders": ["VESTNES KOMMUNE"],
-#       "externalIds": ["518101039"],
-#       "icaoCodes": null,
-#       "shipCodes": null,
-#       "wigosId": "0-578-0-61062"
-#     }

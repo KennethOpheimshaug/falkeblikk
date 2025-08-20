@@ -703,10 +703,31 @@ def main():
             print("❌ Cannot proceed without valid project")
             return
 
-        # Set up / fetch main layer group
-        main_group = setup_layer_group(project, main_group_name)
-        if not main_group:
-            print("❌ Cannot proceed without valid main group")
+        # Set up / fetch main layer group INSIDE existing 'Prod' group
+        try:
+            from qgis.core import QgsLayerTreeGroup  # local import to ensure QGIS initialized
+            root = project.layerTreeRoot()
+            # Find or create 'Prod' group at root
+            prod_group = None
+            for child in root.children():
+                if isinstance(child, QgsLayerTreeGroup) and child.name() == "Prod":
+                    prod_group = child
+                    break
+            if prod_group is None:
+                prod_group = root.addGroup("Prod")
+                print("ℹ️ Created missing 'Prod' group at root level")
+
+            # Find or create the 'Webcams last 15' subgroup under 'Prod'
+            def _get_or_create(parent: QgsLayerTreeGroup, name: str):
+                for c in parent.children():
+                    if isinstance(c, QgsLayerTreeGroup) and c.name() == name:
+                        return c
+                return parent.addGroup(name)
+
+            main_group = _get_or_create(prod_group, main_group_name)
+            print(f"🗂️ Using group path: Prod/{main_group_name}")
+        except Exception as group_err:
+            print(f"❌ Cannot set up group hierarchy Prod/{main_group_name}: {group_err}")
             return
 
         from qgis.core import QgsProject, QgsLayerTreeGroup
