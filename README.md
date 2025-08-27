@@ -1,3 +1,186 @@
+# 🌍 Geosint — Geospatial Intelligence Toolkit (Windows + QGIS)
+
+Comprehensive tools for automated geospatial data collection, processing, and QGIS visualization. This repo integrates Norwegian weather (Frost API), webcams (Windy), radar overlays, aircraft tracking (FlightRadar24), and terrain shadow analysis (GRASS r.sunmask).
+
+<div align="center">
+
+```
+______ ___   _      _   __ _____     ______ _     _____ _   __ _   __
+|  ___/ _ \ | |    | | / /|  ___| _  | ___ \ |   |_   _| | / /| | / /
+| |_ / /_\ \| |    | |/ / | |__ _| |_| |_/ / |     | | | |/ / | |/ /
+|  _||  _  || |    |    \ |  __|_   _| ___ \ |     | | |    \ |    \
+| |  | | | || |____| |\  \| |___ |_| | |_/ / |_____| |_| |\  \| |\  \
+\_|  \_| |_/\_____/\_| \_/\____/     \____/\_____/\___/\_| \_/\_| \_/
+
+
+Forsamling av Alskens Lure Knep samt Etteretning
++
+Besynderlige Løsninger for Integrering og Kreasjoner til Kart
+```
+
+[![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)](https://python.org)
+[![QGIS](https://img.shields.io/badge/QGIS-3.x-green.svg)](https://qgis.org)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+</div>
+
+---
+
+## Overview
+
+Geosint combines real-time flight tracking, weather ingestion, webcam downloads, radar overlays, and terrain shadow analysis with QGIS integration. The code targets Windows (OSGeo4W or standalone QGIS). GRASS is used via the QGIS-bundled GRASS 8.4.
+
+Primary capabilities:
+
+- Weather: Hourly precipitation and sunshine to PostGIS (Frost API)
+- Webcams: Download previews, build GPKG, add as raster image markers
+- Radar: Add existing .tif overlays into a QGIS project with temporal ranges
+- Terrain shadow: Batch r.sunmask for DTM10 UTM32 DEMs with duplicate prevention
+- Flight tracking: Live tracking, DB storage by category, snapshot tables
+
+---
+
+## Key modules (as implemented)
+
+- FrostAPI/
+  - `weather.py` — precipitation/sunshine ingestion to PostGIS
+  - `overlay.py` — color extraction helper for PNG radar images
+- Qgis/
+  - `handle_overlay.py` — add .tif overlays (temporal properties) to `geosint.qgz`
+  - `webcam.py` — Windy API: download previews, build CSV/GPKG, add layer
+  - `sunmaskV2.py` — GRASS r.sunmask batch processing and QGIS import
+- database/
+  - `create_tables.py`, `insert.py`, `config.py` (reads `database.ini` at repo root)
+- Utils/
+  - `gis_tools.py` — PyQGIS helpers used by the QGIS scripts
+- Flight tracking
+  - `main.py`, `script.py` — runner + logic; writes to `tracking`, `trackingv2`, and category tables
+
+---
+
+## Setup (Windows)
+
+Prerequisites:
+
+- QGIS 3.x installed; use `C:\OSGeo4W\bin\python-qgis-ltr.bat` to run PyQGIS scripts
+- PostgreSQL with PostGIS enabled
+- Python dependencies: FlightRadar24, psycopg2, requests, python-dotenv, prettytable, backoff, geopy
+
+Environment and config:
+
+- `.env` (repo root):
+  - `WINDY_KEY=your_windy_api_key`
+  - `FROST_API_KEY=your_met_api_key`
+- `database.ini` (repo root): section `[postgresql]` with `host`, `dbname`, `user`, `password`, `port`
+
+---
+
+## Basic usage
+
+```powershell
+# 0) Initialize database tables (once)
+python .\database\create_tables.py
+
+# 1) Weather ingestion (Frost API) → PostGIS tables rain_observations, sunshine_last_24
+python .\FrostAPI\weather.py
+
+# 2) Radar overlays → add .tif files under FrostAPI\log\radar\been to QGIS project
+C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\handle_overlay.py
+
+# 3) Webcams → download previews, build CSV/GPKG, add to project
+C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\webcam.py
+
+# 4) Terrain shadow (interactive region selection; GRASS r.sunmask)
+C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\sunmaskV2.py
+
+# 5) Flight tracking → prompts: jet | helikopter | propeller | all
+python .\main.py
+```
+
+Notes:
+
+- QGIS project: `geosint.qgz` in repo root
+- GRASS paths in `sunmaskV2.py` target QGIS 3.40.x + GRASS 8.4; adjust if your install differs
+
+---
+
+## Module highlights
+
+### FrostAPI/weather.py
+
+- Fetches hourly precipitation and sunshine for stations south of Trondheim
+- Uses `.env` `FROST_API_KEY`; stores to PostGIS tables with geometry Point (EPSG:4326)
+- Timestamps are converted to local Oslo time (+02:00)
+
+### FrostAPI/overlay.py
+
+- Utility to extract specific color ranges from PNG radar images and merge into a single RGBA layer
+
+### Qgis/handle_overlay.py
+
+- Scans `FrostAPI/log/radar/been` for `.tif`
+- Parses timestamps from filenames like `MMDD_HHMM.tif` and applies a +2h correction
+- Configures fixed temporal ranges and adds layers to `geosint.qgz` (group configurable in script)
+
+### Qgis/webcam.py
+
+- Calls Windy API (requires `WINDY_KEY`) for webcams in Norway bounds `63.91,12.72,57.95,4.72`
+- Downloads current previews to `Qgis/preview_folder/` (cleans old images), writes `Qgis/preview.csv`
+- Creates permanent `webcams.gpkg` and adds layer to the project group “Windy Webcams”
+- Sets Raster Image Marker symbology with data-defined path and scale-based sizing
+
+### Qgis/webcams_last_15.py
+
+- Same as webcam.py - however only shows webcams that are updated within 15 minutes timeframe.
+- Downloads current previews to `Qgis/Filtered webcams/` (cleans old images). Stores images based on counties.
+- Creates permanent `{county_name}.gpkg` and adds layer to the project group “Webcams last 15”
+- Sets Raster Image Marker symbology with data-defined path and scale-based sizing
+
+### Qgis/sunmaskV2.py
+
+- Interactive selection of DTM10 UTM32 DEM sets (expects files under `C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32`)
+- For each DEM: creates a temporary GRASS location/mapset, sets region to DEM extent (50–100m res)
+- Runs `r.sunmask` for a fixed date/time (2024‑05‑07 05:45:00, timezone +2)
+- Exports scaled Byte GeoTIFFs to `Qgis/sunmaskRes\` and prevents duplicates
+- Optionally loads new layers into `geosint.qgz` under group “Sunmask Layers”
+
+### Flight tracking (main.py, script.py)
+
+- Uses FlightRadar24 API with retry/backoff; filters ground units and gliders
+- Categorizes flights by engine type (jets, propellers, helicopters); UFO fallback + ICAO enrichment
+- Writes current tracking to `tracking`, `trackingv2` (with timestamp), and category tables; session snapshot tables `flight_DD_HHMM`
+- `database/insert.py` upserts flights to category tables
+
+---
+
+## Known issues and notes
+
+- GRASS/PROJ paths may vary by QGIS install; update paths in `sunmaskV2.py` accordingly
+- Spinner/progress display may vary by terminal
+- Some FlightRadar24 data/features may require a subscription
+- Windows path handling is stricter; keep absolute paths in QGIS/GRASS calls
+
+---
+
+## API references
+
+- MET Norway (Frost API): https://frost.met.no/observations/v0.jsonld
+- Windy Webcams API: https://api.windy.com/webcams/api/v3/webcams
+- FlightRadar24: handled in `script.py`/`main.py`
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+## Support
+
+- Issues: open on the repository’s tracker
+- Docs: see `Usage.md` and module scripts for inline comments
+
 # 🌍 Falkeblikk - Geospatial Intelligence Toolkit
 
 <div align="center">
@@ -489,7 +672,7 @@ flights = fr_api.get_flights(bounds="63.91,4.72,57.95,12.72")
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
 
 ---
 
@@ -509,7 +692,7 @@ For questions, issues, or contributions:
 
 - **Issues**: [GitHub Issues](https://github.com/KennethOlsen87/falkeblikk/issues)
 - **Documentation**: Check the `Usage.md` file for detailed module documentation
-- **Email**: [Your contact information]
+- **Email**: falkeblikk@proton.me
 
 ---
 

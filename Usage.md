@@ -10,7 +10,7 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
 
 ### 🌦️ Weather Data
 
-**`weather.py`**
+**`FrostAPI/weather.py`**
 
 - Collects precipitation data from 600+ Norwegian weather stations
 - Saves to database with timestamps
@@ -18,40 +18,46 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
 
 ### 📸 Webcam Management
 
-**`webcams.py`**
+**`Qgis/webcam.py`**
 
-- Retrieves all webcam data from Windy API (paginated)
-- Extracts thumbnail URLs and metadata
-- Outputs: `thumbnail_urls.txt`
+- End-to-end Windy webcams workflow for Norway (paginate, download, CSV, QGIS)
+- Downloads fresh images into `Qgis/preview_folder/` (cleans old images per run)
+- Builds `Qgis/preview.csv` with lat/lon and file paths
+- Integrates a permanent layer "webcams" into `geosint.qgz` under group "Windy Webcams"
+- Uses Raster Image Marker symbology with dynamic image paths
+- Usage: `C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis\webcam.py`
 
-**`thumbails.py`**
+**`webcams_last_15.py`** (file: `Qgis/webcams_last15.py`)
 
-- **Smart Downloads:** Only downloads updated thumbnails
-- **Caching:** Compares timestamps to skip unchanged images
-- **QGIS Ready:** Creates CSV with coordinates for map integration
-- Outputs: `thumbnails/` folder + `thumbnails.csv`
+- Filters webcams updated in the last 15 minutes
+- Groups downloads by county using `Data/fylker.geojson` (auto-fetched if missing)
+- Saves images under `Qgis/Filtered webcams/<County>/`
+- Builds `Qgis/webcams15/preview15.csv` and per-county CSVs
+- Integrates per-county layers into `geosint.qgz` under `Prod/Webcams last 15`
+- Uses Raster Image Marker symbology reading the `image_path` attribute
+- Usage: `C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis\webcams_last15.py`
 
 ### 🗺️ Radar Processing
 
-**`handle_overlay.py`**
+**`Qgis/handle_overlay.py`**
 
 - Adds radar images to QGIS with temporal properties
-- Usage: `C:\OSGeo4W\bin\python-qgis-ltr.bat handle_overlay.py`
+- Usage: `C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis\handle_overlay.py`
 
-**`convertion.py`**
+**`Qgis/convertion.py`**
 
 - Downloads and processes radar images to GeoTIFF
 - Applies GCPs and coordinate reprojection
-- Usage: `C:\OSGeo4W\bin\python-qgis-ltr.bat convertion.py`
+- Usage: `C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis\convertion.py`
 
 ### 🔍 Analysis Tools
 
-**`places.py`**
+**`Utils/places.py`**
 
 - Norwegian place name search using Kartverket data
 - Outputs: `search_results.txt`
 
-**`anagram.py`**
+**`Utils/anagram.py`**
 
 - Text analysis with dictionary integration
 - Example: Input "pateon" → 7 anagrams + synonyms in 2.93s
@@ -67,14 +73,16 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
 
 1. Install dependencies: `pip install requests qgis-python gdal`
 2. Set API keys for Windy and Frost APIs
-3. Run scripts in order: `weather.py` → `webcams.py` → `thumbails.py`
+3. Run scripts in order: `FrostAPI/weather.py` → `Qgis/webcam.py` (optional: `Qgis/webcams_last15.py`)
 4. Load CSV files in QGIS for visualization
 
 ---
 
 ## QGIS Integration
 
-- Load `preview.csv` as point layer
+- Load `Qgis/preview.csv` (from `Qgis/webcam.py`) or `Qgis/webcams15/preview15.csv` (from `Qgis/webcams_last15.py`) as point layer(s)
 - Set "Raster image marker" symbology
-- Point to `preview_folder/` folder for images
-- Enable temporal controller for time-based data
+- For `Qgis/webcam.py`: images live in `Qgis/preview_folder/`
+- For `Qgis/webcams_last15.py`: images live in `Qgis/Filtered webcams/<County>/`
+- Project integration: layers are added to `geosint.qgz` under "Windy Webcams" or `Prod/Webcams last 15`
+- Enable temporal controller if using time-aware layers
