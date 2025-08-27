@@ -1,7 +1,7 @@
 """
 QGIS Radar Overlay Handler - Following PyQGIS Best Practices
 
-This script adds radar images to QGIS as raster layers with temporal properties.
+This script adds radar-overlay images to QGIS as raster layers with temporal properties.
 Must be run with QGIS Python environment following PyQGIS standalone script guidelines.
 
 Uses the available images in FrostAPI/log/radar/been

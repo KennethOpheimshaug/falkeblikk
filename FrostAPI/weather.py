@@ -20,6 +20,42 @@ Data-filer:
     PRECIPITATION_BASES_FILE
     SUNSHINE_BASES_FILE
     TEMPERATURE_BASES_FILE
+
+    
+    
+JSON-responce example:
+{
+  "@context": "https://frost.met.no/schema",
+  "@type": "ObservationResponse",
+  "apiVersion": "v0",
+  "license": "https://creativecommons.org/licenses/by/3.0/no/",
+  "createdAt": "2025-08-27T11:01:39Z",
+  "queryTime": 0.698,
+  "currentItemCount": 1,
+  "itemsPerPage": 1,
+  "offset": 0,
+  "totalItemCount": 1,
+  "currentLink": "https://frost.met.no/observations/v0.jsonld?sources=SN27406&referencetime=2025-08-27T11%3A00%3A00Z&elements=sum(precipitation_amount%20PT1H)",
+  "data": [
+    {
+      "sourceId": "SN27406:0",
+      "referenceTime": "2025-08-27T11:00:00.000Z",
+      "observations": [
+        {
+          "elementId": "sum(precipitation_amount PT1H)",
+          "value": 19.4,
+          "unit": "mm",
+          "timeOffset": "PT0H",
+          "timeResolution": "PT1H",
+          "timeSeriesId": 0,
+          "performanceCategory": "C",
+          "exposureCategory": "2",
+          "qualityCode": 0
+        }
+      ]
+    }
+  ]
+}
 """
 
 # Correctly add the Utils directory to the Python path
@@ -176,7 +212,7 @@ def save_sunshine_observations_to_db(observations):
     except (Exception, psycopg2.DatabaseError) as error:
         print(f"❌ Database error while inserting sunshine data: {error}")
 
-def get_rain_observations(batch, date_str: str = "24.08.2025"):
+def get_rain_observations(batch, date_str: str = "27.08.2025"):
     """Fetch hourly rain observations for a given day for a batch of stations.
 
     Uses an interval referencetime covering the entire day so that the returned
@@ -186,7 +222,7 @@ def get_rain_observations(batch, date_str: str = "24.08.2025"):
     """
     endpoint = 'https://frost.met.no/observations/v0.jsonld'
 
-    # Build UTC interval for the requested date (hardcoded default: 24.08.2025)
+    # Build UTC interval for the requested date (hardcoded default: 27.08.2025)
     try:
         # Interpret provided date as local day in OSLO_TZ (+02:00)
         day = datetime.strptime(date_str, "%d.%m.%Y").replace(tzinfo=OSLO_TZ)
@@ -294,14 +330,14 @@ def batch_sources(sources, batch_size=50):
         yield sources[i:i + batch_size]
 
 
-def get_precipitation_last_day(date_str: str = "24.08.2025", batch_size: int = 50) -> list[str]:
+def get_precipitation_last_day(date_str: str = "27.08.2025", batch_size: int = 50) -> list[str]:
     """Return a list of station IDs that registered precipitation on the given date.
 
     - Queries Frost API with elements=sum(precipitation_amount P1D) for all precipitation stations
     - Returns a list like ["SN47230", "SN23670", ...] for stations with value > 0 on that date
 
     Args:
-        date_str: Date in format DD.MM.YYYY (e.g., "24.08.2025").
+        date_str: Date in format DD.MM.YYYY (e.g., "27.08.2025").
         batch_size: Number of sources per API call.
 
     Returns:
@@ -363,7 +399,7 @@ def get_precipitation_last_day(date_str: str = "24.08.2025", batch_size: int = 5
 
 
 def fetch_sunshine_duration_last_24h(batch_size: int = 50):
-    """Fetch sunshine duration for a specific date (hardcoded: 24.08.2025) for all sunshine bases and print a summary table.
+    """Fetch sunshine duration for a specific date (hardcoded: 27.08.2025) for all sunshine bases and print a summary table.
 
     Strategy:
         1) Primary request uses elements=sum(duration_of_sunshine PT1H) letting the element expression define aggregation.
@@ -375,7 +411,7 @@ def fetch_sunshine_duration_last_24h(batch_size: int = 50):
     """
     endpoint = 'https://frost.met.no/observations/v0.jsonld'
     # Hardcoded date: build full-day interval in local time (+02:00)
-    date_str = "24.08.2025"
+    date_str = "27.08.2025"
     day = datetime.strptime(date_str, "%d.%m.%Y").replace(tzinfo=OSLO_TZ)
     start_time = day.replace(hour=0, minute=0, second=0, microsecond=0)
     end_time = start_time + timedelta(days=1)
@@ -532,7 +568,7 @@ def fetch_sunshine_duration_last_24h(batch_size: int = 50):
     # print(sep)
     # print(f"Stations with data: {len(rows)} / {len(sunshine_ids)}")
 
-def print_hourly_precip_for_one_station(date_str: str = "24.08.2025") -> None:
+def print_hourly_precip_for_one_station(date_str: str = "27.08.2025") -> None:
     """Print all hourly precipitation entries for the first station that had precipitation.
 
     Picks the first station from get_precipitation_last_day(date_str) and prints each
@@ -634,17 +670,16 @@ def main():
     fetch_sunshine_duration_last_24h()
     
     # Report precipitation for a specific date
-    ids = get_precipitation_last_day("24.08.2025")
+    ids = get_precipitation_last_day("27.08.2025")
     # print(f"Weatherstations that has registered percipitation 24.08: {len(ids)}: {ids}")
     for batch in batch_sources(ids, batch_size=50):
         get_rain_observations(batch)
         time.sleep(0.1)
 
     # Print detailed hourly precipitation for a single station
-    # print_hourly_precip_for_one_station("24.08.2025")
+    # print_hourly_precip_for_one_station("27.08.2025")
         
     print("Done fetching weather data.")
 
 if __name__ == "__main__":
     main()
-    

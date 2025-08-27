@@ -43,4 +43,5 @@ BEEN = os.path.join(FROSTAPI_DIR, "log", "radar", "been")
 POINTS = os.path.join(FROSTAPI_DIR, "log", "georeferencertest.points")
 TRANS = os.path.join(FROSTAPI_DIR, "log", "radar", "current", "georeferencertest_trans.tif")
 FINAL_TIFF = os.path.join(FROSTAPI_DIR, "log", "radar", "current", "radar_current.tif")
+RADAR_LAST_3_HOURS_DIR = os.path.join(FROSTAPI_DIR, "log", "radar", "radar_last_3_hours")
 
