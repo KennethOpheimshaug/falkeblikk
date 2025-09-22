@@ -2,8 +2,7 @@ import json
 from datetime import datetime, timedelta
 
 def load_json(file_path):
-    # with open(file_path) as f:
-    with open(file_path, "r", encoding="utf-8") as f:  # ✅ Force UTF-8 encoding
+    with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 def write_to_file(file_path, data, title):

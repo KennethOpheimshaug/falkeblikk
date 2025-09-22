@@ -16,7 +16,7 @@ links.txt
 /logs
 .vscode
 observations.csv
-/FrostAPI/log
+/Weather/log
 geosint.qgz
 search_results.txt
 search_results_coordinates.txt
@@ -34,3 +34,9 @@ fullflightdata_example.json
 /Qgis/Filtered webcams
 /Qgis/webcams15
 /images
+todo.md
+/kamerakartet/images
+/kamerakartet/logs
+/kamerakartet/kamerakartet_images
+/kamerakartet/vegvesen_images
+/kamerakartet/__pycache__

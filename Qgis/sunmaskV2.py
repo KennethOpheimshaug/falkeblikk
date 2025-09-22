@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-
+# THIS IS THE MAIN SUNMASK FILE TO USE
 # Sunmask calculation script for GRASS GIS using Norwegian UTM DEM files.
 
 # 50 x 50 takes about 18-20 minutes per DEM.
@@ -43,6 +43,16 @@ try:
     KEYBOARD_AVAILABLE = True
 except ImportError:
     KEYBOARD_AVAILABLE = False
+
+# Windows-safe fallback for arrow keys without admin (keyboard hook often needs admin)
+MSVCRT_AVAILABLE = False
+try:
+    import os  # ensure available here
+    if os.name == 'nt':
+        import msvcrt  # built-in, no admin required
+        MSVCRT_AVAILABLE = True
+except Exception:
+    MSVCRT_AVAILABLE = False
 
 # Import colorama for Windows terminal compatibility
 try:
@@ -141,7 +151,7 @@ def display_menu(options, selected_index):
             print(f"    {option}")
     
     print()
-    if KEYBOARD_AVAILABLE:
+    if (os.name == 'nt' and MSVCRT_AVAILABLE) or KEYBOARD_AVAILABLE:
         print("Use ↑/↓ arrow keys to navigate, Enter to confirm")
     else:
         print("Type the number (0-{}) and press Enter to select".format(len(options)-1))
@@ -161,10 +171,17 @@ def interactive_menu_keyboard(options):
     
     while True:
         display_menu(options, selected_index)
-        
-        # Wait for key press
-        event = keyboard.read_event()
-        
+
+        # Wait for key press (may require admin on Windows)
+        try:
+            event = keyboard.read_event()
+        except Exception:
+            # If keyboard hook fails (permissions), fall back to msvcrt on Windows
+            if os.name == 'nt' and MSVCRT_AVAILABLE:
+                return interactive_menu_msvcrt(options, selected_index)
+            else:
+                return interactive_menu_fallback(options)
+
         if event.event_type == keyboard.KEY_DOWN:
             if event.name == 'up':
                 selected_index = (selected_index - 1) % len(options)
@@ -175,6 +192,37 @@ def interactive_menu_keyboard(options):
             elif event.name == 'esc':
                 print("\n❌ Menu cancelled by user")
                 sys.exit(0)
+
+
+def interactive_menu_msvcrt(options, start_index=0):
+    """
+    Interactive menu using Windows msvcrt (no admin required).
+
+    Args:
+        options (list): List of menu options
+        start_index (int): Starting selection index
+    Returns:
+        str: Selected option
+    """
+    selected_index = start_index
+    while True:
+        display_menu(options, selected_index)
+        # Blocking read of a single key
+        ch = msvcrt.getch()
+        # Arrow keys come as two-byte sequences: 0x00/0xE0 then the code
+        if ch in (b'\x00', b'\xe0'):
+            ch2 = msvcrt.getch()
+            if ch2 == b'H':  # Up
+                selected_index = (selected_index - 1) % len(options)
+            elif ch2 == b'P':  # Down
+                selected_index = (selected_index + 1) % len(options)
+            # Ignore Left (K) / Right (M)
+            continue
+        if ch in (b'\r', b'\n'):  # Enter
+            return options[selected_index]
+        if ch == b'\x1b':  # Esc
+            print("\n❌ Menu cancelled by user")
+            sys.exit(0)
 
 
 def interactive_menu_fallback(options):
@@ -233,7 +281,10 @@ def select_area_interactive():
     
     # Show interactive menu
     try:
-        if KEYBOARD_AVAILABLE:
+        # Prefer msvcrt on Windows (no admin required). Use 'keyboard' elsewhere.
+        if os.name == 'nt' and MSVCRT_AVAILABLE:
+            selected_area = interactive_menu_msvcrt(options)
+        elif KEYBOARD_AVAILABLE:
             selected_area = interactive_menu_keyboard(options)
         else:
             selected_area = interactive_menu_fallback(options)

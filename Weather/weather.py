@@ -14,7 +14,7 @@ TODO:
     Opprette DB-tabell for temperatur - temperature
 
 Usage: 
-    C:/Users/KennethOpheimshaug/AppData/Local/Programs/Python/Python313/python.exe c:/Users/KennethOpheimshaug/Dev/geosint/FrostAPI/weather.py
+    C:/Users/KennethOpheimshaug/AppData/Local/Programs/Python/Python313/python.exe c:/Users/KennethOpheimshaug/Dev/geosint/Weather/weather.py
 
 Data-filer:
     PRECIPITATION_BASES_FILE

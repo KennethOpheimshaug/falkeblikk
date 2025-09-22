@@ -2,8 +2,6 @@ import json
 from collections import Counter
 import time
 
-
-
 encodings = ('utf-8', 'latin1', 'iso-8859-1')
 for encoding in encodings:
     try:
@@ -77,4 +75,5 @@ if __name__ == '__main__':
     stop = time.time()
     print(f"Number of anagrams: {total_anagrams}")
     print(f"Number of synonyms found: {total_synonyms}")
+    print(f"Results are stored in anagram_synonyms_results.txt")
     print(f"Time Taken: {round(stop - start, 2)} seconds")

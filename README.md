@@ -1,4 +1,4 @@
-# 🌍 Geosint — Geospatial Intelligence Toolkit (Windows + QGIS)
+# 🌍 FALKE+BLIKK — Geospatial Intelligence Toolkit (Windows + QGIS)
 
 Comprehensive tools for automated geospatial data collection, processing, and QGIS visualization. This repo integrates Norwegian weather (Frost API), webcams (Windy), radar overlays, aircraft tracking (FlightRadar24), and terrain shadow analysis (GRASS r.sunmask).
 
@@ -13,7 +13,7 @@ ______ ___   _      _   __ _____     ______ _     _____ _   __ _   __
 \_|  \_| |_/\_____/\_| \_/\____/     \____/\_____/\___/\_| \_/\_| \_/
 
 
-Forsamling av Alskens Lure Knep samt Etteretning
+Forsamling av Alskens Lure Knep samt Etterretning
 +
 Besynderlige Løsninger for Integrering og Kreasjoner til Kart
 ```
@@ -28,7 +28,7 @@ Besynderlige Løsninger for Integrering og Kreasjoner til Kart
 
 ## Overview
 
-Geosint combines real-time flight tracking, weather ingestion, webcam downloads, radar overlays, and terrain shadow analysis with QGIS integration. The code targets Windows (OSGeo4W or standalone QGIS). GRASS is used via the QGIS-bundled GRASS 8.4.
+FALKE+BLIKK combines real-time flight tracking, weather ingestion, webcam downloads, radar overlays, and terrain shadow analysis with QGIS integration. The code targets Windows (OSGeo4W or standalone QGIS). GRASS is used via the QGIS-bundled GRASS 8.4.
 
 Primary capabilities:
 
@@ -42,11 +42,11 @@ Primary capabilities:
 
 ## Key modules (as implemented)
 
-- FrostAPI/
+- Weather/
   - `weather.py` — precipitation/sunshine ingestion to PostGIS
   - `overlay.py` — color extraction helper for PNG radar images
 - Qgis/
-  - `handle_overlay.py` — add .tif overlays (temporal properties) to `geosint.qgz`
+  - `add_temporal_props.py` — add .tif overlays (temporal properties) to `geosint.qgz`
   - `webcam.py` — Windy API: download previews, build CSV/GPKG, add layer
   - `sunmaskV2.py` — GRASS r.sunmask batch processing and QGIS import
 - database/
@@ -82,10 +82,10 @@ Environment and config:
 python .\database\create_tables.py
 
 # 1) Weather ingestion (Frost API) → PostGIS tables rain_observations, sunshine_last_24
-python .\FrostAPI\weather.py
+python .\Weather\weather.py
 
-# 2) Radar overlays → add .tif files under FrostAPI\log\radar\been to QGIS project
-C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\handle_overlay.py
+# 2) Radar overlays → add .tif files under Weather\log\radar\been to QGIS project
+C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\add_temporal_props.py
 
 # 3) Webcams → download previews, build CSV/GPKG, add to project
 C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\webcam.py
@@ -106,19 +106,19 @@ Notes:
 
 ## Module highlights
 
-### FrostAPI/weather.py
+### Weather/weather.py
 
 - Fetches hourly precipitation and sunshine for stations south of Trondheim
 - Uses `.env` `FROST_API_KEY`; stores to PostGIS tables with geometry Point (EPSG:4326)
 - Timestamps are converted to local Oslo time (+02:00)
 
-### FrostAPI/overlay.py
+### Weather/overlay.py
 
 - Utility to extract specific color ranges from PNG radar images and merge into a single RGBA layer
 
-### Qgis/handle_overlay.py
+### Qgis/hadd_temporal_props.py
 
-- Scans `FrostAPI/log/radar/been` for `.tif`
+- Scans `Weather/log/radar/been` for `.tif`
 - Parses timestamps from filenames like `MMDD_HHMM.tif` and applies a +2h correction
 - Configures fixed temporal ranges and adds layers to `geosint.qgz` (group configurable in script)
 
@@ -194,7 +194,7 @@ ______ ___   _      _   __ _____     ______ _     _____ _   __ _   __
 \_|  \_| |_/\_____/\_| \_/\____/     \____/\_____/\___/\_| \_/\_| \_/
 
 
-Forsamling av Alskens Lure Knep samt Etteretning
+Forsamling av Alskens Lure Knep samt Etterretning
 +
 Besynderlige Løsninger for Integrering og Kreasjoner til Kart
 ```
@@ -279,24 +279,68 @@ FALKE+BLIKK is a powerful geospatial intelligence platform designed for real-tim
 ## 🏗️ Architecture
 
 ```
-FALKE+BLIKK/
-├── 🌦️  FrostAPI/           # Weather data collection
-│   ├── weather.py          # Station data retrieval
-│   ├── overlay.py          # Radar processing
-│   └── logs/               # Processing logs
-├── 📸  Windy/              # Webcam management
-│   ├── webcams.py          # API data retrieval
-│   ├── thumbails.py        # Smart thumbnail downloader
-│   └── thumbnail_cache.json # Update tracking
-├── 🗺️  Qgis/               # QGIS integration
-│   ├── handle_overlay.py   # Layer management
-│   ├── convertion.py       # Image processing
-│   └── sunmaskV2.py        # Terrain shadow analysis
-├── ✈️  tracker/            # Aircraft monitoring
-├── 🔍  Utils/              # Analysis tools
-│   ├── places.py           # Geographic search
-│   └── anagram.py          # Text analysis
-└── 📊  database/           # Data persistence
+geosint/
+├── 🌦️  Weather/                  # Weather ingestion & radar helpers
+│   ├── weather.py                # Fetch MET/Frost data → PostGIS
+│   ├── overlay.py                # Radar color extraction utilities
+│   ├── radar.py                  # Radar handling
+│   ├── sun_times_places.py       # Sunrise/sunset helpers
+│   ├── precipitationBases.json   # Config bases
+│   ├── sunshineBases.json
+│   ├── temperatureBases.json
+│   └── Lightning/                # (placeholder for lightning)
+├── 🗺️  Qgis/                     # PyQGIS integration & GRASS r.sunmask
+│   ├── add_temporal_props.py     # Add GeoTIFFs with temporal props
+│   ├── convertion.py             # Image processing helpers
+│   ├── sunmaskV2.py              # Batch r.sunmask + QGIS import
+│   ├── sunmask_parallel.py       # Parallel sunmask runner
+│   ├── sunmask_time_series_processor.py
+│   ├── webcam.py                 # Windy webcams → CSV/GPKG + layer
+│   ├── webcams_last15.py         # Recent webcams only
+│   ├── preview.csv
+│   ├── preview_folder/
+│   └── sunmaskRes/               # Sunmask results (GeoTIFF)
+├── ✈️  Aircraft/                  # Flight tracking logic & runners
+│   ├── main.py
+│   ├── script.py
+│   ├── tracking.py
+│   └── mikrofly/
+├── 🧭  Cabins/                    # DNT and related cabin sources
+│   ├── dnt.py
+│   ├── dntCabins.json
+│   └── ungdomslag.txt
+├── 📦  Data/                      # Static data, symbols, and caches
+│   ├── aircraft_codes.json
+│   ├── fylker.geojson
+│   ├── cabin_coordinates/
+│   └── …                         # SVG/XML symbols, registries
+├── 🧰  Utils/                     # Shared helpers & small tools
+│   ├── gis_tools.py
+│   ├── overlay.py
+│   ├── paths.py
+│   ├── places.py
+│   ├── anagram.py
+│   ├── collectICAO.py
+│   ├── extract_all_cabins.py
+│   ├── update_luftfartsregisteret.py
+│   └── utils.py
+├── ⭐  Stars/                     # Astronomical utilities
+│   ├── celestial_geolocate.py
+│   └── Sky/
+├── 🥾  Turruter/                  # Hiking routes utilities
+│   └── turruter.py
+├── �️  database/                  # Postgres/PostGIS schema & loaders
+│   ├── config.py
+│   ├── create_tables.py
+│   ├── insert.py
+│   ├── insert_bases_db.py
+│   ├── insert_tidligere_funnsted.py
+│   ├── db_tracking.py
+│   └── uts.py
+├── 📝 logs/                       # Runtime and category logs
+├── geosint.qgz                    # QGIS project
+├── main.py                        # CLI entry for flight tracking
+└── README.md
 ```
 
 ---
@@ -332,14 +376,14 @@ export FROST_API_KEY="your_met_api_key"
 
 ```bash
 # 1. Collect weather data
-python FrostAPI/weather.py
+python Weather/weather.py
 
 # 2. Download webcam thumbnails
 python Windy/webcams.py
 python Windy/thumbails.py
 
 # 3. Process radar images
-C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis/handle_overlay.py
+C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis/add_temporal_props.py
 
 # 4. Generate terrain shadows
 C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis/sunmaskV2.py
@@ -352,7 +396,7 @@ C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis/sunmaskV2.py
 
 ## 📖 Module Documentation
 
-### 🌦️ Weather Intelligence (`FrostAPI/`)
+### 🌦️ Weather Intelligence (`Weather/`)
 
 #### `weather.py`
 
@@ -419,14 +463,14 @@ def is_thumbnail_up_to_date(cache, webcam_id, last_updated_str, filepath):
 
 ### 🗺️ QGIS Integration (`Qgis/`)
 
-#### `handle_overlay.py`
+#### `add_temporal_props.py`
 
 Manages radar layers in QGIS with temporal properties.
 
 **Usage:**
 
 ```bash
-C:\OSGeo4W\bin\python-qgis-ltr.bat handle_overlay.py
+C:\OSGeo4W\bin\python-qgis-ltr.bat add_temporal_props.py
 ```
 
 #### `convertion.py`
@@ -565,7 +609,7 @@ GRANT ALL PRIVILEGES ON DATABASE falkeblikk TO falkeblikk_user;
 
 ```python
 # Collect precipitation data
-from FrostAPI.weather import WeatherCollector
+from Weather.weather import WeatherCollector
 
 collector = WeatherCollector()
 data = collector.get_precipitation_data()

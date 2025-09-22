@@ -10,7 +10,7 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
 
 ### 🌦️ Weather Data
 
-**`FrostAPI/weather.py`**
+**`Weather/weather.py`**
 
 - Collects precipitation data from 600+ Norwegian weather stations
 - Saves to database with timestamps
@@ -39,10 +39,10 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
 
 ### 🗺️ Radar Processing
 
-**`Qgis/handle_overlay.py`**
+**`Qgis/add_temporal_props.py`**
 
 - Adds radar images to QGIS with temporal properties
-- Usage: `C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis\handle_overlay.py`
+- Usage: `C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis\add_temporal_props.py`
 
 **`Qgis/convertion.py`**
 
@@ -73,7 +73,7 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
 
 1. Install dependencies: `pip install requests qgis-python gdal`
 2. Set API keys for Windy and Frost APIs
-3. Run scripts in order: `FrostAPI/weather.py` → `Qgis/webcam.py` (optional: `Qgis/webcams_last15.py`)
+3. Run scripts in order: `Weather/weather.py` → `Qgis/webcam.py` (optional: `Qgis/webcams_last15.py`)
 4. Load CSV files in QGIS for visualization
 
 ---

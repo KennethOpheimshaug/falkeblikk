@@ -1,14 +1,14 @@
-"""
+r"""
 QGIS Radar Overlay Handler - Following PyQGIS Best Practices
 
 This script adds radar-overlay images to QGIS as raster layers with temporal properties.
 Must be run with QGIS Python environment following PyQGIS standalone script guidelines.
 
-Uses the available images in FrostAPI/log/radar/been
+Uses the available images in Weather/log/radar/been
 Adds the images to QGIS project as raster with temporal properties.
 
 
-Usage: C:\OSGeo4W\bin\python-qgis-ltr.bat handle_overlay.py
+Usage: C:\OSGeo4W\bin\python-qgis-ltr.bat add_temporal_props.py
 """
 
 import os
@@ -255,12 +255,12 @@ def main():
         if not qgs:
             print("❌ Cannot proceed without QGIS environment")
             print("\n💡 Make sure you run this script with:")
-            print("   C:\\OSGeo4W\\bin\\python-qgis-ltr.bat handle_overlay.py")
+            print("   C:\\OSGeo4W\\bin\\python-qgis-ltr.bat add_temporal_props.py")
             sys.exit(1)
         
         # Configuration paths
         project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
-        raster_directory = r"C:\Users\KennethOpheimshaug\Dev\geosint\FrostAPI\log\radar\been"
+        raster_directory = r"C:\Users\KennethOpheimshaug\Dev\geosint\Weather\log\radar\been"
         group_name = "MET API TEST"
         
         # Load project following PyQGIS project management

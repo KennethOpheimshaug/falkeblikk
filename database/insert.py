@@ -1,7 +1,7 @@
 import psycopg2
 import json
 from database.config import load_config
-from script import helicopters, jets, propellers
+from Aircraft.script import helicopters, jets, propellers
 
 def insert_or_update_many_flights():
     """Insert or update multiple flights into the jets, propellers, and helicopters tables"""
