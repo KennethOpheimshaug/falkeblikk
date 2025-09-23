@@ -12,9 +12,10 @@ This script processes DEM files to generate time series sunmask analysis:
 3. Calculates differences between consecutive time periods
 4. Integrates all results into QGIS project with organized layer groups
 50x50
-    ⏱️ Duration: 2:59:14.695645
+    ⏱️ Duration: 2:59:14.69
+    ⏱️ Duration: 2:32:02.12
 100x100
-    ⏱️ Duration: 0:28:33.158667
+    ⏱️ Duration: 0:28:33.15
 """
 
 import os

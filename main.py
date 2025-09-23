@@ -253,7 +253,7 @@ def menu() -> None:
 		print("  1) ✈️ Aircraft surveillance")
 		print("  2) 🌧️ Weather")
 		print("  3) ☀️ Sun analysis")
-		print("  4) 🌦️ Webcams (Windy + Vegvesenet)") 
+		print("  4) 🌦️ Webcams") 
 		print("  5) 🧩 Anagram")
 		print("")
 		print("----------------------------------------")

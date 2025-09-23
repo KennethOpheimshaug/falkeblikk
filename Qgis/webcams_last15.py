@@ -2,7 +2,7 @@ r"""
 Complete Windy Webcam to QGIS Integration Workflow
 
 This script:
-1. Downloads webcam images from Windy API
+1. Downloads webcam images from Windy API, Vegvesenet, Kamerakartet.no + Diverse
 2. Creates CSV with coordinates and image paths
 3. Integrates with QGIS project to create group and layer
 
@@ -20,7 +20,7 @@ from typing import List, Dict, Optional
 from dotenv import load_dotenv
 from collections import defaultdict
 
-from kamerakartet.download_all_images import download_vegvesen_images, collect_kamerakartet_links, kamerakartet_images
+from kamerakartet.download_all_images import vegvesen_images, collect_kamerakartet_links, kamerakartet_images, jpg_images
 
 
 
@@ -776,6 +776,10 @@ def main():
         if os.path.exists(kamerakartet_dir_early):
             shutil.rmtree(kamerakartet_dir_early)
             print(f"🧹 Fjernet gammel katalog: {kamerakartet_dir_early}")
+        jpg_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'jpg_images')
+        if os.path.exists(jpg_dir_early):
+            shutil.rmtree(jpg_dir_early)
+            print(f"🧹 Fjernet gammel katalog: {jpg_dir_early}")
     except Exception as e:
         print(f"⚠️ Klarte ikke å rydde tidlige kataloger: {e}")
         
@@ -953,7 +957,7 @@ def main():
         # Kick off Vegvesen download (synchronous wrapper of async function)
         print("\n📥 Laster ned Vegvesen-bilder...")
         try:
-            asyncio.run(download_vegvesen_images())
+            asyncio.run(vegvesen_images())
             print("✅ Vegvesen-bilder ferdig/oppdatert.")
         except Exception as e:
             print(f"⚠️ Vegvesen-nedlasting feilet: {e}")
@@ -967,7 +971,11 @@ def main():
                 kamerakartet_images(links)
         except Exception as e:
             print(f"⚠️ Kamerakartet innhenting/lasting feilet: {e}")
-
+        print("\n📥 Laster ned diverse jpg-bilder...")
+        try:
+            jpg_images()
+        except Exception as e:
+            print(f"⚠️ Diverse jpg-nedlasting feilet: {e}")
         # If you have folders with correctly named images that are not sorted,
         # sort them into county folders here. Adjust the paths as needed.
         project_root = os.path.dirname(os.path.dirname(__file__)) if '__file__' in globals() else os.getcwd()
@@ -1002,6 +1010,25 @@ def main():
             external_sorted_dirs.append(kamerakartet_images_dir)
         else:
             print(f"ℹ️ Kamerakartet bildekatalog finnes ikke: {kamerakartet_images_dir} (hopper over sortering)")
+
+        # JPG images (diverse direct links) – now treated like vegvesen/kamerakartet
+        jpg_unsorted = os.path.join(project_root, 'kamerakartet', 'jpg_images')
+        if os.path.isdir(jpg_unsorted):
+            print(f"\n🧭 Sorterer JPG-bilder til fylker i: {jpg_unsorted}")
+            try:
+                sort_stats = sort_existing_images_into_counties(
+                    image_root=jpg_unsorted,
+                    fylker_path=fylker_path,
+                    move=True,
+                    create_unknown_groups=True,
+                    dry_run=False,
+                    verbose=True,
+                )
+                external_sorted_dirs.append(jpg_unsorted)
+            except Exception as e:
+                print(f"⚠️ Sortering av JPG-bilder feilet: {e}")
+        else:
+            print(f"ℹ️ JPG bildekatalog finnes ikke: {jpg_unsorted} (hopper over sortering)")
 
         # Also include the kamerakartet root directory for CSV scanning (recursive)
         if os.path.isdir(kamerakartet_unsorted):
@@ -1129,6 +1156,13 @@ def main():
                             if len(parts) >= 2:
                                 county = parts[0]
                                 source = "kamerakartet"
+                        # 4) Diverse JPG images
+                        elif 'jpg_unsorted' in locals() and os.path.isdir(jpg_unsorted) and os.path.commonpath([abs_img, os.path.abspath(jpg_unsorted)]) == os.path.abspath(jpg_unsorted):
+                            rel = os.path.relpath(abs_img, jpg_unsorted)
+                            parts = rel.split(os.sep)
+                            if len(parts) >= 2:
+                                county = parts[0]
+                                source = "jpg"
                         else:
                             # Fallback: attempt any external sorted dirs
                             if 'external_sorted_dirs' in locals() and external_sorted_dirs:
