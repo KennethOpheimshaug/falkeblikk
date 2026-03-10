@@ -244,6 +244,25 @@ def launch_sun_analysis() -> int:
 		return 1
 
 
+def booster_menu() -> None:
+	"""Display placeholder Booster options until the feature is implemented."""
+	while True:
+		clear_screen()
+		print_header(center_vert=True)
+		print("\n\n\nBooster menu (press key):")
+		print("  1) Booster prototype (coming soon)")
+		print("")
+		print("----------------------------------------")
+		print("  b) Back    |    q) Quit")
+		key = get_single_key()
+		if key == "1":
+			print("\nBooster features are under construction. Stay tuned!\n")
+			wait_key()
+		elif key == "b":
+			return
+		elif key == "q":
+			sys.exit(0)
+
 
 def menu() -> None:
 	while True:
@@ -252,9 +271,11 @@ def menu() -> None:
 		print("\n\n\nChoose an option (press key):")
 		print("  1) ✈️ Aircraft surveillance")
 		print("  2) 🌧️ Weather")
-		print("  3) ☀️ Sun analysis")
+		print("  3) ☀️ Shadow analysis")
 		print("  4) 🌦️ Webcams") 
-		print("  5) 🧩 Anagram")
+		print("  5) 🧩 Anagram solver")
+		print("  6) 🏠 Cabins (Under construction...)")
+		print("  7) 🚀 Booster (Demo)")
 		print("")
 		print("----------------------------------------")
 		print("  q) Quit")
@@ -279,6 +300,11 @@ def menu() -> None:
 			except Exception as e:
 				print(f"Failed to run Anagram: {e}")
 			wait_key()
+		elif key == "6":
+			print("\nCabins are still under construction. Check back later!\n")
+			wait_key()
+		elif key == "7":
+			booster_menu()
 		elif key == "q":
 			break
 

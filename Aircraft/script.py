@@ -607,7 +607,7 @@ def continuous_save_to_db() -> None:
         else:
             print("No tracking data to save at this time.")
         # keep cadence similar to previous inner loop
-        time.sleep(10)
+        time.sleep(1)
 
 thread_db = threading.Thread(target=continuous_save_to_db)
 thread_db.start()

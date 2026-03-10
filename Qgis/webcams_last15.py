@@ -21,8 +21,7 @@ from dotenv import load_dotenv
 from collections import defaultdict
 
 from kamerakartet.download_all_images import vegvesen_images, collect_kamerakartet_links, kamerakartet_images, jpg_images
-
-
+from DATEX.datex_CCTV_links import percipitation, update_data, download_datex_images
 
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -435,8 +434,8 @@ def create_webcam_csv(extra_dirs: Optional[List[str] | str] = None):
 
     rows = ["latitude,longitude,filename,image_path"]
     allowed_ext = {".jpg", ".jpeg", ".png"}
-    # Track seen coordinate pairs to prevent duplicates (strict rule)
-    seen_coords: set[tuple[float, float]] = set()
+    # Track seen coordinate pairs per source root to avoid duplicates within the same source only
+    seen_coords: dict[tuple[float, float], set[str]] = {}
 
     for image_root in roots_to_scan:
         if not os.path.isdir(image_root):
@@ -460,12 +459,12 @@ def create_webcam_csv(extra_dirs: Optional[List[str] | str] = None):
                     lat = float(lat_str)
                     lon = float(lon_str)
                     key = (round(lat, 5), round(lon, 5))
-                    if key in seen_coords:
-                        # Duplicate coordinate pair – skip per strict rule
-                        # (Silently skip, or uncomment next line for verbose logging)
-                        # print(f"⚠️ Duplicate coordinates {key} -> skip {fname}")
+                    source_tag = os.path.abspath(image_root)
+                    coord_sources = seen_coords.setdefault(key, set())
+                    if source_tag in coord_sources:
+                        # Duplicate coordinate pair already recorded for this source root
                         continue
-                    seen_coords.add(key)
+                    coord_sources.add(source_tag)
                     full_image_path = os.path.join(root, fname).replace("\\", "/")
                     rows.append(f"{lat},{lon},{fname},{full_image_path}")
                 except Exception as e:
@@ -772,6 +771,10 @@ def main():
         if os.path.exists(vegvesen_dir_early):
             shutil.rmtree(vegvesen_dir_early)
             print(f"🧹 Fjernet gammel katalog: {vegvesen_dir_early}")
+        vegvesen_2_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'nedbørsbilder_datex')
+        if os.path.exists(vegvesen_2_dir_early):
+            shutil.rmtree(vegvesen_2_dir_early)
+            print(f"🧹 Fjernet gammel katalog: {vegvesen_2_dir_early}")
         kamerakartet_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'kamerakartet_images')
         if os.path.exists(kamerakartet_dir_early):
             shutil.rmtree(kamerakartet_dir_early)
@@ -918,10 +921,10 @@ def main():
             except Exception:
                 lat_str = str(lat)
                 lon_str = str(lon)
-            # Time part HHMM (local +2h)
+            # Time part HHMM (local +1h)
             dt = parse_timestamp(cam.get('lastUpdatedOn') or '')
             if dt:
-                dt_local = dt + timedelta(hours=2)
+                dt_local = dt + timedelta(hours=1)
                 time_part = dt_local.strftime('%H%M')
             else:
                 time_part = '0000'
@@ -953,14 +956,25 @@ def main():
     # ------------------------------------------------------------------
     external_sorted_dirs: List[str] = []
     try:
-        import asyncio
         # Kick off Vegvesen download (synchronous wrapper of async function)
         print("\n📥 Laster ned Vegvesen-bilder...")
         try:
-            asyncio.run(vegvesen_images())
+            # asyncio.run(vegvesen_images()) ### DEPRECATED ###
+            # Need to update data before downloading: takes 2 seconds
+            update_data()
+            # Best approach - directly from DATEX API @ vegvesen.no
+            download_datex_images()
             print("✅ Vegvesen-bilder ferdig/oppdatert.")
         except Exception as e:
             print(f"⚠️ Vegvesen-nedlasting feilet: {e}")
+
+        print("\n📥 Laster ned Vegvesen-bilder med bekreftet nedbør...")
+        try:
+            # Best approach - directly from DATEX API @ vegvesen.no. percipitation version
+            percipitation()
+            print("✅ Vegvesen-bilder med bekreftet nedbør ferdig/oppdatert.")
+        except Exception as e:
+            print(f"⚠️ Vegvesen-nedlasting med bekreftet nedbør feilet: {e}")
 
         # Collect Kamerakartet links and download images if available
         print("\n📥 Laster ned kamerakartet-bilder...")
@@ -993,6 +1007,21 @@ def main():
             external_sorted_dirs.append(vegvesen_unsorted)
         else:
             print(f"ℹ️ Vegvesen bildekatalog finnes ikke: {vegvesen_unsorted} (hopper over sortering)")
+
+        vegvesen_2_unsorted = os.path.join(project_root, 'kamerakartet', 'nedbørsbilder_datex')
+        if os.path.isdir(vegvesen_2_unsorted):
+            print(f"\n🧭 Sorterer Vegvesen-bilder med bekreftet nedbør til fylker i: {vegvesen_2_unsorted}")
+            sort_stats = sort_existing_images_into_counties(
+                image_root=vegvesen_2_unsorted,
+                fylker_path=fylker_path,
+                move=True,
+                create_unknown_groups=True,
+                dry_run=False,
+                verbose=True,
+            )
+            external_sorted_dirs.append(vegvesen_2_unsorted)
+        else:
+            print(f"ℹ️ Vegvesen_2 bildekatalog finnes ikke: {vegvesen_2_unsorted} (hopper over sortering)")
 
         kamerakartet_unsorted = os.path.join(project_root, 'kamerakartet')
         # Only sort the dedicated images subfolder if it exists
@@ -1149,6 +1178,13 @@ def main():
                             if len(parts) >= 2:
                                 county = parts[0]
                                 source = "vegvesen"
+                        # 2) Vegvesen percipitation images
+                        elif 'vegvesen_2_unsorted' in locals() and os.path.isdir(vegvesen_2_unsorted) and os.path.commonpath([abs_img, os.path.abspath(vegvesen_2_unsorted)]) == os.path.abspath(vegvesen_2_unsorted):
+                            rel = os.path.relpath(abs_img, vegvesen_2_unsorted)
+                            parts = rel.split(os.sep)
+                            if len(parts) >= 2:
+                                county = parts[0]
+                                source = "vegvesen percipitation"
                         # 3) Kamerakartet images
                         elif 'kamerakartet_images_dir' in locals() and os.path.isdir(kamerakartet_images_dir) and os.path.commonpath([abs_img, os.path.abspath(kamerakartet_images_dir)]) == os.path.abspath(kamerakartet_images_dir):
                             rel = os.path.relpath(abs_img, kamerakartet_images_dir)
@@ -1210,11 +1246,34 @@ def main():
                 print(f"🗑️ Removing old layer: {lname}")
                 project.removeMapLayer(lyr.id())
 
+        # # Also remove any obsolete source subgroups (filtered_cams, kamerakartet, vegvesen, jpg, unknown)
+        # try:
+        #     obsolete_names = {"filtered_cams", "kamerakartet", "vegvesen", "jpg", "unknown"}
+        #     from qgis.core import QgsLayerTreeGroup
+        #     # Traverse only within our main group to avoid touching unrelated groups
+        #     def _prune_subgroups(group: QgsLayerTreeGroup):
+        #         # Collect to remove after iteration
+        #         to_remove = []
+        #         for child in group.children():
+        #             if isinstance(child, QgsLayerTreeGroup):
+        #                 if child.name() in obsolete_names:
+        #                     to_remove.append(child)
+        #                 else:
+        #                     _prune_subgroups(child)
+        #         for ch in to_remove:
+        #             parent = ch.parent()
+        #             if parent:
+        #                 parent.removeChildNode(ch)
+        #                 print(f"🧹 Removed obsolete subgroup '{ch.name()}'")
+        #     _prune_subgroups(main_group)
+        # except Exception as cleanup_err:
+        #     print(f"⚠️ Unable to prune obsolete subgroups: {cleanup_err}")
+
         created_layers = 0
         total_features = 0
         temp_csv_paths: list[str] = []
 
-        # Iterate counties then sources
+        # Iterate counties then sources (flatten: layers directly under county group)
         for county, source_map in sorted(county_source_rows.items()):
             if not source_map:
                 continue
@@ -1223,7 +1282,6 @@ def main():
             for source, rows_list in sorted(source_map.items()):
                 if not rows_list:
                     continue
-                source_group = get_or_create_subgroup(county_group, source)
                 layer_name = f"webcams for {county} ({source})"
                 county_source_csv = os.path.join(os.path.dirname(csv_path), f"preview15_{county}_{source}.csv")
                 temp_csv_paths.append(county_source_csv)
@@ -1242,20 +1300,23 @@ def main():
                     continue
 
                 project.addMapLayer(layer, False)
-                source_group.addLayer(layer)
+                county_group.addLayer(layer)
                 created_layers += 1
                 total_features += layer.featureCount()
-                print(f"✅ Added layer '{layer_name}' with {layer.featureCount()} features to subgroup '{county}/{source}'")
+                print(f"✅ Added layer '{layer_name}' with {layer.featureCount()} features to county group '{county}'")
 
                 # Apply symbology with correct image directory per source
                 if source == 'filtered_cams':
                     county_image_dir = os.path.join(base_folder, county)
                 elif source == 'vegvesen' and 'vegvesen_unsorted' in locals():
                     county_image_dir = os.path.join(vegvesen_unsorted, county)
+                elif source == 'vegvesen percipitation' and 'vegvesen_2_unsorted' in locals():
+                    county_image_dir = os.path.join(vegvesen_2_unsorted, county)
                 elif source == 'kamerakartet' and 'kamerakartet_images_dir' in locals():
                     county_image_dir = os.path.join(kamerakartet_images_dir, county)
+                elif source == 'jpg' and 'jpg_unsorted' in locals():
+                    county_image_dir = os.path.join(jpg_unsorted, county)
                 else:
-                    # Fallback to base folder path
                     county_image_dir = os.path.join(base_folder, county)
                 setup_raster_marker_symbology(layer, county_image_dir)
 
@@ -1270,10 +1331,7 @@ def main():
         print("🎉 Per-county & source integration completed!")
         print(f"📍 Main Group: {main_group_name}")
         print(f"🗂️ County groups: {len(county_source_rows)}")
-        # Count total source groups
-        total_source_groups = sum(len(v) for v in county_source_rows.values())
-        print(f"🔀 Source subgroups (total): {total_source_groups}")
-        print(f"📊 Layers added: {created_layers}")
+        print(f"📊 Layers added (flattened): {created_layers}")
 
     except Exception as e:
         print(f"\n❌ Unexpected error during per-county integration: {e}")
