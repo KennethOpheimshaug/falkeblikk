@@ -1,4 +1,6 @@
+# Need to add comments here
 database.ini
+.env
 connect.py
 config.py
 __pycache__
@@ -15,3 +17,34 @@ links.txt
 /logs
 .vscode
 observations.csv
+/Weather/log
+geosint.qgz
+search_results.txt
+search_results_coordinates.txt
+/thumbnails
+/Qgis/preview_folder
+/Qgis/preview.csv
+webcams.gpkg
+preview.csv
+anagram_synonyms_results.txt
+rutenavn.txt
+/Nedlastet
+/Qgis/sunmaskRes
+/.github
+fullflightdata_example.json
+/Qgis/Filtered webcams
+/Qgis/webcams15
+/images
+todo.md
+/kamerakartet/images
+/kamerakartet/logs
+/kamerakartet/kamerakartet_images
+/kamerakartet/vegvesen_images
+/kamerakartet/jpg_images
+/kamerakartet/div_images
+/kamerakartet/nedbørsbilder_datex
+/DATEX/datex_images
+/DATEX/perciputation_images
+/kamerakartet/__pycache__
+/.idea
+/Cabins/calendar

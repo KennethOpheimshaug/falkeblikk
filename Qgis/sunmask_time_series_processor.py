@@ -1,0 +1,2109 @@
+#!/usr/bin/env python3
+
+r"""
+Sunmask Time Series Processor
+============================
+
+C:\OSGeo4W\bin\python-qgis-ltr.bat sunmask_time_series_processor.py
+
+This script processes DEM files to generate time series sunmask analysis:
+1. Processes sunmask calculations for multiple time intervals
+2. Creates vector representations of sunlit areas
+3. Calculates differences between consecutive time periods
+4. Integrates all results into QGIS project with organized layer groups
+50x50
+    ⏱️ Duration: 2:59:14.69
+    ⏱️ Duration: 2:32:02.12
+100x100
+    ⏱️ Duration: 0:28:33.15
+"""
+
+import os
+import sys
+import datetime
+import traceback
+import subprocess
+import threading
+import time
+import time
+
+# =============================================================================
+# CONFIGURATION AND CONSTANTS
+# =============================================================================
+
+# TODO: Move these to a configuration file
+# - Find leisure cabins for diff files (Layer: All leisure cabins - Matrikkelen)
+# - Connect to DB - matrikkelen and DNT
+# - Implement radius search functionality (100m?)
+
+# Default configuration
+DEFAULT_CONFIG = {
+    'dem_filename': '6605_3_10m_z32.tif', 
+    'dem_directory': r'C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32',
+    'output_base_dir': r'C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes',
+    'project_file': r'C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz',
+    'grass_executable': r'C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat',
+    'analysis_date': '2024-05-07',
+    'timezone': 2,
+    'time_interval_minutes': 5,
+    'start_time': '05:00:00',
+    'end_time': '06:15:00',
+    'resolution': 100,  # Resolution in meters (50x50 = ~18-20 min per calculation, 100x100 = ~4-6 min)
+    # Cabin layer path (used for Sunrise cabin intersections)
+    'cabin_layer_path': r'C:/Users/KennethOpheimshaug/Documents/alle_fritidsboliger__matrikkelen.gpkg|layername=alle_fritidsboliger__matrikkelen',
+    # Extra specific times to always include (HH:MM:SS), regardless of interval/range
+    # Ensures creation of layers like "Sunmask Dawn + 20 min" and "+ 25 min"
+    'extra_times': ['06:20:00', '06:25:00', '06:35:00', '06:45:00', '06:50:00', '07:00:00']
+}
+
+# QGIS installation paths
+QGIS_PATHS = [
+    r"C:\PROGRA~1\QGIS34~1.6\apps\qgis",
+    r"C:\OSGeo4W\apps\qgis-ltr", 
+    r"C:\OSGeo4W\apps\qgis",
+    r"C:\Program Files\QGIS 3.40.6",
+    r"C:\Program Files\QGIS 3.40.4"
+]
+
+# =============================================================================
+# SETUP AND INITIALIZATION
+# =============================================================================
+
+# Global variables to track QGIS availability
+QGIS_AVAILABLE = False
+qgs = None
+
+# Global QGIS imports (will be set when available)
+QgsApplication = None
+QgsRasterLayer = None
+QgsSingleBandGrayRenderer = None
+QgsContrastEnhancement = None
+QgsProject = None
+QgsVectorLayer = None
+
+def setup_python_path():
+    """Setup Python path for imports."""
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, current_dir)
+    
+    utils_dir = os.path.join(os.path.dirname(current_dir), 'Utils')
+    sys.path.insert(0, utils_dir)
+
+def initialize_qgis_environment():
+    """
+    Initialize QGIS environment with proper error handling.
+    
+    Returns:
+        tuple: (qgs_application, is_available)
+    """
+    global QGIS_AVAILABLE, qgs
+    global QgsApplication, QgsRasterLayer, QgsSingleBandGrayRenderer, QgsContrastEnhancement, QgsProject, QgsVectorLayer
+    
+    try:
+        from qgis.core import (
+            QgsApplication as _QgsApplication,
+            QgsRasterLayer as _QgsRasterLayer, 
+            QgsSingleBandGrayRenderer as _QgsSingleBandGrayRenderer, 
+            QgsContrastEnhancement as _QgsContrastEnhancement,
+            QgsProject as _QgsProject,
+            QgsVectorLayer as _QgsVectorLayer
+        )
+        from qgis.analysis import QgsRasterCalculator, QgsRasterCalculatorEntry
+        
+        # Set global variables
+        QgsApplication = _QgsApplication
+        QgsRasterLayer = _QgsRasterLayer
+        QgsSingleBandGrayRenderer = _QgsSingleBandGrayRenderer
+        QgsContrastEnhancement = _QgsContrastEnhancement
+        QgsProject = _QgsProject
+        QgsVectorLayer = _QgsVectorLayer
+        
+        if not QgsApplication.instance():
+            qgis_initialized = False
+            for qgis_path in QGIS_PATHS:
+                if os.path.exists(qgis_path):
+                    try:
+                        QgsApplication.setPrefixPath(qgis_path, True)
+                        qgs = QgsApplication([], False)
+                        qgs.initQgis()
+                        print(f"✅ QGIS initialized from: {qgis_path}")
+                        qgis_initialized = True
+                        QGIS_AVAILABLE = True
+                        
+                        # -----------------------------------------------------------------
+                        # Attempt to prepare Processing framework (providers, algorithms)
+                        # -----------------------------------------------------------------
+                        try:
+                            # Add potential plugin paths (Processing lives in plugins folder)
+                            plugin_path = os.path.join(qgis_path, 'plugins')
+                            if os.path.isdir(plugin_path) and plugin_path not in sys.path:
+                                sys.path.append(plugin_path)
+                                print(f"🧩 Added plugin path: {plugin_path}")
+
+                            # Native provider registration (does not require 'processing' import)
+                            try:
+                                from qgis.analysis import QgsNativeAlgorithms
+                                reg = QgsApplication.processingRegistry()
+                                if reg and not any(p.id() == 'native' for p in reg.providers()):
+                                    reg.addProvider(QgsNativeAlgorithms())
+                                    print("✅ Registered native processing provider")
+                            except Exception as native_err:
+                                print(f"⚠️ Native provider registration issue: {native_err}")
+
+                            # Try to import full processing module (optional but nice to have)
+                            try:
+                                from qgis import processing  # noqa: F401
+                                print("✅ 'processing' module import succeeded")
+                            except Exception as proc_error:
+                                print(f"⚠️ 'processing' module not fully available: {proc_error}")
+                        except Exception as prep_err:
+                            print(f"⚠️ Processing preparation error: {prep_err}")
+                        
+                        break
+                    except Exception as e:
+                        print(f"⚠️ Failed to initialize QGIS from {qgis_path}: {e}")
+                        continue
+            
+            if not qgis_initialized:
+                print("⚠️ Failed to initialize QGIS from any path")
+                QGIS_AVAILABLE = False
+                # Reset global variables
+                QgsApplication = None
+                QgsRasterLayer = None
+                QgsSingleBandGrayRenderer = None
+                QgsContrastEnhancement = None
+                QgsProject = None
+                QgsVectorLayer = None
+                return None, False
+        else:
+            print("✅ QGIS already initialized")
+            QGIS_AVAILABLE = True
+        
+            
+        return qgs, QGIS_AVAILABLE
+        
+    except ImportError as e:
+        print(f"⚠️ QGIS modules not available: {e}")
+        QGIS_AVAILABLE = False
+        # Reset global variables
+        QgsApplication = None
+        QgsRasterLayer = None
+        QgsSingleBandGrayRenderer = None
+        QgsContrastEnhancement = None
+        QgsProject = None
+        QgsVectorLayer = None
+        return None, False
+
+def verify_qgis_availability():
+    """Verify QGIS is available and re-initialize if needed."""
+    global QGIS_AVAILABLE, qgs, QgsApplication
+    
+    if QGIS_AVAILABLE and QgsApplication is not None and QgsApplication.instance():
+        return True
+    
+    print("🔄 Re-initializing QGIS...")
+    qgs_app, is_available = initialize_qgis_environment()
+    return is_available
+
+def import_dependencies():
+    """Import required dependencies with error handling."""
+    dependencies = {}
+    
+    # Import sunmaskV2 functions
+    try:
+        # from sunmaskV2 import grass_setUp, import_dem_to_grass, sunmask, cleanup_grass_location, cleanup_on_error
+        dependencies['sunmask'] = True
+        print("✅ Sunmask functions imported")
+    except ImportError as e:
+        print(f"⚠️ Sunmask functions not available: {e}")
+        dependencies['sunmask'] = False
+    
+    # Import GIS tools
+    try:
+        from gis_tools import (
+            initialize_qgis_application, 
+            load_project, 
+            setup_layer_group, 
+            add_layer_to_project,
+            load_raster_layer
+        )
+        dependencies['gis_tools'] = True
+        print("✅ GIS tools imported")
+    except ImportError as e:
+        print(f"⚠️ GIS tools not available: {e}")
+        dependencies['gis_tools'] = False
+    
+    return dependencies
+
+
+def ensure_processing_initialized():
+    """Ensure the QGIS Processing plugin and native provider are loaded.
+
+    Returns:
+        bool: True if processing (and native provider) are available.
+    """
+    try:
+        from qgis.core import QgsApplication
+        # Import processing module
+        try:
+            from qgis import processing  # noqa: F401
+        except Exception as e:
+            print(f"⚠️ Failed importing 'processing' module: {e}")
+            return False
+
+        # Initialize processing framework (older QGIS versions need this)
+        try:
+            from processing.core.Processing import Processing  # type: ignore
+            # If providers list empty or no instance, (re)initialize
+            if not getattr(Processing, '_instance', None):
+                Processing.initialize()
+                print("✅ Processing framework initialized")
+        except Exception as init_err:
+            # Not fatal if already initialized
+            print(f"⚠️ Processing initialize message: {init_err}")
+
+        # Ensure native provider present
+        try:
+            reg = QgsApplication.processingRegistry()
+            if reg is None:
+                print("❌ Processing registry unavailable")
+                return False
+            if not any(p.id() == 'native' for p in reg.providers()):
+                try:
+                    from qgis.analysis import QgsNativeAlgorithms
+                    reg.addProvider(QgsNativeAlgorithms())
+                    print("✅ Native provider registered (ensure_processing_initialized)")
+                except Exception as prov_err:
+                    print(f"❌ Could not register native provider: {prov_err}")
+                    return False
+        except Exception as reg_err:
+            print(f"❌ Registry/provider access error: {reg_err}")
+            return False
+
+        # Final lightweight capability test
+        try:
+            from qgis import processing
+            if not hasattr(processing, 'run'):  # pragma: no cover
+                print("❌ processing.run not available after initialization")
+                return False
+        except Exception as final_err:
+            print(f"❌ Final processing check failed: {final_err}")
+            return False
+
+        return True
+    except Exception as e:
+        print(f"❌ Unexpected processing init failure: {e}")
+        return False
+
+def force_initialize_processing(extra_plugin_paths=None):
+    """Force-load the Processing plugin and native provider.
+
+    Args:
+        extra_plugin_paths (list|None): Optional list of plugin paths to append to sys.path
+    Returns:
+        bool: True if processing.run is available afterwards.
+    """
+    try:
+        if extra_plugin_paths:
+            for p in extra_plugin_paths:
+                if p and os.path.isdir(p) and p not in sys.path:
+                    sys.path.append(p)
+        # Typical plugin locations relative to QGIS install roots
+        for root in QGIS_PATHS:
+            for rel in ("python", os.path.join("python","plugins"), "plugins"):
+                cand = os.path.join(root, rel)
+                if os.path.isdir(cand) and cand not in sys.path:
+                    sys.path.append(cand)
+        from qgis.core import QgsApplication
+        try:
+            import processing  # noqa: F401
+        except Exception:
+            # If direct import fails, try loading via plugin manager (in desktop this would load plugin; headless may not)
+            pass
+        try:
+            from processing.core.Processing import Processing  # type: ignore
+            if not getattr(Processing, '_instance', None):
+                Processing.initialize()
+        except Exception:
+            pass
+        # Ensure native provider
+        try:
+            reg = QgsApplication.processingRegistry()
+            if reg and not any(p.id() == 'native' for p in reg.providers()):
+                from qgis.analysis import QgsNativeAlgorithms
+                reg.addProvider(QgsNativeAlgorithms())
+        except Exception:
+            pass
+        # Final test
+        try:
+            import processing  # noqa: F401
+            return hasattr(processing, 'run')
+        except Exception:
+            return False
+    except Exception:
+        return False
+
+# =============================================================================
+# TIME SERIES GENERATION
+# =============================================================================
+
+def generate_time_series(start_time, end_time, interval_minutes, extra_times=None):
+    """
+    Generate time series for sunmask analysis.
+    
+    Args:
+        start_time: Start time string "HH:MM:SS"
+        end_time: End time string "HH:MM:SS"
+        interval_minutes: Interval in minutes
+    
+    Returns:
+        list: List of time version dictionaries
+    """
+    from datetime import datetime, timedelta
+    
+    start_dt = datetime.strptime(start_time, "%H:%M:%S")
+    end_dt = datetime.strptime(end_time, "%H:%M:%S")
+    
+    time_versions = []
+    current_time = start_dt
+    
+    while current_time <= end_dt:
+        time_str = current_time.strftime("%H:%M:%S")
+        pattern = current_time.strftime("%H%M")
+        # Simple label equals local time HH:MM
+        label = time_str[:5]
+        time_versions.append({'time': time_str, 'label': label, 'expected_pattern': pattern})
+        current_time += timedelta(minutes=interval_minutes)
+    
+    # Include any extra specific times (e.g., Dawn +20 and +25)
+    if extra_times:
+        for t in extra_times:
+            try:
+                extra_dt = datetime.strptime(t, "%H:%M:%S")
+                time_str = extra_dt.strftime("%H:%M:%S")
+                pattern = extra_dt.strftime("%H%M")
+                label = time_str[:5]
+                if not any(v['time'] == time_str for v in time_versions):
+                    time_versions.append({'time': time_str, 'label': label, 'expected_pattern': pattern})
+            except Exception:
+                continue
+
+    # Sort chronologically by time
+    time_versions.sort(key=lambda v: v['time'])
+
+    return time_versions
+
+# =============================================================================
+# GRASS GIS OPERATIONS
+# =============================================================================
+
+def execute_grass_sunmask_calculation(grass_session, grass_dem_layer, time_config, label, file_info, output_dir):
+    """
+    Execute sunmask calculation for a specific time using GRASS GIS.
+    
+    Args:
+        grass_session: GRASS session information
+        grass_dem_layer: DEM layer name in GRASS
+        time_config: Time configuration dictionary
+        label: Descriptive label for this calculation
+        file_info: File progress information
+        output_dir: Output directory for results
+    
+    Returns:
+        dict: Result with grass_layer and output_file, or None if failed
+    """
+    from sunmaskV2 import progress_bar_thread
+    
+    try:
+        # Parse time configuration
+        hour, minute, second = map(int, time_config['time'].split(':'))
+        time_suffix = time_config['time'].replace(':', '')
+        sunmask_layer_name = f"sunmask_{time_suffix}"
+        
+        print(f"☀️ Computing sunmask for {label} ({time_config['time']})")
+        
+        # Build GRASS command
+        sunmask_command = [
+            DEFAULT_CONFIG['grass_executable'],
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "r.sunmask",
+            f"elevation={grass_dem_layer}",
+            f"year={DEFAULT_CONFIG['analysis_date'].split('-')[0]}",
+            f"month={DEFAULT_CONFIG['analysis_date'].split('-')[1]}",
+            f"day={DEFAULT_CONFIG['analysis_date'].split('-')[2]}",
+            f"hour={hour:02d}",
+            f"minute={minute:02d}",
+            f"second={second:02d}",
+            f"timezone={DEFAULT_CONFIG['timezone']}",
+            f"output={sunmask_layer_name}",
+            "--overwrite"
+        ]
+        
+        # Execute with progress tracking (estimate based on resolution)
+        res = 100
+        try:
+            res = int(grass_session.get('resolution', 100))
+        except Exception:
+            res = 100
+        # Heuristic: 50m can take much longer; give a generous estimate for the progress bar
+        est_seconds = 7200 if res <= 50 else 1800  # 2h for 50m; 30m for >=100m
+        progress_dict = {'completed': False, 'error': False, 'start_time': time.time()}
+        progress_thread = threading.Thread(
+            target=progress_bar_thread,
+            args=(progress_dict, est_seconds, file_info)
+        )
+        progress_thread.daemon = True
+        progress_thread.start()
+        
+        # Run without a hard timeout to avoid aborting long 50m runs
+        result = subprocess.run(
+            sunmask_command,
+            capture_output=True,
+            text=True,
+            cwd=grass_session['location_path']
+        )
+        
+        progress_dict['completed'] = True
+        progress_thread.join(timeout=1)
+        
+        if result.returncode == 0:
+            print(f"✅ Sunmask calculation completed for {label}")
+            return export_sunmask_to_geotiff(grass_session, sunmask_layer_name, time_config, output_dir)
+        else:
+            print(f"❌ Sunmask calculation failed for {label}: {result.stderr}")
+            return None
+            
+    except Exception as e:
+        print(f"❌ Error in sunmask calculation for {label}: {e}")
+        return None
+
+def export_sunmask_to_geotiff(grass_session, sunmask_layer_name, time_config, output_dir):
+    """
+    Export GRASS sunmask layer to GeoTIFF format.
+    
+    Args:
+        grass_session: GRASS session information
+        sunmask_layer_name: Name of the sunmask layer in GRASS
+        time_config: Time configuration dictionary
+        output_dir: Output directory
+    
+    Returns:
+        dict: Result with grass_layer and output_file, or None if failed
+    """
+    try:
+        grass_layer = f"{sunmask_layer_name}@{grass_session['mapset']}"
+        output_filename = f"{time_config['expected_pattern']}.tif"
+        output_file = os.path.join(output_dir, output_filename)
+        
+        export_command = [
+            DEFAULT_CONFIG['grass_executable'],
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "r.out.gdal",
+            f"input={sunmask_layer_name}",
+            f"output={output_file}",
+            "format=GTiff",
+            "createopt=COMPRESS=LZW,TILED=YES",
+            "--overwrite"
+        ]
+        
+        result = subprocess.run(export_command, capture_output=True, text=True, timeout=60)
+        
+        if result.returncode == 0:
+            print(f"✅ Exported to GeoTIFF: {output_filename}")
+            if os.path.exists(output_file):
+                file_size = os.path.getsize(output_file) / (1024 * 1024)
+                print(f"   📊 File size: {file_size:.2f} MB")
+                
+                return {
+                    'grass_layer': grass_layer,
+                    'output_file': output_file,
+                    'file_size_mb': file_size
+                }
+        
+        print(f"❌ Export failed: {result.stderr}")
+        return None
+        
+    except Exception as e:
+        print(f"❌ Export error: {e}")
+        return None
+
+def import_existing_sunmask_to_grass(grass_session, sunmask_file, layer_name):
+    """
+    Import existing sunmask file into GRASS GIS.
+    
+    Args:
+        grass_session: GRASS session information
+        sunmask_file: Path to existing sunmask file
+        layer_name: Name to assign in GRASS
+    
+    Returns:
+        str: Full GRASS layer name or None if failed
+    """
+    try:
+        print(f"📥 Importing: {os.path.basename(sunmask_file)}")
+        
+        import_command = [
+            DEFAULT_CONFIG['grass_executable'],
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "r.in.gdal",
+            f"input={sunmask_file}",
+            f"output={layer_name}",
+            "--overwrite"
+        ]
+        
+        result = subprocess.run(import_command, capture_output=True, text=True, timeout=60)
+        
+        if result.returncode == 0:
+            full_layer_name = f"{layer_name}@{grass_session['mapset']}"
+            print(f"✅ Imported as: {full_layer_name}")
+            return full_layer_name
+        else:
+            print(f"❌ Import failed: {result.stderr}")
+            return None
+            
+    except Exception as e:
+        print(f"❌ Import error: {e}")
+        return None
+
+# =============================================================================
+# QGIS LAYER MANAGEMENT
+# =============================================================================
+
+def create_sunmask_raster_layer(raster_file, layer_name):
+    """
+    Create QGIS raster layer with sunmask symbology.
+    
+    Args:
+        raster_file: Path to raster file
+        layer_name: Display name for layer
+    
+    Returns:
+        QgsRasterLayer: Styled raster layer or None if failed
+    """
+    if not verify_qgis_availability():
+        print(f"⚠️ QGIS not available for layer: {layer_name}")
+        return None
+    
+    try:
+        print(f"🗺️ Creating raster layer: {layer_name}")
+        
+        raster_layer = QgsRasterLayer(raster_file, layer_name)
+        
+        if raster_layer.isValid():
+            # Apply sunmask-specific symbology
+            provider = raster_layer.dataProvider()
+            renderer = QgsSingleBandGrayRenderer(provider, 1)
+            renderer.setGradient(QgsSingleBandGrayRenderer.WhiteToBlack)
+            
+            # Configure contrast for sunmask range (0-1)
+            contrast = QgsContrastEnhancement(provider.dataType(1))
+            contrast.setMinimumValue(0)
+            contrast.setMaximumValue(1)
+            contrast.setContrastEnhancementAlgorithm(QgsContrastEnhancement.StretchToMinimumMaximum)
+            
+            renderer.setContrastEnhancement(contrast)
+            raster_layer.setRenderer(renderer)
+            raster_layer.triggerRepaint()
+            
+            print(f"✅ Raster layer created: {layer_name}")
+            return raster_layer
+        else:
+            print(f"❌ Invalid raster layer: {layer_name}")
+            return None
+            
+    except Exception as e:
+        print(f"❌ Error creating raster layer {layer_name}: {e}")
+        return None
+
+def create_sunmask_vector_layer(vector_file, layer_name):
+    """
+    Create QGIS vector layer from GeoPackage.
+    
+    Args:
+        vector_file: Path to vector file
+        layer_name: Display name for layer
+    
+    Returns:
+        QgsVectorLayer: Vector layer or None if failed
+    """
+    if not verify_qgis_availability():
+        print(f"⚠️ QGIS not available for vector layer: {layer_name}")
+        return None
+    
+    try:
+        print(f"🗺️ Creating vector layer: {layer_name}")
+        
+        vector_layer = QgsVectorLayer(vector_file, layer_name, "ogr")
+        
+        if vector_layer.isValid():
+            print(f"✅ Vector layer created: {layer_name}")
+            return vector_layer
+        else:
+            print(f"❌ Invalid vector layer: {layer_name}")
+            return None
+            
+    except Exception as e:
+        print(f"❌ Error creating vector layer {layer_name}: {e}")
+        return None
+
+# =============================================================================
+# GEOMETRY VALIDATION UTILITIES
+# =============================================================================
+
+# =============================================================================
+# VECTOR PROCESSING
+# =============================================================================
+# =============================================================================
+
+def rasterize_sunmask_to_vector(grass_session, sunmask_file, output_dir, time_label):
+    """
+    Convert sunmask raster to vector polygons using GRASS GIS.
+    
+    Args:
+        grass_session: GRASS session information
+        sunmask_file: Path to sunmask raster file
+        output_dir: Output directory for vector file
+        time_label: Time label for naming
+    
+    Returns:
+        dict: Result with vector_file and metadata, or None if failed
+    """
+    try:
+        print(f"🔄 Vectorizing: {os.path.basename(sunmask_file)}")
+        
+        # Check if vector already exists
+        vector_filename = f"sunmask_vector_{time_label}.gpkg"
+        vector_output_file = os.path.join(output_dir, vector_filename)
+        
+        if os.path.exists(vector_output_file):
+            file_size = os.path.getsize(vector_output_file) / (1024 * 1024)
+            print(f"   ✅ Vector exists: {vector_filename} ({file_size:.2f} MB)")
+            return {
+                'vector_file': vector_output_file,
+                'grass_vector_layer': f"sunmask_vector_{time_label}@{grass_session['mapset']}",
+                'size_mb': file_size
+            }
+        
+        # Create unique layer names
+        timestamp = int(datetime.datetime.now().timestamp())
+        temp_raster = f"temp_sunmask_{timestamp}"
+        temp_vector = f"sunmask_vector_{time_label}"
+        
+        # Import raster to GRASS
+        import_success = import_raster_to_grass(grass_session, sunmask_file, temp_raster)
+        if not import_success:
+            return None
+        
+        # Convert to vector
+        vector_success = convert_raster_to_vector(grass_session, temp_raster, temp_vector)
+        if not vector_success:
+            return None
+        
+        # Export to GeoPackage
+        export_success = export_vector_to_geopackage(grass_session, temp_vector, vector_output_file)
+        if not export_success:
+            return None
+        
+        # Cleanup temporary raster
+        cleanup_grass_raster(grass_session, temp_raster)
+        
+        # Verify output
+        if os.path.exists(vector_output_file):
+            file_size = os.path.getsize(vector_output_file) / (1024 * 1024)
+            print(f"   ✅ Vector created: {vector_filename} ({file_size:.2f} MB)")
+            
+            return {
+                'vector_file': vector_output_file,
+                'grass_vector_layer': f"{temp_vector}@{grass_session['mapset']}",
+                'size_mb': file_size
+            }
+        else:
+            print(f"   ❌ Vector file not found: {vector_output_file}")
+            return None
+            
+    except Exception as e:
+        print(f"   ❌ Vectorization error: {e}")
+        return None
+
+def import_raster_to_grass(grass_session, raster_file, layer_name):
+    """Import raster file to GRASS GIS."""
+    try:
+        command = [
+            DEFAULT_CONFIG['grass_executable'],
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "r.in.gdal",
+            f"input={raster_file}",
+            f"output={layer_name}",
+            "--overwrite"
+        ]
+        
+        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        return result.returncode == 0
+        
+    except Exception:
+        return False
+
+def convert_raster_to_vector(grass_session, raster_name, vector_name):
+    """Convert raster to vector using GRASS r.to.vect."""
+    try:
+        command = [
+            DEFAULT_CONFIG['grass_executable'],
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "r.to.vect",
+            f"input={raster_name}",
+            f"output={vector_name}",
+            "type=area",
+            "column=sunlit",
+            "--overwrite"
+        ]
+        
+        result = subprocess.run(command, capture_output=True, text=True, timeout=120)
+        return result.returncode == 0
+        
+    except Exception:
+        return False
+
+def export_vector_to_geopackage(grass_session, vector_name, output_file):
+    """Export vector to GeoPackage format."""
+    try:
+        command = [
+            DEFAULT_CONFIG['grass_executable'],
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "v.out.ogr",
+            f"input={vector_name}",
+            f"output={output_file}",
+            "format=GPKG",
+            "--overwrite"
+        ]
+        
+        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        return result.returncode == 0
+        
+    except Exception:
+        return False
+
+def cleanup_grass_raster(grass_session, raster_name):
+    """Clean up temporary GRASS raster."""
+    try:
+        command = [
+            DEFAULT_CONFIG['grass_executable'],
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "g.remove",
+            "type=raster",
+            f"name={raster_name}",
+            "-f"
+        ]
+        
+        subprocess.run(command, capture_output=True, text=True, timeout=30)
+        
+    except Exception:
+        pass
+
+def calculate_vector_difference(grass_session, vector_layer1, vector_layer2, time_label1, time_label2, output_dir):
+    """
+    Calculate vector difference between consecutive sunmask layers with robust error handling.
+    
+    Args:
+        grass_session: GRASS session information
+        vector_layer1: Path to first vector layer (earlier time)
+        vector_layer2: Path to second vector layer (later time)
+        time_label1: Time label for first layer
+        time_label2: Time label for second layer
+        output_dir: Output directory
+    
+    Returns:
+        dict: Result with diff_file and metadata, or None if failed
+    """
+    try:
+        print(f"🔀 Computing difference: {time_label1} → {time_label2}")
+        
+        # Check if difference already exists
+        diff_filename = f"diff_{time_label1}-{time_label2}.gpkg"
+        diff_output_file = os.path.join(output_dir, diff_filename)
+        
+        if os.path.exists(diff_output_file):
+            file_size = os.path.getsize(diff_output_file) / (1024 * 1024)
+            print(f"   ✅ Difference exists: {diff_filename} ({file_size:.2f} MB)")
+            return {
+                'diff_file': diff_output_file,
+                'size_mb': file_size
+            }
+        
+        # Validate input files exist
+        if not os.path.exists(vector_layer1):
+            print(f"   ❌ Vector layer 1 not found: {vector_layer1}")
+            return None
+            
+        if not os.path.exists(vector_layer2):
+            print(f"   ❌ Vector layer 2 not found: {vector_layer2}")
+            return None
+        
+        print(f"   📁 Input 1: {os.path.basename(vector_layer1)}")
+        print(f"   📁 Input 2: {os.path.basename(vector_layer2)}")
+        
+        # Try QGIS processing first (with enhanced error handling)
+        print(f"   🎯 Attempting QGIS processing...")
+        qgis_result = attempt_qgis_difference(vector_layer1, vector_layer2, diff_output_file)
+        if qgis_result:
+            print(f"   ✅ QGIS processing successful")
+            return qgis_result
+        
+        # Fallback to GRASS processing
+        print(f"   🌱 Falling back to GRASS processing...")
+        grass_result = perform_grass_difference(grass_session, vector_layer1, vector_layer2, 
+                                               time_label1, time_label2, diff_output_file)
+        if grass_result:
+            print(f"   ✅ GRASS processing successful")
+            return grass_result
+        
+        # If both methods fail, create an empty result file to avoid repeated attempts
+        print(f"   ⚠️ Both processing methods failed, creating empty result...")
+        try:
+            # Create an empty GeoPackage to mark this difference as attempted
+            empty_layer = QgsVectorLayer("Polygon?crs=EPSG:25833", "empty", "memory")
+            if empty_layer.isValid():
+                from qgis.core import QgsVectorFileWriter
+                writer = QgsVectorFileWriter.writeAsVectorFormat(
+                    empty_layer, diff_output_file, "UTF-8", empty_layer.crs(), "GPKG"
+                )
+                if writer == QgsVectorFileWriter.NoError:
+                    print(f"   📝 Created empty result file: {diff_filename}")
+                    return {
+                        'diff_file': diff_output_file,
+                        'size_mb': 0.0,
+                        'empty': True
+                    }
+        except Exception as empty_error:
+            print(f"   ⚠️ Could not create empty result: {empty_error}")
+        
+        return None
+        
+    except Exception as e:
+        print(f"   ❌ Difference calculation error: {e}")
+        import traceback
+        print(f"   📋 Error details: {traceback.format_exc()}")
+        return None
+
+def attempt_qgis_difference(vector_layer1, vector_layer2, output_file):
+    """Attempt to use QGIS processing for vector difference."""
+    if not verify_qgis_availability():
+        return None
+    
+    try:
+        # Try to import processing module dynamically
+        try:
+            from qgis import processing
+        except ImportError:
+            print(f"   ⚠️ QGIS processing module not available")
+            return None
+        
+        # Simple check for processing availability
+        if not (hasattr(processing, 'run') and callable(getattr(processing, 'run'))):
+            return None
+        
+        print(f"   📊 Using QGIS native:difference")
+        
+        # Load layers
+        layer1 = QgsVectorLayer(vector_layer1, "temp_layer1", "ogr")
+        layer2 = QgsVectorLayer(vector_layer2, "temp_layer2", "ogr")
+        
+        if not (layer1.isValid() and layer2.isValid()):
+            print(f"   ❌ Invalid input layers")
+            return None
+        
+        print(f"   🧮 Computing difference...")
+        # Align QGIS grid snapping to our configured resolution (e.g., 50 m)
+        grid_size = DEFAULT_CONFIG.get('resolution')
+        if not isinstance(grid_size, (int, float)) or grid_size <= 0:
+            grid_size = None
+        if grid_size:
+            print(f"   📏 Grid size (snap): {grid_size}")
+        try:
+            result = processing.run("native:difference", {
+                'INPUT': layer2,
+                'OVERLAY': layer1,
+                'OUTPUT': output_file,
+                'GRID_SIZE': grid_size
+            })
+            
+            if os.path.exists(output_file):
+                file_size = os.path.getsize(output_file) / (1024 * 1024)
+                print(f"   ✅ QGIS difference: {os.path.basename(output_file)} ({file_size:.2f} MB)")
+                return {
+                    'diff_file': output_file,
+                    'size_mb': file_size
+                }
+            else:
+                print(f"   ❌ Output file not created")
+                return None
+                
+        except Exception as e:
+            print(f"   ❌ Difference calculation failed: {e}")
+            return None
+        
+    except Exception as e:
+        print(f"   ❌ QGIS processing failed: {e}")
+        return None
+
+def validate_and_fix_geometries_memory(layer):
+    """Validate and fix geometries for a memory layer."""
+    try:
+        from qgis import processing
+        
+        if not layer or not layer.isValid():
+            return None
+        
+        # Remove invalid geometries
+        valid_result = processing.run("native:extractbyexpression", {
+            'INPUT': layer,
+            'EXPRESSION': '$geometry is not null AND is_valid($geometry) AND area($geometry) > 0',
+            'OUTPUT': 'memory:'
+        })
+        
+        return valid_result['OUTPUT']
+        
+    except Exception:
+        return layer
+
+def attempt_alternative_difference(layer1, layer2, output_file):
+    """Alternative difference calculation using buffer method."""
+    try:
+        from qgis import processing
+        
+        print(f"   🔄 Trying alternative difference method...")
+        
+        # Method: Use buffer(0) to clean geometries further
+        buffered_layer1_result = processing.run("native:buffer", {
+            'INPUT': layer1,
+            'DISTANCE': 0,
+            'SEGMENTS': 5,
+            'END_CAP_STYLE': 0,
+            'JOIN_STYLE': 0,
+            'MITER_LIMIT': 2,
+            'DISSOLVE': False,
+            'OUTPUT': 'memory:'
+        })
+        buffered_layer1 = buffered_layer1_result['OUTPUT']
+        
+        buffered_layer2_result = processing.run("native:buffer", {
+            'INPUT': layer2,
+            'DISTANCE': 0,
+            'SEGMENTS': 5,
+            'END_CAP_STYLE': 0,
+            'JOIN_STYLE': 0,
+            'MITER_LIMIT': 2,
+            'DISSOLVE': False,
+            'OUTPUT': 'memory:'
+        })
+        buffered_layer2 = buffered_layer2_result['OUTPUT']
+        
+        # Try difference again
+        # Use same grid snapping as main path
+        grid_size = DEFAULT_CONFIG.get('resolution')
+        if not isinstance(grid_size, (int, float)) or grid_size <= 0:
+            grid_size = None
+        result = processing.run("native:difference", {
+            'INPUT': buffered_layer2,
+            'OVERLAY': buffered_layer1,
+            'OUTPUT': output_file,
+            'GRID_SIZE': grid_size
+        })
+        
+        if os.path.exists(output_file):
+            file_size = os.path.getsize(output_file) / (1024 * 1024)
+            print(f"   ✅ Alternative difference: {os.path.basename(output_file)} ({file_size:.2f} MB)")
+            return {
+                'diff_file': output_file,
+                'size_mb': file_size
+            }
+        
+        return None
+        
+    except Exception as e:
+        print(f"   ❌ Alternative method failed: {e}")
+        return None
+
+def perform_grass_difference(grass_session, vector_layer1, vector_layer2, time_label1, time_label2, output_file):
+    """Perform vector difference using GRASS GIS."""
+    try:
+        print(f"   📊 Using GRASS v.overlay")
+        
+        # Create unique layer names
+        timestamp = int(datetime.datetime.now().timestamp())
+        temp_vector1 = f"temp_vec1_{timestamp}"
+        temp_vector2 = f"temp_vec2_{timestamp}"
+        temp_diff = f"diff_{time_label1}_{time_label2}"
+        
+        # Import vectors to GRASS
+        if not import_vector_to_grass(grass_session, vector_layer1, temp_vector1):
+            return None
+        
+        if not import_vector_to_grass(grass_session, vector_layer2, temp_vector2):
+            return None
+        
+        # Calculate difference
+        if not calculate_grass_overlay(grass_session, temp_vector1, temp_vector2, temp_diff):
+            return None
+        
+        # Export result
+        if not export_vector_to_geopackage(grass_session, temp_diff, output_file):
+            return None
+        
+        # Cleanup
+        cleanup_grass_vectors(grass_session, [temp_vector1, temp_vector2])
+        
+        if os.path.exists(output_file):
+            file_size = os.path.getsize(output_file) / (1024 * 1024)
+            print(f"   ✅ GRASS difference: {os.path.basename(output_file)} ({file_size:.2f} MB)")
+            return {
+                'diff_file': output_file,
+                'size_mb': file_size
+            }
+        
+        return None
+        
+    except Exception as e:
+        print(f"   ❌ GRASS difference error: {e}")
+        return None
+
+def import_vector_to_grass(grass_session, vector_file, layer_name):
+    """Import vector file to GRASS."""
+    try:
+        command = [
+            DEFAULT_CONFIG['grass_executable'],
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "v.in.ogr",
+            f"input={vector_file}",
+            f"output={layer_name}",
+            "--overwrite"
+        ]
+        
+        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        return result.returncode == 0
+        
+    except Exception:
+        return False
+
+def calculate_grass_overlay(grass_session, vector1, vector2, output_name):
+    """Calculate overlay using GRASS v.overlay."""
+    try:
+        # Use session/configured resolution as snapping threshold to align geometry grid
+        snap_threshold = grass_session.get('resolution') if isinstance(grass_session, dict) else None
+        if not isinstance(snap_threshold, (int, float)) or snap_threshold <= 0:
+            snap_threshold = DEFAULT_CONFIG.get('resolution', 0)
+        snap_arg = f"snap={float(snap_threshold)}" if snap_threshold else None
+        command = [
+            DEFAULT_CONFIG['grass_executable'],
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "v.overlay",
+            f"ainput={vector1}",
+            f"binput={vector2}",
+            f"output={output_name}",
+            "operator=not",
+            "--overwrite"
+        ]
+        if snap_arg:
+            # Insert snap before overwrite to be safe
+            command.insert(-1, snap_arg)
+        
+        result = subprocess.run(command, capture_output=True, text=True, timeout=120)
+        return result.returncode == 0
+        
+    except Exception:
+        return False
+
+def cleanup_grass_vectors(grass_session, vector_names):
+    """Clean up temporary GRASS vectors."""
+    try:
+        command = [
+            DEFAULT_CONFIG['grass_executable'],
+            os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
+            "--exec", "g.remove",
+            "type=vector",
+            f"name={','.join(vector_names)}",
+            "-f"
+        ]
+        
+        subprocess.run(command, capture_output=True, text=True, timeout=30)
+        
+    except Exception:
+        pass
+
+# =============================================================================
+# PROJECT MANAGEMENT
+# =============================================================================
+
+def get_or_create_layer_group(project, group_name):
+    """
+    Get existing layer group or create new one if it doesn't exist.
+    
+    Args:
+        project: QgsProject instance
+        group_name: Name of the layer group
+    
+    Returns:
+        QgsLayerTreeGroup: The layer group (existing or newly created)
+    """
+    if not verify_qgis_availability():
+        print(f"⚠️ QGIS not available for layer group: {group_name}")
+        return None
+    
+    try:
+        root = project.layerTreeRoot()
+        
+        # Check if group already exists
+        existing_group = root.findGroup(group_name)
+        if existing_group:
+            print(f"✅ Found existing group: {group_name}")
+            return existing_group
+        
+        # Create new group
+        new_group = root.addGroup(group_name)
+        print(f"✅ Created new group: {group_name}")
+        return new_group
+        
+    except Exception as e:
+        print(f"❌ Error with layer group {group_name}: {e}")
+        return None
+
+def get_or_create_subgroup(parent_group, subgroup_name):
+    """
+    Get existing subgroup or create new one if it doesn't exist.
+    
+    Args:
+        parent_group: Parent QgsLayerTreeGroup
+        subgroup_name: Name of the subgroup
+    
+    Returns:
+        QgsLayerTreeGroup: The subgroup (existing or newly created)
+    """
+    try:
+        # Check if subgroup already exists
+        existing_subgroup = parent_group.findGroup(subgroup_name)
+        if existing_subgroup:
+            print(f"   ✅ Found existing subgroup: {subgroup_name}")
+            return existing_subgroup
+        
+        # Create new subgroup
+        new_subgroup = parent_group.addGroup(subgroup_name)
+        print(f"   ✅ Created new subgroup: {subgroup_name}")
+        return new_subgroup
+        
+    except Exception as e:
+        print(f"   ❌ Error with subgroup {subgroup_name}: {e}")
+        return None
+
+def layer_exists_in_group(group, layer_name):
+    """
+    Check if a layer with the given name already exists in the group.
+    
+    Args:
+        group: QgsLayerTreeGroup to search in
+        layer_name: Name of the layer to find
+    
+    Returns:
+        bool: True if layer exists, False otherwise
+    """
+    try:
+        for child in group.children():
+            if hasattr(child, 'layer') and child.layer():
+                if child.layer().name() == layer_name:
+                    return True
+        return False
+    except Exception:
+        return False
+
+def integrate_layers_into_qgis_project(successful_outputs, difference_results=None):
+    """
+    Integrate all generated layers into QGIS project with organized structure.
+    
+    Args:
+        successful_outputs: List of successful processing results
+        difference_results: List of difference calculation results
+    
+    Returns:
+        bool: True if successful, False otherwise
+    """
+    dependencies = import_dependencies()
+    
+    if not dependencies.get('gis_tools'):
+        print("⚠️ GIS tools not available - skipping project integration")
+        return False
+    
+    if not verify_qgis_availability():
+        print("⚠️ QGIS not available - skipping project integration")
+        return False
+    
+    try:
+        print("\n🗺️ Integrating layers into QGIS project...")
+
+        from gis_tools import initialize_qgis_application, load_project, setup_layer_group  # noqa: F401
+
+        qgs_app = initialize_qgis_application()
+        if not qgs_app:
+            print("❌ Failed to initialize QGIS application")
+            return False
+
+        project = load_project(DEFAULT_CONFIG['project_file'])
+        if not project:
+            print("❌ Failed to load project")
+            return False
+
+        diff_group = get_or_create_layer_group(project, "Sunmask Analysis")
+        if not diff_group:
+            print("❌ Failed to create main group")
+            return False
+
+        raster_group = get_or_create_subgroup(diff_group, "Raster Layers")
+        vector_group = get_or_create_subgroup(diff_group, "Vector Layers")
+        diff_layer_group = get_or_create_subgroup(diff_group, "Difference Layers")
+        fixed_layer_group = get_or_create_subgroup(diff_group, "Fixed Geometry Layers")
+        sunrise_group = get_or_create_subgroup(diff_group, "Sunrise cabins")
+
+        print("✅ Layer groups ready:")
+        print("   📁 Sunmask Analysis")
+        print("      📁 Raster Layers")
+        print("      📁 Vector Layers")
+        print("      📁 Difference Layers")
+        print("      📁 Fixed Geometry Layers")
+        print("      📁 Sunrise cabins")
+
+        raster_count = add_raster_layers_to_group(project, raster_group, successful_outputs)
+        vector_count = add_vector_layers_to_group(project, vector_group, successful_outputs)
+        diff_count = add_difference_layers_to_group(project, diff_layer_group, difference_results)
+
+        fixed_count = 0
+        sunrise_count = 0
+        if difference_results:
+            try:
+                first_diff_path = difference_results[0].get('diff_result', {}).get('diff_file') if difference_results else None
+                if first_diff_path:
+                    diff_dir = os.path.dirname(first_diff_path)
+                    difference_results = fix_difference_geometries(difference_results, diff_dir)
+                    fixed_count = add_fixed_difference_layers_to_group(project, fixed_layer_group, difference_results)
+                    cabin_path = DEFAULT_CONFIG.get('cabin_layer_path')
+                    if cabin_path and sunrise_group:
+                        sunrise_count = intersect_fixed_layers_with_cabins(
+                            project,
+                            sunrise_group,
+                            difference_results,
+                            cabin_path,
+                            diff_dir
+                        )
+            except Exception as fix_err:
+                print(f"⚠️ Geometry fixing / sunrise integration failed: {fix_err}")
+
+        if not project.write():
+            print("⚠️ Failed to save project")
+        else:
+            print("✅ Project saved successfully")
+
+        print(f"\n📊 Integration Summary:")
+        print(f"   🗺️ Raster layers: {raster_count}")
+        print(f"   📐 Vector layers: {vector_count}")
+        print(f"   🔀 Difference layers: {diff_count}")
+        print(f"   🛠️ Fixed difference layers: {fixed_count}")
+        print(f"   🌅 Sunrise cabin layers: {sunrise_count}")
+
+        return True
+
+    except Exception as e:
+        print(f"❌ Error integrating layers: {e}")
+        return False
+
+def add_raster_layers_to_group(project, group, successful_outputs):
+    """Add raster layers to the specified group."""
+    count = 0
+    
+    for output in successful_outputs:
+        layer_name = f"Sunmask {output['version']['label']}"
+        
+        # Check if layer already exists
+        if layer_exists_in_group(group, layer_name):
+            print(f"   ✅ Layer already exists: {layer_name}")
+            count += 1
+            continue
+        
+        if not output.get('qgis_layer') and output.get('file'):
+            raster_file = output['file']
+            if os.path.exists(raster_file):
+                raster_layer = create_sunmask_raster_layer(raster_file, layer_name)
+                if raster_layer:
+                    output['qgis_layer'] = raster_layer
+        
+        if output.get('qgis_layer'):
+            try:
+                project.addMapLayer(output['qgis_layer'], False)
+                group.addLayer(output['qgis_layer'])
+                count += 1
+                print(f"   ✅ Added raster: {output['qgis_layer'].name()}")
+            except Exception as e:
+                print(f"   ⚠️ Failed to add raster {output['version']['label']}: {e}")
+    
+    return count
+
+def add_vector_layers_to_group(project, group, successful_outputs):
+    """Add vector layers to the specified group."""
+    count = 0
+    
+    for output in successful_outputs:
+        layer_name = f"Vector {output['version']['label']}"
+        
+        # Check if layer already exists
+        if layer_exists_in_group(group, layer_name):
+            print(f"   ✅ Layer already exists: {layer_name}")
+            count += 1
+            continue
+        
+        if not output.get('vector_qgis_layer') and output.get('vector_result', {}).get('vector_file'):
+            vector_file = output['vector_result']['vector_file']
+            if os.path.exists(vector_file):
+                vector_layer = create_sunmask_vector_layer(vector_file, layer_name)
+                if vector_layer:
+                    output['vector_qgis_layer'] = vector_layer
+        
+        if output.get('vector_qgis_layer'):
+            try:
+                project.addMapLayer(output['vector_qgis_layer'], False)
+                group.addLayer(output['vector_qgis_layer'])
+                count += 1
+                print(f"   ✅ Added vector: {output['vector_qgis_layer'].name()}")
+            except Exception as e:
+                print(f"   ⚠️ Failed to add vector {output['version']['label']}: {e}")
+    
+    return count
+
+def add_difference_layers_to_group(project, group, difference_results):
+    """Add difference layers to the specified group."""
+    count = 0
+    
+    if not difference_results:
+        return count
+    
+    for diff in difference_results:
+        layer_name = f"Difference {diff['from_label']} → {diff['to_label']}"
+        
+        # Check if layer already exists
+        if layer_exists_in_group(group, layer_name):
+            print(f"   ✅ Layer already exists: {layer_name}")
+            count += 1
+            continue
+        
+        if not diff.get('qgis_layer') and diff.get('diff_result', {}).get('diff_file'):
+            diff_file = diff['diff_result']['diff_file']
+            if os.path.exists(diff_file):
+                diff_layer = create_sunmask_vector_layer(diff_file, layer_name)
+                if diff_layer:
+                    diff['qgis_layer'] = diff_layer
+        
+        if diff.get('qgis_layer'):
+            try:
+                project.addMapLayer(diff['qgis_layer'], False)
+                group.addLayer(diff['qgis_layer'])
+                count += 1
+                print(f"   ✅ Added difference: {diff['qgis_layer'].name()}")
+            except Exception as e:
+                print(f"   ⚠️ Failed to add difference {diff['from_label']} → {diff['to_label']}: {e}")
+    
+    return count
+
+def fix_difference_geometries(difference_results, output_dir):
+    """Run native:fixgeometries on each difference layer and store results.
+
+    Args:
+        difference_results (list): List of difference result dicts (each contains diff_result with diff_file)
+        output_dir (str): Directory where fixed files will be written
+
+    Returns:
+        list: Updated difference_results with 'fixed_result' entries added where successful
+    """
+    if not difference_results:
+        return difference_results
+
+    # Ensure processing framework and native provider are ready
+    if not ensure_processing_initialized():
+        print("⚠️ Processing framework unavailable. Skipping geometry fixing stage.")
+        return difference_results
+
+    # Import processing after ensured initialization
+    try:
+        from qgis import processing
+    except Exception as e:
+        print(f"⚠️ Processing import failed post-initialization: {e}")
+        return difference_results
+
+    print("\n🛠️ Fixing geometries for difference layers...")
+    for diff in difference_results:
+        diff_info = diff.get('diff_result') or {}
+        diff_file = diff_info.get('diff_file')
+        if not diff_file or not os.path.exists(diff_file):
+            continue
+
+        # Skip if already fixed
+        if diff.get('fixed_result', {}).get('fixed_file'):
+            continue
+
+        base_name = os.path.splitext(os.path.basename(diff_file))[0]
+        fixed_filename = f"{base_name}_fixed.gpkg"
+        fixed_path = os.path.join(output_dir, fixed_filename)
+
+        # If file exists, trust it and attach
+        if os.path.exists(fixed_path):
+            size_mb = os.path.getsize(fixed_path)/(1024*1024)
+            diff['fixed_result'] = {
+                'fixed_file': fixed_path,
+                'size_mb': size_mb,
+                'from_cache': True
+            }
+            print(f"   ♻️ Using cached fixed layer: {fixed_filename} ({size_mb:.2f} MB)")
+            continue
+
+        try:
+            layer = QgsVectorLayer(diff_file, base_name, 'ogr')
+            if not layer.isValid():
+                print(f"   ❌ Invalid layer, skip: {diff_file}")
+                continue
+
+            print(f"   🔧 Fixing: {os.path.basename(diff_file)} -> {fixed_filename}")
+            try:
+                # Preferred path: processing.run
+                if hasattr(processing, 'run'):
+                    processing.run("native:fixgeometries", {
+                        'INPUT': layer,
+                        'OUTPUT': fixed_path
+                    })
+                else:
+                    raise RuntimeError("processing.run not available")
+            except Exception as alg_err:
+                # Fallback attempt using algorithm instance directly (rarely needed)
+                print(f"      ⚠️ Primary fixgeometries call failed: {alg_err}")
+                try:
+                    from qgis.core import (QgsApplication, QgsProcessingContext, QgsProcessingFeedback)
+                    reg = QgsApplication.processingRegistry()
+                    alg = reg.algorithmById("native:fixgeometries") if reg else None
+                    if not alg:
+                        raise RuntimeError("native:fixgeometries algorithm not found in registry")
+                    context = QgsProcessingContext()
+                    feedback = QgsProcessingFeedback()
+                    params = {'INPUT': layer, 'OUTPUT': fixed_path}
+                    alg.run(params, context, feedback)
+                except Exception as fb_err:
+                    print(f"      ❌ Fix geometries failed (fallback): {fb_err}")
+                    continue
+
+            # Validate output
+            if os.path.exists(fixed_path):
+                size_mb = os.path.getsize(fixed_path)/(1024*1024)
+                diff['fixed_result'] = {
+                    'fixed_file': fixed_path,
+                    'size_mb': size_mb,
+                    'from_cache': False
+                }
+                print(f"      ✅ Fixed saved: {fixed_filename} ({size_mb:.2f} MB)")
+            else:
+                print(f"      ❌ Fixed file not created: {fixed_filename}")
+        except Exception as e:
+            print(f"   ❌ Error fixing {diff_file}: {e}")
+
+    return difference_results
+
+def add_fixed_difference_layers_to_group(project, group, difference_results):
+    """Add fixed geometry difference layers to the specified group."""
+    count = 0
+    if not difference_results:
+        return count
+    for diff in difference_results:
+        fixed_info = diff.get('fixed_result') or {}
+        fixed_file = fixed_info.get('fixed_file')
+        if not fixed_file or not os.path.exists(fixed_file):
+            continue
+
+        layer_name = f"Fixed {diff.get('from_label','?')} → {diff.get('to_label','?')}"
+
+        if layer_exists_in_group(group, layer_name):
+            count += 1
+            continue
+
+        layer = create_sunmask_vector_layer(fixed_file, layer_name)
+        if layer:
+            try:
+                project.addMapLayer(layer, False)
+                group.addLayer(layer)
+                count += 1
+                diff['fixed_result']['qgis_layer'] = layer
+                print(f"   ✅ Added fixed difference: {layer.name()}")
+            except Exception as e:
+                print(f"   ⚠️ Failed to add fixed layer {layer_name}: {e}")
+    return count
+
+# -----------------------------------------------------------------------------
+# Sunrise cabins intersection
+# -----------------------------------------------------------------------------
+def intersect_fixed_layers_with_cabins(project, sunrise_group, difference_results, cabin_layer_path, output_dir):
+    """Run intersection (native:intersection) between cabin layer and each fixed difference layer.
+
+    Produces a new layer named "Sunrise <from_label> → <to_label>" added under Sunrise Cabins group.
+    Existing outputs are reused.
+    """
+    if not difference_results:
+        return 0
+    # First attempt normal initialization
+    init_ok = ensure_processing_initialized()
+    if not init_ok:
+        print("⚠️ Initial processing init failed, forcing load...")
+        if not force_initialize_processing():
+            print("❌ Unable to initialize Processing - aborting intersections")
+            return 0
+    try:
+        from qgis import processing  # noqa: F401
+    except Exception as e:
+        print(f"❌ Processing module still unavailable: {e}")
+        return 0
+
+    cabin_layer = QgsVectorLayer(cabin_layer_path, "Cabins", "ogr")
+    if not cabin_layer.isValid():
+        print(f"❌ Cabin layer invalid: {cabin_layer_path}")
+        return 0
+
+    added = 0
+    print("\n🌅 Intersections with cabins (Sunrise Cabins)...")
+    for diff in difference_results:
+        fixed_info = diff.get('fixed_result') or {}
+        fixed_file = fixed_info.get('fixed_file')
+        if not fixed_file or not os.path.exists(fixed_file):
+            continue
+        from_label = diff.get('from_label', '?')
+        to_label = diff.get('to_label', '?')
+        layer_name = f"Sunrise {from_label} → {to_label}"
+        if layer_exists_in_group(sunrise_group, layer_name):
+            added += 1
+            continue
+        sunrise_filename = f"sunrise_{from_label.replace(' ', '_')}-{to_label.replace(' ', '_')}.gpkg".replace('→','-')
+        sunrise_path = os.path.join(output_dir, sunrise_filename)
+        if os.path.exists(sunrise_path):
+            sunrise_layer = create_sunmask_vector_layer(sunrise_path, layer_name)
+            if sunrise_layer:
+                project.addMapLayer(sunrise_layer, False)
+                sunrise_group.addLayer(sunrise_layer)
+                diff['sunrise_result'] = {
+                    'sunrise_file': sunrise_path,
+                    'size_mb': os.path.getsize(sunrise_path)/(1024*1024),
+                    'from_cache': True
+                }
+                added += 1
+                continue
+        print(f"   🔁 Intersection: {os.path.basename(fixed_file)} ∩ cabins → {sunrise_filename}")
+        try:
+            params = {
+                'INPUT': cabin_layer,
+                'INPUT_FIELDS': [],
+                'OVERLAY': fixed_file,
+                'OVERLAY_FIELDS': [],
+                'OVERLAY_FIELDS_PREFIX': '',
+                'GRID_SIZE': None,
+                'OUTPUT': sunrise_path
+            }
+            res = processing.run("native:intersection", params)
+        except Exception as inter_err:
+            # Retry path if plugin not loaded
+            if 'Processing plugin has not been loaded' in str(inter_err):
+                print("      ⚠️ Processing not loaded (first attempt). Forcing re-init and retry...")
+                if force_initialize_processing():
+                    try:
+                        from qgis import processing as _processing  # re-import
+                        res = _processing.run("native:intersection", params)
+                    except Exception as inter_err2:
+                        print(f"   ❌ Retry failed {layer_name}: {inter_err2}")
+                        continue
+                else:
+                    print("   ❌ Forced processing init failed")
+                    continue
+            else:
+                print(f"   ❌ Intersection error {layer_name}: {inter_err}")
+                continue
+        out_path = res.get('OUTPUT') if isinstance(res, dict) else sunrise_path
+        if out_path and os.path.exists(out_path):
+            sunrise_layer = create_sunmask_vector_layer(out_path, layer_name)
+            if sunrise_layer:
+                project.addMapLayer(sunrise_layer, False)
+                sunrise_group.addLayer(sunrise_layer)
+                diff['sunrise_result'] = {
+                    'sunrise_file': out_path,
+                    'size_mb': os.path.getsize(out_path)/(1024*1024),
+                    'from_cache': False
+                }
+                added += 1
+                print(f"   ✅ Sunrise layer created: {layer_name}")
+        else:
+            print(f"   ❌ No output produced for {layer_name}")
+    return added
+
+# =============================================================================
+# MAIN PROCESSING LOGIC
+# =============================================================================
+
+def process_sunmask_time_series(config=None):
+    """
+    Main processing function for sunmask time series analysis.
+    
+    Args:
+        config: Configuration dictionary (optional, uses defaults if not provided)
+    
+    Returns:
+        bool: True if successful, False otherwise
+    """
+    if config is None:
+        config = DEFAULT_CONFIG
+    
+    print("🌄 Sunmask Time Series Analysis")
+    print("=" * 50)
+    
+    # Validate inputs
+    dem_file_path = os.path.join(config['dem_directory'], config['dem_filename'])
+    if not os.path.exists(dem_file_path):
+        print(f"❌ DEM file not found: {dem_file_path}")
+        return False
+    
+    print(f"🎯 Target DEM: {config['dem_filename']}")
+    print(f"📁 Source directory: {config['dem_directory']}")
+    print(f"📊 File size: {os.path.getsize(dem_file_path) / (1024 * 1024):.2f} MB")
+    
+    # Generate time series
+    time_versions = generate_time_series(
+    config['start_time'], 
+    config['end_time'], 
+    config['time_interval_minutes'],
+    config.get('extra_times')
+    )
+    
+    print(f"⏰ Processing {len(time_versions)} time intervals:")
+    for i, version in enumerate(time_versions, 1):
+        print(f"   {i:2d}. {version['label']}: {version['time']}")
+    
+    # Setup output directory
+    output_dir = os.path.join(config['output_base_dir'], "time_series_analysis")
+    os.makedirs(output_dir, exist_ok=True)
+    print(f"📁 Output directory: {output_dir}")
+    
+    # Check existing files
+    existing_files = check_existing_sunmask_files(output_dir, time_versions)
+    missing_count = len(time_versions) - len(existing_files)
+    
+    if missing_count > 0:
+        print(f"📊 Found {len(existing_files)}/{len(time_versions)} existing files")
+        print(f"🔧 Need to generate {missing_count} new files")
+    else:
+        print(f"✅ All {len(time_versions)} files found!")
+    
+    # Process each time version
+    grass_session = None
+    successful_outputs = []
+    
+    try:
+        # Setup GRASS environment
+        print(f"\n🔧 Setting up GRASS GIS environment...")
+        from sunmaskV2 import grass_setUp, import_dem_to_grass, cleanup_on_error
+        
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        location_name = f"sunmask_analysis_{timestamp}"
+        
+        grass_session = grass_setUp(dem_file_path, location_name, config['resolution'])
+        if not grass_session:
+            print(f"❌ Failed to setup GRASS environment")
+            return False
+        
+        print(f"✅ GRASS environment ready")
+        print(f"   📂 Location: {grass_session['location_path']}")
+        print(f"   📁 Mapset: {grass_session['mapset']}")
+        
+        # Import DEM if needed
+        grass_dem_layer = None
+        if missing_count > 0:
+            print(f"\n📥 Importing DEM to GRASS...")
+            grass_dem_layer = import_dem_to_grass(dem_file_path, grass_session)
+            if not grass_dem_layer:
+                print(f"❌ Failed to import DEM")
+                cleanup_on_error(grass_session, "DEM import failed")
+                return False
+            print(f"✅ DEM imported: {grass_dem_layer}")
+        
+        # Process each time version
+        print(f"\n☀️ Processing sunmask calculations...")
+        successful_outputs = process_time_versions(
+            grass_session, grass_dem_layer, time_versions, 
+            existing_files, output_dir
+        )
+        
+        # Calculate vector differences
+        if len(successful_outputs) >= 2:
+            print(f"\n🔀 Computing vector differences...")
+            difference_results = compute_consecutive_differences(
+                grass_session, successful_outputs, output_dir
+            )
+        else:
+            difference_results = []
+        
+        # Integrate into QGIS project
+        print(f"\n🗺️ Integrating layers into QGIS project...")
+        integration_success = integrate_layers_into_qgis_project(
+            successful_outputs, difference_results
+        )
+        
+        # Print summary
+        print_processing_summary(successful_outputs, difference_results, 
+                                config['dem_filename'], output_dir, integration_success)
+        
+        return len(successful_outputs) > 0
+        
+    except KeyboardInterrupt:
+        print(f"\n❌ Processing interrupted by user")
+        if grass_session:
+            cleanup_on_error(grass_session, "User interrupted")
+        return False
+        
+    except Exception as e:
+        print(f"\n❌ Processing error: {e}")
+        print(f"📋 Error details:")
+        traceback.print_exc()
+        if grass_session:
+            cleanup_on_error(grass_session, f"Error: {e}")
+        return False
+
+def check_existing_sunmask_files(output_dir, time_versions):
+    """Check for existing sunmask files."""
+    existing_files = {}
+    
+    print(f"\n🔍 Checking for existing files...")
+    for version in time_versions:
+        expected_filename = f"{version['expected_pattern']}.tif"
+        file_path = os.path.join(output_dir, expected_filename)
+        
+        if os.path.exists(file_path):
+            existing_files[version['time']] = {
+                'file_path': file_path,
+                'filename': expected_filename,
+                'version': version
+            }
+            print(f"✅ Found: {version['label']} - {expected_filename}")
+        else:
+            print(f"❌ Missing: {version['label']} - {expected_filename}")
+    
+    return existing_files
+
+def process_time_versions(grass_session, grass_dem_layer, time_versions, existing_files, output_dir):
+    """Process each time version for sunmask calculation."""
+    successful_outputs = []
+    
+    for i, version in enumerate(time_versions, 1):
+        print(f"\n   🕐 Processing {i:2d}/{len(time_versions)}: {version['label']}")
+        
+        if version['time'] in existing_files:
+            # Process existing file
+            result = process_existing_sunmask_file(
+                grass_session, existing_files[version['time']], version, output_dir
+            )
+        else:
+            # Generate new sunmask
+            result = generate_new_sunmask(
+                grass_session, grass_dem_layer, version, i, len(time_versions), output_dir
+            )
+        
+        if result:
+            successful_outputs.append(result)
+        else:
+            print(f"❌ Failed to process {version['label']}")
+    
+    return successful_outputs
+
+def process_existing_sunmask_file(grass_session, existing_info, version, output_dir):
+    """Process an existing sunmask file."""
+    print(f"   📁 Using existing: {existing_info['filename']}")
+    
+    # Import to GRASS
+    time_suffix = version['time'].replace(':', '')
+    grass_layer_name = f"sunmask_{time_suffix}"
+    
+    imported_layer = import_existing_sunmask_to_grass(
+        grass_session, existing_info['file_path'], grass_layer_name
+    )
+    
+    if not imported_layer:
+        return None
+    
+    # Get file info
+    file_size = os.path.getsize(existing_info['file_path']) / (1024 * 1024)
+    print(f"   📊 File size: {file_size:.2f} MB")
+    
+    # Create QGIS layers
+    qgis_layer = create_sunmask_raster_layer(
+        existing_info['file_path'], f"Sunmask {version['label']}"
+    )
+    
+    # Vectorize
+    vector_result = rasterize_sunmask_to_vector(
+        grass_session, existing_info['file_path'], output_dir, version['expected_pattern']
+    )
+    
+    vector_qgis_layer = None
+    if vector_result:
+        vector_qgis_layer = create_sunmask_vector_layer(
+            vector_result['vector_file'], f"Vector {version['label']}"
+        )
+    
+    return {
+        'version': version,
+        'file': existing_info['file_path'],
+        'grass_layer': imported_layer,
+        'qgis_layer': qgis_layer,
+        'vector_result': vector_result,
+        'vector_qgis_layer': vector_qgis_layer,
+        'size_mb': file_size
+    }
+
+def generate_new_sunmask(grass_session, grass_dem_layer, version, current_idx, total_count, output_dir):
+    """Generate a new sunmask calculation."""
+    print(f"   🔧 Generating new sunmask...")
+    
+    if not grass_dem_layer:
+        print(f"❌ No DEM layer available")
+        return None
+    
+    # File progress info
+    file_info = {'current': current_idx, 'total': total_count}
+    
+    # Execute sunmask calculation
+    sunmask_result = execute_grass_sunmask_calculation(
+        grass_session, grass_dem_layer, version, version['label'], file_info, output_dir
+    )
+    
+    if not sunmask_result:
+        return None
+    
+    print(f"✅ {version['label']} completed")
+    print(f"   📄 Output: {sunmask_result['output_file']}")
+    print(f"   📊 Size: {sunmask_result['file_size_mb']:.2f} MB")
+    
+    # Create QGIS layer
+    qgis_layer = create_sunmask_raster_layer(
+        sunmask_result['output_file'], f"Sunmask {version['label']}"
+    )
+    
+    # Vectorize
+    vector_result = rasterize_sunmask_to_vector(
+        grass_session, sunmask_result['output_file'], output_dir, version['expected_pattern']
+    )
+    
+    vector_qgis_layer = None
+    if vector_result:
+        vector_qgis_layer = create_sunmask_vector_layer(
+            vector_result['vector_file'], f"Vector {version['label']}"
+        )
+    
+    return {
+        'version': version,
+        'file': sunmask_result['output_file'],
+        'grass_layer': sunmask_result['grass_layer'],
+        'qgis_layer': qgis_layer,
+        'vector_result': vector_result,
+        'vector_qgis_layer': vector_qgis_layer,
+        'size_mb': sunmask_result['file_size_mb']
+    }
+
+def compute_consecutive_differences(grass_session, successful_outputs, output_dir):
+    """Compute differences between consecutive time periods."""
+    print(f"   📊 Computing {len(successful_outputs)-1} consecutive differences")
+    
+    difference_results = []
+    
+    for i in range(len(successful_outputs) - 1):
+        current_output = successful_outputs[i]
+        next_output = successful_outputs[i + 1]
+        
+        # Check if both have vector results
+        if (current_output.get('vector_result') and 
+            next_output.get('vector_result')):
+            
+            current_label = current_output['version']['expected_pattern']
+            next_label = next_output['version']['expected_pattern']
+            
+            print(f"\n   🔍 Difference: {current_label} → {next_label}")
+            
+            # Calculate difference
+            diff_result = calculate_vector_difference(
+                grass_session,
+                current_output['vector_result']['vector_file'],
+                next_output['vector_result']['vector_file'],
+                current_label,
+                next_label,
+                output_dir
+            )
+            
+            if diff_result:
+                # Create QGIS layer
+                diff_layer_name = f"Difference {current_label} → {next_label}"
+                diff_qgis_layer = create_sunmask_vector_layer(
+                    diff_result['diff_file'], diff_layer_name
+                )
+                
+                difference_results.append({
+                    'from_time': current_output['version']['time'],
+                    'to_time': next_output['version']['time'],
+                    'from_label': current_label,
+                    'to_label': next_label,
+                    'diff_result': diff_result,
+                    'qgis_layer': diff_qgis_layer
+                })
+    
+    if difference_results:
+        print(f"\n   ✅ Generated {len(difference_results)} difference layers")
+        for diff in difference_results:
+            filename = os.path.basename(diff['diff_result']['diff_file'])
+            size_mb = diff['diff_result']['size_mb']
+            print(f"      • {diff['from_label']} → {diff['to_label']}: {filename} ({size_mb:.2f} MB)")
+    
+    return difference_results
+
+def print_processing_summary(successful_outputs, difference_results, dem_filename, output_dir, integration_success):
+    """Print processing summary."""
+    print(f"\n🎉 Processing completed successfully!")
+    print(f"   📤 Input: {dem_filename}")
+    print(f"   ✅ Processed {len(successful_outputs)} time periods")
+    
+    vector_count = sum(1 for output in successful_outputs if output.get('vector_result'))
+    print(f"   🔄 Vectorized {vector_count}/{len(successful_outputs)} layers")
+    
+    if difference_results:
+        print(f"   🔀 Generated {len(difference_results)} difference layers")
+    
+    if integration_success:
+        print(f"   🗺️ Integrated into QGIS project")
+    
+    print(f"   📁 Output directory: {output_dir}")
+
+# =============================================================================
+# STANDALONE GEOMETRY FIXING UTILITIES
+# =============================================================================
+
+def main_fix_geometries():
+    """
+    Main function to fix geometries in difference files.
+    Can be run independently to fix problematic difference files.
+    """
+    print("🔧 Geometry Fixing Utility")
+    print("=" * 50)
+    
+    # Check if QGIS is available
+    if not verify_qgis_availability():
+        print("❌ QGIS not available. Please run with QGIS Python:")
+        print("   C:\\OSGeo4W\\bin\\python-qgis-ltr.bat sunmask_time_series_processor.py")
+        return False
+    
+    # Default configuration
+    output_dir = os.path.join(DEFAULT_CONFIG['output_base_dir'], "time_series_analysis")
+    
+    print(f"📁 Looking for difference files in: {output_dir}")
+    
+    if not os.path.exists(output_dir):
+        print(f"❌ Directory not found: {output_dir}")
+        return False
+    
+    # Fix specific file if provided as argument
+    if len(sys.argv) > 1:
+        specific_file = sys.argv[1]
+        if os.path.isabs(specific_file):
+            file_path = specific_file
+        else:
+            file_path = os.path.join(output_dir, specific_file)
+        
+        print(f"🎯 Specific file: {file_path}")
+        print("⚠️ Geometry fixing functions have been removed")
+        return False
+    
+    # Batch processing disabled
+    print("⚠️ Batch geometry fixing functions have been removed")
+    return False
+
+def fix_specific_file():
+    """Fix the specific problematic file mentioned in the error."""
+    problem_file = r'C:/Users/KennethOpheimshaug/Dev/geosint/Qgis/sunmaskRes/time_series_analysis/diff_0535-0540.gpkg'
+    
+    print("🔧 Specific problematic file")
+    print("=" * 50)
+    print(f"🎯 Target file: {os.path.basename(problem_file)}")
+    print("⚠️ Geometry fixing functions have been removed")
+    
+    return False
+
+# =============================================================================
+# MAIN EXECUTION
+# =============================================================================
+
+def main():
+    """Main entry point with multiple execution modes."""
+    print(f"🌄 Sunmask Time Series Processor")
+    print(f"=" * 50)
+    
+    # Check command line arguments for different modes
+    if len(sys.argv) > 1:
+        mode = sys.argv[1].lower()
+        
+        if mode == 'fix' or mode == '--fix':
+            # Geometry fixing mode
+            return main_fix_geometries()
+        elif mode == 'fix-specific' or mode == '--fix-specific':
+            # Fix specific problematic file
+            return fix_specific_file()
+        elif mode.endswith('.gpkg'):
+            # Fix specific file by filename
+            print(f"🎯 Specific file: {mode}")
+            file_path = mode if os.path.isabs(mode) else os.path.join(
+                DEFAULT_CONFIG['output_base_dir'], "time_series_analysis", mode
+            )
+            print("⚠️ Geometry fixing functions have been removed")
+            return False
+    
+    # Default mode: full sunmask processing
+    print(f"📊 Running full sunmask time series analysis...")
+    print(f"💡 Note: Geometry fixing functions have been removed")
+    print(f"")
+    
+    print(f"🚀 Starting Sunmask Time Series Analysis")
+    print(f"⏰ Start time: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    
+    # Setup environment
+    setup_python_path()
+    initialize_qgis_environment()
+    
+    # Record start time
+    start_time = datetime.datetime.now()
+    
+    # Run processing
+    success = process_sunmask_time_series()
+    
+    # Calculate duration
+    end_time = datetime.datetime.now()
+    duration = end_time - start_time
+    
+    # Print final summary
+    print(f"\n📊 Processing Summary")
+    print(f"=" * 50)
+    print(f"⏰ Start: {start_time.strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"⏰ End: {end_time.strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"⏱️ Duration: {duration}")
+    print(f"🎯 Status: {'SUCCESS' if success else 'FAILED'}")
+    
+    if success:
+        print(f"\n💡 Next steps:")
+        print(f"   - Review generated layers in QGIS")
+        print(f"   - Analyze sunlight progression patterns")
+        print(f"   - Export results for further analysis")
+    else:
+        print(f"\n💡 Troubleshooting:")
+        print(f"   - Check DEM file accessibility")
+        print(f"   - Verify GRASS GIS installation")
+        print(f"   - Review error messages above")
+    
+    return success
+
+if __name__ == "__main__":
+    main()

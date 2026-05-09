@@ -11,17 +11,11 @@ def create_tables():
             model VARCHAR(250),
             coordinates GEOGRAPHY NOT NULL,
             heading INTEGER NOT NULL,
-            reverse_heading INTEGER NOT NULL,
             altitude INTEGER NOT NULL,
             groundspeed INTEGER NOT NULL,
             registration VARCHAR(20) NOT NULL,
             timestamp INTEGER NOT NULL,
-            formatted_time VARCHAR(250) NOT NULL,
-            closest_timestamps_info JSONB,
-            closest_five GEOGRAPHY NOT NULL,
-            closest_ten GEOGRAPHY NOT NULL,
-            closest_fIfteen GEOGRAPHY,
-            closest_twenty GEOGRAPHY
+            formatted_time VARCHAR(250) NOT NULL
         )
         """,
         """         
@@ -31,17 +25,11 @@ def create_tables():
             model VARCHAR(250),
             coordinates GEOGRAPHY NOT NULL,
             heading INTEGER NOT NULL,
-            reverse_heading INTEGER NOT NULL,
             altitude INTEGER NOT NULL,
             groundspeed INTEGER NOT NULL,
             registration VARCHAR(20) NOT NULL,
             timestamp INTEGER NOT NULL,
-            formatted_time VARCHAR(250) NOT NULL,
-            closest_timestamps_info JSONB NOT NULL,
-            closest_five GEOGRAPHY NOT NULL,
-            closest_ten GEOGRAPHY NOT NULL,
-            closest_fIfteen GEOGRAPHY,
-            closest_twenty GEOGRAPHY
+            formatted_time VARCHAR(250) NOT NULL
         )
         """,
         """         
@@ -51,17 +39,11 @@ def create_tables():
             model VARCHAR(250),
             coordinates GEOGRAPHY NOT NULL,
             heading INTEGER NOT NULL,
-            reverse_heading INTEGER NOT NULL,
             altitude INTEGER NOT NULL,
             groundspeed INTEGER NOT NULL,
             registration VARCHAR(20) NOT NULL,
             timestamp INTEGER NOT NULL,
-            formatted_time VARCHAR(250) NOT NULL,
-            closest_timestamps_info JSONB NOT NULL,
-            closest_five GEOGRAPHY NOT NULL,
-            closest_ten GEOGRAPHY NOT NULL,
-            closest_fIfteen GEOGRAPHY,
-            closest_twenty GEOGRAPHY
+            formatted_time VARCHAR(250) NOT NULL
         )
         """,
         """
@@ -77,17 +59,21 @@ def create_tables():
         """,
         """
         CREATE TABLE IF NOT EXISTS tracking (
-            flight_id VARCHAR(30),
+            flight_id VARCHAR(30) PRIMARY KEY,
             coordinates GEOGRAPHY NOT NULL,
-            PRIMARY KEY (flight_id)
+            current_coordinates GEOGRAPHY NOT NULL,
+            aircraft_type VARCHAR(50) DEFAULT 'ufo',
+            heading INTEGER DEFAULT -1 NOT NULL
         )
         """,
         """
-        CREATE TABLE IF NOT EXISTS icon (
+        CREATE TABLE IF NOT EXISTS trackingv2 (
             flight_id VARCHAR(30) PRIMARY KEY,
             coordinates GEOGRAPHY NOT NULL,
-            aircraft_type VARCHAR(20),
-            heading INTEGER
+            current_coordinates GEOGRAPHY NOT NULL,
+            aircraft_type VARCHAR(50) DEFAULT 'ufo',
+            heading INTEGER NOT NULL,
+            timestamp TIMESTAMP NOT NULL
         )
         """,
         """

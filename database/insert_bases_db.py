@@ -80,7 +80,7 @@ def insert_or_update_bases(bases, table_name):
     required_keys = {'id', 'coordinates'}
     
     config = load_config()
-    config['sslmode'] = 'require'
+    config['sslmode'] = 'disable'
     
     try:
         with psycopg2.connect(**config) as conn:

@@ -1,9 +1,9 @@
 import json
+from datetime import datetime, timedelta
 
 def load_json(file_path):
-    with open(file_path) as f:
+    with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
-    
 
 def write_to_file(file_path, data, title):
     with open(file_path, 'w') as file:
@@ -41,3 +41,30 @@ def check_for_duplicate_ICAO():
             print(f"Duplicate aircraft code found: {normalized_code}")
         else:
             seen_codes.add(aircraft_code)
+            
+
+def parse_timestamp(timestamp_str):
+    """Parse timestamp strings consistently"""
+    if not timestamp_str:
+        return None
+    try:
+        return datetime.fromisoformat(timestamp_str.replace('Z', '+00:00')).replace(tzinfo=None)
+    except ValueError:
+        return None
+    
+
+def format_last_updated(timestamp_str: str, hour_offset: int = 2) -> str:
+    """Format ISO timestamp to 'Day Mon - HHMM' adding hour_offset hours.
+
+    Args:
+        timestamp_str: ISO 8601 string (e.g., '2025-08-15T07:00:34.000Z')
+        hour_offset: Hours to add to UTC (default 2)
+
+    Returns:
+        Formatted string or 'Unknown'
+    """
+    dt = parse_timestamp(timestamp_str)
+    if not dt:
+        return 'Unknown'
+    dt_local = dt + timedelta(hours=hour_offset)
+    return dt_local.strftime('%d %b - %H%M')

@@ -1,0 +1,3625 @@
+{
+  "generalSearchResult": {
+    "pages": [
+      {
+        "id": 0,
+        "pageTitle": "Kråkenes fyr",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "03. oktober 2024"
+        },
+        "url": "https://fjellogvidde.dnt.no/ut-pa-tur/krakenes-fyr/",
+        "ingress": "Den mest stormfulle DNT-hytta.",
+        "tag": {
+          "tagName": "Fjell og Vidde",
+          "color": "Yellow"
+        },
+        "pageType": "FVArticlePage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 0,
+        "pageTitle": "Den glade vandrer",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "23. april 2025"
+        },
+        "url": "https://fjellogvidde.dnt.no/friluftsfolk/stian-pa-stien/",
+        "ingress": "Stian Opsahl (21) går lenger enn langt med tre radiokanaler surrende i hodet.",
+        "tag": {
+          "tagName": "Fjell og Vidde",
+          "color": "Yellow"
+        },
+        "pageType": "FVArticlePage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 0,
+        "pageTitle": "Inga Strümke",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "23. april 2025"
+        },
+        "url": "https://fjellogvidde.dnt.no/friluftsfolk/inga-strumke/",
+        "ingress": "INGA STRÜMKE elsker det naturlige og forsker på det kunstige.",
+        "tag": {
+          "tagName": "Fjell og Vidde",
+          "color": "Yellow"
+        },
+        "pageType": "FVArticlePage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 0,
+        "pageTitle": "Et skred av toppturfolk",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "10. februar 2025"
+        },
+        "url": "https://fjellogvidde.dnt.no/dypdykk/skredparadokset/",
+        "ingress": "Toppturfeberen herjer, men antall skredulykker er stabilt. Skyldes det flaks eller fornuft?",
+        "tag": {
+          "tagName": "Fjell og Vidde",
+          "color": "Yellow"
+        },
+        "pageType": "FVArticlePage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 0,
+        "pageTitle": "Dystopisk kjærlighetsbrev",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "11. oktober 2024"
+        },
+        "url": "https://fjellogvidde.dnt.no/dypdykk/eivind-natvig/",
+        "ingress": "Fotograf Eivind H. Natvig vil at du skal sette deg ned i lyngen og se.",
+        "tag": {
+          "tagName": "Fjell og Vidde",
+          "color": "Yellow"
+        },
+        "pageType": "FVArticlePage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 0,
+        "pageTitle": "Lyset i mørket",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "11. oktober 2024"
+        },
+        "url": "https://fjellogvidde.dnt.no/dypdykk/danny-larsen/",
+        "ingress": "I snøbrettkjører Danny Larsens kunstverk stemmer alt på en prikk.",
+        "tag": {
+          "tagName": "Fjell og Vidde",
+          "color": "Yellow"
+        },
+        "pageType": "FVArticlePage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 0,
+        "pageTitle": "Personvernerklæring",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "30. september 2023"
+        },
+        "url": "/om-dnt/personvern/",
+        "ingress": "Som medlem i DNT, eller som bruker av våre tjenester, gir du oss tilgang til opplysninger om deg. Denne personvernerklæringen beskriver hvordan DNT samler inn og behandler dine personopplysninger.  ",
+        "tag": {
+          "tagName": "Om DNT",
+          "color": "Green"
+        },
+        "pageType": "ArticlePage",
+        "media": {
+          "description": null,
+          "url": "/globalassets/fotoware/2023/9/071923skarvheimen_foto_mariusdalseg_135.jpg",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 0,
+        "pageTitle": "Her finner du DNTs tursentre",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "03. oktober 2023"
+        },
+        "url": "/om-dnt/tursentre/lokale-tursentre/",
+        "ingress": "Det finnes 13 DNT tursentre rundt om i Norge. De som jobber i tursentrene er eksperter innenfor turplanlegging, og gir gode råd om kart, utstyr og bekledning, i tillegg til hyttebooking og medlemskap.",
+        "tag": {
+          "tagName": "Om DNT",
+          "color": "Green"
+        },
+        "pageType": "ArticlePage",
+        "media": {
+          "description": null,
+          "url": "/globalassets/fotoware/2023/10/dsc_0737_3.jpg",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 0,
+        "pageTitle": "Enerettsmodellen og ansvarlig spillpolitikk",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "15. april 2025"
+        },
+        "url": "/om-dnt/samarbeidspartnere/norsk-tipping/enerettsmodellen-og-ansvarlig-spillpolitikk/",
+        "ingress": "Gjennom en ansvarlig pengespillmodell kan vi forebygge de negative konsekvensene av pengespill og sikre milliardtildelinger til frivilligheten. Dette er den norske pengespillmodellen – og hvorfor den er så viktig.",
+        "tag": {
+          "tagName": "Artikkel",
+          "color": "Green"
+        },
+        "pageType": "ArticlePage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 0,
+        "pageTitle": "Norsk Tipping gir turdrømmen en sjanse",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "15. april 2025"
+        },
+        "url": "/om-dnt/samarbeidspartnere/norsk-tipping/",
+        "ingress": "Norsk Tippings samfunnsoppdrag er å tilby spill som skaper spenning og underholdning innenfor ansvarlige rammer. Hver eneste dag bidrar “Drømmefabrikken på Hamar” til å oppfylle små og store drømmer rundt om i landet.\n\nHele overskuddet til Norsk Tipping fordeles til samfunnsnyttige formål innen idrett, kultur og frivillighet! Et av disse formålene er DNT, som mottar støtte til å bygge og vedlikeholde DNT-hytter, sikre et rikt stinett i hele landet, og skape inkluderende friluftslivsaktiviteter for barn og unge.",
+        "tag": {
+          "tagName": "Tema",
+          "color": "Beige"
+        },
+        "pageType": "TopicPage",
+        "media": {
+          "description": null,
+          "url": "/globalassets/fotoware/2025/4/rabothytta-252.jpg",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      }
+    ],
+    "searchFacets": [
+      [
+        {
+          "filterKey": "PageTypeFacet",
+          "filterName": "Artikkel",
+          "filterId": "ArticlePage",
+          "parentId": null,
+          "count": 3574
+        },
+        {
+          "filterKey": "PageTypeFacet",
+          "filterName": "Nyhet",
+          "filterId": "NewsPage",
+          "parentId": null,
+          "count": 2492
+        },
+        {
+          "filterKey": "PageTypeFacet",
+          "filterName": "Oversikt- og temasider",
+          "filterId": "OverviewPages",
+          "parentId": null,
+          "count": 775
+        },
+        {
+          "filterKey": "PageTypeFacet",
+          "filterName": "Lokallag",
+          "filterId": "LocalBranchPage",
+          "parentId": null,
+          "count": 95
+        },
+        {
+          "filterKey": "PageTypeFacet",
+          "filterName": "Fjell og Vidde",
+          "filterId": "FVPage",
+          "parentId": null,
+          "count": 62
+        },
+        {
+          "filterKey": "PageTypeFacet",
+          "filterName": "Medlemsforening",
+          "filterId": "MemberAssociationPage",
+          "parentId": null,
+          "count": 59
+        },
+        {
+          "filterKey": "PageTypeFacet",
+          "filterName": "Medlemsfordel",
+          "filterId": "BenefitPage",
+          "parentId": null,
+          "count": 20
+        },
+        {
+          "filterKey": "PageTypeFacet",
+          "filterName": "Turforslag",
+          "filterId": "TripPage",
+          "parentId": null,
+          "count": 0
+        },
+        {
+          "filterKey": "PageTypeFacet",
+          "filterName": "Hytte",
+          "filterId": "CabinPage",
+          "parentId": null,
+          "count": 0
+        },
+        {
+          "filterKey": "PageTypeFacet",
+          "filterName": "Aktivitet",
+          "filterId": "ActivityPage",
+          "parentId": null,
+          "count": 0
+        }
+      ],
+      [
+        {
+          "filterKey": "CategoryFacet",
+          "filterName": "Nyheter",
+          "filterId": "15",
+          "parentId": null,
+          "count": 1272
+        },
+        {
+          "filterKey": "CategoryFacet",
+          "filterName": "DNTs tilbud",
+          "filterId": "21",
+          "parentId": null,
+          "count": 1252
+        },
+        {
+          "filterKey": "CategoryFacet",
+          "filterName": "Inspirasjon",
+          "filterId": "18",
+          "parentId": null,
+          "count": 896
+        },
+        {
+          "filterKey": "CategoryFacet",
+          "filterName": "Turreferat",
+          "filterId": "14",
+          "parentId": null,
+          "count": 666
+        },
+        {
+          "filterKey": "CategoryFacet",
+          "filterName": "Om DNT",
+          "filterId": "23",
+          "parentId": null,
+          "count": 448
+        },
+        {
+          "filterKey": "CategoryFacet",
+          "filterName": "Tips",
+          "filterId": "19",
+          "parentId": null,
+          "count": 108
+        },
+        {
+          "filterKey": "CategoryFacet",
+          "filterName": "Bærekraft",
+          "filterId": "22",
+          "parentId": null,
+          "count": 36
+        },
+        {
+          "filterKey": "CategoryFacet",
+          "filterName": "Føremelding",
+          "filterId": "13",
+          "parentId": null,
+          "count": 28
+        },
+        {
+          "filterKey": "CategoryFacet",
+          "filterName": "Mat",
+          "filterId": "20",
+          "parentId": null,
+          "count": 27
+        },
+        {
+          "filterKey": "CategoryFacet",
+          "filterName": "Vi mener",
+          "filterId": "12",
+          "parentId": null,
+          "count": 22
+        }
+      ]
+    ],
+    "totalMatching": 7077,
+    "page": 1,
+    "pageSize": 10
+  },
+  "cabinSearchResult": {
+    "pages": [
+      {
+        "id": 10826,
+        "pageTitle": "Snellingen",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "10. mai 2023"
+        },
+        "url": null,
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "CabinPage",
+        "media": {
+          "description": "Snellingen ligger flott til helt nord i turområdet Romeriksåsene. Fra hytta kan du ta turen opp til Snellingshøgda (602 moh)",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/cabins/vl6ljwe9nxex2xnowddy",
+          "photographer": "Jostein Langslet"
+        },
+        "serviceLevels": [
+          {
+            "serviceLevel": "no-service",
+            "openAllYear": false,
+            "beds": 8,
+            "from": null,
+            "to": null
+          }
+        ],
+        "serviceLevel": "no-service",
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": [
+          {
+            "id": 1223,
+            "name": "Oslomarka"
+          },
+          {
+            "id": 12167,
+            "name": "Romeriksåsene"
+          }
+        ],
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 101097,
+        "pageTitle": "Jørgenhytta",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "10. mai 2023"
+        },
+        "url": null,
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "CabinPage",
+        "media": {
+          "description": "Jørgenhytta ligger vakkert til på Krokskogen",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/cabins/bdw44dwn43ygnpmmwwzw",
+          "photographer": "Harald Schiotz"
+        },
+        "serviceLevels": [
+          {
+            "serviceLevel": "no-service",
+            "openAllYear": false,
+            "beds": 8,
+            "from": null,
+            "to": null
+          }
+        ],
+        "serviceLevel": "no-service",
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": [
+          {
+            "id": 1223,
+            "name": "Oslomarka"
+          },
+          {
+            "id": 12166,
+            "name": "Krokskogen"
+          }
+        ],
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 101124534,
+        "pageTitle": "Sandbekkhytta",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "10. mai 2023"
+        },
+        "url": null,
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "CabinPage",
+        "media": {
+          "description": "Sandbekkhytta ligger helt nord i Nordmarka, like ved innsjøen Gjerdingen",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/cabins/szdpccppiuemeigs0pjk",
+          "photographer": "Janet Bydal"
+        },
+        "serviceLevels": [
+          {
+            "serviceLevel": "no-service",
+            "openAllYear": false,
+            "beds": 4,
+            "from": null,
+            "to": null
+          }
+        ],
+        "serviceLevel": "no-service",
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": [
+          {
+            "id": 1223,
+            "name": "Oslomarka"
+          },
+          {
+            "id": 1271,
+            "name": "Nordmarka"
+          }
+        ],
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 10656,
+        "pageTitle": "Darrebu",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "10. mai 2023"
+        },
+        "url": null,
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "CabinPage",
+        "media": {
+          "description": "Darrebu på Skrim",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/cabins/loy7pqov5l9xctladboc",
+          "photographer": "Anne-Lene Stulen"
+        },
+        "serviceLevels": [
+          {
+            "serviceLevel": "no-service",
+            "openAllYear": false,
+            "beds": 10,
+            "from": null,
+            "to": null
+          }
+        ],
+        "serviceLevel": "no-service",
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": [
+          {
+            "id": 1268,
+            "name": "Skrim, Vindfjell"
+          }
+        ],
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 101320,
+        "pageTitle": "Nansenbu",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "10. mai 2023"
+        },
+        "url": null,
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "CabinPage",
+        "media": {
+          "description": "Nansenbu",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/cabins/mytxl9xxsnetmmtiw8my",
+          "photographer": "Åsta Birkeland"
+        },
+        "serviceLevels": [
+          {
+            "serviceLevel": "no-service",
+            "openAllYear": false,
+            "beds": 10,
+            "from": null,
+            "to": null
+          }
+        ],
+        "serviceLevel": "no-service",
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": [
+          {
+            "id": 1239,
+            "name": "Stølsheimen, Bergsdalen og Vossafjelli"
+          }
+        ],
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 101170,
+        "pageTitle": "Kinn",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "10. mai 2023"
+        },
+        "url": null,
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "CabinPage",
+        "media": {
+          "description": "Vil du oppleve og bu på øya Kinn, lengst vest i havet ved Florø?  Velkommen til DNT hytta på Kinn!",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/cabins/ydwdsblnnbrbeifi2vzy",
+          "photographer": "Eivind Nordvik Hauge"
+        },
+        "serviceLevels": [
+          {
+            "serviceLevel": "no-service",
+            "openAllYear": false,
+            "beds": 10,
+            "from": null,
+            "to": null
+          }
+        ],
+        "serviceLevel": "no-service",
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": [
+          {
+            "id": 1241,
+            "name": "Fjordane"
+          }
+        ],
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 1046,
+        "pageTitle": "Sylvarnes",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "10. mai 2023"
+        },
+        "url": null,
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "CabinPage",
+        "media": {
+          "description": "Skulehuset på Sylvarnes",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/cabins/wxpb4fgyvffktbc2rmqy",
+          "photographer": "Karen Weichert"
+        },
+        "serviceLevels": [
+          {
+            "serviceLevel": "no-service",
+            "openAllYear": false,
+            "beds": 9,
+            "from": null,
+            "to": null
+          }
+        ],
+        "serviceLevel": "no-service",
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": [
+          {
+            "id": 1239,
+            "name": "Stølsheimen, Bergsdalen og Vossafjelli"
+          }
+        ],
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 10375,
+        "pageTitle": "Jashaugbu",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "10. mai 2023"
+        },
+        "url": null,
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "CabinPage",
+        "media": {
+          "description": "Jashaugbu",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/cabins/u2yz50kjlor8kkdogh5j",
+          "photographer": "Thomas Morel"
+        },
+        "serviceLevels": [
+          {
+            "serviceLevel": "no-service",
+            "openAllYear": false,
+            "beds": 4,
+            "from": null,
+            "to": null
+          }
+        ],
+        "serviceLevel": "no-service",
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": [
+          {
+            "id": 1239,
+            "name": "Stølsheimen, Bergsdalen og Vossafjelli"
+          }
+        ],
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 101317685,
+        "pageTitle": "Sæteren Gård - Elgstua (ubetjent)",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "05. mai 2025"
+        },
+        "url": null,
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "CabinPage",
+        "media": {
+          "description": "Spisebord og sofa i hytta.",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/cabins/wtyea62kxjdoeou9ekp5",
+          "photographer": "Kaia Furumo"
+        },
+        "serviceLevels": [
+          {
+            "serviceLevel": "no-service",
+            "openAllYear": false,
+            "beds": 4,
+            "from": null,
+            "to": null
+          }
+        ],
+        "serviceLevel": "no-service",
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": [
+          {
+            "id": 1223,
+            "name": "Oslomarka"
+          },
+          {
+            "id": 12165,
+            "name": "Bærumsmarka"
+          }
+        ],
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 101171182,
+        "pageTitle": "Sæteren Gård - Gapahuk (ubetjent)",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "10. mai 2023"
+        },
+        "url": null,
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "CabinPage",
+        "media": {
+          "description": "Stor og fin Gapahuk, Sæteren Gård",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/cabins/eg2eljrk11bq8qbkcwl3",
+          "photographer": "Eivind Haugstad Kleiven"
+        },
+        "serviceLevels": [
+          {
+            "serviceLevel": "no-service",
+            "openAllYear": false,
+            "beds": 20,
+            "from": null,
+            "to": null
+          }
+        ],
+        "serviceLevel": "no-service",
+        "grading": "",
+        "level": null,
+        "distance": 0,
+        "areas": [
+          {
+            "id": 1223,
+            "name": "Oslomarka"
+          },
+          {
+            "id": 12165,
+            "name": "Bærumsmarka"
+          }
+        ],
+        "activityType": "",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      }
+    ],
+    "searchFacets": [
+      [
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Luster",
+          "filterId": "Luster",
+          "parentId": null,
+          "count": 18
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Rana",
+          "filterId": "Rana",
+          "parentId": null,
+          "count": 15
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sandnes",
+          "filterId": "Sandnes",
+          "parentId": null,
+          "count": 14
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Narvik",
+          "filterId": "Narvik",
+          "parentId": null,
+          "count": 14
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tinn",
+          "filterId": "Tinn",
+          "parentId": null,
+          "count": 11
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Surnadal",
+          "filterId": "Surnadal",
+          "parentId": null,
+          "count": 11
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Larvik",
+          "filterId": "Larvik",
+          "parentId": null,
+          "count": 11
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Bærum",
+          "filterId": "Bærum",
+          "parentId": null,
+          "count": 11
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sunndal",
+          "filterId": "Sunndal",
+          "parentId": null,
+          "count": 10
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Ringerike",
+          "filterId": "Ringerike",
+          "parentId": null,
+          "count": 10
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sirdal",
+          "filterId": "Sirdal",
+          "parentId": null,
+          "count": 9
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Saltdal",
+          "filterId": "Saltdal",
+          "parentId": null,
+          "count": 9
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Oslo",
+          "filterId": "Oslo",
+          "parentId": null,
+          "count": 9
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Ullensvang",
+          "filterId": "Ullensvang",
+          "parentId": null,
+          "count": 8
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Bykle",
+          "filterId": "Bykle",
+          "parentId": null,
+          "count": 8
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Skjåk",
+          "filterId": "Skjåk",
+          "parentId": null,
+          "count": 7
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Oppdal",
+          "filterId": "Oppdal",
+          "parentId": null,
+          "count": 7
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Nore og Uvdal",
+          "filterId": "Nore og Uvdal",
+          "parentId": null,
+          "count": 7
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Molde",
+          "filterId": "Molde",
+          "parentId": null,
+          "count": 7
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Hamar",
+          "filterId": "Hamar",
+          "parentId": null,
+          "count": 7
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Voss",
+          "filterId": "Voss",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Vik",
+          "filterId": "Vik",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Vang",
+          "filterId": "Vang",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Valle",
+          "filterId": "Valle",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tromsø",
+          "filterId": "Tromsø",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Suldal",
+          "filterId": "Suldal",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Rauma",
+          "filterId": "Rauma",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Hjelmeland",
+          "filterId": "Hjelmeland",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Gausdal",
+          "filterId": "Gausdal",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Fyresdal",
+          "filterId": "Fyresdal",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Fjord",
+          "filterId": "Fjord",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Eidfjord",
+          "filterId": "Eidfjord",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Bremanger",
+          "filterId": "Bremanger",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Aure",
+          "filterId": "Aure",
+          "parentId": null,
+          "count": 6
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Ulvik",
+          "filterId": "Ulvik",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tydal",
+          "filterId": "Tydal",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Ringsaker",
+          "filterId": "Ringsaker",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Løten",
+          "filterId": "Løten",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Lom",
+          "filterId": "Lom",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kongsberg",
+          "filterId": "Kongsberg",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Holmestrand",
+          "filterId": "Holmestrand",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Fauske - Fuossko",
+          "filterId": "Fauske - Fuossko",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Etne",
+          "filterId": "Etne",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Drammen",
+          "filterId": "Drammen",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Asker",
+          "filterId": "Asker",
+          "parentId": null,
+          "count": 5
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Årdal",
+          "filterId": "Årdal",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tvedestrand",
+          "filterId": "Tvedestrand",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Stryn",
+          "filterId": "Stryn",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sogndal",
+          "filterId": "Sogndal",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Skien",
+          "filterId": "Skien",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sel",
+          "filterId": "Sel",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Ringebu",
+          "filterId": "Ringebu",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Rennebu",
+          "filterId": "Rennebu",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Nittedal",
+          "filterId": "Nittedal",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Nannestad",
+          "filterId": "Nannestad",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Målselv",
+          "filterId": "Målselv",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kragerø",
+          "filterId": "Kragerø",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kongsvinger",
+          "filterId": "Kongsvinger",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kinn",
+          "filterId": "Kinn",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Hol",
+          "filterId": "Hol",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Gjøvik",
+          "filterId": "Gjøvik",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Elverum",
+          "filterId": "Elverum",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Bardu",
+          "filterId": "Bardu",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Alta",
+          "filterId": "Alta",
+          "parentId": null,
+          "count": 4
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Østre Toten",
+          "filterId": "Østre Toten",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Åmli",
+          "filterId": "Åmli",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Våler",
+          "filterId": "Våler",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Vinje",
+          "filterId": "Vinje",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Vaksdal",
+          "filterId": "Vaksdal",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Stange",
+          "filterId": "Stange",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sortland",
+          "filterId": "Sortland",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sandefjord",
+          "filterId": "Sandefjord",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Rosse",
+          "filterId": "Rosse",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Porsgrunn",
+          "filterId": "Porsgrunn",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Notodden",
+          "filterId": "Notodden",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Modum",
+          "filterId": "Modum",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Modalen",
+          "filterId": "Modalen",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Lørenskog",
+          "filterId": "Lørenskog",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Lunner",
+          "filterId": "Lunner",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kvam",
+          "filterId": "Kvam",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Hole",
+          "filterId": "Hole",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Harstad",
+          "filterId": "Harstad",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Flekkefjord",
+          "filterId": "Flekkefjord",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Dovre",
+          "filterId": "Dovre",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Bygland",
+          "filterId": "Bygland",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Bodø",
+          "filterId": "Bodø",
+          "parentId": null,
+          "count": 3
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Øystre Slidre",
+          "filterId": "Øystre Slidre",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Øyer",
+          "filterId": "Øyer",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tolga",
+          "filterId": "Tolga",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tjeldsund - Dielddanuorri",
+          "filterId": "Tjeldsund - Dielddanuorri",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sør-Odal",
+          "filterId": "Sør-Odal",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sør-Fron",
+          "filterId": "Sør-Fron",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sør-Aurdal",
+          "filterId": "Sør-Aurdal",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sunnfjord",
+          "filterId": "Sunnfjord",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Storfjord - Omasvuotna",
+          "filterId": "Storfjord - Omasvuotna",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Stord",
+          "filterId": "Stord",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Steinkjer",
+          "filterId": "Steinkjer",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Stavanger",
+          "filterId": "Stavanger",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sauda",
+          "filterId": "Sauda",
+          "parentId": null,
+          "count": 2
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Os",
+          "filterId": "Os",
+          "parentId": null,
+          "count": 2
+        }
+      ],
+      [
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Vestland",
+          "filterId": "Vestland",
+          "parentId": null,
+          "count": 106
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Innlandet",
+          "filterId": "Innlandet",
+          "parentId": null,
+          "count": 103
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Nordland",
+          "filterId": "Nordland",
+          "parentId": null,
+          "count": 72
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Møre og Romsdal",
+          "filterId": "Møre og Romsdal",
+          "parentId": null,
+          "count": 54
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Buskerud",
+          "filterId": "Buskerud",
+          "parentId": null,
+          "count": 47
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Agder",
+          "filterId": "Agder",
+          "parentId": null,
+          "count": 45
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Trøndelag",
+          "filterId": "Trøndelag",
+          "parentId": null,
+          "count": 40
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Rogaland",
+          "filterId": "Rogaland",
+          "parentId": null,
+          "count": 39
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Akershus",
+          "filterId": "Akershus",
+          "parentId": null,
+          "count": 39
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Telemark",
+          "filterId": "Telemark",
+          "parentId": null,
+          "count": 37
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Troms",
+          "filterId": "Troms",
+          "parentId": null,
+          "count": 28
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Vestfold",
+          "filterId": "Vestfold",
+          "parentId": null,
+          "count": 22
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Østfold",
+          "filterId": "Østfold",
+          "parentId": null,
+          "count": 10
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Oslo",
+          "filterId": "Oslo",
+          "parentId": null,
+          "count": 9
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Finnmark",
+          "filterId": "Finnmark",
+          "parentId": null,
+          "count": 9
+        }
+      ],
+      [
+        {
+          "filterKey": "ServiceLevelFacet",
+          "filterName": "Ubetjent",
+          "filterId": "no-service",
+          "parentId": null,
+          "count": 352
+        },
+        {
+          "filterKey": "ServiceLevelFacet",
+          "filterName": "Selvbetjent",
+          "filterId": "self-service",
+          "parentId": null,
+          "count": 219
+        },
+        {
+          "filterKey": "ServiceLevelFacet",
+          "filterName": "Betjent",
+          "filterId": "staffed",
+          "parentId": null,
+          "count": 60
+        },
+        {
+          "filterKey": "ServiceLevelFacet",
+          "filterName": "Nødbu",
+          "filterId": "emergency shelter",
+          "parentId": null,
+          "count": 35
+        },
+        {
+          "filterKey": "ServiceLevelFacet",
+          "filterName": "Servering",
+          "filterId": "food service",
+          "parentId": null,
+          "count": 11
+        },
+        {
+          "filterKey": "ServiceLevelFacet",
+          "filterName": "Dagshytte",
+          "filterId": "no-service (no beds)",
+          "parentId": null,
+          "count": 10
+        }
+      ]
+    ],
+    "totalMatching": 660,
+    "page": 1,
+    "pageSize": 10
+  },
+  "tripSearchResult": {
+    "pages": [
+      {
+        "id": 1110611,
+        "pageTitle": "Garsjø rundt",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "02. juni 2023"
+        },
+        "url": "/turforslag/buskerud/lier/garsjo-rundt/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "TripPage",
+        "media": {
+          "description": "Kyr på bøen ved gården Kornerud",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/trips/xj8rmxzpq0jyzo45gjze",
+          "photographer": "Anne Gallefos Wollertsen"
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "EASY",
+        "level": null,
+        "distance": 3780,
+        "areas": [
+          {
+            "id": 1216,
+            "name": "Drammensmarka og Finnemarka"
+          }
+        ],
+        "activityType": "hiking",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 1112156200,
+        "pageTitle": "HallingSpranget: Sykkeltur til Nesbyen sentrum fra Nesfjellet",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "02. juni 2023"
+        },
+        "url": "/turforslag/buskerud/nesbyen/hallingspranget-pa-sykkel/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "TripPage",
+        "media": {
+          "description": "HallingSpranget",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/trips/qrgk5rmiuwr6evei0yku",
+          "photographer": "Eva Spilleth / GoatnBike"
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "MODERATE",
+        "level": null,
+        "distance": 14510,
+        "areas": [
+          {
+            "id": 1218,
+            "name": "Norefjell og Eggedalsfjella"
+          },
+          {
+            "id": 12222,
+            "name": "Hallingdal"
+          }
+        ],
+        "activityType": "cycling",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 1112154978,
+        "pageTitle": "Rundtur på Krokskogen rundt Storflåtan",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "02. juni 2023"
+        },
+        "url": "/turforslag/buskerud/ringerike/rundtur-pa-krokskogen-rundt-storflatan/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "TripPage",
+        "media": {
+          "description": "Utsikt ut over Storflåtan",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/trips/vxqd0nd3l6klccegifql",
+          "photographer": "Albrecht Hofheinz"
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "MODERATE",
+        "level": null,
+        "distance": 13103,
+        "areas": [
+          {
+            "id": 1223,
+            "name": "Oslomarka"
+          },
+          {
+            "id": 12166,
+            "name": "Krokskogen"
+          }
+        ],
+        "activityType": "hiking",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 1112180537,
+        "pageTitle": "Sykketur fra Hønefoss til Steinfjorden (Sykling Hadeland 04)",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "23. mai 2024"
+        },
+        "url": "/turforslag/buskerud/ringerike/sykling-hadeland-04--honefoss---steinfjorden/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "TripPage",
+        "media": {
+          "description": "Sykling fra Hønefoss til Steinfjorden",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/trips/ubzmbh7krj9xddahmozh",
+          "photographer": "Visit Øst-Norge / Hans Haug"
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "MODERATE",
+        "level": null,
+        "distance": 43889,
+        "areas": [
+          {
+            "id": 1223,
+            "name": "Oslomarka"
+          },
+          {
+            "id": 1278,
+            "name": "Holleia, Vikerfjell og Vassfaret"
+          },
+          {
+            "id": 12166,
+            "name": "Krokskogen"
+          }
+        ],
+        "activityType": "cycling",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 1112156987,
+        "pageTitle": "Rundtur Burudåsen",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "02. juni 2023"
+        },
+        "url": "/turforslag/buskerud/ringerike/rundtur-burudasen/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "TripPage",
+        "media": {
+          "description": "Pauseplass oppe på Burudåsen med fint utsikt over Steinssletta",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/trips/jprhxlccpj4c30zoiluw",
+          "photographer": "Miriam Hagge"
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "EASY",
+        "level": null,
+        "distance": 2803,
+        "areas": [
+          {
+            "id": 1223,
+            "name": "Oslomarka"
+          },
+          {
+            "id": 12166,
+            "name": "Krokskogen"
+          }
+        ],
+        "activityType": "hiking",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 1112156828,
+        "pageTitle": "Fottur i urskogtur til Oppkuven naturreservat",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "02. juni 2023"
+        },
+        "url": "/turforslag/buskerud/ringerike/urskogtur-til-oppkuven-naturreservat/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "TripPage",
+        "media": {
+          "description": "Urskogsnær granskog i Oslomarka!",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/trips/llkrmlr02ixmq5ikkm3w",
+          "photographer": "monark.no"
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "MODERATE",
+        "level": null,
+        "distance": 6434,
+        "areas": [
+          {
+            "id": 1223,
+            "name": "Oslomarka"
+          },
+          {
+            "id": 12166,
+            "name": "Krokskogen"
+          }
+        ],
+        "activityType": "hiking",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 1112162959,
+        "pageTitle": "Skitur til Hestebrenna",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "02. juni 2023"
+        },
+        "url": "/turforslag/buskerud/ringerike/skitur-til-hestebrenna/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "TripPage",
+        "media": {
+          "description": "Utsikt fra Hestebrenna",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/trips/om0gcaqtieusww6jotb2",
+          "photographer": "Miriam Hagge"
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "MODERATE",
+        "level": null,
+        "distance": 14770,
+        "areas": [
+          {
+            "id": 1278,
+            "name": "Holleia, Vikerfjell og Vassfaret"
+          }
+        ],
+        "activityType": "ski touring",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 1112157422,
+        "pageTitle": "Tiurtoppen og djevelens punsjebolle",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "02. juni 2023"
+        },
+        "url": "/turforslag/buskerud/ringerike/tiurtoppen-og-djevelens-punsjebolle/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "TripPage",
+        "media": {
+          "description": "Utsikt fra Tiurtoppen over Steinsfjorden",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/trips/r4idzzrziywpoxngpav3",
+          "photographer": "Miriam Hagge"
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "MODERATE",
+        "level": null,
+        "distance": 5204,
+        "areas": [
+          {
+            "id": 1223,
+            "name": "Oslomarka"
+          },
+          {
+            "id": 12166,
+            "name": "Krokskogen"
+          }
+        ],
+        "activityType": "hiking",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 1112154753,
+        "pageTitle": "Skitur til Store Skrekken",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "05. mai 2025"
+        },
+        "url": "/turforslag/buskerud/nore-og-uvdal/skitur-til-store-skrekken/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "TripPage",
+        "media": {
+          "description": "Ved den gamle steinvarden på Store Skrekken",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/trips/fd0ww1qohxz5mqvfq5jv",
+          "photographer": "DNT-D arkiv"
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "MODERATE",
+        "level": null,
+        "distance": 3997,
+        "areas": [
+          {
+            "id": 1235,
+            "name": "Hardangervidda"
+          }
+        ],
+        "activityType": "ski touring",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      },
+      {
+        "id": 116982057,
+        "pageTitle": "Koselig tur rett utenfor stuedøra - Oppenåsen, Midttjern",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "02. juni 2023"
+        },
+        "url": "/turforslag/buskerud/ringerike/koselig-tur-rett-utenfor-stuedora---oppenasen-midttjern/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "TripPage",
+        "media": {
+          "description": "Midttjern",
+          "url": "https://res.cloudinary.com/ntb/image/upload/w_1024,q_70/v1/trips/neqjecmw6xtlwfsip5zq",
+          "photographer": "Karsten Lien"
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "EASY",
+        "level": null,
+        "distance": 5270,
+        "areas": [
+          {
+            "id": 1278,
+            "name": "Holleia, Vikerfjell og Vassfaret"
+          }
+        ],
+        "activityType": "hiking",
+        "activityViewModel": null,
+        "organizorName": null,
+        "coOrganizorNames": null
+      }
+    ],
+    "searchFacets": [
+      [
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Alver",
+          "filterId": "Alver",
+          "parentId": null,
+          "count": 106
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Asker",
+          "filterId": "Asker",
+          "parentId": null,
+          "count": 169
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Bergen",
+          "filterId": "Bergen",
+          "parentId": null,
+          "count": 300
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Bjørnafjorden",
+          "filterId": "Bjørnafjorden",
+          "parentId": null,
+          "count": 113
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Bodø",
+          "filterId": "Bodø",
+          "parentId": null,
+          "count": 78
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Bærum",
+          "filterId": "Bærum",
+          "parentId": null,
+          "count": 109
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Dovre",
+          "filterId": "Dovre",
+          "parentId": null,
+          "count": 111
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Drammen",
+          "filterId": "Drammen",
+          "parentId": null,
+          "count": 200
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Drangedal",
+          "filterId": "Drangedal",
+          "parentId": null,
+          "count": 100
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Etne",
+          "filterId": "Etne",
+          "parentId": null,
+          "count": 44
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Fjord",
+          "filterId": "Fjord",
+          "parentId": null,
+          "count": 35
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Flekkefjord",
+          "filterId": "Flekkefjord",
+          "parentId": null,
+          "count": 94
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Færder",
+          "filterId": "Færder",
+          "parentId": null,
+          "count": 55
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Gausdal",
+          "filterId": "Gausdal",
+          "parentId": null,
+          "count": 48
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Gloppen",
+          "filterId": "Gloppen",
+          "parentId": null,
+          "count": 86
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Gol",
+          "filterId": "Gol",
+          "parentId": null,
+          "count": 91
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Halden",
+          "filterId": "Halden",
+          "parentId": null,
+          "count": 66
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Hamar",
+          "filterId": "Hamar",
+          "parentId": null,
+          "count": 144
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Hamarøy",
+          "filterId": "Hamarøy",
+          "parentId": null,
+          "count": 188
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Hammerfest - Hámmerfeasta",
+          "filterId": "Hammerfest - Hámmerfeasta",
+          "parentId": null,
+          "count": 97
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Hemsedal",
+          "filterId": "Hemsedal",
+          "parentId": null,
+          "count": 83
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Hitra",
+          "filterId": "Hitra",
+          "parentId": null,
+          "count": 82
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Hol",
+          "filterId": "Hol",
+          "parentId": null,
+          "count": 115
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Holmestrand",
+          "filterId": "Holmestrand",
+          "parentId": null,
+          "count": 50
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Høyanger",
+          "filterId": "Høyanger",
+          "parentId": null,
+          "count": 71
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kinn",
+          "filterId": "Kinn",
+          "parentId": null,
+          "count": 134
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kongsberg",
+          "filterId": "Kongsberg",
+          "parentId": null,
+          "count": 92
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kragerø",
+          "filterId": "Kragerø",
+          "parentId": null,
+          "count": 34
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kristiansand",
+          "filterId": "Kristiansand",
+          "parentId": null,
+          "count": 322
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kvam",
+          "filterId": "Kvam",
+          "parentId": null,
+          "count": 168
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kvinnherad",
+          "filterId": "Kvinnherad",
+          "parentId": null,
+          "count": 98
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Kåfjord - Gáivuotna",
+          "filterId": "Kåfjord - Gáivuotna",
+          "parentId": null,
+          "count": 49
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Larvik",
+          "filterId": "Larvik",
+          "parentId": null,
+          "count": 161
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Lier",
+          "filterId": "Lier",
+          "parentId": null,
+          "count": 108
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Lillehammer",
+          "filterId": "Lillehammer",
+          "parentId": null,
+          "count": 117
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Lindesnes",
+          "filterId": "Lindesnes",
+          "parentId": null,
+          "count": 77
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Lom",
+          "filterId": "Lom",
+          "parentId": null,
+          "count": 69
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Lunner",
+          "filterId": "Lunner",
+          "parentId": null,
+          "count": 55
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Luster",
+          "filterId": "Luster",
+          "parentId": null,
+          "count": 166
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Løten",
+          "filterId": "Løten",
+          "parentId": null,
+          "count": 173
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Melhus",
+          "filterId": "Melhus",
+          "parentId": null,
+          "count": 76
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Meløy",
+          "filterId": "Meløy",
+          "parentId": null,
+          "count": 68
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Nesbyen",
+          "filterId": "Nesbyen",
+          "parentId": null,
+          "count": 83
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Nittedal",
+          "filterId": "Nittedal",
+          "parentId": null,
+          "count": 36
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Nome",
+          "filterId": "Nome",
+          "parentId": null,
+          "count": 34
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Nord-Aurdal",
+          "filterId": "Nord-Aurdal",
+          "parentId": null,
+          "count": 38
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Nordreisa - Ráisa",
+          "filterId": "Nordreisa - Ráisa",
+          "parentId": null,
+          "count": 67
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Nore og Uvdal",
+          "filterId": "Nore og Uvdal",
+          "parentId": null,
+          "count": 81
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Notodden",
+          "filterId": "Notodden",
+          "parentId": null,
+          "count": 124
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Nærøysund",
+          "filterId": "Nærøysund",
+          "parentId": null,
+          "count": 128
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Oppdal",
+          "filterId": "Oppdal",
+          "parentId": null,
+          "count": 150
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Orkland",
+          "filterId": "Orkland",
+          "parentId": null,
+          "count": 91
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Oslo",
+          "filterId": "Oslo",
+          "parentId": null,
+          "count": 292
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Rana",
+          "filterId": "Rana",
+          "parentId": null,
+          "count": 47
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Ringerike",
+          "filterId": "Ringerike",
+          "parentId": null,
+          "count": 48
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Ringsaker",
+          "filterId": "Ringsaker",
+          "parentId": null,
+          "count": 183
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sandefjord",
+          "filterId": "Sandefjord",
+          "parentId": null,
+          "count": 97
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sandnes",
+          "filterId": "Sandnes",
+          "parentId": null,
+          "count": 135
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sauda",
+          "filterId": "Sauda",
+          "parentId": null,
+          "count": 52
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Senja",
+          "filterId": "Senja",
+          "parentId": null,
+          "count": 71
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sigdal",
+          "filterId": "Sigdal",
+          "parentId": null,
+          "count": 90
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sirdal",
+          "filterId": "Sirdal",
+          "parentId": null,
+          "count": 41
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Skien",
+          "filterId": "Skien",
+          "parentId": null,
+          "count": 104
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Skjervøy",
+          "filterId": "Skjervøy",
+          "parentId": null,
+          "count": 81
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Skjåk",
+          "filterId": "Skjåk",
+          "parentId": null,
+          "count": 91
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sogndal",
+          "filterId": "Sogndal",
+          "parentId": null,
+          "count": 62
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Stad",
+          "filterId": "Stad",
+          "parentId": null,
+          "count": 145
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Stange",
+          "filterId": "Stange",
+          "parentId": null,
+          "count": 177
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Stavanger",
+          "filterId": "Stavanger",
+          "parentId": null,
+          "count": 85
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Steinkjer",
+          "filterId": "Steinkjer",
+          "parentId": null,
+          "count": 126
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Stor-Elvdal",
+          "filterId": "Stor-Elvdal",
+          "parentId": null,
+          "count": 67
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Strand",
+          "filterId": "Strand",
+          "parentId": null,
+          "count": 36
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Stryn",
+          "filterId": "Stryn",
+          "parentId": null,
+          "count": 65
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Suldal",
+          "filterId": "Suldal",
+          "parentId": null,
+          "count": 84
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sunndal",
+          "filterId": "Sunndal",
+          "parentId": null,
+          "count": 33
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sunnfjord",
+          "filterId": "Sunnfjord",
+          "parentId": null,
+          "count": 170
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Surnadal",
+          "filterId": "Surnadal",
+          "parentId": null,
+          "count": 56
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Sør-Varanger",
+          "filterId": "Sør-Varanger",
+          "parentId": null,
+          "count": 45
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tana",
+          "filterId": "Tana",
+          "parentId": null,
+          "count": 36
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tinn",
+          "filterId": "Tinn",
+          "parentId": null,
+          "count": 93
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tolga",
+          "filterId": "Tolga",
+          "parentId": null,
+          "count": 48
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tromsø",
+          "filterId": "Tromsø",
+          "parentId": null,
+          "count": 102
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Trysil",
+          "filterId": "Trysil",
+          "parentId": null,
+          "count": 36
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tråante",
+          "filterId": "Tråante",
+          "parentId": null,
+          "count": 146
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tynset",
+          "filterId": "Tynset",
+          "parentId": null,
+          "count": 53
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Tønsberg",
+          "filterId": "Tønsberg",
+          "parentId": null,
+          "count": 47
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Ullensvang",
+          "filterId": "Ullensvang",
+          "parentId": null,
+          "count": 144
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Ulvik",
+          "filterId": "Ulvik",
+          "parentId": null,
+          "count": 78
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Vaksdal",
+          "filterId": "Vaksdal",
+          "parentId": null,
+          "count": 65
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Valle",
+          "filterId": "Valle",
+          "parentId": null,
+          "count": 73
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Vang",
+          "filterId": "Vang",
+          "parentId": null,
+          "count": 128
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Vennesla",
+          "filterId": "Vennesla",
+          "parentId": null,
+          "count": 238
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Verdal",
+          "filterId": "Verdal",
+          "parentId": null,
+          "count": 85
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Vindafjord",
+          "filterId": "Vindafjord",
+          "parentId": null,
+          "count": 149
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Voss",
+          "filterId": "Voss",
+          "parentId": null,
+          "count": 49
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Øvre Eiker",
+          "filterId": "Øvre Eiker",
+          "parentId": null,
+          "count": 43
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Øyer",
+          "filterId": "Øyer",
+          "parentId": null,
+          "count": 84
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Øygarden",
+          "filterId": "Øygarden",
+          "parentId": null,
+          "count": 114
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Øystre Slidre",
+          "filterId": "Øystre Slidre",
+          "parentId": null,
+          "count": 36
+        },
+        {
+          "filterKey": "MunicipalityFacet",
+          "filterName": "Ål",
+          "filterId": "Ål",
+          "parentId": null,
+          "count": 90
+        }
+      ],
+      [
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Agder",
+          "filterId": "Agder",
+          "parentId": null,
+          "count": 1304
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Akershus",
+          "filterId": "Akershus",
+          "parentId": null,
+          "count": 738
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Buskerud",
+          "filterId": "Buskerud",
+          "parentId": null,
+          "count": 1199
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Finnmark",
+          "filterId": "Finnmark",
+          "parentId": null,
+          "count": 743
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Innlandet",
+          "filterId": "Innlandet",
+          "parentId": null,
+          "count": 2284
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Møre og Romsdal",
+          "filterId": "Møre og Romsdal",
+          "parentId": null,
+          "count": 513
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Nordland",
+          "filterId": "Nordland",
+          "parentId": null,
+          "count": 824
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Oslo",
+          "filterId": "Oslo",
+          "parentId": null,
+          "count": 292
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Rogaland",
+          "filterId": "Rogaland",
+          "parentId": null,
+          "count": 907
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Telemark",
+          "filterId": "Telemark",
+          "parentId": null,
+          "count": 884
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Troms",
+          "filterId": "Troms",
+          "parentId": null,
+          "count": 856
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Trøndelag",
+          "filterId": "Trøndelag",
+          "parentId": null,
+          "count": 1688
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Vestfold",
+          "filterId": "Vestfold",
+          "parentId": null,
+          "count": 429
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Vestland",
+          "filterId": "Vestland",
+          "parentId": null,
+          "count": 2849
+        },
+        {
+          "filterKey": "CountyFacet",
+          "filterName": "Østfold",
+          "filterId": "Østfold",
+          "parentId": null,
+          "count": 302
+        }
+      ],
+      [
+        {
+          "filterKey": "Grading",
+          "filterName": "Ekstra krevende",
+          "filterId": "VERY_TOUGH",
+          "parentId": null,
+          "count": 316
+        },
+        {
+          "filterKey": "Grading",
+          "filterName": "Enkel",
+          "filterId": "EASY",
+          "parentId": null,
+          "count": 5262
+        },
+        {
+          "filterKey": "Grading",
+          "filterName": "Krevende",
+          "filterId": "TOUGH",
+          "parentId": null,
+          "count": 2484
+        },
+        {
+          "filterKey": "Grading",
+          "filterName": "Middels krevende",
+          "filterId": "MODERATE",
+          "parentId": null,
+          "count": 7256
+        }
+      ],
+      [
+        {
+          "filterKey": "TripCategory",
+          "filterName": "Fottur",
+          "filterId": "hiking",
+          "parentId": null,
+          "count": 12864
+        },
+        {
+          "filterKey": "TripCategory",
+          "filterName": "Klatretur",
+          "filterId": "climbing",
+          "parentId": null,
+          "count": 0
+        },
+        {
+          "filterKey": "TripCategory",
+          "filterName": "Padletur",
+          "filterId": "padling",
+          "parentId": null,
+          "count": 487
+        },
+        {
+          "filterKey": "TripCategory",
+          "filterName": "Skitur",
+          "filterId": "ski touring",
+          "parentId": null,
+          "count": 1218
+        },
+        {
+          "filterKey": "TripCategory",
+          "filterName": "Skøytetur",
+          "filterId": "ice skating",
+          "parentId": null,
+          "count": 0
+        },
+        {
+          "filterKey": "TripCategory",
+          "filterName": "Sykkeltur",
+          "filterId": "cycling",
+          "parentId": null,
+          "count": 749
+        }
+      ]
+    ],
+    "totalMatching": 15318,
+    "page": 1,
+    "pageSize": 10
+  },
+  "activitySearchResult": {
+    "pages": [
+      {
+        "id": 505885,
+        "pageTitle": "Skåpet - hytta ulik alle andre",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "21. november 2024"
+        },
+        "url": "/aktiviteter-fra-deltager/stavanger-turistforening/skapet---hytta-ulik-alle-andre/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "ActivityPage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": "Middels",
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": {
+          "eventLocation": "Vinddalen / Forsand",
+          "imageUrl": "https://deltagerfiles.blob.core.windows.net/apistorage/event_title_image_505885",
+          "subTypes": ", Fottur",
+          "mainType": "Fellestur",
+          "targetGroups": "Voksne, Seniorer",
+          "organizerGroups": "457",
+          "duration": "2-3 dager",
+          "start": "2025-09-02T00:00:00.03+02:00",
+          "end": "2025-09-04T04:00:00.03+02:00",
+          "startDate": "02. sep.",
+          "endDate": "04. sep.",
+          "startTime": "00:00",
+          "endTime": "04:00",
+          "displayEndTime": true,
+          "registeredParticipants": 10,
+          "maxAllowedRegistrations": 22,
+          "showMaxAllowed": false,
+          "isFull": false,
+          "hasWaitinglist": false,
+          "isOverdue": false,
+          "isSignup": true,
+          "registrationStart": "2024-12-01T00:00:00.78+01:00",
+          "registrationEnd": "2025-08-26T00:00:00.78+02:00"
+        },
+        "organizorName": "Stavanger Turistforening",
+        "coOrganizorNames": []
+      },
+      {
+        "id": 552913,
+        "pageTitle": "Tirsdagsdugnad på Friheim/ Stavanger",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "26. mai 2025"
+        },
+        "url": "/aktiviteter-fra-deltager/stavanger-turistforening/tirsdagsdugnad-pa-friheim10/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "ActivityPage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": "Enkel",
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": {
+          "eventLocation": "Krossbergveien 131 / Stavanger",
+          "imageUrl": "https://deltagerfiles.blob.core.windows.net/apistorage/event_title_image_551774",
+          "subTypes": "",
+          "mainType": "Dugnad",
+          "targetGroups": "Voksne, Seniorer",
+          "organizerGroups": "471",
+          "duration": "Dagsaktivitet",
+          "start": "2025-09-02T09:00:00+02:00",
+          "end": "2025-09-02T15:00:00+02:00",
+          "startDate": "02. sep.",
+          "endDate": "02. sep.",
+          "startTime": "09:00",
+          "endTime": "15:00",
+          "displayEndTime": true,
+          "registeredParticipants": 0,
+          "maxAllowedRegistrations": 0,
+          "showMaxAllowed": false,
+          "isFull": false,
+          "hasWaitinglist": false,
+          "isOverdue": false,
+          "isSignup": true,
+          "registrationStart": "2025-05-26T11:46:54.147+02:00",
+          "registrationEnd": "2025-09-02T08:00:00+02:00"
+        },
+        "organizorName": "Stavanger Turistforening",
+        "coOrganizorNames": []
+      },
+      {
+        "id": 519251,
+        "pageTitle": "AVLYST! - Storekrakkoia",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "24. januar 2025"
+        },
+        "url": "/aktiviteter-fra-deltager/dnt-ringerike/storekrakkoia/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "ActivityPage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": "Middels",
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": {
+          "eventLocation": "Schjongslund / Ringeriksgata 11 / Hønefoss",
+          "imageUrl": "https://deltagerfiles.blob.core.windows.net/apistorage/event_title_image_519251",
+          "subTypes": "",
+          "mainType": "Fellestur",
+          "targetGroups": "Voksne",
+          "organizerGroups": "471",
+          "duration": "2-3 dager",
+          "start": "2025-09-02T09:00:00.167+02:00",
+          "end": "2025-09-03T18:00:00.167+02:00",
+          "startDate": "02. sep.",
+          "endDate": "03. sep.",
+          "startTime": "09:00",
+          "endTime": "18:00",
+          "displayEndTime": true,
+          "registeredParticipants": 0,
+          "maxAllowedRegistrations": 10,
+          "showMaxAllowed": false,
+          "isFull": false,
+          "hasWaitinglist": false,
+          "isOverdue": false,
+          "isSignup": true,
+          "registrationStart": "2025-01-30T12:00:00.87+01:00",
+          "registrationEnd": "2025-08-15T12:00:00.87+02:00"
+        },
+        "organizorName": "DNT Ringerike",
+        "coOrganizorNames": []
+      },
+      {
+        "id": 563873,
+        "pageTitle": "Løypedugnad med Skien Turlag: Solumhytta/Vardefjell ",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "29. august 2025"
+        },
+        "url": "/aktiviteter-fra-deltager/skien-turlag/loypedugnad-med-skien-turlag-solumhyttavardefjell-/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "ActivityPage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": "Middels",
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": {
+          "eventLocation": "Skien",
+          "imageUrl": "https://deltagerfiles.blob.core.windows.net/apistorage/event_title_image_563873",
+          "subTypes": "",
+          "mainType": "Dugnad",
+          "targetGroups": "Voksne, Seniorer, Ungdom",
+          "organizerGroups": "471",
+          "duration": "Dagsaktivitet",
+          "start": "2025-09-02T09:00:00.29+02:00",
+          "end": "2025-09-02T10:00:00.29+02:00",
+          "startDate": "02. sep.",
+          "endDate": "02. sep.",
+          "startTime": "09:00",
+          "endTime": "10:00",
+          "displayEndTime": false,
+          "registeredParticipants": 0,
+          "maxAllowedRegistrations": 0,
+          "showMaxAllowed": false,
+          "isFull": false,
+          "hasWaitinglist": false,
+          "isOverdue": false,
+          "isSignup": false,
+          "registrationStart": "2025-08-29T16:16:10.087+02:00",
+          "registrationEnd": null
+        },
+        "organizorName": "",
+        "coOrganizorNames": []
+      },
+      {
+        "id": 545900,
+        "pageTitle": "Askrova",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "01. april 2025"
+        },
+        "url": "/aktiviteter-fra-deltager/flora-turlag/askrova/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "ActivityPage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": "Middels",
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": {
+          "eventLocation": "Florø Hamn KF / Fugleskjærgata 16 / Florø",
+          "imageUrl": "https://deltagerfiles.blob.core.windows.net/apistorage/event_title_image_545900",
+          "subTypes": "",
+          "mainType": "Fellestur",
+          "targetGroups": "Voksne, Seniorer",
+          "organizerGroups": "471",
+          "duration": "Dagsaktivitet",
+          "start": "2025-09-02T09:00:00.317+02:00",
+          "end": "2025-09-02T15:30:00.317+02:00",
+          "startDate": "02. sep.",
+          "endDate": "02. sep.",
+          "startTime": "09:00",
+          "endTime": "15:30",
+          "displayEndTime": false,
+          "registeredParticipants": 11,
+          "maxAllowedRegistrations": 0,
+          "showMaxAllowed": true,
+          "isFull": false,
+          "hasWaitinglist": false,
+          "isOverdue": false,
+          "isSignup": true,
+          "registrationStart": "2025-04-01T16:16:10.827+02:00",
+          "registrationEnd": "2025-09-01T21:00:00.167+02:00"
+        },
+        "organizorName": "",
+        "coOrganizorNames": []
+      },
+      {
+        "id": 555026,
+        "pageTitle": "Fjelltur med overnatting på Solheimstulen",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "11. juni 2025"
+        },
+        "url": "/aktiviteter-fra-deltager/larvik-og-omegns-turistforening/fjelltur-med-overnatting-pa-solheimstulen/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "ActivityPage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": "Middels",
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": {
+          "eventLocation": "Lovisenlund idrettsplass / Gunnar Thoresens Vei 2 / Larvik",
+          "imageUrl": "https://deltagerfiles.blob.core.windows.net/apistorage/event_title_image_555026",
+          "subTypes": ", Fottur",
+          "mainType": "Fellestur",
+          "targetGroups": "Voksne",
+          "organizerGroups": "471",
+          "duration": "2-3 dager",
+          "start": "2025-09-02T09:00:00.687+02:00",
+          "end": "2025-09-04T18:00:00.687+02:00",
+          "startDate": "02. sep.",
+          "endDate": "04. sep.",
+          "startTime": "09:00",
+          "endTime": "18:00",
+          "displayEndTime": true,
+          "registeredParticipants": 0,
+          "maxAllowedRegistrations": 0,
+          "showMaxAllowed": false,
+          "isFull": false,
+          "hasWaitinglist": false,
+          "isOverdue": false,
+          "isSignup": false,
+          "registrationStart": "2025-06-11T12:33:59.963+02:00",
+          "registrationEnd": "2025-08-25T09:00:00.55+02:00"
+        },
+        "organizorName": "Larvik og Omegns Turistforening",
+        "coOrganizorNames": []
+      },
+      {
+        "id": 525621,
+        "pageTitle": "Overnattingstur til Aurlandsdalen Turisthytte med Sogndal Gålag  ",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "24. februar 2025"
+        },
+        "url": "/aktiviteter-fra-deltager/sogndal-turlag/overnattingstur-til-aurlandsdalen-turisthytte-med-sogndal-galag--/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "ActivityPage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": "Enkel",
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": {
+          "eventLocation": "DNT Aurlandsdalen / Aurland",
+          "imageUrl": "https://deltagerfiles.blob.core.windows.net/apistorage/event_title_image_525621",
+          "subTypes": ", Fottur",
+          "mainType": "Fellestur",
+          "targetGroups": "Seniorer",
+          "organizerGroups": "457",
+          "duration": "2-3 dager",
+          "start": "2025-09-02T09:00:00.82+02:00",
+          "end": "2025-09-03T18:00:00.82+02:00",
+          "startDate": "02. sep.",
+          "endDate": "03. sep.",
+          "startTime": "09:00",
+          "endTime": "18:00",
+          "displayEndTime": true,
+          "registeredParticipants": 33,
+          "maxAllowedRegistrations": 0,
+          "showMaxAllowed": false,
+          "isFull": false,
+          "hasWaitinglist": false,
+          "isOverdue": false,
+          "isSignup": true,
+          "registrationStart": "2025-08-04T00:01:00.817+02:00",
+          "registrationEnd": "2025-08-12T23:00:00.817+02:00"
+        },
+        "organizorName": "",
+        "coOrganizorNames": []
+      },
+      {
+        "id": 505551,
+        "pageTitle": "Postveien fra Ualand til Eik i Lund kommune ",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "20. november 2024"
+        },
+        "url": "/aktiviteter-fra-deltager/stavanger-turistforening/postveien-fra-ualand-til-eik-i-lund-kommune-/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "ActivityPage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": "Middels",
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": {
+          "eventLocation": "Coop Mega Brueland / Ganddalsgata 1 / Sandnes",
+          "imageUrl": "https://deltagerfiles.blob.core.windows.net/apistorage/event_title_image_505551",
+          "subTypes": ", Fottur",
+          "mainType": "Fellestur",
+          "targetGroups": "Voksne, Seniorer",
+          "organizerGroups": "457",
+          "duration": "Dagsaktivitet",
+          "start": "2025-09-02T09:15:00.953+02:00",
+          "end": "2025-09-02T16:15:00.953+02:00",
+          "startDate": "02. sep.",
+          "endDate": "02. sep.",
+          "startTime": "09:15",
+          "endTime": "16:15",
+          "displayEndTime": true,
+          "registeredParticipants": 8,
+          "maxAllowedRegistrations": 0,
+          "showMaxAllowed": false,
+          "isFull": false,
+          "hasWaitinglist": false,
+          "isOverdue": false,
+          "isSignup": true,
+          "registrationStart": "2024-11-20T08:37:12+01:00",
+          "registrationEnd": null
+        },
+        "organizorName": "Stavanger Turistforening",
+        "coOrganizorNames": []
+      },
+      {
+        "id": 506807,
+        "pageTitle": "Friluftstrimmen med STF 60+ på Storhaug",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "26. november 2024"
+        },
+        "url": "/aktiviteter-fra-deltager/stavanger-turistforening/friluftstrimmen-med-stf-60-pa-storhaug56/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "ActivityPage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": "Enkel",
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": {
+          "eventLocation": "Rasmus Risas gate 13 / Stavanger",
+          "imageUrl": "https://deltagerfiles.blob.core.windows.net/apistorage/event_title_image_506744",
+          "subTypes": ", Medlemsmøte",
+          "mainType": "Arrangement",
+          "targetGroups": "Voksne, Seniorer",
+          "organizerGroups": "457",
+          "duration": "Dagsaktivitet",
+          "start": "2025-09-02T09:30:00+02:00",
+          "end": "2025-09-02T10:30:00+02:00",
+          "startDate": "02. sep.",
+          "endDate": "02. sep.",
+          "startTime": "09:30",
+          "endTime": "10:30",
+          "displayEndTime": true,
+          "registeredParticipants": 0,
+          "maxAllowedRegistrations": 30,
+          "showMaxAllowed": false,
+          "isFull": false,
+          "hasWaitinglist": false,
+          "isOverdue": false,
+          "isSignup": false,
+          "registrationStart": "2024-11-26T15:09:59.987+01:00",
+          "registrationEnd": "2025-09-02T08:30:00+02:00"
+        },
+        "organizorName": "Stavanger Turistforening",
+        "coOrganizorNames": []
+      },
+      {
+        "id": 505800,
+        "pageTitle": "Lerbergrunden, delt tempo og lengde",
+        "published": "0001-01-01T00:00:00",
+        "publishDateString": {
+          "text": "Publisert",
+          "date": "21. november 2024"
+        },
+        "url": "/aktiviteter-fra-deltager/dnt-ringerike/lerbergrunden-delt-tempo-og-lengde/",
+        "ingress": "",
+        "tag": {
+          "tagName": null,
+          "color": null
+        },
+        "pageType": "ActivityPage",
+        "media": {
+          "description": null,
+          "url": "",
+          "photographer": null
+        },
+        "serviceLevels": null,
+        "serviceLevel": null,
+        "grading": "",
+        "level": "Enkel",
+        "distance": 0,
+        "areas": null,
+        "activityType": "",
+        "activityViewModel": {
+          "eventLocation": "Schjongslund / Ringeriksgata 11 / Hønefoss",
+          "imageUrl": "https://deltagerfiles.blob.core.windows.net/apistorage/event_title_image_505800",
+          "subTypes": "",
+          "mainType": "Fellestur",
+          "targetGroups": "Seniorer",
+          "organizerGroups": "471",
+          "duration": "Dagsaktivitet",
+          "start": "2025-09-02T09:30:00.157+02:00",
+          "end": "2025-09-02T14:00:00+02:00",
+          "startDate": "02. sep.",
+          "endDate": "02. sep.",
+          "startTime": "09:30",
+          "endTime": "14:00",
+          "displayEndTime": false,
+          "registeredParticipants": 0,
+          "maxAllowedRegistrations": 0,
+          "showMaxAllowed": false,
+          "isFull": false,
+          "hasWaitinglist": false,
+          "isOverdue": false,
+          "isSignup": false,
+          "registrationStart": "2024-11-21T11:06:07.967+01:00",
+          "registrationEnd": null
+        },
+        "organizorName": "DNT Ringerike",
+        "coOrganizorNames": []
+      }
+    ],
+    "searchFacets": null,
+    "totalMatching": 3364,
+    "page": 1,
+    "pageSize": 10
+  }
+}
