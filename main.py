@@ -2,6 +2,7 @@ import os
 import sys
 import subprocess
 import shutil
+from Utils import paths
 
 # Should serve as startingpoint for FALKE+BLIKK
 
@@ -84,7 +85,7 @@ def get_single_key() -> str:
 
 def run_with_qgis_bat(script_path: str) -> int:
 	"""Run a Python script using OSGeo4W's python-qgis-ltr.bat."""
-	bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
+	bat_path = paths.QGIS_LTR_BAT
 	script_abs = os.path.abspath(script_path)
 	if not os.path.isfile(script_abs):
 		print(f"Script not found: {script_abs}")
@@ -108,7 +109,7 @@ def run_aircraft_surveillance() -> int:
 	the current interpreter. Streams output directly to this console.
 	"""
 	preferred_python = r"C:\Users\KennethOpheimshaug\AppData\Local\Programs\Python\Python313\python.exe"
-	script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "Aircraft", "main.py"))
+	script_path = os.path.abspath(paths.AIRCRAFT_MAIN_SCRIPT)
 
 	if not os.path.isfile(script_path):
 		print(f"Aircraft surveillance script not found: {script_path}")
@@ -143,17 +144,17 @@ def weather_menu() -> None:
 		key = get_single_key()
 		if key == "1":
 			print("\nLaunching Percipitation (weather.py) …\n")
-			rc = run_with_qgis_bat(os.path.join(os.path.dirname(__file__), "Weather", "weather.py"))
+			rc = run_with_qgis_bat(paths.WEATHER_SCRIPT)
 			print(f"\nPercipitation exited with code {rc}.")
 			wait_key()
 		elif key == "2":
 			print("\nLaunching Radar (convertion.py) …\n")
-			rc = run_with_qgis_bat(os.path.join(os.path.dirname(__file__), "Qgis", "convertion.py"))
+			rc = run_with_qgis_bat(paths.QGIS_CONVERTION_SCRIPT)
 			print(f"\nRadar exited with code {rc}.")
 			wait_key()
 		elif key == "3":
 			print("\nLaunching Add temporal props (add_temporal_props.py) …\n")
-			rc = run_with_qgis_bat(os.path.join(os.path.dirname(__file__), "Qgis", "add_temporal_props.py"))
+			rc = run_with_qgis_bat(paths.QGIS_ADD_TEMPORAL_PROPS_SCRIPT)
 			print(f"\nAdd temporal props exited with code {rc}.")
 			wait_key()
 		elif key == "b":
@@ -207,41 +208,18 @@ def sun_analysis_menu() -> None:
 		key = get_single_key()
 		if key == "1":
 			print("\nLaunching County sunrise and sunset (sunmask_parallel.py) …\n")
-			rc = run_with_qgis_bat(os.path.join(os.path.dirname(__file__), "Qgis", "sunmask_parallel.py"))
+			rc = run_with_qgis_bat(paths.QGIS_SUNMASK_PARALLEL_SCRIPT)
 			print(f"\nCounty sunrise and sunset exited with code {rc}.")
 			wait_key()
 		elif key == "2":
 			print("\nLaunching Time series processor (sunmask_time_series_processor.py) …\n")
-			rc = run_with_qgis_bat(os.path.join(os.path.dirname(__file__), "Qgis", "sunmask_time_series_processor.py"))
+			rc = run_with_qgis_bat(paths.QGIS_SUNMASK_TIME_SERIES_SCRIPT)
 			print(f"\nTime series processor exited with code {rc}.")
 			wait_key()
 		elif key == "b":
 			return
 		elif key == "q":
 			sys.exit(0)
-
-
-def launch_sun_analysis() -> int:
-	"""Run Qgis/sunmaskV2.py using OSGeo4W python-qgis-ltr.bat as requested."""
-	bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
-	script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "Qgis", "sunmask_parallel.py"))
-
-	if not os.path.isfile(script_path):
-		print(f"Sun analysis script not found: {script_path}")
-		return 1
-	if not os.path.isfile(bat_path):
-		print(f"Required launcher not found: {bat_path}")
-		print("Install OSGeo4W or adjust the path in main.py -> launch_sun_analysis().")
-		return 1
-
-	print("\nLaunching Sun analysis (QGIS Python) …\n")
-	# On Windows, .bat files run reliably via shell=True with a command string
-	command = f'"{bat_path}" "{script_path}"'
-	try:
-		return subprocess.call(command, shell=True, cwd=os.path.abspath(os.path.dirname(__file__)))
-	except Exception as e:
-		print(f"Failed to start sun analysis: {e}")
-		return 1
 
 
 def booster_menu() -> None:
@@ -288,7 +266,7 @@ def menu() -> None:
 			sun_analysis_menu()
 		elif key == "4":
 			print("\nLaunching Webcams extractor (webcams_last15.py) …\n")
-			rc = run_with_qgis_bat(os.path.join(os.path.dirname(__file__), "Qgis", "webcams_last15.py"))
+			rc = run_with_qgis_bat(paths.QGIS_WEBCAMS_LAST15_SCRIPT)
 			print(f"\nWebcams extractor exited with code {rc}.")
 			wait_key()
 		elif key == "5":
@@ -318,4 +296,3 @@ def main() -> None:
 
 if __name__ == "__main__":
 	main()
-
