@@ -40,6 +40,19 @@ Primary capabilities:
 
 ---
 
+## Cleanup updates (2026-05)
+
+- Centralized shared launcher/script paths in `Utils/paths.py`.
+- Refactored root `main.py` to import and reuse those path constants instead of repeating inline paths.
+- Removed unused duplicate scripts:
+  - `Aircraft/script copy.py`
+  - `Qgis/sunmask_time_series_processor copy.py`
+  - `Qgis/webcams_last15 copy.py`
+  - `kamerakartet/download_all_images copy.py`
+- Removed dead code in `main.py` (`launch_sun_analysis`) to reduce maintenance overhead.
+
+---
+
 ## Key modules (as implemented)
 
 - Weather/
