@@ -311,7 +311,7 @@ def process_last_3h_images(file_paths: List[str]) -> None:
     Outputs per file inside RADAR_LAST_3_HOURS_DIR:
       - *_clean.png (overlay output, temporary)
       - *_trans.tif (TIFF after translate/GCPs, temporary)
-      - HH_MM.tif (final reprojected, local time)
+            - MMDD_HHMM.tif (final reprojected, local time + local date)
     """
     if not file_paths:
         return
@@ -323,16 +323,27 @@ def process_last_3h_images(file_paths: List[str]) -> None:
             base = os.path.splitext(os.path.basename(src_png))[0]  # e.g., radar_20250827T083000Z
             clean_png = os.path.join(out_dir, f"{base}_clean.png")
             trans_tif = os.path.join(out_dir, f"{base}_trans.tif")
-            # Derive local-time label (HH-MM) from UTC timestamp in the filename
+            # Derive local-time label (MMDD_HHMM) from UTC timestamp in the filename
             ts_str = base.replace("radar_", "", 1)
             try:
                 utc_dt = datetime.strptime(ts_str, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
                 local_dt = utc_dt.astimezone()
-                final_name = f"{local_dt.strftime('%H_%M')}.tif"  # Windows-safe, colon-free
+                # Example: 07:00 on 11th of January -> 0111_0700.tif
+                final_stem = local_dt.strftime('%m%d_%H%M')
+                final_name = f"{final_stem}.tif"
             except Exception:
                 # Fallback to original base if parsing fails
                 final_name = f"{base}.tif"
+
             final_tif = os.path.join(out_dir, final_name)
+            if os.path.exists(final_tif):
+                # Avoid overwriting existing outputs (e.g., reruns or collisions)
+                stem, ext = os.path.splitext(final_name)
+                for i in range(1, 100):
+                    candidate = os.path.join(out_dir, f"{stem}_{i:02d}{ext}")
+                    if not os.path.exists(candidate):
+                        final_tif = candidate
+                        break
 
             # OVERLAY per image (use overlay.extract_colors_from_image for single file)
             if overlay is not None:

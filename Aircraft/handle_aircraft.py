@@ -284,7 +284,7 @@ def aircraft_over_counties(fylker: Optional[List[str]] = None) -> None:
 
 def snap_aircrafts():
 	""" 
-		TODO 
+		TODO: 
 			- Koble til QGIS-prosjektet
 			- Lag til gruppe
 			- Legge til lag i gruppen

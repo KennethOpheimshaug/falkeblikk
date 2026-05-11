@@ -1,0 +1,727 @@
+<!DOCTYPE qgis-layer-definition>
+<qlr>
+  <layer-tree-group expanded="1" checked="Qt::Checked" groupLayer="" name="">
+    <customproperties>
+      <Option/>
+    </customproperties>
+    <layer-tree-layer id="fritidsboliger_bebe259b_d9f8_460d_966f_338bbdd45e40" expanded="0" providerKey="postgres" legend_exp="" checked="Qt::Unchecked" legend_split_behavior="0" source="dbname='geosint' port=5432 key='tid' srid=25833 type=Point checkPrimaryKeyUnicity='1' table=&quot;public&quot;.&quot;fritidsboliger&quot; (representasjonspunkt)" patch_size="-1,-1" name="Alle fritidsboliger - Matrikkelen">
+      <customproperties>
+        <Option type="Map">
+          <Option name="expandedLegendNodes" type="invalid"/>
+          <Option value="0" name="showFeatureCount" type="int"/>
+        </Option>
+      </customproperties>
+    </layer-tree-layer>
+  </layer-tree-group>
+  <maplayers>
+    <maplayer simplifyDrawingTol="1" geometry="Point" autoRefreshTime="0" autoRefreshMode="Disabled" type="vector" simplifyDrawingHints="0" refreshOnNotifyMessage="" minScale="90000" simplifyAlgorithm="0" labelsEnabled="0" simplifyMaxScale="1" hasScaleBasedVisibilityFlag="1" readOnly="0" maxScale="0" wkbType="Point" legendPlaceholderImage="" refreshOnNotifyEnabled="0" simplifyLocal="1" symbologyReferenceScale="-1" styleCategories="AllStyleCategories">
+      <extent>
+        <xmin>-74979.70269539195578545</xmin>
+        <ymin>6449538.28576205857098103</ymin>
+        <xmax>1114739.28208378842100501</xmax>
+        <ymax>8696580.99994153715670109</ymax>
+      </extent>
+      <wgs84extent>
+        <xmin>-9.01219790755875394</xmin>
+        <ymin>57.76315743281233495</ymin>
+        <xmax>40.47222000753285442</xmax>
+        <ymax>78.34104876111696569</ymax>
+      </wgs84extent>
+      <id>fritidsboliger_bebe259b_d9f8_460d_966f_338bbdd45e40</id>
+      <datasource>dbname='geosint' port=5432 key='tid' srid=25833 type=Point checkPrimaryKeyUnicity='1' table="public"."fritidsboliger" (representasjonspunkt)</datasource>
+      <keywordList>
+        <value></value>
+      </keywordList>
+      <layername>Alle fritidsboliger - Matrikkelen</layername>
+      <srs>
+        <spatialrefsys nativeFormat="Wkt">
+          <wkt>PROJCRS["ETRS89 / UTM zone 33N",BASEGEOGCRS["ETRS89",ENSEMBLE["European Terrestrial Reference System 1989 ensemble",MEMBER["European Terrestrial Reference Frame 1989"],MEMBER["European Terrestrial Reference Frame 1990"],MEMBER["European Terrestrial Reference Frame 1991"],MEMBER["European Terrestrial Reference Frame 1992"],MEMBER["European Terrestrial Reference Frame 1993"],MEMBER["European Terrestrial Reference Frame 1994"],MEMBER["European Terrestrial Reference Frame 1996"],MEMBER["European Terrestrial Reference Frame 1997"],MEMBER["European Terrestrial Reference Frame 2000"],MEMBER["European Terrestrial Reference Frame 2005"],MEMBER["European Terrestrial Reference Frame 2014"],MEMBER["European Terrestrial Reference Frame 2020"],ELLIPSOID["GRS 1980",6378137,298.257222101,LENGTHUNIT["metre",1]],ENSEMBLEACCURACY[0.1]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4258]],CONVERSION["UTM zone 33N",METHOD["Transverse Mercator",ID["EPSG",9807]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",15,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["Scale factor at natural origin",0.9996,SCALEUNIT["unity",1],ID["EPSG",8805]],PARAMETER["False easting",500000,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["(E)",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["(N)",north,ORDER[2],LENGTHUNIT["metre",1]],USAGE[SCOPE["Engineering survey, topographic mapping."],AREA["Europe between 12°E and 18°E: Austria; Croatia; Denmark - offshore and offshore; Germany - onshore and offshore; Italy - onshore and offshore; Norway including Svalbard - onshore and offshore."],BBOX[34.79,12,84.01,18.01]],USAGE[SCOPE["Pan-European conformal mapping at scales larger than 1:500,000."],AREA["Europe between 12°E and 18°E and approximately 34°30'N to 84°N."],BBOX[34.49,12,84.01,18.01]],ID["EPSG",25833]]</wkt>
+          <proj4>+proj=utm +zone=33 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs</proj4>
+          <srsid>2106</srsid>
+          <srid>25833</srid>
+          <authid>EPSG:25833</authid>
+          <description>ETRS89 / UTM zone 33N</description>
+          <projectionacronym>utm</projectionacronym>
+          <ellipsoidacronym>EPSG:7019</ellipsoidacronym>
+          <geographicflag>false</geographicflag>
+        </spatialrefsys>
+      </srs>
+      <resourceMetadata>
+        <identifier></identifier>
+        <parentidentifier></parentidentifier>
+        <language></language>
+        <type>dataset</type>
+        <title></title>
+        <abstract></abstract>
+        <contact>
+          <name></name>
+          <organization></organization>
+          <position></position>
+          <voice></voice>
+          <fax></fax>
+          <email></email>
+          <role></role>
+        </contact>
+        <links/>
+        <dates/>
+        <fees></fees>
+        <encoding></encoding>
+        <crs>
+          <spatialrefsys nativeFormat="Wkt">
+            <wkt>BOUNDCRS[SOURCECRS[PROJCRS["ETRS89 / UTM zone 33N",BASEGEOGCRS["ETRS89",DATUM["European Terrestrial Reference System 1989",ELLIPSOID["GRS 1980",6378137,298.257222101,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4258]],CONVERSION["UTM zone 33N",METHOD["Transverse Mercator",ID["EPSG",9807]],PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8801]],PARAMETER["Longitude of natural origin",15,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG",8802]],PARAMETER["Scale factor at natural origin",0.9996,SCALEUNIT["unity",1],ID["EPSG",8805]],PARAMETER["False easting",500000,LENGTHUNIT["metre",1],ID["EPSG",8806]],PARAMETER["False northing",0,LENGTHUNIT["metre",1],ID["EPSG",8807]]],CS[Cartesian,2],AXIS["easting",east,ORDER[1],LENGTHUNIT["metre",1]],AXIS["northing",north,ORDER[2],LENGTHUNIT["metre",1]],ID["EPSG",25833]]],TARGETCRS[GEOGCRS["WGS 84",DATUM["World Geodetic System 1984",ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1]]],PRIMEM["Greenwich",0,ANGLEUNIT["degree",0.0174532925199433]],CS[ellipsoidal,2],AXIS["geodetic latitude (Lat)",north,ORDER[1],ANGLEUNIT["degree",0.0174532925199433]],AXIS["geodetic longitude (Lon)",east,ORDER[2],ANGLEUNIT["degree",0.0174532925199433]],ID["EPSG",4326]]],ABRIDGEDTRANSFORMATION["Transformation from ETRS89 to WGS84",METHOD["Position Vector transformation (geog2D domain)",ID["EPSG",9606]],PARAMETER["X-axis translation",0,ID["EPSG",8605]],PARAMETER["Y-axis translation",0,ID["EPSG",8606]],PARAMETER["Z-axis translation",0,ID["EPSG",8607]],PARAMETER["X-axis rotation",0,ID["EPSG",8608]],PARAMETER["Y-axis rotation",0,ID["EPSG",8609]],PARAMETER["Z-axis rotation",0,ID["EPSG",8610]],PARAMETER["Scale difference",1,ID["EPSG",8611]]]]</wkt>
+            <proj4>+proj=utm +zone=33 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs +type=crs</proj4>
+            <srsid>0</srsid>
+            <srid>0</srid>
+            <authid></authid>
+            <description>ETRS89 / UTM zone 33N</description>
+            <projectionacronym></projectionacronym>
+            <ellipsoidacronym>PARAMETER:6378137:6356752.31414035614579916</ellipsoidacronym>
+            <geographicflag>false</geographicflag>
+          </spatialrefsys>
+        </crs>
+        <extent>
+          <spatial maxx="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" miny="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxz="0" minx="179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" maxy="-179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368" dimensions="2" crs="" minz="0"/>
+          <temporal>
+            <period>
+              <start></start>
+              <end></end>
+            </period>
+          </temporal>
+        </extent>
+      </resourceMetadata>
+      <provider encoding="">postgres</provider>
+      <vectorjoins/>
+      <layerDependencies/>
+      <dataDependencies/>
+      <expressionfields/>
+      <map-layer-style-manager current="default">
+        <map-layer-style name="default"/>
+      </map-layer-style-manager>
+      <auxiliaryLayer/>
+      <metadataUrls/>
+      <flags>
+        <Identifiable>1</Identifiable>
+        <Removable>1</Removable>
+        <Searchable>1</Searchable>
+        <Private>0</Private>
+      </flags>
+      <temporal endExpression="" enabled="0" fixedDuration="0" startExpression="" durationUnit="min" mode="0" limitMode="0" startField="datauttaksdato" endField="" accumulate="0" durationField="objid">
+        <fixedRange>
+          <start></start>
+          <end></end>
+        </fixedRange>
+      </temporal>
+      <elevation zscale="1" zoffset="0" extrusionEnabled="0" respectLayerSymbol="1" binding="Centroid" symbology="Line" showMarkerSymbolInSurfacePlots="0" extrusion="0" clamping="Terrain" type="IndividualFeatures">
+        <data-defined-properties>
+          <Option type="Map">
+            <Option value="" name="name" type="QString"/>
+            <Option name="properties"/>
+            <Option value="collection" name="type" type="QString"/>
+          </Option>
+        </data-defined-properties>
+        <profileLineSymbol>
+          <symbol clip_to_extent="1" force_rhr="0" is_animated="0" alpha="1" name="" type="line" frame_rate="10">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option value="" name="name" type="QString"/>
+                <Option name="properties"/>
+                <Option value="collection" name="type" type="QString"/>
+              </Option>
+            </data_defined_properties>
+            <layer id="{5f6400ce-e4e6-49d0-9e72-6837614b98e2}" pass="0" enabled="1" class="SimpleLine" locked="0">
+              <Option type="Map">
+                <Option value="0" name="align_dash_pattern" type="QString"/>
+                <Option value="square" name="capstyle" type="QString"/>
+                <Option value="5;2" name="customdash" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="customdash_map_unit_scale" type="QString"/>
+                <Option value="MM" name="customdash_unit" type="QString"/>
+                <Option value="0" name="dash_pattern_offset" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="dash_pattern_offset_map_unit_scale" type="QString"/>
+                <Option value="MM" name="dash_pattern_offset_unit" type="QString"/>
+                <Option value="0" name="draw_inside_polygon" type="QString"/>
+                <Option value="bevel" name="joinstyle" type="QString"/>
+                <Option value="190,207,80,255,rgb:0.74509803921568629,0.81176470588235294,0.31372549019607843,1" name="line_color" type="QString"/>
+                <Option value="solid" name="line_style" type="QString"/>
+                <Option value="0.6" name="line_width" type="QString"/>
+                <Option value="MM" name="line_width_unit" type="QString"/>
+                <Option value="0" name="offset" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="offset_map_unit_scale" type="QString"/>
+                <Option value="MM" name="offset_unit" type="QString"/>
+                <Option value="0" name="ring_filter" type="QString"/>
+                <Option value="0" name="trim_distance_end" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="trim_distance_end_map_unit_scale" type="QString"/>
+                <Option value="MM" name="trim_distance_end_unit" type="QString"/>
+                <Option value="0" name="trim_distance_start" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="trim_distance_start_map_unit_scale" type="QString"/>
+                <Option value="MM" name="trim_distance_start_unit" type="QString"/>
+                <Option value="0" name="tweak_dash_pattern_on_corners" type="QString"/>
+                <Option value="0" name="use_custom_dash" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="width_map_unit_scale" type="QString"/>
+              </Option>
+              <data_defined_properties>
+                <Option type="Map">
+                  <Option value="" name="name" type="QString"/>
+                  <Option name="properties"/>
+                  <Option value="collection" name="type" type="QString"/>
+                </Option>
+              </data_defined_properties>
+            </layer>
+          </symbol>
+        </profileLineSymbol>
+        <profileFillSymbol>
+          <symbol clip_to_extent="1" force_rhr="0" is_animated="0" alpha="1" name="" type="fill" frame_rate="10">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option value="" name="name" type="QString"/>
+                <Option name="properties"/>
+                <Option value="collection" name="type" type="QString"/>
+              </Option>
+            </data_defined_properties>
+            <layer id="{af75d49c-2664-477b-bd0b-4c138c24c8d8}" pass="0" enabled="1" class="SimpleFill" locked="0">
+              <Option type="Map">
+                <Option value="3x:0,0,0,0,0,0" name="border_width_map_unit_scale" type="QString"/>
+                <Option value="190,207,80,255,rgb:0.74509803921568629,0.81176470588235294,0.31372549019607843,1" name="color" type="QString"/>
+                <Option value="bevel" name="joinstyle" type="QString"/>
+                <Option value="0,0" name="offset" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="offset_map_unit_scale" type="QString"/>
+                <Option value="MM" name="offset_unit" type="QString"/>
+                <Option value="136,148,57,255,rgb:0.53221942473487449,0.57982757305256738,0.22409399557488366,1" name="outline_color" type="QString"/>
+                <Option value="solid" name="outline_style" type="QString"/>
+                <Option value="0.2" name="outline_width" type="QString"/>
+                <Option value="MM" name="outline_width_unit" type="QString"/>
+                <Option value="solid" name="style" type="QString"/>
+              </Option>
+              <data_defined_properties>
+                <Option type="Map">
+                  <Option value="" name="name" type="QString"/>
+                  <Option name="properties"/>
+                  <Option value="collection" name="type" type="QString"/>
+                </Option>
+              </data_defined_properties>
+            </layer>
+          </symbol>
+        </profileFillSymbol>
+        <profileMarkerSymbol>
+          <symbol clip_to_extent="1" force_rhr="0" is_animated="0" alpha="1" name="" type="marker" frame_rate="10">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option value="" name="name" type="QString"/>
+                <Option name="properties"/>
+                <Option value="collection" name="type" type="QString"/>
+              </Option>
+            </data_defined_properties>
+            <layer id="{50b57738-de6c-4259-ade5-0425e8020e2e}" pass="0" enabled="1" class="SimpleMarker" locked="0">
+              <Option type="Map">
+                <Option value="0" name="angle" type="QString"/>
+                <Option value="square" name="cap_style" type="QString"/>
+                <Option value="190,207,80,255,rgb:0.74509803921568629,0.81176470588235294,0.31372549019607843,1" name="color" type="QString"/>
+                <Option value="1" name="horizontal_anchor_point" type="QString"/>
+                <Option value="bevel" name="joinstyle" type="QString"/>
+                <Option value="diamond" name="name" type="QString"/>
+                <Option value="0,0" name="offset" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="offset_map_unit_scale" type="QString"/>
+                <Option value="MM" name="offset_unit" type="QString"/>
+                <Option value="136,148,57,255,rgb:0.53221942473487449,0.57982757305256738,0.22409399557488366,1" name="outline_color" type="QString"/>
+                <Option value="solid" name="outline_style" type="QString"/>
+                <Option value="0.2" name="outline_width" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="outline_width_map_unit_scale" type="QString"/>
+                <Option value="MM" name="outline_width_unit" type="QString"/>
+                <Option value="diameter" name="scale_method" type="QString"/>
+                <Option value="3" name="size" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="size_map_unit_scale" type="QString"/>
+                <Option value="MM" name="size_unit" type="QString"/>
+                <Option value="1" name="vertical_anchor_point" type="QString"/>
+              </Option>
+              <data_defined_properties>
+                <Option type="Map">
+                  <Option value="" name="name" type="QString"/>
+                  <Option name="properties"/>
+                  <Option value="collection" name="type" type="QString"/>
+                </Option>
+              </data_defined_properties>
+            </layer>
+          </symbol>
+        </profileMarkerSymbol>
+      </elevation>
+      <renderer-v2 enableorderby="0" referencescale="-1" symbollevels="0" forceraster="0" type="singleSymbol">
+        <symbols>
+          <symbol clip_to_extent="1" force_rhr="0" is_animated="0" alpha="1" name="0" type="marker" frame_rate="10">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option value="" name="name" type="QString"/>
+                <Option name="properties"/>
+                <Option value="collection" name="type" type="QString"/>
+              </Option>
+            </data_defined_properties>
+            <layer id="{86e11db5-ca3d-47de-be6e-737e36df35a6}" pass="0" enabled="1" class="SimpleMarker" locked="0">
+              <Option type="Map">
+                <Option value="0" name="angle" type="QString"/>
+                <Option value="square" name="cap_style" type="QString"/>
+                <Option value="225,89,137,255,rgb:0.88235294117647056,0.34901960784313724,0.53725490196078429,1" name="color" type="QString"/>
+                <Option value="1" name="horizontal_anchor_point" type="QString"/>
+                <Option value="bevel" name="joinstyle" type="QString"/>
+                <Option value="circle" name="name" type="QString"/>
+                <Option value="0,0" name="offset" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="offset_map_unit_scale" type="QString"/>
+                <Option value="MM" name="offset_unit" type="QString"/>
+                <Option value="35,35,35,255,rgb:0.13725490196078433,0.13725490196078433,0.13725490196078433,1" name="outline_color" type="QString"/>
+                <Option value="solid" name="outline_style" type="QString"/>
+                <Option value="0" name="outline_width" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="outline_width_map_unit_scale" type="QString"/>
+                <Option value="MM" name="outline_width_unit" type="QString"/>
+                <Option value="diameter" name="scale_method" type="QString"/>
+                <Option value="2" name="size" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="size_map_unit_scale" type="QString"/>
+                <Option value="MM" name="size_unit" type="QString"/>
+                <Option value="1" name="vertical_anchor_point" type="QString"/>
+              </Option>
+              <data_defined_properties>
+                <Option type="Map">
+                  <Option value="" name="name" type="QString"/>
+                  <Option name="properties"/>
+                  <Option value="collection" name="type" type="QString"/>
+                </Option>
+              </data_defined_properties>
+            </layer>
+          </symbol>
+        </symbols>
+        <rotation/>
+        <sizescale/>
+        <data-defined-properties>
+          <Option type="Map">
+            <Option value="" name="name" type="QString"/>
+            <Option name="properties"/>
+            <Option value="collection" name="type" type="QString"/>
+          </Option>
+        </data-defined-properties>
+      </renderer-v2>
+      <selection mode="Default">
+        <selectionColor invalid="1"/>
+        <selectionSymbol>
+          <symbol clip_to_extent="1" force_rhr="0" is_animated="0" alpha="1" name="" type="marker" frame_rate="10">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option value="" name="name" type="QString"/>
+                <Option name="properties"/>
+                <Option value="collection" name="type" type="QString"/>
+              </Option>
+            </data_defined_properties>
+            <layer id="{9f63191a-d5c7-470a-a8ce-2aecf7d4bd9d}" pass="0" enabled="1" class="SimpleMarker" locked="0">
+              <Option type="Map">
+                <Option value="0" name="angle" type="QString"/>
+                <Option value="square" name="cap_style" type="QString"/>
+                <Option value="255,0,0,255,rgb:1,0,0,1" name="color" type="QString"/>
+                <Option value="1" name="horizontal_anchor_point" type="QString"/>
+                <Option value="bevel" name="joinstyle" type="QString"/>
+                <Option value="circle" name="name" type="QString"/>
+                <Option value="0,0" name="offset" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="offset_map_unit_scale" type="QString"/>
+                <Option value="MM" name="offset_unit" type="QString"/>
+                <Option value="35,35,35,255,rgb:0.13725490196078433,0.13725490196078433,0.13725490196078433,1" name="outline_color" type="QString"/>
+                <Option value="solid" name="outline_style" type="QString"/>
+                <Option value="0" name="outline_width" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="outline_width_map_unit_scale" type="QString"/>
+                <Option value="MM" name="outline_width_unit" type="QString"/>
+                <Option value="diameter" name="scale_method" type="QString"/>
+                <Option value="2" name="size" type="QString"/>
+                <Option value="3x:0,0,0,0,0,0" name="size_map_unit_scale" type="QString"/>
+                <Option value="MM" name="size_unit" type="QString"/>
+                <Option value="1" name="vertical_anchor_point" type="QString"/>
+              </Option>
+              <data_defined_properties>
+                <Option type="Map">
+                  <Option value="" name="name" type="QString"/>
+                  <Option name="properties"/>
+                  <Option value="collection" name="type" type="QString"/>
+                </Option>
+              </data_defined_properties>
+            </layer>
+          </symbol>
+        </selectionSymbol>
+      </selection>
+      <customproperties>
+        <Option type="Map">
+          <Option value="0" name="embeddedWidgets/count" type="int"/>
+          <Option name="variableNames" type="invalid"/>
+          <Option name="variableValues" type="invalid"/>
+        </Option>
+      </customproperties>
+      <blendMode>0</blendMode>
+      <featureBlendMode>0</featureBlendMode>
+      <layerOpacity>1</layerOpacity>
+      <geometryOptions removeDuplicateNodes="0" geometryPrecision="0">
+        <activeChecks/>
+        <checkConfiguration/>
+      </geometryOptions>
+      <legend showLabelLegend="0" type="default-vector"/>
+      <referencedLayers/>
+      <fieldConfiguration>
+        <field configurationFlags="NoFlag" name="objid">
+          <editWidget type="Range">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="objtype">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="datauttaksdato">
+          <editWidget type="DateTime">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="oppdateringsdato">
+          <editWidget type="DateTime">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="stedfestingverifisert">
+          <editWidget type="CheckBox">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="bygningsnummer">
+          <editWidget type="Range">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="bygningsstatus">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="harkulturminne">
+          <editWidget type="CheckBox">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="harsefrakminne">
+          <editWidget type="CheckBox">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="opprinnelse">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="kommunenummer">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="kommunenavn">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="naringsgruppe">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="bygningstype">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="uuidbygning">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="bygningid">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="navnerom">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+        <field configurationFlags="NoFlag" name="versjonid">
+          <editWidget type="TextEdit">
+            <config>
+              <Option/>
+            </config>
+          </editWidget>
+        </field>
+      </fieldConfiguration>
+      <aliases>
+        <alias field="objid" index="0" name=""/>
+        <alias field="objtype" index="1" name=""/>
+        <alias field="datauttaksdato" index="2" name=""/>
+        <alias field="oppdateringsdato" index="3" name=""/>
+        <alias field="stedfestingverifisert" index="4" name=""/>
+        <alias field="bygningsnummer" index="5" name=""/>
+        <alias field="bygningsstatus" index="6" name=""/>
+        <alias field="harkulturminne" index="7" name=""/>
+        <alias field="harsefrakminne" index="8" name=""/>
+        <alias field="opprinnelse" index="9" name=""/>
+        <alias field="kommunenummer" index="10" name=""/>
+        <alias field="kommunenavn" index="11" name=""/>
+        <alias field="naringsgruppe" index="12" name=""/>
+        <alias field="bygningstype" index="13" name=""/>
+        <alias field="uuidbygning" index="14" name=""/>
+        <alias field="bygningid" index="15" name=""/>
+        <alias field="navnerom" index="16" name=""/>
+        <alias field="versjonid" index="17" name=""/>
+      </aliases>
+      <splitPolicies>
+        <policy field="objid" policy="Duplicate"/>
+        <policy field="objtype" policy="Duplicate"/>
+        <policy field="datauttaksdato" policy="Duplicate"/>
+        <policy field="oppdateringsdato" policy="Duplicate"/>
+        <policy field="stedfestingverifisert" policy="Duplicate"/>
+        <policy field="bygningsnummer" policy="Duplicate"/>
+        <policy field="bygningsstatus" policy="Duplicate"/>
+        <policy field="harkulturminne" policy="Duplicate"/>
+        <policy field="harsefrakminne" policy="Duplicate"/>
+        <policy field="opprinnelse" policy="Duplicate"/>
+        <policy field="kommunenummer" policy="Duplicate"/>
+        <policy field="kommunenavn" policy="Duplicate"/>
+        <policy field="naringsgruppe" policy="Duplicate"/>
+        <policy field="bygningstype" policy="Duplicate"/>
+        <policy field="uuidbygning" policy="Duplicate"/>
+        <policy field="bygningid" policy="Duplicate"/>
+        <policy field="navnerom" policy="Duplicate"/>
+        <policy field="versjonid" policy="Duplicate"/>
+      </splitPolicies>
+      <duplicatePolicies>
+        <policy field="objid" policy="Duplicate"/>
+        <policy field="objtype" policy="Duplicate"/>
+        <policy field="datauttaksdato" policy="Duplicate"/>
+        <policy field="oppdateringsdato" policy="Duplicate"/>
+        <policy field="stedfestingverifisert" policy="Duplicate"/>
+        <policy field="bygningsnummer" policy="Duplicate"/>
+        <policy field="bygningsstatus" policy="Duplicate"/>
+        <policy field="harkulturminne" policy="Duplicate"/>
+        <policy field="harsefrakminne" policy="Duplicate"/>
+        <policy field="opprinnelse" policy="Duplicate"/>
+        <policy field="kommunenummer" policy="Duplicate"/>
+        <policy field="kommunenavn" policy="Duplicate"/>
+        <policy field="naringsgruppe" policy="Duplicate"/>
+        <policy field="bygningstype" policy="Duplicate"/>
+        <policy field="uuidbygning" policy="Duplicate"/>
+        <policy field="bygningid" policy="Duplicate"/>
+        <policy field="navnerom" policy="Duplicate"/>
+        <policy field="versjonid" policy="Duplicate"/>
+      </duplicatePolicies>
+      <defaults>
+        <default expression="" field="objid" applyOnUpdate="0"/>
+        <default expression="" field="objtype" applyOnUpdate="0"/>
+        <default expression="" field="datauttaksdato" applyOnUpdate="0"/>
+        <default expression="" field="oppdateringsdato" applyOnUpdate="0"/>
+        <default expression="" field="stedfestingverifisert" applyOnUpdate="0"/>
+        <default expression="" field="bygningsnummer" applyOnUpdate="0"/>
+        <default expression="" field="bygningsstatus" applyOnUpdate="0"/>
+        <default expression="" field="harkulturminne" applyOnUpdate="0"/>
+        <default expression="" field="harsefrakminne" applyOnUpdate="0"/>
+        <default expression="" field="opprinnelse" applyOnUpdate="0"/>
+        <default expression="" field="kommunenummer" applyOnUpdate="0"/>
+        <default expression="" field="kommunenavn" applyOnUpdate="0"/>
+        <default expression="" field="naringsgruppe" applyOnUpdate="0"/>
+        <default expression="" field="bygningstype" applyOnUpdate="0"/>
+        <default expression="" field="uuidbygning" applyOnUpdate="0"/>
+        <default expression="" field="bygningid" applyOnUpdate="0"/>
+        <default expression="" field="navnerom" applyOnUpdate="0"/>
+        <default expression="" field="versjonid" applyOnUpdate="0"/>
+      </defaults>
+      <constraints>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="objid" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="objtype" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="datauttaksdato" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="oppdateringsdato" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="stedfestingverifisert" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="bygningsnummer" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="bygningsstatus" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="harkulturminne" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="harsefrakminne" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="opprinnelse" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="kommunenummer" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="kommunenavn" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="naringsgruppe" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="bygningstype" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="uuidbygning" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="bygningid" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="navnerom" exp_strength="0"/>
+        <constraint constraints="0" notnull_strength="0" unique_strength="0" field="versjonid" exp_strength="0"/>
+      </constraints>
+      <constraintExpressions>
+        <constraint desc="" field="objid" exp=""/>
+        <constraint desc="" field="objtype" exp=""/>
+        <constraint desc="" field="datauttaksdato" exp=""/>
+        <constraint desc="" field="oppdateringsdato" exp=""/>
+        <constraint desc="" field="stedfestingverifisert" exp=""/>
+        <constraint desc="" field="bygningsnummer" exp=""/>
+        <constraint desc="" field="bygningsstatus" exp=""/>
+        <constraint desc="" field="harkulturminne" exp=""/>
+        <constraint desc="" field="harsefrakminne" exp=""/>
+        <constraint desc="" field="opprinnelse" exp=""/>
+        <constraint desc="" field="kommunenummer" exp=""/>
+        <constraint desc="" field="kommunenavn" exp=""/>
+        <constraint desc="" field="naringsgruppe" exp=""/>
+        <constraint desc="" field="bygningstype" exp=""/>
+        <constraint desc="" field="uuidbygning" exp=""/>
+        <constraint desc="" field="bygningid" exp=""/>
+        <constraint desc="" field="navnerom" exp=""/>
+        <constraint desc="" field="versjonid" exp=""/>
+      </constraintExpressions>
+      <expressionfields/>
+      <attributeactions>
+        <defaultAction key="Canvas" value="{00000000-0000-0000-0000-000000000000}"/>
+      </attributeactions>
+      <attributetableconfig sortOrder="0" actionWidgetStyle="dropDown" sortExpression="">
+        <columns>
+          <column hidden="0" width="-1" name="objid" type="field"/>
+          <column hidden="0" width="-1" name="objtype" type="field"/>
+          <column hidden="0" width="-1" name="datauttaksdato" type="field"/>
+          <column hidden="0" width="-1" name="oppdateringsdato" type="field"/>
+          <column hidden="0" width="-1" name="stedfestingverifisert" type="field"/>
+          <column hidden="0" width="-1" name="bygningsnummer" type="field"/>
+          <column hidden="0" width="-1" name="bygningsstatus" type="field"/>
+          <column hidden="0" width="-1" name="harkulturminne" type="field"/>
+          <column hidden="0" width="-1" name="harsefrakminne" type="field"/>
+          <column hidden="0" width="-1" name="opprinnelse" type="field"/>
+          <column hidden="0" width="-1" name="kommunenummer" type="field"/>
+          <column hidden="0" width="-1" name="kommunenavn" type="field"/>
+          <column hidden="0" width="-1" name="naringsgruppe" type="field"/>
+          <column hidden="0" width="-1" name="bygningstype" type="field"/>
+          <column hidden="0" width="-1" name="uuidbygning" type="field"/>
+          <column hidden="0" width="-1" name="bygningid" type="field"/>
+          <column hidden="0" width="-1" name="navnerom" type="field"/>
+          <column hidden="0" width="-1" name="versjonid" type="field"/>
+          <column hidden="1" width="-1" type="actions"/>
+        </columns>
+      </attributetableconfig>
+      <conditionalstyles>
+        <rowstyles/>
+        <fieldstyles/>
+      </conditionalstyles>
+      <storedexpressions/>
+      <editform tolerant="1"></editform>
+      <editforminit/>
+      <editforminitcodesource>0</editforminitcodesource>
+      <editforminitfilepath></editforminitfilepath>
+      <editforminitcode><![CDATA[# -*- coding: utf-8 -*-
+"""
+QGIS forms can have a Python function that is called when the form is
+opened.
+
+Use this function to add extra logic to your forms.
+
+Enter the name of the function in the "Python Init function"
+field.
+An example follows:
+"""
+from qgis.PyQt.QtWidgets import QWidget
+
+def my_form_open(dialog, layer, feature):
+    geom = feature.geometry()
+    control = dialog.findChild(QWidget, "MyLineEdit")
+]]></editforminitcode>
+      <featformsuppress>0</featformsuppress>
+      <editorlayout>generatedlayout</editorlayout>
+      <editable>
+        <field editable="1" name="bygningid"/>
+        <field editable="1" name="bygningsnummer"/>
+        <field editable="1" name="bygningsstatus"/>
+        <field editable="1" name="bygningstype"/>
+        <field editable="1" name="datauttaksdato"/>
+        <field editable="1" name="harkulturminne"/>
+        <field editable="1" name="harsefrakminne"/>
+        <field editable="1" name="kommunenavn"/>
+        <field editable="1" name="kommunenummer"/>
+        <field editable="1" name="naringsgruppe"/>
+        <field editable="1" name="navnerom"/>
+        <field editable="1" name="objid"/>
+        <field editable="1" name="objtype"/>
+        <field editable="1" name="oppdateringsdato"/>
+        <field editable="1" name="opprinnelse"/>
+        <field editable="1" name="stedfestingverifisert"/>
+        <field editable="1" name="uuidbygning"/>
+        <field editable="1" name="versjonid"/>
+      </editable>
+      <labelOnTop>
+        <field labelOnTop="0" name="bygningid"/>
+        <field labelOnTop="0" name="bygningsnummer"/>
+        <field labelOnTop="0" name="bygningsstatus"/>
+        <field labelOnTop="0" name="bygningstype"/>
+        <field labelOnTop="0" name="datauttaksdato"/>
+        <field labelOnTop="0" name="harkulturminne"/>
+        <field labelOnTop="0" name="harsefrakminne"/>
+        <field labelOnTop="0" name="kommunenavn"/>
+        <field labelOnTop="0" name="kommunenummer"/>
+        <field labelOnTop="0" name="naringsgruppe"/>
+        <field labelOnTop="0" name="navnerom"/>
+        <field labelOnTop="0" name="objid"/>
+        <field labelOnTop="0" name="objtype"/>
+        <field labelOnTop="0" name="oppdateringsdato"/>
+        <field labelOnTop="0" name="opprinnelse"/>
+        <field labelOnTop="0" name="stedfestingverifisert"/>
+        <field labelOnTop="0" name="uuidbygning"/>
+        <field labelOnTop="0" name="versjonid"/>
+      </labelOnTop>
+      <reuseLastValue>
+        <field reuseLastValue="0" name="bygningid"/>
+        <field reuseLastValue="0" name="bygningsnummer"/>
+        <field reuseLastValue="0" name="bygningsstatus"/>
+        <field reuseLastValue="0" name="bygningstype"/>
+        <field reuseLastValue="0" name="datauttaksdato"/>
+        <field reuseLastValue="0" name="harkulturminne"/>
+        <field reuseLastValue="0" name="harsefrakminne"/>
+        <field reuseLastValue="0" name="kommunenavn"/>
+        <field reuseLastValue="0" name="kommunenummer"/>
+        <field reuseLastValue="0" name="naringsgruppe"/>
+        <field reuseLastValue="0" name="navnerom"/>
+        <field reuseLastValue="0" name="objid"/>
+        <field reuseLastValue="0" name="objtype"/>
+        <field reuseLastValue="0" name="oppdateringsdato"/>
+        <field reuseLastValue="0" name="opprinnelse"/>
+        <field reuseLastValue="0" name="stedfestingverifisert"/>
+        <field reuseLastValue="0" name="uuidbygning"/>
+        <field reuseLastValue="0" name="versjonid"/>
+      </reuseLastValue>
+      <dataDefinedFieldProperties/>
+      <widgets/>
+      <previewExpression>"objtype"</previewExpression>
+      <mapTip enabled="1"></mapTip>
+    </maplayer>
+  </maplayers>
+</qlr>

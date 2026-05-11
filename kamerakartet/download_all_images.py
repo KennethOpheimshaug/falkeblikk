@@ -17,14 +17,15 @@ import urllib3
 from urllib3.exceptions import InsecureRequestWarning
 from requests.adapters import HTTPAdapter, Retry
 
-BASE_URL = "https://kamera.atlas.vegvesen.no/api/images/{cam_id}{suffix}"
-SUFFIXES = ["_3", "_2", "_1"]
-CAM_ID_FILE = pathlib.Path(__file__).parent / "vegvesen_cam_id.txt"
-OUTPUT_DIR = pathlib.Path(__file__).parent / "vegvesen_images"
+# BASE_URL = "https://kamera.atlas.vegvesen.no/api/images/{cam_id}{suffix}"
+# SUFFIXES = ["_3", "_2", "_1"]
+# CAM_ID_FILE = pathlib.Path(__file__).parent / "vegvesen_cam_id.txt"
+# OUTPUT_DIR = pathlib.Path(__file__).parent / "vegvesen_images"
 UNIQUE_COORDS_CSV = pathlib.Path(__file__).parent / "unique_coordinates.csv"
 KAMERAKARTET_IMAGES_DIR = pathlib.Path(__file__).parent / "kamerakartet_images"
 KAMERAKARTET_SUBSTR = "https://multi.kamerakartet.no/"
 JPG_IMAGES_DIR = pathlib.Path(__file__).parent / "jpg_images"
+DIV_IMAGES_DIR = pathlib.Path(__file__).parent / "div_images"
 
 # Manual list of permanently or currently broken links.
 # Edit this list manually to exclude problematic URLs from all processing.
@@ -41,14 +42,120 @@ broken_links: List[str] = [
 	"https://avinor.no/webcam/image.jpg?airport=trd",
 	"https://avinor.no/webcam/image.jpg?airport=svg",
 	"https://archive.itumnotodden.no/mte/bildet000M.jpg",
+	"https://www.bt.no/nyheter/i/016bG/Danmarks-plass",
+	"https://www.bt.no/nyheter/i/557oz/Asaneveien",
+	"http://62.101.231.44/",
 	
-
-
 ]
+
+video_links: List[str] = [
+	"https://multi.kamerakartet.no/208168ed10a8ae222bd95118eacccc5720df",
+	"https://www.youtube.com/watch?v=PNL3WioVzhs&list=PL8rVhy5Vz9LFxeWBnfCJBCys0afxPPVGi",
+	"https://camera.strandafjellet.no:8447/axis-cgi/mjpg/video.cgi",
+	"https://www.youtube.com/@itsjefen2070/live",
+	"https://www.youtube.com/watch?v=JJuaHGhd8g8",
+	"https://www.youtube.com/live/4iHTGrzoEGY",
+	"https://www.youtube.com/live/OEHJwXVAAoY",
+	"https://www.youtube.com/@SurnadalBatforening/live",
+	"https://www.youtube.com/live/DAZtQKreSl4",
+	"https://www.youtube.com/@rundecenter/streams",
+	"https://www.youtube.com/live/1gkX4Yk3b0A",
+	"https://www.youtube.com/live/NKaFizWO6w0",
+	"https://www.youtube.com/live/HnjVqNgAw-M",
+	"https://www.youtube.com/live/kRbPEg89tjA",
+	"https://www.youtube.com/@HotelUnionGeiranger/live",
+	"https://www.youtube.com/@geirangerfjordcruiseporthe535/live",
+	"https://www.youtube.com/live/bza-113WPlo",
+	"https://www.youtube.com/live/FwkM8B3ZiPQ",
+	"https://www.youtube.com/@refviklive508/live",
+	"https://www.youtube.com/live/_h_ICRmlXgg",
+	"https://www.youtube.com/@UlsteinvikweatherNO/live",
+	"https://www.youtube.com/live/jPwf4_MVpuE",
+	"https://www.youtube.com/live/0V59F4M3o88",
+	"https://www.youtube.com/@m47tito/live",
+	"https://www.youtube.com/@turufjell2850/live",
+	"https://www.youtube.com/live/hx1zciE9gA8",
+	"https://www.youtube.com/live/MfLuspXJp50",
+	"https://www.youtube.com/live/hzKwoszmCdc",
+	"https://www.youtube.com/live/1pO5jX1n8mA",
+	"https://www.youtube.com/live/VpR6TYJKNjA",
+	"https://www.youtube.com/live/1pO5jX1n8mA",
+	"https://www.youtube.com/@haugergolfcam476/live",
+	"https://www.youtube.com/@holmestrandsmabathavnsmaba2320/live",
+	"https://www.youtube.com/live/KgC4aftMxzc",
+	"https://www.youtube.com/live/dlwQVnTZX3s",
+	"https://www.youtube.com/live/A4fo8KW4e9s",
+	"https://www.youtube.com/@fuglekamerailene/live",
+	"https://www.youtube.com/@FruRauer/live",
+	"https://www.youtube.com/@KGrodeland/live",
+	"https://www.youtube.com/live/RA6Jm7sv_F4",
+	"https://www.youtube.com/watch?v=WgH_RAqEZpw",
+	"https://www.youtube.com/@SetesdalsbanensVenner/live",
+	"http://147.12.38.94:8080/#view",
+	"https://www.ipcamlive.com/lysoysund",
+	"http://178.164.20.9/",
+	"http://152.65.56.203:8080/video2.mjpg",
+	"https://www.youtube.com/watch?v=Sp49_p_BMfI&list=PL8rVhy5Vz9LGQd_CacrdknVTwJaRtHH1y",
+	"http://152.65.56.203:8080/video2.mjpg",
+	"https://camera.strandafjellet.no:8441/axis-cgi/mjpg/video.cgi",
+	"https://camera.strandafjellet.no:8442/axis-cgi/mjpg/video.cgi",
+	"http://wisec10110.dyndns.org:9002/axis-cgi/mjpg/video.cgi",
+	"http://wisec10110.dyndns.org:9003/axis-cgi/mjpg/video.cgi",
+	"http://wisec10110.dyndns.org:9004/axis-cgi/mjpg/video.cgi",
+	"http://wisec10110.dyndns.org:9005/axis-cgi/mjpg/video.cgi",
+	"https://ljsp.lwcdn.com/api/video/embed.jsp?id=1ad3fded-4921-482f-8302-db9c71c3e01c&amp;pi=d0ca272c-b797-4880-bde3-48e895e8d622",
+	"https://kamera01gatedalen.sarpsborg.com/axis-cgi/mjpg/video.cgi",	
+	"http://213.236.250.78/",
+	"https://aarnescam.fosendrift.no/",
+	"https://youtu.be/m0dTtGEcPEg",
+	"https://youtu.be/XcftFX_Cwy4",
+	"https://youtu.be/ndhYKVzCIs8",
+	"https://youtu.be/yMSc-qqW3To",
+	"https://youtu.be/0fTmFyQCxqc",
+	"https://youtu.be/PLtFwHS9bfk",
+	"https://youtu.be/G84oDxGqoPQ",
+	"https://youtu.be/itF9n6ZMTnw",
+	"https://www.varingskollen.no/vaer-fore-heiser-og-webkamera/#CustomLayoutWidget_320011",
+	"https://www.varingskollen.no/vaer-fore-heiser-og-webkamera/#CustomLayoutWidget_320012",
+	"https://www.bt.no/nyheter/i/Ja9Lm/Vagen",
+	"https://www.bt.no/nyheter/i/557y1/Torgallmenningen",
+	"https://www.bt.no/nyheter/i/4P4re/Festplassen",
+	"https://www.bt.no/nyheter/i/4P4x6/Ulriken",
+	"http://193.214.75.118/",
+	"https://www.skylinewebcams.com/webcam/norge/western-norway/bergen/bergen.html",
+	"http://www.bbman.no/alpinsenter/",
+	"https://cdn.stream.schibsted.media/embed/latest/iframe.html?id=107056&provider=sa&noads=true", # Ådneram skitrekk i Sirdal
+	
+]
+
+"""
+Burde fungere:
+https://multi.kamerakartet.no/2227b997fb2d3e0d73731f7f40268f8f269c -> https://webcam.sicodata.no/cam/vinterstryn/ftp_vinterstryn1/Kamera1000M.jpg
+https://multi.kamerakartet.no/2227b997fb2d3e0d73731f7f40268f8f269c 3 bilder
+https://multi.kamerakartet.no/11796f04d83c538506c759b3bdbb2a8d9383
+https://multi.kamerakartet.no/1178b639bbb4b8eda2d285e7c40592b1adfa
+https://multi.kamerakartet.no/00134e6aa0e3807ac6476fddb5ee86436d4e
+https://multi.kamerakartet.no/245440c2206c0a8f5335a37f90d36731199e 3 bilder
+https://multi.kamerakartet.no/1058fa5205e1c2acb2106b5d9b47af1721ce
+https://multi.kamerakartet.no/18473b8060a3a4fae138a5fd555c5fe32757 3 bilder
+https://multi.kamerakartet.no/1683d41eba54a0d690a1e526bbfe31fc184e 3 bilder
+https://multi.kamerakartet.no/0599003bc5a41f4952e0e98ea62af37af37b 3 bilder
+https://multi.kamerakartet.no/03544ed63cb4cad4d44749264068a10606ed 3 bilder
+https://multi.kamerakartet.no/035335ede7cc78f61945daf6602f1b02f0aa 4 bilder
+https://multi.kamerakartet.no/0227855633a228604575af917d5b186a27b2
+https://multi.kamerakartet.no/02306651d0f555d067aede3178e539dabcad
+https://multi.kamerakartet.no/2459b68eacc656e8180f141d6b31d502694b 4 bilder
+https://multi.kamerakartet.no/0213877c3abfa1d43fee12621c35f2bbea25 3 bilder
+https://multi.kamerakartet.no/1212c102eae21732a3aeac2dae2260374ca8 3 bilder
+https://multi.kamerakartet.no/152874b0b07921bd9c97e914368190eed7ff 2 bilder 
+https://multi.kamerakartet.no/1527026589832c30226d9a6f94fa5705d1ef 3 bilder
+
+
+"""
 
 def is_broken(url: str) -> bool:
 	"""Return True if URL is listed in manual broken_links (case-sensitive match)."""
-	return url in broken_links
+	return url in broken_links or url in video_links
 
 DEFAULT_TIMEOUT = 5  # seconds per request (updated per kamerakartet requirements)
 CONNECT_TIMEOUT = 3
@@ -367,7 +474,7 @@ def fetch_and_save(session: requests.Session, url: str, coord_map: Dict[str, Tup
 	m = re.search(r'snapshots/([0-9a-fA-F\-]{36})/', html)
 	if m:
 		uuid = m.group(1)
-		# Multi-host attempt list
+		# Multi-host attempt list (original minimal set)
 		hosts = ["cdn.norwaylive.tv", "aws-cdn.norwaylive.tv"]
 		base_variants = [
 			"kam1.jpg", "kam2.jpg", "kam3.jpg",
@@ -795,42 +902,62 @@ def clean_links(csv_path: pathlib.Path = UNIQUE_COORDS_CSV) -> List[str]:
 	vegvesen_links: List[str] = []
 	kamerakartet_links: List[str] = []
 	jpg_links: List[str] = []
+	video_links_found: List[str] = []  # subset of global video_links actually present
+	manual_broken_found: List[str] = []  # subset of global broken_links actually present
 	remaining: List[str] = []
 
 	for url in link_list:
-		if is_broken(url):
-			continue
 		low = url.lower()
+		if url in broken_links:
+			manual_broken_found.append(url)
+			continue
+		if url in video_links:
+			video_links_found.append(url)
+			continue
 		if vegvesen_substr in low:
 			vegvesen_links.append(url)
-		elif kamerakartet_substr in low:
+			continue
+		if kamerakartet_substr in low:
 			kamerakartet_links.append(url)
-		# Treat as JPG link if it contains a direct .jpg/.jpeg file reference OR a '/jpg/' path segment (e.g., axis-cgi/jpg/image.cgi)
-		elif ('.jpg' in low or '.jpeg' in low or '/jpg/' in low):
+			continue
+		# Direct jpg-like resource? (.jpg/.jpeg or '/jpg/' segment)
+		if ('.jpg' in low or '.jpeg' in low or '/jpg/' in low):
 			jpg_links.append(url)
-		else:
-			remaining.append(url)
+			continue
+		# Fallback bucket
+		remaining.append(url)
 
 	vegvesen_count = len(vegvesen_links)
 	kamerakartet_count = len(kamerakartet_links)
 	jpg_count = len(jpg_links)
+	video_found_count = len(video_links_found)
+	broken_found_count = len(manual_broken_found)
+	remaining_count = len(remaining)
+
+	classified_sum = vegvesen_count + kamerakartet_count + jpg_count + video_found_count + broken_found_count + remaining_count
 
 	# Persist jpg_links for later jpg_images() invocation
 	global _LAST_JPG_LINKS
 	_LAST_JPG_LINKS = list(jpg_links)
 
-
-# 216 + 8 = 224
-	print(f"Remaining links: {len(remaining)}")
-	if remaining:
-		print("Remaining link list:")
-		for url in remaining:
-			print(url)
+	print("=== Link Classification Summary ===")
 	print(f"Total unique links extracted: {total_extracted}")
 	print(f"Vegvesen links (filtered out): {vegvesen_count}")
 	print(f"Kamerakartet links (filtered out): {kamerakartet_count}")
 	print(f"JPG links (filtered out): {jpg_count}")
-	print(f"Remaining links: {len(remaining)}")
+	print(f"Video links (filtered out): {video_found_count}")
+	print(f"Broken links (filtered out): {broken_found_count}")
+	print(f"Remaining links: {remaining_count}")
+	if classified_sum != total_extracted:
+		print(f"WARNING: Count mismatch! Classified total {classified_sum} != extracted {total_extracted} (diff={total_extracted - classified_sum})")
+	else:
+		print("Counts OK: all categories sum to total extracted.")
+
+	if remaining:
+		print("Remaining link list:")
+		for url in remaining:
+			print(url)
+
 	return remaining
 
 
@@ -989,29 +1116,401 @@ def jpg_images(links: Optional[List[str]] = None, *, include_county: bool = Fals
 			print(f"  {u} -> {e}")
 
 
+def div_images(links: Optional[List[str]] = None, *, max_retries: int = 3, total_timeout: float = 5.0) -> None:
+	"""Download the 'remaining' diverse links (non-vegvesen, non-kamerakartet, non-jpg) detected by clean_links().
+
+	Behaviour:
+	- If links not provided, it calls clean_links() and uses the returned *remaining* list.
+	- Saves into `DIV_IMAGES_DIR` creating it if necessary.
+	- Attempts to download content (image-oriented but tolerant):
+		* Accepts typical image types (jpg/jpeg/png/webp/gif) and also stores unknown binary if small validation passes.
+	- Each URL retried up to `max_retries` (default 3) but overall per-URL wall clock limited by `total_timeout` seconds.
+	- Skips URLs present in `broken_links` or `video_links`.
+	- Produces hashed filenames preserving original extension when sensible; otherwise .bin fallback.
+	- Prints final summary including remaining (failed) links.
+	"""
+	start = time.time()
+	if links is None:
+		links = clean_links()  # returns the 'remaining' list per existing logic
+
+	if not links:
+		print("div_images: No links to process.")
+		return
+
+	# Filter out those already handled / classified types we don't want here (defensive)
+	filtered: List[str] = []
+	skipped_count = 0
+	for u in links:
+		if is_broken(u):
+			skipped_count += 1
+			continue
+		low = u.lower()
+		if ('.jpg' in low or '.jpeg' in low or '/jpg/' in low) or KAMERAKARTET_SUBSTR in low:
+			skipped_count += 1
+			continue
+		filtered.append(u)
+
+	if skipped_count:
+		print(f"div_images: Skipped {skipped_count} links (broken/video/jpg/kamerakartet).")
+
+	if not filtered:
+		print("div_images: Nothing left after filtering.")
+		return
+
+	DIV_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+
+	session = _build_session()
+	# Add broad Accept header to increase chance to get an image
+	session.headers.setdefault('Accept', 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8')
+
+	def infer_extension(url: str, content_type: str) -> str:
+		# Try from content-type first
+		if 'image/' in content_type:
+			subtype = content_type.split('image/', 1)[1].split(';', 1)[0].strip()
+			if subtype in {'jpeg', 'pjpeg'}:
+				return '.jpg'
+			if subtype in {'png', 'gif', 'webp', 'bmp', 'tiff'}:
+				return f'.{subtype}'
+		# Fallback to URL path extension
+		path = urlparse(url).path
+		base = os.path.basename(path)
+		root, ext = os.path.splitext(base)
+		if ext.lower() in {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff'}:
+			if ext.lower() == '.jpeg':
+				return '.jpg'
+			return ext.lower()
+		return '.bin'
+
+	def _url_to_safe_filename(url: str, ext_hint: str) -> str:
+		"""Convert a URL to a Windows-safe filename that clearly reflects the link.
+
+		Rules:
+		- Percent-encode the full URL so illegal characters (:/?* etc.) are avoided.
+		- Ensure a proper image extension (from URL path or content-type hint) is present.
+		- Truncate very long names and append a short hash to keep them unique.
+		"""
+		# Percent-encode the entire URL so that reserved characters are safe for filenames
+		from urllib.parse import quote, urlparse
+		encoded = quote(url, safe="")  # everything encoded
+		# Decide on extension: prefer one already present in the path; else use hint
+		path = urlparse(url).path
+		_, path_ext = os.path.splitext(path)
+		path_ext = path_ext.lower()
+		valid_exts = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.tif', '.tiff'}
+		ext = ext_hint.lower() if ext_hint else ''
+		if path_ext in valid_exts:
+			# Normalize .jpeg -> .jpg
+			if path_ext == '.jpeg':
+				path_ext = '.jpg'
+			ext = path_ext
+		elif ext_hint.lower() in valid_exts:
+			# Normalize .jpeg -> .jpg
+			if ext_hint.lower() == '.jpeg':
+				ext = '.jpg'
+			else:
+				ext = ext_hint.lower()
+		else:
+			# Fallback
+			ext = '.jpg' if '.jpg' in encoded.lower() or '.jpeg' in encoded.lower() else (ext_hint or '.bin')
+		# Ensure the filename has the chosen extension (URLs with query won't end with an ext)
+		name = encoded
+		if not name.lower().endswith(tuple(valid_exts)):
+			if ext_hint.lower() == '.jpeg':
+				name += '.jpg'
+			else:
+				name += ext
+		# Trim very long names to avoid Windows path issues
+		max_len = 180
+		if len(name) > max_len:
+			short_hash = hashlib.sha1(url.encode('utf-8')).hexdigest()[:10]
+			# Preserve extension when trimming
+			root, final_ext = os.path.splitext(name)
+			if not final_ext:
+				final_ext = ext or '.bin'
+			keep = max_len - len(final_ext) - len(short_hash) - 1  # for '-' between
+			if keep < 20:
+				keep = 20
+			name = f"{root[:keep]}-{short_hash}{final_ext}"
+		return name
+
+	def _extract_image_urls(base_url: str, html: str) -> List[str]:
+		urls: set[str] = set()
+		# Meta OG/Twitter
+		for m in re.finditer(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\']([^"\']+)["\']', html, re.I):
+			urls.add(urljoin(base_url, m.group(1)))
+		# <img src>, data-src, data-original
+		for attr in ('src', 'data-src', 'data-original', 'data-lazy-src'):
+			pat = rf'<img[^>]+{attr}=["\']([^"\']+)["\']'
+			for m in re.finditer(pat, html, re.I):
+				u = m.group(1)
+				if u.startswith('//'):
+					u = 'https:' + u
+				urls.add(urljoin(base_url, u))
+		# <source srcset> and <img srcset>
+		for m in re.finditer(r'(?:<source[^>]+|<img[^>]+)srcset=["\']([^"\']+)["\']', html, re.I):
+			srcset = m.group(1)
+			for part in srcset.split(','):
+				u = part.strip().split(' ')[0]
+				if u:
+					urls.add(urljoin(base_url, u))
+		# style background-image:url(...)
+		for m in re.finditer(r'url\(([^)]+)\)', html, re.I):
+			u = m.group(1).strip(" '\"")
+			if u:
+				urls.add(urljoin(base_url, u))
+		# JSON-embedded direct image links
+		for m in re.finditer(r'"(https?://[^"\']+\.(?:jpg|jpeg|png|webp|gif))"', html, re.I):
+			urls.add(m.group(1))
+		# NorwayLive UUID pattern
+		uuid_m = re.search(r'snapshots/([0-9a-fA-F\-]{36})/', html)
+		if uuid_m:
+			uuid = uuid_m.group(1)
+			for host in ("cdn.norwaylive.tv", "aws-cdn.norwaylive.tv"):
+				for fn in ("kam1.jpg","kam2.jpg","kam3.jpg",
+						   "kam1utsnitt1.jpg","kam1utsnitt2.jpg","kam1utsnitt3.jpg",
+						   "kam2utsnitt1.jpg","kam2utsnitt2.jpg","kam2utsnitt3.jpg",
+						   "kam3utsnitt1.jpg","kam3utsnitt2.jpg","kam3utsnitt3.jpg"):
+					urls.add(f"https://{host}/snapshots/{uuid}/{fn}")
+		# Keep only plausible image-like URLs by extension or mime hints
+		candidates: List[str] = []
+		for u in urls:
+			low = u.lower()
+			if any(ext in low for ext in ('.jpg','.jpeg','.png','.webp','.gif','.bmp','.tif','.tiff')):
+				candidates.append(u)
+		return candidates
+
+	def _download_image_with_budget(img_url: str, deadline: float, referer: Optional[str]) -> Tuple[bool, Optional[bytes], Optional[str]]:
+		attempt = 0
+		last_err: Optional[str] = None
+		while attempt < max_retries and time.time() < deadline:
+			attempt += 1
+			try:
+				remaining = max(0.05, deadline - time.time())
+				to_pair = (min(CONNECT_TIMEOUT, remaining), min(READ_TIMEOUT, remaining))
+				headers = {}
+				if referer:
+					headers['Referer'] = referer
+				resp = session.get(img_url, timeout=to_pair, stream=True, headers=headers)
+				if resp.status_code != 200:
+					last_err = f"HTTP {resp.status_code}"
+					time.sleep(0.15)
+					continue
+				ctype = resp.headers.get('Content-Type','').lower()
+				buf = bytearray()
+				max_store = 2*1024*1024
+				for chunk in resp.iter_content(chunk_size=16384):
+					if not chunk:
+						break
+					buf.extend(chunk)
+					if len(buf) >= max_store or time.time() >= deadline:
+						break
+				if not buf:
+					last_err = 'empty body'
+					continue
+				head = bytes(buf[:16])
+				if not ('image/' in ctype or head.startswith(b'\xff\xd8') or head.startswith(b'\x89PNG') or head.startswith(b'GIF8') or head.startswith(b'RIFF') or b'WEBP' in head):
+					last_err = f"non-image content-type ({ctype or 'unknown'})"
+					continue
+				return True, bytes(buf), ctype
+			except requests.exceptions.SSLError:
+				# Retry once with verify=False within budget
+				try:
+					remaining = max(0.05, deadline - time.time())
+					to_pair = (min(CONNECT_TIMEOUT, remaining), min(READ_TIMEOUT, remaining))
+					headers = {'Referer': referer} if referer else None
+					urllib3.disable_warnings(category=InsecureRequestWarning)
+					resp = session.get(img_url, timeout=to_pair, stream=True, headers=headers, verify=False)
+					if resp.status_code == 200:
+						buf = resp.content
+						ctype = resp.headers.get('Content-Type','').lower()
+						return True, buf, ctype
+				except Exception as e2:
+					last_err = f"ssl fallback: {e2}"
+			except Exception as e:
+				last_err = str(e)
+				time.sleep(0.15)
+		return False, None, last_err
+
+	def _process_page(url: str) -> Tuple[str, int, List[str]]:
+		deadline = time.time() + total_timeout
+		attempt = 0
+		errors: List[str] = []
+		images_saved = 0
+		last_err: Optional[str] = None
+		# First try to GET the URL (could be direct image or HTML)
+		while attempt < max_retries and time.time() < deadline:
+			attempt += 1
+			try:
+				remaining = max(0.05, deadline - time.time())
+				to_pair = (min(CONNECT_TIMEOUT, remaining), min(READ_TIMEOUT, remaining))
+				resp = session.get(url, timeout=to_pair, stream=True)
+				if resp.status_code != 200:
+					last_err = f"HTTP {resp.status_code}"
+					time.sleep(0.1)
+					continue
+				ctype = resp.headers.get('Content-Type','').lower()
+				# If it's a direct image, store once
+				if ctype.startswith('image/'):
+					content = resp.content
+					if content:
+						ext = infer_extension(url, ctype)
+						fname = _url_to_safe_filename(url, ext)
+						(DIV_IMAGES_DIR / fname).write_bytes(content)
+						return url, 1, []
+					else:
+						last_err = 'empty image body'
+						continue
+				# Else assume text/html and parse
+				html = resp.text if hasattr(resp, 'text') else ''
+				if not html:
+					data = resp.content[:200000]
+					try:
+						html = data.decode('utf-8', errors='ignore')
+					except Exception as e:
+						last_err = f"decode error: {e}"
+						continue
+				cands = _extract_image_urls(url, html)
+				if not cands:
+					last_err = 'no image refs in html'
+					break
+				# Download images until budget exhausted; limit per page
+				for img_url in cands:
+					if time.time() >= deadline:
+						break
+					ok, data, ctype2 = _download_image_with_budget(img_url, deadline, referer=url)
+					if ok and data:
+						ext = infer_extension(img_url, ctype2 or '')
+						fname = _url_to_safe_filename(img_url, ext)
+						out_path = DIV_IMAGES_DIR / fname
+						if not out_path.exists():
+							out_path.write_bytes(data)
+						images_saved += 1
+					else:
+						if isinstance(ctype2, str):
+							errors.append(f"{img_url}: {ctype2}")
+						else:
+							errors.append(f"{img_url}: failed")
+				# Done with page
+				break
+			except requests.exceptions.SSLError:
+				# Retry once with verify=False for the page fetch
+				try:
+					remaining = max(0.05, deadline - time.time())
+					to_pair = (min(CONNECT_TIMEOUT, remaining), min(READ_TIMEOUT, remaining))
+					urllib3.disable_warnings(category=InsecureRequestWarning)
+					resp = session.get(url, timeout=to_pair, verify=False)
+					if resp.status_code == 200:
+						ctype = resp.headers.get('Content-Type','').lower()
+						if ctype.startswith('image/'):
+							content = resp.content
+							if content:
+								fname = _url_to_safe_filename(url, infer_extension(url, ctype))
+								(DIV_IMAGES_DIR / fname).write_bytes(content)
+								return url, 1, []
+						else:
+							# Try HTML path next loop
+							pass
+				except Exception as e2:
+					last_err = f"ssl fallback: {e2}"
+					time.sleep(0.1)
+			except Exception as e:
+				last_err = f"ssl fallback: {e}"
+				time.sleep(0.1)
+		# end while
+		if images_saved == 0 and last_err:
+			errors.append(last_err)
+		return url, images_saved, errors
+
+	# Process pages concurrently
+	print(f"div_images: Processing {len(filtered)} links (retries <= {max_retries}, per-link budget {total_timeout:.1f}s)...")
+	ok_total = 0
+	fails: List[Tuple[str, str]] = []
+	with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+		fut_map = {pool.submit(_process_page, u): u for u in filtered}
+		for i, fut in enumerate(concurrent.futures.as_completed(fut_map), 1):
+			u = fut_map[fut]
+			try:
+				url, saved, errs = fut.result()
+				ok_total += saved
+				if saved > 0:
+					print(f"[OK] {u} -> {saved} image(s)")
+				else:
+					print(f"[FAIL] {u} -> {errs}")
+					fails.append((u, "; ".join(errs) if errs else 'no images'))
+			except Exception as e:
+				fails.append((u, str(e)))
+				print(f"[EXC] {u} -> {e}")
+				continue
+			if i % 25 == 0 or i == len(filtered):
+				print(f"  Progress: {i}/{len(filtered)} ({(i/len(filtered))*100:5.1f}%) - images={ok_total}")
+
+	duration = time.time() - start
+	print("\n=== div_images Summary ===")
+	print(f"Links attempted: {len(filtered)}")
+	print(f"Total images saved: {ok_total}")
+	print(f"Pages with 0 images: {len(fails)}")
+	print(f"Elapsed: {duration:.1f}s")
+	if fails:
+		print("Sample failures (up to 50):")
+		for u, e in fails[:50]:
+			print(f"  {u} -> {e}")
+	print("\nRemaining (not downloaded) links:")
+	for u, _ in fails:
+		print(u)
+
+
+
 if __name__ == "__main__":
 	# Example usage: collect links then download.
 	# vegvesen_images() # This works good now.
-	# clean_links()
-	# links = collect_kamerakartet_links()
-	# print(f"Collected {len(links)} kamerakartet links.")
-	# if links:
-	# 	kamerakartet_images(links)
+	clean_links()
+	links = collect_kamerakartet_links()
+	print(f"Collected {len(links)} kamerakartet links.")
+	if links:
+		kamerakartet_images(links)
 	jpg_images()
+	div_images()  # Uncomment to process the 'remaining' (diverse) links.
 
 """
 TODO:
-Total unique links extracted: 1162
-Vegvesen links (filtered out): 379
-Kamerakartet links (filtered out): 139
-Remaining links: 644
+#1 Iteration
+	Total unique links extracted: 1162
+	Vegvesen links (filtered out): 379
+	Kamerakartet links (filtered out): 139
+	Remaining links: 644
 
+#2 Iteration
+	Total unique links extracted: 1162
+	Vegvesen links (filtered out): 379
+	Kamerakartet links (filtered out): 139
+	JPG links (filtered out): 215
+	Remaining links: 429
 
-Total unique links extracted: 1162
-Vegvesen links (filtered out): 379
-Kamerakartet links (filtered out): 139
-JPG links (filtered out): 215
-Remaining links: 429
-
+#3 Iteration
+	Total unique links extracted: 1163
+	Vegvesen links (filtered out): 379
+	Kamerakartet links (filtered out): 134
+	JPG links (filtered out): 216
+	Video links (filtered out): 67
+	Broken links (filtered out): 7
+	Remaining links: 360
+		
+	
+	Failed pages: 33
+  https://multi.kamerakartet.no/2455a90adbf2cffe1bbc9345891efaa49844 -> ['ssl error']
+  https://multi.kamerakartet.no/245440c2206c0a8f5335a37f90d36731199e -> ['ssl error']
+  https://multi.kamerakartet.no/11796f04d83c538506c759b3bdbb2a8d9383 -> ['no usable image']
+  https://multi.kamerakartet.no/1178b639bbb4b8eda2d285e7c40592b1adfa -> ['no usable image']
+  https://multi.kamerakartet.no/00134e6aa0e3807ac6476fddb5ee86436d4e -> ['no usable image']
+  https://multi.kamerakartet.no/1058fa5205e1c2acb2106b5d9b47af1721ce -> ['no usable image']
+  https://multi.kamerakartet.no/03544ed63cb4cad4d44749264068a10606ed -> ['ssl error']
+  https://multi.kamerakartet.no/0599003bc5a41f4952e0e98ea62af37af37b -> ['ssl error']
+  https://multi.kamerakartet.no/18473b8060a3a4fae138a5fd555c5fe32757 -> ['ssl error']
+  https://multi.kamerakartet.no/035335ede7cc78f61945daf6602f1b02f0aa -> ['ssl error']
+  https://multi.kamerakartet.no/1212c102eae21732a3aeac2dae2260374ca8 -> ['no usable image']
+  https://multi.kamerakartet.no/1527026589832c30226d9a6f94fa5705d1ef -> ['ssl error']
+  https://multi.kamerakartet.no/0087bfd5fd5fcd00f083a0dfa9aec7176427 -> ['ssl error']
+  https://multi.kamerakartet.no/0147d4446c7b1c2628ded563ba4b971aa3ca -> ['no usable image']
+  https://multi.kamerakartet.no/152874b0b07921bd9c97e914368190eed7ff -> ['ssl error']
 
 """

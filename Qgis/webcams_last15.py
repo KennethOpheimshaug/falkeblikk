@@ -20,6 +20,10 @@ from typing import List, Dict, Optional
 from dotenv import load_dotenv
 from collections import defaultdict
 
+from kamerakartet.download_all_images import vegvesen_images, collect_kamerakartet_links, kamerakartet_images, jpg_images
+from DATEX.datex_CCTV_links import percipitation, update_data, download_datex_images
+
+
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from Utils.gis_tools import (
     initialize_qgis_application,
@@ -821,6 +825,27 @@ def main():
             shutil.rmtree(webcams15_dir)
             print(f"🧹 Fjernet gammel katalog: {webcams15_dir}")
 
+        # 2) Clean external Vegvesen + Kamerakartet images folder so we always fetch fresh images
+        if '__file__' in globals():
+            _project_root_early = os.path.dirname(os.path.dirname(__file__))
+        else:
+            _project_root_early = os.getcwd()
+        vegvesen_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'vegvesen_images')
+        if os.path.exists(vegvesen_dir_early):
+            shutil.rmtree(vegvesen_dir_early)
+            print(f"🧹 Fjernet gammel katalog: {vegvesen_dir_early}")
+        vegvesen_2_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'nedbørsbilder_datex')
+        if os.path.exists(vegvesen_2_dir_early):
+            shutil.rmtree(vegvesen_2_dir_early)
+            print(f"🧹 Fjernet gammel katalog: {vegvesen_2_dir_early}")
+        kamerakartet_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'kamerakartet_images')
+        if os.path.exists(kamerakartet_dir_early):
+            shutil.rmtree(kamerakartet_dir_early)
+            print(f"🧹 Fjernet gammel katalog: {kamerakartet_dir_early}")
+        jpg_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'jpg_images')
+        if os.path.exists(jpg_dir_early):
+            shutil.rmtree(jpg_dir_early)
+            print(f"🧹 Fjernet gammel katalog: {jpg_dir_early}")
     except Exception as e:
         print(f"⚠️ Klarte ikke å rydde tidlige kataloger: {e}")
         
@@ -988,7 +1013,152 @@ def main():
         print(f"\n🗺️ Fylkesgrenser brukt: {fylker_path}")
     print("\n✅ Done.")
 
-    csv_path = create_webcam_csv()
+    # ------------------------------------------------------------------
+    # Optional: Download Vegvesen images and sort an external folder by county
+    # before rebuilding the CSV, so external images are included as well.
+    # ------------------------------------------------------------------
+    external_sorted_dirs: List[str] = []
+    try:
+        # Kick off Vegvesen download (synchronous wrapper of async function)
+        print("\n📥 Laster ned Vegvesen-bilder...")
+        try:
+            # asyncio.run(vegvesen_images()) ### DEPRECATED ###
+            # Need to update data before downloading: takes 2 seconds
+            update_data()
+            # Best approach - directly from DATEX API @ vegvesen.no
+            download_datex_images()
+            print("✅ Vegvesen-bilder ferdig/oppdatert.")
+        except Exception as e:
+            print(f"⚠️ Vegvesen-nedlasting feilet: {e}")
+
+        print("\n📥 Laster ned Vegvesen-bilder med bekreftet nedbør...")
+        try:
+            # Best approach - directly from DATEX API @ vegvesen.no. percipitation version
+            percipitation()
+            print("✅ Vegvesen-bilder med bekreftet nedbør ferdig/oppdatert.")
+        except Exception as e:
+            print(f"⚠️ Vegvesen-nedlasting med bekreftet nedbør feilet: {e}")
+
+        # Collect Kamerakartet links and download images if available
+        print("\n📥 Laster ned kamerakartet-bilder...")
+        try:
+            links = collect_kamerakartet_links()
+            print(f"Collected {len(links)} kamerakartet links.")
+            if links:
+                kamerakartet_images(links)
+        except Exception as e:
+            print(f"⚠️ Kamerakartet innhenting/lasting feilet: {e}")
+        print("\n📥 Laster ned diverse jpg-bilder...")
+        try:
+            jpg_images()
+        except Exception as e:
+            print(f"⚠️ Diverse jpg-nedlasting feilet: {e}")
+        # If you have folders with correctly named images that are not sorted,
+        # sort them into county folders here. Adjust the paths as needed.
+        project_root = os.path.dirname(os.path.dirname(__file__)) if '__file__' in globals() else os.getcwd()
+        vegvesen_unsorted = os.path.join(project_root, 'kamerakartet', 'vegvesen_images')
+        if os.path.isdir(vegvesen_unsorted):
+            print(f"\n🧭 Sorterer Vegvesen-bilder til fylker i: {vegvesen_unsorted}")
+            sort_stats = sort_existing_images_into_counties(
+                image_root=vegvesen_unsorted,
+                fylker_path=fylker_path,
+                move=True,
+                create_unknown_groups=True,
+                dry_run=False,
+                verbose=True,
+            )
+            external_sorted_dirs.append(vegvesen_unsorted)
+        else:
+            print(f"ℹ️ Vegvesen bildekatalog finnes ikke: {vegvesen_unsorted} (hopper over sortering)")
+
+        vegvesen_2_unsorted = os.path.join(project_root, 'kamerakartet', 'nedbørsbilder_datex')
+        if os.path.isdir(vegvesen_2_unsorted):
+            print(f"\n🧭 Sorterer Vegvesen-bilder med bekreftet nedbør til fylker i: {vegvesen_2_unsorted}")
+            sort_stats = sort_existing_images_into_counties(
+                image_root=vegvesen_2_unsorted,
+                fylker_path=fylker_path,
+                move=True,
+                create_unknown_groups=True,
+                dry_run=False,
+                verbose=True,
+            )
+            external_sorted_dirs.append(vegvesen_2_unsorted)
+        else:
+            print(f"ℹ️ Vegvesen_2 bildekatalog finnes ikke: {vegvesen_2_unsorted} (hopper over sortering)")
+
+        kamerakartet_unsorted = os.path.join(project_root, 'kamerakartet')
+        # Only sort the dedicated images subfolder if it exists
+        kamerakartet_images_dir = os.path.join(kamerakartet_unsorted, 'kamerakartet_images')
+        if os.path.isdir(kamerakartet_images_dir):
+            print(f"\n🧭 Sorterer Kamerakartet-bilder til fylker i: {kamerakartet_images_dir}")
+            sort_stats = sort_existing_images_into_counties(
+                image_root=kamerakartet_images_dir,
+                fylker_path=fylker_path,
+                move=True,
+                create_unknown_groups=True,
+                dry_run=False,
+                verbose=True,
+            )
+            external_sorted_dirs.append(kamerakartet_images_dir)
+        else:
+            print(f"ℹ️ Kamerakartet bildekatalog finnes ikke: {kamerakartet_images_dir} (hopper over sortering)")
+
+        # JPG images (diverse direct links) – now treated like vegvesen/kamerakartet
+        jpg_unsorted = os.path.join(project_root, 'kamerakartet', 'jpg_images')
+        if os.path.isdir(jpg_unsorted):
+            print(f"\n🧭 Sorterer JPG-bilder til fylker i: {jpg_unsorted}")
+            try:
+                sort_stats = sort_existing_images_into_counties(
+                    image_root=jpg_unsorted,
+                    fylker_path=fylker_path,
+                    move=True,
+                    create_unknown_groups=True,
+                    dry_run=False,
+                    verbose=True,
+                )
+                external_sorted_dirs.append(jpg_unsorted)
+            except Exception as e:
+                print(f"⚠️ Sortering av JPG-bilder feilet: {e}")
+        else:
+            print(f"ℹ️ JPG bildekatalog finnes ikke: {jpg_unsorted} (hopper over sortering)")
+
+        # Also include the kamerakartet root directory for CSV scanning (recursive)
+        if os.path.isdir(kamerakartet_unsorted):
+            external_sorted_dirs.append(kamerakartet_unsorted)
+    except Exception as e:
+        print(f"⚠️ Ekstra trinn (Vegvesen/sortering) feilet: {e}")
+
+    # Step 4: QGIS Integration (dynamic subgroups & per-county layers)
+    print("\n🗺️ Step 4: QGIS Integration (per county)...")
+    # # ------------------------------------------------------------------
+    # # New: Scan kamerakartet_images for numbered suffix variants (_1.._7)
+    # # ------------------------------------------------------------------
+    # try:
+    #     project_root_for_scan = os.path.dirname(os.path.dirname(__file__)) if '__file__' in globals() else os.getcwd()
+    #     kk_scan_dir = os.path.join(project_root_for_scan, 'kamerakartet', 'kamerakartet_images')
+    #     if os.path.isdir(kk_scan_dir):
+    #         scan_report = find_numbered_suffix_images(kk_scan_dir)
+    #         if scan_report.get('total'):
+    #             print(f"\n🔎 Funn: {scan_report['total']} bilder med suffix (_1.._7) i {kk_scan_dir}")
+    #             by_suffix = scan_report.get('by_suffix', {})
+    #             for suf, lst in sorted(by_suffix.items(), key=lambda x: int(x[0])):
+    #                 if lst:
+    #                     print(f"  • _{suf}: {len(lst)} filer")
+    #             if scan_report.get('examples'):
+    #                 print("  Eksempler:")
+    #                 for ex in scan_report['examples']:
+    #                     print(f"    - {ex}")
+    #         else:
+    #             print(f"🔎 Ingen filer med suffix (_1.._7) funnet i {kk_scan_dir}")
+    #     else:
+    #         print(f"🔎 Hopper over suffix-scan – katalog finnes ikke: {kk_scan_dir}")
+    # except Exception as e:
+    #     print(f"⚠️ Klarte ikke å skanne etter suffix-bilder: {e}")
+
+    # print("\n📄 Rebuilding master CSV from freshly downloaded images ...")
+    # Include any external_sorted_dirs if present so those images are included too
+    csv_path = create_webcam_csv(external_sorted_dirs if external_sorted_dirs else None)
+    # csv_path = create_webcam_csv(r"C:\Users\KennethOpheimshaug\Dev\geosint\kamerakartet\vegvesen_images") 
     if not csv_path:
         print("❌ Failed to create CSV after downloads – aborting QGIS integration")
         return
@@ -1039,7 +1209,51 @@ def main():
                             parts = rel.split(os.sep)
                             if len(parts) >= 2:
                                 county = parts[0]
-                                county_rows.setdefault(county, []).append(row)
+                                source = "filtered_cams"
+                        # 2) Vegvesen images
+                        elif 'vegvesen_unsorted' in locals() and os.path.isdir(vegvesen_unsorted) and os.path.commonpath([abs_img, os.path.abspath(vegvesen_unsorted)]) == os.path.abspath(vegvesen_unsorted):
+                            rel = os.path.relpath(abs_img, vegvesen_unsorted)
+                            parts = rel.split(os.sep)
+                            if len(parts) >= 2:
+                                county = parts[0]
+                                source = "vegvesen"
+                        # 2) Vegvesen percipitation images
+                        elif 'vegvesen_2_unsorted' in locals() and os.path.isdir(vegvesen_2_unsorted) and os.path.commonpath([abs_img, os.path.abspath(vegvesen_2_unsorted)]) == os.path.abspath(vegvesen_2_unsorted):
+                            rel = os.path.relpath(abs_img, vegvesen_2_unsorted)
+                            parts = rel.split(os.sep)
+                            if len(parts) >= 2:
+                                county = parts[0]
+                                source = "vegvesen percipitation"
+                        # 3) Kamerakartet images
+                        elif 'kamerakartet_images_dir' in locals() and os.path.isdir(kamerakartet_images_dir) and os.path.commonpath([abs_img, os.path.abspath(kamerakartet_images_dir)]) == os.path.abspath(kamerakartet_images_dir):
+                            rel = os.path.relpath(abs_img, kamerakartet_images_dir)
+                            parts = rel.split(os.sep)
+                            if len(parts) >= 2:
+                                county = parts[0]
+                                source = "kamerakartet"
+                        # 4) Diverse JPG images
+                        elif 'jpg_unsorted' in locals() and os.path.isdir(jpg_unsorted) and os.path.commonpath([abs_img, os.path.abspath(jpg_unsorted)]) == os.path.abspath(jpg_unsorted):
+                            rel = os.path.relpath(abs_img, jpg_unsorted)
+                            parts = rel.split(os.sep)
+                            if len(parts) >= 2:
+                                county = parts[0]
+                                source = "jpg"
+                        else:
+                            # Fallback: attempt any external sorted dirs
+                            if 'external_sorted_dirs' in locals() and external_sorted_dirs:
+                                for ext_dir in external_sorted_dirs:
+                                    if not os.path.isdir(ext_dir):
+                                        continue
+                                    try:
+                                        if os.path.commonpath([abs_img, os.path.abspath(ext_dir)]) == os.path.abspath(ext_dir):
+                                            rel2 = os.path.relpath(abs_img, ext_dir)
+                                            parts2 = rel2.split(os.sep)
+                                            if len(parts2) >= 2:
+                                                county = parts2[0]
+                                                # Keep source = unknown unless we can infer
+                                                break
+                                    except Exception:
+                                        continue
                     except Exception:
                         pass
         except Exception as e:
@@ -1063,37 +1277,78 @@ def main():
         for child in list(main_group.children()):
             main_group.removeChildNode(child)
 
+        # # Also remove any obsolete source subgroups (filtered_cams, kamerakartet, vegvesen, jpg, unknown)
+        # try:
+        #     obsolete_names = {"filtered_cams", "kamerakartet", "vegvesen", "jpg", "unknown"}
+        #     from qgis.core import QgsLayerTreeGroup
+        #     # Traverse only within our main group to avoid touching unrelated groups
+        #     def _prune_subgroups(group: QgsLayerTreeGroup):
+        #         # Collect to remove after iteration
+        #         to_remove = []
+        #         for child in group.children():
+        #             if isinstance(child, QgsLayerTreeGroup):
+        #                 if child.name() in obsolete_names:
+        #                     to_remove.append(child)
+        #                 else:
+        #                     _prune_subgroups(child)
+        #         for ch in to_remove:
+        #             parent = ch.parent()
+        #             if parent:
+        #                 parent.removeChildNode(ch)
+        #                 print(f"🧹 Removed obsolete subgroup '{ch.name()}'")
+        #     _prune_subgroups(main_group)
+        # except Exception as cleanup_err:
+        #     print(f"⚠️ Unable to prune obsolete subgroups: {cleanup_err}")
+
         created_layers = 0
         total_features = 0
-        for county, rows_list in sorted(county_rows.items()):
-            if not rows_list:
-                continue
-            layer_name = county
-            county_csv = os.path.join(webcams15_dir, f"{county}.csv")
-            try:
-                with open(county_csv, 'w', encoding='utf-8') as cf:
-                    cf.write('longitude,latitude,filename,image_path\n')
-                    for row in rows_list:
-                        cf.write(f"{row['longitude']},{row['latitude']},{row['filename']},{row['image_path']}\n")
-            except Exception as e:
-                print(f"⚠️ Skipping county '{county}' (could not write CSV: {e})")
+        temp_csv_paths: list[str] = []
+
+        # Iterate counties then sources (flatten: layers directly under county group)
+        for county, source_map in sorted(county_source_rows.items()):
+            if not source_map:
                 continue
 
-            layer = create_permanent_layer_from_csv(
-                county_csv,
-                layer_name,
-                target_crs=project_crs,
-            )
-            if not layer:
-                print(f"⚠️ Skipping county '{county}' (layer creation failed)")
-                continue
+            for source, rows_list in sorted(source_map.items()):
+                if not rows_list:
+                    continue
+                layer_name = f"webcams for {county} ({source})"
+                county_source_csv = os.path.join(os.path.dirname(csv_path), f"preview15_{county}_{source}.csv")
+                temp_csv_paths.append(county_source_csv)
+                try:
+                    with open(county_source_csv, 'w', encoding='utf-8') as cf:
+                        cf.write('latitude,longitude,filename,image_path\n')
+                        for r in rows_list:
+                            cf.write(f"{r['latitude']},{r['longitude']},{r['filename']},{r['image_path']}\n")
+                except Exception as e:
+                    print(f"⚠️ Skipping county/source {county}/{source} (could not write CSV: {e})")
+                    continue
 
-            project.addMapLayer(layer, False)
-            main_group.addLayer(layer)
-            created_layers += 1
-            total_features += layer.featureCount()
-            print(f"✅ Added layer '{layer_name}' with {layer.featureCount()} features to group '{main_group_name}'")
-            setup_raster_marker_symbology(layer)
+                layer = create_permanent_layer_from_csv(county_source_csv, layer_name)
+                if not layer:
+                    print(f"⚠️ Skipping county/source {county}/{source} (layer creation failed)")
+                    continue
+
+                project.addMapLayer(layer, False)
+                county_group.addLayer(layer)
+                created_layers += 1
+                total_features += layer.featureCount()
+                print(f"✅ Added layer '{layer_name}' with {layer.featureCount()} features to county group '{county}'")
+
+                # Apply symbology with correct image directory per source
+                if source == 'filtered_cams':
+                    county_image_dir = os.path.join(base_folder, county)
+                elif source == 'vegvesen' and 'vegvesen_unsorted' in locals():
+                    county_image_dir = os.path.join(vegvesen_unsorted, county)
+                elif source == 'vegvesen percipitation' and 'vegvesen_2_unsorted' in locals():
+                    county_image_dir = os.path.join(vegvesen_2_unsorted, county)
+                elif source == 'kamerakartet' and 'kamerakartet_images_dir' in locals():
+                    county_image_dir = os.path.join(kamerakartet_images_dir, county)
+                elif source == 'jpg' and 'jpg_unsorted' in locals():
+                    county_image_dir = os.path.join(jpg_unsorted, county)
+                else:
+                    county_image_dir = os.path.join(base_folder, county)
+                setup_raster_marker_symbology(layer, county_image_dir)
 
         # Save project if at least one layer created
         if created_layers:
@@ -1105,8 +1360,8 @@ def main():
         print("\n" + "=" * 60)
         print("🎉 Per-county integration completed!")
         print(f"📍 Main Group: {main_group_name}")
-        print(f"🗂️ County layers: {len(county_rows)}")
-        print(f"📊 Layers added: {created_layers}")
+        print(f"🗂️ County groups: {len(county_source_rows)}")
+        print(f"📊 Layers added (flattened): {created_layers}")
 
     except Exception as e:
         print(f"\n❌ Unexpected error during per-county integration: {e}")
