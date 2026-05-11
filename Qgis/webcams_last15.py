@@ -130,6 +130,21 @@ def filtered_cams(webcam_data: Dict | List[Dict], max_age_minutes: int = 15) -> 
 
     return fresh_webcams
 
+def get_current_webcam_image_url(cam: Dict) -> Optional[str]:
+    """Return the best available current image URL from a Windy webcam payload."""
+    current_images = ((cam.get('images') or {}).get('current') or {})
+
+    for key in ('preview', 'thumbnail', 'icon'):
+        url = current_images.get(key)
+        if isinstance(url, str) and url:
+            return url
+
+    for value in current_images.values():
+        if isinstance(value, str) and value.startswith(('http://', 'https://')):
+            return value
+
+    return None
+
 def fylkesgrenser(output_path: str = "fylker.geojson", *, crs: str = "EPSG:4326", overwrite: bool = True, timeout: int = 60) -> Optional[str]: 
     """Download Norwegian county (fylke) boundaries as GeoJSON from Geonorge WFS.
 
@@ -954,16 +969,14 @@ def main():
     skip_count = 0
     error_count = 0
 
-    # Only create folders for real counties (exclude special groups)
+    # Also persist fallback groups like "Alle webcams" when county grouping is unavailable,
+    # otherwise Windy downloads are silently skipped when spatial grouping fails.
     for group_name in sorted_group_names:
-        if group_name in special_order:
-            continue
         county_folder_name = safe_filename(group_name)
         county_folder = os.path.join(base_folder, county_folder_name)
         os.makedirs(county_folder, exist_ok=True)
         for cam in groups[group_name]:
-            images = (cam.get('images') or {}).get('current') or {}
-            img_url = images.get('preview') or images.get('thumbnail')
+            img_url = get_current_webcam_image_url(cam)
             if not img_url:
                 skip_count += 1
                 continue
@@ -1187,14 +1200,34 @@ def main():
         else:
             print("⚠️ Project CRS is invalid; webcam layers will stay in EPSG:4326")
 
-        main_group = setup_layer_group(project, main_group_name)
-        if not main_group:
-            print(f"❌ Cannot set up group '{main_group_name}'")
+        try:
+            from qgis.core import QgsLayerTreeGroup
+
+            root = project.layerTreeRoot()
+            prod_group = None
+            for child in root.children():
+                if isinstance(child, QgsLayerTreeGroup) and child.name() == "Prod":
+                    prod_group = child
+                    break
+            if prod_group is None:
+                prod_group = root.addGroup("Prod")
+                print("ℹ️ Created missing 'Prod' group at root level")
+
+            def get_or_create_subgroup(parent_group, name: str):
+                for child in parent_group.children():
+                    if isinstance(child, QgsLayerTreeGroup) and child.name() == name:
+                        return child
+                return parent_group.addGroup(name)
+
+            main_group = get_or_create_subgroup(prod_group, main_group_name)
+            print(f"🗂️ Using group path: Prod/{main_group_name}")
+        except Exception as group_err:
+            print(f"❌ Cannot set up group hierarchy Prod/{main_group_name}: {group_err}")
             return
 
         import csv as _csv
 
-        county_rows: dict[str, list[dict]] = {}
+        county_source_rows: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
         try:
             with open(csv_path, 'r', encoding='utf-8') as f:
                 reader = _csv.DictReader(f)
@@ -1203,6 +1236,8 @@ def main():
                     if not img_path:
                         continue
                     abs_img = os.path.abspath(img_path)
+                    county = None
+                    source = "unknown"
                     try:
                         if os.path.commonpath([abs_img, os.path.abspath(base_folder)]) == os.path.abspath(base_folder):
                             rel = os.path.relpath(abs_img, base_folder)
@@ -1250,17 +1285,18 @@ def main():
                                             parts2 = rel2.split(os.sep)
                                             if len(parts2) >= 2:
                                                 county = parts2[0]
-                                                # Keep source = unknown unless we can infer
                                                 break
                                     except Exception:
                                         continue
                     except Exception:
                         pass
+                    if county:
+                        county_source_rows[county][source].append(row)
         except Exception as e:
             print(f"❌ Could not read master CSV for county layers: {e}")
             return
 
-        if not county_rows:
+        if not county_source_rows:
             print("⚠️ Ingen fylkesmapper funnet for lagopprettelse.")
             return
 
@@ -1308,6 +1344,7 @@ def main():
         for county, source_map in sorted(county_source_rows.items()):
             if not source_map:
                 continue
+            county_group = get_or_create_subgroup(main_group, county)
 
             for source, rows_list in sorted(source_map.items()):
                 if not rows_list:
