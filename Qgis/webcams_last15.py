@@ -20,11 +20,6 @@ from typing import List, Dict, Optional
 from dotenv import load_dotenv
 from collections import defaultdict
 
-from kamerakartet.download_all_images import vegvesen_images, collect_kamerakartet_links, kamerakartet_images, jpg_images
-
-
-
-
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from Utils.gis_tools import (
     initialize_qgis_application,
@@ -217,7 +212,7 @@ def get_script_directory():
         script_dir = os.path.dirname(os.path.abspath(__file__))
     else:
         # Use explicit path to the Qgis folder
-        script_dir = r"c:\Users\KennethOpheimshaug\Dev\geosint\Qgis"
+        script_dir = r"c:\Users\Kenne\Dev\oggeosint\Qgis"
     
     print(f"🔍 Script directory detected as: {script_dir}")
     return script_dir
@@ -433,10 +428,11 @@ def create_webcam_csv(extra_dirs: Optional[List[str] | str] = None):
     os.makedirs(temp_dir, exist_ok=True)
     output_csv = os.path.join(temp_dir, "preview15.csv")
 
-    rows = ["latitude,longitude,filename,image_path"]
+    # Write longitude before latitude so direct CSV imports default to x/y order.
+    rows = ["longitude,latitude,filename,image_path"]
     allowed_ext = {".jpg", ".jpeg", ".png"}
-    # Track seen coordinate pairs to prevent duplicates (strict rule)
-    seen_coords: set[tuple[float, float]] = set()
+    # Track seen coordinate pairs per source root to avoid duplicates within the same source only
+    seen_coords: dict[tuple[float, float], set[str]] = {}
 
     for image_root in roots_to_scan:
         if not os.path.isdir(image_root):
@@ -460,14 +456,14 @@ def create_webcam_csv(extra_dirs: Optional[List[str] | str] = None):
                     lat = float(lat_str)
                     lon = float(lon_str)
                     key = (round(lat, 5), round(lon, 5))
-                    if key in seen_coords:
-                        # Duplicate coordinate pair – skip per strict rule
-                        # (Silently skip, or uncomment next line for verbose logging)
-                        # print(f"⚠️ Duplicate coordinates {key} -> skip {fname}")
+                    source_tag = os.path.abspath(image_root)
+                    coord_sources = seen_coords.setdefault(key, set())
+                    if source_tag in coord_sources:
+                        # Duplicate coordinate pair already recorded for this source root
                         continue
-                    seen_coords.add(key)
+                    coord_sources.add(source_tag)
                     full_image_path = os.path.join(root, fname).replace("\\", "/")
-                    rows.append(f"{lat},{lon},{fname},{full_image_path}")
+                    rows.append(f"{lon},{lat},{fname},{full_image_path}")
                 except Exception as e:
                     print(f"⚠️ Skipping: {fname} — Error: {e}")
 
@@ -518,12 +514,13 @@ def find_numbered_suffix_images(root_dir: str, *, suffixes: Optional[List[int]] 
             report["examples"].append(str(f))  # type: ignore
     return report
 
-def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
+def create_permanent_layer_from_csv(csv_path, layer_name="webcams", target_crs=None):
     """Create a permanent GeoPackage layer from CSV data."""
     try:
         from qgis.core import (
             QgsVectorLayer, QgsField, QgsFeature, QgsPointXY, QgsGeometry,
-            QgsVectorFileWriter
+            QgsVectorFileWriter, QgsCoordinateReferenceSystem,
+            QgsCoordinateTransform, QgsProject
         )
         from PyQt5.QtCore import QVariant
         import csv, re
@@ -532,10 +529,29 @@ def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
         file_slug = re.sub(r"[^0-9A-Za-z_\-]+", "_", layer_name.replace(" ", "_")) or "layer"
         gpkg_path = os.path.join(output_dir, f"{file_slug}.gpkg")
 
-        temp_layer = QgsVectorLayer("Point?crs=EPSG:4326", layer_name, "memory")
+        source_crs = QgsCoordinateReferenceSystem("EPSG:4326")
+        if isinstance(target_crs, QgsCoordinateReferenceSystem):
+            layer_crs = target_crs
+            target_crs_label = layer_crs.authid() or layer_crs.description() or "custom CRS"
+        elif target_crs:
+            layer_crs = QgsCoordinateReferenceSystem(target_crs)
+            target_crs_label = str(target_crs)
+        else:
+            layer_crs = source_crs
+            target_crs_label = source_crs.authid()
+        if not layer_crs.isValid():
+            print(f"⚠️ Invalid target CRS '{target_crs_label}', falling back to EPSG:4326")
+            layer_crs = source_crs
+
+        temp_layer = QgsVectorLayer("Point", layer_name, "memory")
         if not temp_layer.isValid():
             print("❌ Failed to create temporary memory layer")
             return None
+        temp_layer.setCrs(layer_crs)
+
+        transformer = None
+        if layer_crs != source_crs:
+            transformer = QgsCoordinateTransform(source_crs, layer_crs, QgsProject.instance())
 
         provider = temp_layer.dataProvider()
         provider.addAttributes([
@@ -554,8 +570,11 @@ def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
                     lat = float(row['latitude']); lon = float(row['longitude'])
                 except (ValueError, KeyError):
                     continue
+                point = QgsPointXY(lon, lat)
+                if transformer is not None:
+                    point = transformer.transform(point)
                 f = QgsFeature()
-                f.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(lon, lat)))
+                f.setGeometry(QgsGeometry.fromPointXY(point))
                 f.setAttributes([lat, lon, row.get('filename', ''), row.get('image_path', '')])
                 feats.append(f)
         provider.addFeatures(feats)
@@ -603,12 +622,51 @@ def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
             print("❌ Could not load GPKG layer even after fallback; using memory layer.")
             return temp_layer
 
+        if permanent_layer.crs() != layer_crs:
+            permanent_layer.setCrs(layer_crs)
+
         print(f"✅ Persistent layer created: {permanent_layer.name()} (features: {permanent_layer.featureCount()})")
         return permanent_layer
     except Exception as e:
         print(f"❌ Error creating permanent layer: {e}")
         import traceback; traceback.print_exc()
         return None
+
+def resolve_project_layer_crs(project):
+    """Return a usable target CRS for generated webcam layers.
+
+    Prefer the project CRS when it is valid. If the project file has no valid CRS,
+    fall back to the most common valid CRS among the existing non-webcam layers and
+    apply that back to the project before saving.
+    """
+    from qgis.core import QgsCoordinateReferenceSystem
+
+    project_crs = project.crs()
+    if project_crs.isValid():
+        return project_crs
+
+    crs_counts: dict[str, int] = {}
+    for layer in project.mapLayers().values():
+        layer_name = layer.name() or ""
+        if layer_name.startswith("webcams for "):
+            continue
+        layer_crs = layer.crs()
+        authid = layer_crs.authid()
+        if not layer_crs.isValid() or not authid:
+            continue
+        crs_counts[authid] = crs_counts.get(authid, 0) + 1
+
+    if not crs_counts:
+        return None
+
+    fallback_authid = max(crs_counts.items(), key=lambda item: item[1])[0]
+    fallback_crs = QgsCoordinateReferenceSystem(fallback_authid)
+    if not fallback_crs.isValid():
+        return None
+
+    project.setCrs(fallback_crs)
+    print(f"🧭 Project CRS was invalid; using dominant layer CRS instead: {fallback_authid}")
+    return fallback_crs
 
 def setup_raster_marker_symbology(layer, image_dir: str | None = None):
     """Configure raster marker symbology with a data-defined image path per county.
@@ -763,23 +821,6 @@ def main():
             shutil.rmtree(webcams15_dir)
             print(f"🧹 Fjernet gammel katalog: {webcams15_dir}")
 
-        # 2) Clean external Vegvesen + Kamerakartet images folder so we always fetch fresh images
-        if '__file__' in globals():
-            _project_root_early = os.path.dirname(os.path.dirname(__file__))
-        else:
-            _project_root_early = os.getcwd()
-        vegvesen_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'vegvesen_images')
-        if os.path.exists(vegvesen_dir_early):
-            shutil.rmtree(vegvesen_dir_early)
-            print(f"🧹 Fjernet gammel katalog: {vegvesen_dir_early}")
-        kamerakartet_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'kamerakartet_images')
-        if os.path.exists(kamerakartet_dir_early):
-            shutil.rmtree(kamerakartet_dir_early)
-            print(f"🧹 Fjernet gammel katalog: {kamerakartet_dir_early}")
-        jpg_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'jpg_images')
-        if os.path.exists(jpg_dir_early):
-            shutil.rmtree(jpg_dir_early)
-            print(f"🧹 Fjernet gammel katalog: {jpg_dir_early}")
     except Exception as e:
         print(f"⚠️ Klarte ikke å rydde tidlige kataloger: {e}")
         
@@ -918,10 +959,10 @@ def main():
             except Exception:
                 lat_str = str(lat)
                 lon_str = str(lon)
-            # Time part HHMM (local +2h)
+            # Time part HHMM (local +1h)
             dt = parse_timestamp(cam.get('lastUpdatedOn') or '')
             if dt:
-                dt_local = dt + timedelta(hours=2)
+                dt_local = dt + timedelta(hours=1)
                 time_part = dt_local.strftime('%H%M')
             else:
                 time_part = '0000'
@@ -947,126 +988,7 @@ def main():
         print(f"\n🗺️ Fylkesgrenser brukt: {fylker_path}")
     print("\n✅ Done.")
 
-    # ------------------------------------------------------------------
-    # Optional: Download Vegvesen images and sort an external folder by county
-    # before rebuilding the CSV, so external images are included as well.
-    # ------------------------------------------------------------------
-    external_sorted_dirs: List[str] = []
-    try:
-        import asyncio
-        # Kick off Vegvesen download (synchronous wrapper of async function)
-        print("\n📥 Laster ned Vegvesen-bilder...")
-        try:
-            asyncio.run(vegvesen_images())
-            print("✅ Vegvesen-bilder ferdig/oppdatert.")
-        except Exception as e:
-            print(f"⚠️ Vegvesen-nedlasting feilet: {e}")
-
-        # Collect Kamerakartet links and download images if available
-        print("\n📥 Laster ned kamerakartet-bilder...")
-        try:
-            links = collect_kamerakartet_links()
-            print(f"Collected {len(links)} kamerakartet links.")
-            if links:
-                kamerakartet_images(links)
-        except Exception as e:
-            print(f"⚠️ Kamerakartet innhenting/lasting feilet: {e}")
-        print("\n📥 Laster ned diverse jpg-bilder...")
-        try:
-            jpg_images()
-        except Exception as e:
-            print(f"⚠️ Diverse jpg-nedlasting feilet: {e}")
-        # If you have folders with correctly named images that are not sorted,
-        # sort them into county folders here. Adjust the paths as needed.
-        project_root = os.path.dirname(os.path.dirname(__file__)) if '__file__' in globals() else os.getcwd()
-        vegvesen_unsorted = os.path.join(project_root, 'kamerakartet', 'vegvesen_images')
-        if os.path.isdir(vegvesen_unsorted):
-            print(f"\n🧭 Sorterer Vegvesen-bilder til fylker i: {vegvesen_unsorted}")
-            sort_stats = sort_existing_images_into_counties(
-                image_root=vegvesen_unsorted,
-                fylker_path=fylker_path,
-                move=True,
-                create_unknown_groups=True,
-                dry_run=False,
-                verbose=True,
-            )
-            external_sorted_dirs.append(vegvesen_unsorted)
-        else:
-            print(f"ℹ️ Vegvesen bildekatalog finnes ikke: {vegvesen_unsorted} (hopper over sortering)")
-
-        kamerakartet_unsorted = os.path.join(project_root, 'kamerakartet')
-        # Only sort the dedicated images subfolder if it exists
-        kamerakartet_images_dir = os.path.join(kamerakartet_unsorted, 'kamerakartet_images')
-        if os.path.isdir(kamerakartet_images_dir):
-            print(f"\n🧭 Sorterer Kamerakartet-bilder til fylker i: {kamerakartet_images_dir}")
-            sort_stats = sort_existing_images_into_counties(
-                image_root=kamerakartet_images_dir,
-                fylker_path=fylker_path,
-                move=True,
-                create_unknown_groups=True,
-                dry_run=False,
-                verbose=True,
-            )
-            external_sorted_dirs.append(kamerakartet_images_dir)
-        else:
-            print(f"ℹ️ Kamerakartet bildekatalog finnes ikke: {kamerakartet_images_dir} (hopper over sortering)")
-
-        # JPG images (diverse direct links) – now treated like vegvesen/kamerakartet
-        jpg_unsorted = os.path.join(project_root, 'kamerakartet', 'jpg_images')
-        if os.path.isdir(jpg_unsorted):
-            print(f"\n🧭 Sorterer JPG-bilder til fylker i: {jpg_unsorted}")
-            try:
-                sort_stats = sort_existing_images_into_counties(
-                    image_root=jpg_unsorted,
-                    fylker_path=fylker_path,
-                    move=True,
-                    create_unknown_groups=True,
-                    dry_run=False,
-                    verbose=True,
-                )
-                external_sorted_dirs.append(jpg_unsorted)
-            except Exception as e:
-                print(f"⚠️ Sortering av JPG-bilder feilet: {e}")
-        else:
-            print(f"ℹ️ JPG bildekatalog finnes ikke: {jpg_unsorted} (hopper over sortering)")
-
-        # Also include the kamerakartet root directory for CSV scanning (recursive)
-        if os.path.isdir(kamerakartet_unsorted):
-            external_sorted_dirs.append(kamerakartet_unsorted)
-    except Exception as e:
-        print(f"⚠️ Ekstra trinn (Vegvesen/sortering) feilet: {e}")
-
-    # Step 4: QGIS Integration (dynamic subgroups & per-county layers)
-    print("\n🗺️ Step 4: QGIS Integration (per county)...")
-    # # ------------------------------------------------------------------
-    # # New: Scan kamerakartet_images for numbered suffix variants (_1.._7)
-    # # ------------------------------------------------------------------
-    # try:
-    #     project_root_for_scan = os.path.dirname(os.path.dirname(__file__)) if '__file__' in globals() else os.getcwd()
-    #     kk_scan_dir = os.path.join(project_root_for_scan, 'kamerakartet', 'kamerakartet_images')
-    #     if os.path.isdir(kk_scan_dir):
-    #         scan_report = find_numbered_suffix_images(kk_scan_dir)
-    #         if scan_report.get('total'):
-    #             print(f"\n🔎 Funn: {scan_report['total']} bilder med suffix (_1.._7) i {kk_scan_dir}")
-    #             by_suffix = scan_report.get('by_suffix', {})
-    #             for suf, lst in sorted(by_suffix.items(), key=lambda x: int(x[0])):
-    #                 if lst:
-    #                     print(f"  • _{suf}: {len(lst)} filer")
-    #             if scan_report.get('examples'):
-    #                 print("  Eksempler:")
-    #                 for ex in scan_report['examples']:
-    #                     print(f"    - {ex}")
-    #         else:
-    #             print(f"🔎 Ingen filer med suffix (_1.._7) funnet i {kk_scan_dir}")
-    #     else:
-    #         print(f"🔎 Hopper over suffix-scan – katalog finnes ikke: {kk_scan_dir}")
-    # except Exception as e:
-    #     print(f"⚠️ Klarte ikke å skanne etter suffix-bilder: {e}")
-
-    # print("\n📄 Rebuilding master CSV from freshly downloaded images ...")
-    # Include any external_sorted_dirs if present so those images are included too
-    csv_path = create_webcam_csv(external_sorted_dirs if external_sorted_dirs else None)
-    # csv_path = create_webcam_csv(r"C:\Users\KennethOpheimshaug\Dev\geosint\kamerakartet\vegvesen_images") 
+    csv_path = create_webcam_csv()
     if not csv_path:
         print("❌ Failed to create CSV after downloads – aborting QGIS integration")
         return
@@ -1079,7 +1001,7 @@ def main():
             return
 
         # Configuration
-        project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
+        project_path = r"C:\Users\Kenne\Dev\oggeosint\geosint.qgz"
         main_group_name = "Webcams last 15"
 
         # Load project
@@ -1088,39 +1010,21 @@ def main():
             print("❌ Cannot proceed without valid project")
             return
 
-        # Set up / fetch main layer group INSIDE existing 'Prod' group
-        try:
-            from qgis.core import QgsLayerTreeGroup  # local import to ensure QGIS initialized
-            root = project.layerTreeRoot()
-            # Find or create 'Prod' group at root
-            prod_group = None
-            for child in root.children():
-                if isinstance(child, QgsLayerTreeGroup) and child.name() == "Prod":
-                    prod_group = child
-                    break
-            if prod_group is None:
-                prod_group = root.addGroup("Prod")
-                print("ℹ️ Created missing 'Prod' group at root level")
+        project_crs = resolve_project_layer_crs(project)
+        if project_crs:
+            project_crs_label = project_crs.authid() or project_crs.description() or "custom CRS"
+            print(f"🧭 Using project CRS for webcam layers: {project_crs_label}")
+        else:
+            print("⚠️ Project CRS is invalid; webcam layers will stay in EPSG:4326")
 
-            # Find or create the 'Webcams last 15' subgroup under 'Prod'
-            def _get_or_create(parent: QgsLayerTreeGroup, name: str):
-                for c in parent.children():
-                    if isinstance(c, QgsLayerTreeGroup) and c.name() == name:
-                        return c
-                return parent.addGroup(name)
-
-            main_group = _get_or_create(prod_group, main_group_name)
-            print(f"🗂️ Using group path: Prod/{main_group_name}")
-        except Exception as group_err:
-            print(f"❌ Cannot set up group hierarchy Prod/{main_group_name}: {group_err}")
+        main_group = setup_layer_group(project, main_group_name)
+        if not main_group:
+            print(f"❌ Cannot set up group '{main_group_name}'")
             return
 
-        from qgis.core import QgsProject, QgsLayerTreeGroup
         import csv as _csv
 
-    # Read the master CSV rows (master CSV is now inside webcams15 directory)
-        # Nested structure: county -> source -> list(rows)
-        county_source_rows: dict[str, dict[str, list[dict]]] = {}
+        county_rows: dict[str, list[dict]] = {}
         try:
             with open(csv_path, 'r', encoding='utf-8') as f:
                 reader = _csv.DictReader(f)
@@ -1128,151 +1032,80 @@ def main():
                     img_path = (row.get('image_path') or '').replace('/', os.sep)
                     if not img_path:
                         continue
-
                     abs_img = os.path.abspath(img_path)
-                    county: str | None = None
-                    source: str = "unknown"
-
-                    # Detect source & county from path hierarchy
                     try:
-                        # 1) Filtered webcams (Windy) base folder
                         if os.path.commonpath([abs_img, os.path.abspath(base_folder)]) == os.path.abspath(base_folder):
                             rel = os.path.relpath(abs_img, base_folder)
                             parts = rel.split(os.sep)
                             if len(parts) >= 2:
                                 county = parts[0]
-                                source = "filtered_cams"
-                        # 2) Vegvesen images
-                        elif 'vegvesen_unsorted' in locals() and os.path.isdir(vegvesen_unsorted) and os.path.commonpath([abs_img, os.path.abspath(vegvesen_unsorted)]) == os.path.abspath(vegvesen_unsorted):
-                            rel = os.path.relpath(abs_img, vegvesen_unsorted)
-                            parts = rel.split(os.sep)
-                            if len(parts) >= 2:
-                                county = parts[0]
-                                source = "vegvesen"
-                        # 3) Kamerakartet images
-                        elif 'kamerakartet_images_dir' in locals() and os.path.isdir(kamerakartet_images_dir) and os.path.commonpath([abs_img, os.path.abspath(kamerakartet_images_dir)]) == os.path.abspath(kamerakartet_images_dir):
-                            rel = os.path.relpath(abs_img, kamerakartet_images_dir)
-                            parts = rel.split(os.sep)
-                            if len(parts) >= 2:
-                                county = parts[0]
-                                source = "kamerakartet"
-                        # 4) Diverse JPG images
-                        elif 'jpg_unsorted' in locals() and os.path.isdir(jpg_unsorted) and os.path.commonpath([abs_img, os.path.abspath(jpg_unsorted)]) == os.path.abspath(jpg_unsorted):
-                            rel = os.path.relpath(abs_img, jpg_unsorted)
-                            parts = rel.split(os.sep)
-                            if len(parts) >= 2:
-                                county = parts[0]
-                                source = "jpg"
-                        else:
-                            # Fallback: attempt any external sorted dirs
-                            if 'external_sorted_dirs' in locals() and external_sorted_dirs:
-                                for ext_dir in external_sorted_dirs:
-                                    if not os.path.isdir(ext_dir):
-                                        continue
-                                    try:
-                                        if os.path.commonpath([abs_img, os.path.abspath(ext_dir)]) == os.path.abspath(ext_dir):
-                                            rel2 = os.path.relpath(abs_img, ext_dir)
-                                            parts2 = rel2.split(os.sep)
-                                            if len(parts2) >= 2:
-                                                county = parts2[0]
-                                                # Keep source = unknown unless we can infer
-                                                break
-                                    except Exception:
-                                        continue
+                                county_rows.setdefault(county, []).append(row)
                     except Exception:
                         pass
-
-                    if not county:
-                        continue
-
-                    county_dict = county_source_rows.setdefault(county, {})
-                    county_dict.setdefault(source, []).append(row)
         except Exception as e:
-            print(f"❌ Could not read master CSV for per-county/source layers: {e}")
+            print(f"❌ Could not read master CSV for county layers: {e}")
             return
 
-        if not county_source_rows:
-            print("⚠️ Ingen fylkesmapper funnet for lagopprettelse (kildedelt).")
+        if not county_rows:
+            print("⚠️ Ingen fylkesmapper funnet for lagopprettelse.")
             return
 
-        # Helper to find or create subgroup
-        def get_or_create_subgroup(parent_group, name: str):
-            for child in parent_group.children():
-                if isinstance(child, QgsLayerTreeGroup) and child.name() == name:
-                    return child
-            return parent_group.addGroup(name)
+        webcams15_dir = os.path.dirname(csv_path)
+        webcams15_root = os.path.abspath(webcams15_dir)
 
-        # Remove any old per-county layers (pattern 'webcams for <County>')
-        existing = list(project.mapLayers().values())
-        for lyr in existing:
-            lname = lyr.name()
-            if lname.startswith('webcams for '):
-                print(f"🗑️ Removing old layer: {lname}")
-                project.removeMapLayer(lyr.id())
+        for layer in list(project.mapLayers().values()):
+            src = getattr(layer, 'source', lambda: '')() or ''
+            normalized_src = src.replace('/', os.sep)
+            if webcams15_root in os.path.abspath(normalized_src):
+                print(f"🗑️ Removing old layer: {layer.name()}")
+                project.removeMapLayer(layer.id())
+
+        for child in list(main_group.children()):
+            main_group.removeChildNode(child)
 
         created_layers = 0
         total_features = 0
-        temp_csv_paths: list[str] = []
-
-        # Iterate counties then sources
-        for county, source_map in sorted(county_source_rows.items()):
-            if not source_map:
+        for county, rows_list in sorted(county_rows.items()):
+            if not rows_list:
                 continue
-            county_group = get_or_create_subgroup(main_group, county)
+            layer_name = county
+            county_csv = os.path.join(webcams15_dir, f"{county}.csv")
+            try:
+                with open(county_csv, 'w', encoding='utf-8') as cf:
+                    cf.write('longitude,latitude,filename,image_path\n')
+                    for row in rows_list:
+                        cf.write(f"{row['longitude']},{row['latitude']},{row['filename']},{row['image_path']}\n")
+            except Exception as e:
+                print(f"⚠️ Skipping county '{county}' (could not write CSV: {e})")
+                continue
 
-            for source, rows_list in sorted(source_map.items()):
-                if not rows_list:
-                    continue
-                source_group = get_or_create_subgroup(county_group, source)
-                layer_name = f"webcams for {county} ({source})"
-                county_source_csv = os.path.join(os.path.dirname(csv_path), f"preview15_{county}_{source}.csv")
-                temp_csv_paths.append(county_source_csv)
-                try:
-                    with open(county_source_csv, 'w', encoding='utf-8') as cf:
-                        cf.write('latitude,longitude,filename,image_path\n')
-                        for r in rows_list:
-                            cf.write(f"{r['latitude']},{r['longitude']},{r['filename']},{r['image_path']}\n")
-                except Exception as e:
-                    print(f"⚠️ Skipping county/source {county}/{source} (could not write CSV: {e})")
-                    continue
+            layer = create_permanent_layer_from_csv(
+                county_csv,
+                layer_name,
+                target_crs=project_crs,
+            )
+            if not layer:
+                print(f"⚠️ Skipping county '{county}' (layer creation failed)")
+                continue
 
-                layer = create_permanent_layer_from_csv(county_source_csv, layer_name)
-                if not layer:
-                    print(f"⚠️ Skipping county/source {county}/{source} (layer creation failed)")
-                    continue
-
-                project.addMapLayer(layer, False)
-                source_group.addLayer(layer)
-                created_layers += 1
-                total_features += layer.featureCount()
-                print(f"✅ Added layer '{layer_name}' with {layer.featureCount()} features to subgroup '{county}/{source}'")
-
-                # Apply symbology with correct image directory per source
-                if source == 'filtered_cams':
-                    county_image_dir = os.path.join(base_folder, county)
-                elif source == 'vegvesen' and 'vegvesen_unsorted' in locals():
-                    county_image_dir = os.path.join(vegvesen_unsorted, county)
-                elif source == 'kamerakartet' and 'kamerakartet_images_dir' in locals():
-                    county_image_dir = os.path.join(kamerakartet_images_dir, county)
-                else:
-                    # Fallback to base folder path
-                    county_image_dir = os.path.join(base_folder, county)
-                setup_raster_marker_symbology(layer, county_image_dir)
+            project.addMapLayer(layer, False)
+            main_group.addLayer(layer)
+            created_layers += 1
+            total_features += layer.featureCount()
+            print(f"✅ Added layer '{layer_name}' with {layer.featureCount()} features to group '{main_group_name}'")
+            setup_raster_marker_symbology(layer)
 
         # Save project if at least one layer created
         if created_layers:
             project.write()
-            print(f"\n✅ Project saved with {created_layers} per-county layer(s). Total features: {total_features}")
+            print(f"\n✅ Project saved with {created_layers} county layer(s). Total features: {total_features}")
         else:
             print("⚠️ No layers created; project not saved.")
 
         print("\n" + "=" * 60)
-        print("🎉 Per-county & source integration completed!")
+        print("🎉 Per-county integration completed!")
         print(f"📍 Main Group: {main_group_name}")
-        print(f"🗂️ County groups: {len(county_source_rows)}")
-        # Count total source groups
-        total_source_groups = sum(len(v) for v in county_source_rows.values())
-        print(f"🔀 Source subgroups (total): {total_source_groups}")
+        print(f"🗂️ County layers: {len(county_rows)}")
         print(f"📊 Layers added: {created_layers}")
 
     except Exception as e:

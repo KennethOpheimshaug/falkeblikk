@@ -79,8 +79,8 @@ temperature_bases = utils.load_json(paths.TEMPERATURE_BASES_FILE)["data"]
 
 station_ids = []
 stations = []
-# Fixed local timezone offset (+02:00) per user request
-OSLO_TZ = timezone(timedelta(hours=2))
+# Fixed local timezone offset (+01:00) per user request
+OSLO_TZ = timezone(timedelta(hours=1))
 # station_coordinates = []
 
 def get_stations():
@@ -212,7 +212,7 @@ def save_sunshine_observations_to_db(observations):
     except (Exception, psycopg2.DatabaseError) as error:
         print(f"❌ Database error while inserting sunshine data: {error}")
 
-def get_rain_observations(batch, date_str: str = "27.08.2025"):
+def get_rain_observations(batch, date_str: str = "01.01.2026"):
     """Fetch hourly rain observations for a given day for a batch of stations.
 
     Uses an interval referencetime covering the entire day so that the returned
@@ -670,7 +670,7 @@ def main():
     fetch_sunshine_duration_last_24h()
     
     # Report precipitation for a specific date
-    ids = get_precipitation_last_day("27.08.2025")
+    ids = get_precipitation_last_day("01.01.2026")
     # print(f"Weatherstations that has registered percipitation 24.08: {len(ids)}: {ids}")
     for batch in batch_sources(ids, batch_size=50):
         get_rain_observations(batch)

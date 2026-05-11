@@ -75,6 +75,130 @@ Environment and config:
 
 ---
 
+## Windows setup guide (new computer)
+
+This section is meant as a “fresh Windows machine” checklist, assuming you want to run both:
+
+- **Pure Python scripts** (weather ingestion, flight tracking, etc.)
+- **PyQGIS/GRASS scripts** (QGIS project editing + `r.sunmask`)
+
+### 1) Install required software
+
+1. **Git** (to clone the repo)
+2. **Python 3.12+** (recommended for the non-QGIS scripts)
+3. **QGIS 3.x (LTR recommended) via OSGeo4W**
+   - You should end up with `C:\OSGeo4W\bin\python-qgis-ltr.bat`
+   - The QGIS bundle also ships **GRASS GIS** (used by `r.sunmask`)
+
+Optional (only needed if you want database storage):
+
+4. **PostgreSQL + PostGIS**
+
+### 2) Clone the repository
+
+```powershell
+git clone https://github.com/KennethOlsen87/falkeblikk.git
+cd falkeblikk
+```
+
+### 3) Create config files (`.env` and `database.ini`)
+
+Create a `.env` in the repo root:
+
+```env
+WINDY_KEY=your_windy_api_key
+FROST_API_KEY=your_met_api_key
+```
+
+Note: Some older scripts/docs might refer to `WINDY_API_KEY` / `FROST_API_KEY`. In this repo, the README uses `WINDY_KEY` + `FROST_API_KEY` above — keep those unless a specific script expects otherwise.
+
+If you are using Postgres, create `database.ini` in the repo root:
+
+```ini
+[postgresql]
+host=localhost
+port=5432
+dbname=falkeblikk
+user=postgres
+password=your_password
+```
+
+### 4) Install Python dependencies
+
+There are **two Python environments** you might run:
+
+- **System Python / venv**: best for normal scripts (`python ...`)
+- **QGIS Python**: required for scripts launched via `python-qgis-ltr.bat`
+
+#### Option A (recommended): install deps in a venv for non-QGIS scripts
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Run non-QGIS scripts with:
+
+```powershell
+python .\Weather\weather.py
+python .\main.py
+```
+
+#### Option B: install deps into the QGIS Python environment (for PyQGIS scripts)
+
+If your PyQGIS scripts import third-party libs from `requirements.txt`, install them using the QGIS Python launcher:
+
+```powershell
+C:\OSGeo4W\bin\python-qgis-ltr.bat -m pip install --upgrade pip
+C:\OSGeo4W\bin\python-qgis-ltr.bat -m pip install -r requirements.txt
+```
+
+Run PyQGIS scripts with:
+
+```powershell
+C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\add_temporal_props.py
+C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\webcam.py
+C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\sunmaskV2.py
+```
+
+### 5) (Optional) Set up PostgreSQL + PostGIS
+
+If you want database persistence:
+
+1. Install PostgreSQL
+2. Install/enable the PostGIS extension
+3. Create your database and user (or use `postgres`)
+4. Ensure `database.ini` points to the correct instance
+
+Then initialize the tables:
+
+```powershell
+python .\database\create_tables.py
+```
+
+### 6) Quick verification (sanity checks)
+
+From the repo root:
+
+```powershell
+# Check the QGIS Python launcher exists
+Test-Path C:\OSGeo4W\bin\python-qgis-ltr.bat
+
+# Verify PyQGIS can import
+C:\OSGeo4W\bin\python-qgis-ltr.bat -c "from qgis.core import QgsApplication; print('PyQGIS import OK')"
+```
+
+If `sunmaskV2.py` fails to find GRASS/PROJ, update the install-specific paths inside `Qgis/sunmaskV2.py` (QGIS/OSGeo4W installs vary).
+
+### 7) Data paths you may need to adjust
+
+- `Qgis/sunmaskV2.py` expects Norwegian DTM10 DEM files under `C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32` by default.
+  - On a new machine, either place the DEMs there or update the path in the script.
+
+---
+
 ## Basic usage
 
 ```powershell

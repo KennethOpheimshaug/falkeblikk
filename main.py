@@ -84,7 +84,9 @@ def get_single_key() -> str:
 
 def run_with_qgis_bat(script_path: str) -> int:
 	"""Run a Python script using OSGeo4W's python-qgis-ltr.bat."""
-	bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
+	# bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
+	bat_path =r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\python-qgis-ltr.bat"
+	
 	script_abs = os.path.abspath(script_path)
 	if not os.path.isfile(script_abs):
 		print(f"Script not found: {script_abs}")
@@ -107,7 +109,7 @@ def run_aircraft_surveillance() -> int:
 	Uses the absolute Python 3.13 path if available, otherwise falls back to
 	the current interpreter. Streams output directly to this console.
 	"""
-	preferred_python = r"C:\Users\KennethOpheimshaug\AppData\Local\Programs\Python\Python313\python.exe"
+	preferred_python = r"C:\Users\Kenne\AppData\Local\Microsoft\WindowsApps\python.exe"
 	script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "Aircraft", "main.py"))
 
 	if not os.path.isfile(script_path):
@@ -223,7 +225,9 @@ def sun_analysis_menu() -> None:
 
 def launch_sun_analysis() -> int:
 	"""Run Qgis/sunmaskV2.py using OSGeo4W python-qgis-ltr.bat as requested."""
-	bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
+	# bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
+	bat_path =r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\python-qgis-ltr.bat"
+
 	script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "Qgis", "sunmask_parallel.py"))
 
 	if not os.path.isfile(script_path):
@@ -252,9 +256,10 @@ def menu() -> None:
 		print("\n\n\nChoose an option (press key):")
 		print("  1) ✈️ Aircraft surveillance")
 		print("  2) 🌧️ Weather")
-		print("  3) ☀️ Sun analysis")
+		print("  3) ☀️ Shadow analysis")
 		print("  4) 🌦️ Webcams") 
-		print("  5) 🧩 Anagram")
+		print("  5) 🧩 Anagram solver")
+		print("  6) 🏠 Cabins (Under construction...)")
 		print("")
 		print("----------------------------------------")
 		print("  q) Quit")
@@ -278,6 +283,9 @@ def menu() -> None:
 				print(f"\nAnagram exited with code {rc}.")
 			except Exception as e:
 				print(f"Failed to run Anagram: {e}")
+			wait_key()
+		elif key == "6":
+			print("\nCabins are still under construction. Check back later!\n")
 			wait_key()
 		elif key == "q":
 			break

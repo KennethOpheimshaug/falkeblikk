@@ -1,7 +1,7 @@
 import os
 
 # Define base directory
-BASE_DIR = r"C:\Users\KennethOpheimshaug\Dev\geosint"
+BASE_DIR = r"C:\Users\Kenne\dev\oggeosint"
 
 # Data files
 LUFTFARTOYREGISTER_FILE = os.path.join(BASE_DIR, "Data", "luftfartoyregister.json")

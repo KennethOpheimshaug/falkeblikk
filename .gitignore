@@ -1,3 +1,4 @@
+# Need to add comments here
 database.ini
 .env
 connect.py
@@ -40,4 +41,10 @@ todo.md
 /kamerakartet/kamerakartet_images
 /kamerakartet/vegvesen_images
 /kamerakartet/jpg_images
+/kamerakartet/div_images
+/kamerakartet/nedbørsbilder_datex
+/DATEX/datex_images
+/DATEX/perciputation_images
 /kamerakartet/__pycache__
+/.idea
+/Cabins/calendar

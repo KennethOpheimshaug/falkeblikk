@@ -38,6 +38,52 @@ import traceback
 import importlib.util
 
 
+def _first_existing_directory(paths):
+    """Return the first directory from paths that exists."""
+    for path in paths:
+        if path and os.path.isdir(path):
+            return os.path.normpath(path)
+    return None
+
+
+def _resolve_osgeo4w_root():
+    """Locate the active OSGeo4W root on this machine."""
+    candidates = []
+
+    for env_var in ("OSGEO4W_ROOT", "OSGEO4W_HOME", "OSGeo4W_ROOT"):
+        value = os.environ.get(env_var)
+        if value:
+            candidates.append(value)
+
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        candidates.append(os.path.join(local_app_data, "Programs", "OSGeo4W"))
+
+    candidates.append(r"C:\OSGeo4W")
+
+    for root in candidates:
+        grass_executable = os.path.join(root, "bin", "grass84.bat")
+        grass_gisbase = os.path.join(root, "apps", "grass", "grass84")
+        if os.path.isfile(grass_executable) and os.path.isdir(grass_gisbase):
+            return os.path.normpath(root)
+
+    return None
+
+
+OSGEO4W_ROOT = _resolve_osgeo4w_root()
+GRASS_EXECUTABLE = os.path.join(OSGEO4W_ROOT, "bin", "grass84.bat") if OSGEO4W_ROOT else None
+GRASS_GISBASE = os.path.join(OSGEO4W_ROOT, "apps", "grass", "grass84") if OSGEO4W_ROOT else None
+GDAL_DATA_DIR = _first_existing_directory([
+    os.path.join(OSGEO4W_ROOT, "share", "gdal") if OSGEO4W_ROOT else None,
+    os.path.join(OSGEO4W_ROOT, "apps", "gdal", "share", "gdal") if OSGEO4W_ROOT else None,
+])
+PROJ_SHARE_DIR = _first_existing_directory([
+    os.path.join(OSGEO4W_ROOT, "share", "proj") if OSGEO4W_ROOT else None,
+    os.path.join(OSGEO4W_ROOT, "apps", "proj", "share", "proj") if OSGEO4W_ROOT else None,
+])
+PROJ_DATABASE_PATH = os.path.join(PROJ_SHARE_DIR, "proj.db") if PROJ_SHARE_DIR else None
+
+
 try:
     import keyboard
     KEYBOARD_AVAILABLE = True
@@ -323,7 +369,7 @@ def select_area_interactive():
 
 def import_dem(dem_filenames=None):
     """
-    Import multiple DEM files from "C:\\Users\\KennethOpheimshaug\\Downloads\\DTM10 UTM32"
+    Import multiple DEM files from "C:\\Users\\Kenne\\Downloads\\DTM10 UTM32"
     and print out info (CRS, pixel size, etc) for each.
     
     Args:
@@ -336,7 +382,7 @@ def import_dem(dem_filenames=None):
     print("🔍 Importing multiple DEM files...")
     
     # Directory containing DEM files
-    dem_directory = r"C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32"
+    dem_directory = r"C:\Users\Kenne\Downloads\DTM10 UTM32"
     
     if not os.path.exists(dem_directory):
         print(f"❌ DEM directory not found: {dem_directory}")
@@ -507,34 +553,50 @@ def grass_setUp(dem_file_path, location_name=None, resolution=100):
     if not dem_file_path or not os.path.exists(dem_file_path):
         print(f"❌ DEM file not found: {dem_file_path}")
         return None
+
+    if not GRASS_EXECUTABLE or not os.path.isfile(GRASS_EXECUTABLE):
+        print("❌ Could not locate grass84.bat. Checked OSGeo4W environment variables and standard install locations.")
+        return None
+
+    if not GRASS_GISBASE or not os.path.isdir(GRASS_GISBASE):
+        print("❌ Could not locate the GRASS GIS installation directory.")
+        return None
     
     try:
         # Set up GRASS environment first with improved PROJ handling
         grass_env = os.environ.copy()
-        gisbase = r'C:\PROGRA~1\QGIS34~1.6\apps\grass\grass84'
+        gisbase = GRASS_GISBASE
         grass_env['GISBASE'] = gisbase
-        grass_env['GDAL_DATA'] = r'C:\PROGRA~1\QGIS34~1.6\share\gdal'
-        grass_env['PROJ_LIB'] = r'C:\PROGRA~1\QGIS34~1.6\share\proj'
-        grass_env['PROJ_DATA'] = r'C:\PROGRA~1\QGIS34~1.6\share\proj'
+        if GDAL_DATA_DIR:
+            grass_env['GDAL_DATA'] = GDAL_DATA_DIR
+        if PROJ_SHARE_DIR:
+            grass_env['PROJ_LIB'] = PROJ_SHARE_DIR
+            grass_env['PROJ_DATA'] = PROJ_SHARE_DIR
         
         # Enhanced PROJ compatibility settings
         grass_env['PROJ_SKIP_READ_USER_WRITABLE_DIRECTORY'] = 'YES'
         grass_env['PROJ_IGNORE_VERSION'] = 'YES'
         grass_env['PROJ_NETWORK'] = 'OFF'
-        grass_env['PROJ_DATABASE_PATH'] = r'C:\PROGRA~1\QGIS34~1.6\share\proj\proj.db'
+        if PROJ_DATABASE_PATH:
+            grass_env['PROJ_DATABASE_PATH'] = PROJ_DATABASE_PATH
         
         # Override any conflicting PROJ paths
         if 'PROJ_LIB' in os.environ and 'OSGeo4W' in os.environ['PROJ_LIB']:
             print("💡 Detected conflicting OSGeo4W PROJ installation, overriding...")
         
-        grass_env['PATH'] = r'C:\PROGRA~1\QGIS34~1.6\bin;C:\PROGRA~1\QGIS34~1.6\apps\grass\grass84\bin;C:\PROGRA~1\QGIS34~1.6\apps\grass\grass84\lib;' + grass_env.get('PATH', '')
+        path_entries = [
+            os.path.join(OSGEO4W_ROOT, 'bin') if OSGEO4W_ROOT else None,
+            os.path.join(gisbase, 'bin'),
+            os.path.join(gisbase, 'lib'),
+        ]
+        grass_env['PATH'] = os.pathsep.join([path for path in path_entries if path] + [grass_env.get('PATH', '')])
         
         # Update current process environment
         os.environ.update(grass_env)
         
         try:
             grass_python_path = subprocess.check_output(
-                [r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat", "--config", "python_path"], 
+                [GRASS_EXECUTABLE, "--config", "python_path"], 
                 text=True,
                 timeout=30,
                 env=grass_env
@@ -582,7 +644,7 @@ def grass_setUp(dem_file_path, location_name=None, resolution=100):
             os.makedirs(os.path.dirname(location_path), exist_ok=True)
             
             create_location_cmd = [
-                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                GRASS_EXECUTABLE,
                 "-c", dem_file_path,
                 "-e", location_path
             ]
@@ -619,27 +681,27 @@ def grass_setUp(dem_file_path, location_name=None, resolution=100):
                         
                         # Try multiple alternative PROJ environment configurations
                         alt_configs = [
-                            # Configuration 1: Use OSGeo4W PROJ
-                            {
-                                'PROJ_LIB': r'C:\OSGeo4W\share\proj',
-                                'PROJ_DATA': r'C:\OSGeo4W\share\proj',
-                                'PROJ_DATABASE_PATH': r'C:\OSGeo4W\share\proj\proj.db'
-                            },
-                            # Configuration 2: Disable PROJ database completely
+                            # Configuration 1: Disable PROJ database completely
                             {
                                 'PROJ_SKIP_READ_USER_WRITABLE_DIRECTORY': 'YES',
                                 'PROJ_IGNORE_VERSION': 'YES',
                                 'PROJ_NETWORK': 'OFF',
                                 'PROJ_DATABASE_PATH': ''
-                            },
-                            # Configuration 3: Force legacy mode
-                            {
-                                'PROJ_LIB': r'C:\PROGRA~1\QGIS34~1.6\share\proj',
+                            }
+                        ]
+
+                        if PROJ_SHARE_DIR:
+                            alt_configs.insert(0, {
+                                'PROJ_LIB': PROJ_SHARE_DIR,
+                                'PROJ_DATA': PROJ_SHARE_DIR,
+                                'PROJ_DATABASE_PATH': PROJ_DATABASE_PATH or ''
+                            })
+                            alt_configs.append({
+                                'PROJ_LIB': PROJ_SHARE_DIR,
                                 'PROJ_NETWORK': 'OFF',
                                 'PROJ_IGNORE_VERSION': 'YES',
                                 'PROJ_SKIP_READ_USER_WRITABLE_DIRECTORY': 'YES'
-                            }
-                        ]
+                            })
                         
                         success = False
                         for i, alt_config in enumerate(alt_configs, 1):
@@ -701,7 +763,7 @@ def grass_setUp(dem_file_path, location_name=None, resolution=100):
         # Create new mapset with enhanced error handling
         print("🔨 Creating GRASS mapset...")
         create_mapset_cmd = [
-            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            GRASS_EXECUTABLE,
             permanent_path,
             "--exec", "g.mapset",
             "-c", mapset
@@ -743,7 +805,8 @@ def grass_setUp(dem_file_path, location_name=None, resolution=100):
             'mapset_path': mapset_path,
             'env': grass_env,
             'use_api': False,
-            'resolution': resolution
+            'resolution': resolution,
+            'grass_executable': GRASS_EXECUTABLE
         }
         
         # Verify mapset was created
@@ -779,7 +842,7 @@ def grass_setUp(dem_file_path, location_name=None, resolution=100):
         # Set GRASS region using --exec pattern with configurable resolution in the new mapset
         print(f"🗺️ Setting GRASS region to DEM extent with {resolution}m resolution...")
         region_cmd = [
-            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            GRASS_EXECUTABLE,
             os.path.join(gisdb, location_name, mapset),
             "--exec", "g.region",
             f"w={west}",
@@ -843,10 +906,12 @@ def verify_grass_region_vs_dem(grass_session, dem_file_path):
     print("\n🔍 Verifying GRASS region vs DEM coordinates...")
     
     try:
+        grass_exec = grass_session.get('grass_executable', GRASS_EXECUTABLE)
+
         # Step 1: Get current GRASS region info
         print("\n📍 Current GRASS region:")
         region_cmd = [
-            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            grass_exec,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "g.region", "-p"
         ]
@@ -990,6 +1055,8 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
     print(f"📥 Importing DEM to GRASS GIS...")
     
     try:
+        grass_exec = grass_session.get('grass_executable', GRASS_EXECUTABLE)
+
         # Ensure DEM file exists and use absolute path
         dem_file_path = os.path.abspath(dem_file_path)
         if not os.path.exists(dem_file_path):
@@ -998,7 +1065,7 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
         
         # Import DEM to GRASS using r.in.gdal with --exec pattern
         grass_cmd = [
-            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            grass_exec,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "r.in.gdal",
             f"input={dem_file_path}",
@@ -1022,7 +1089,7 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
             # Set region to imported raster extent but maintain configured resolution
             resolution = grass_session.get('resolution', 100)  # Default to 100m if not specified
             region_raster_cmd = [
-                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                grass_exec,
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "g.region",
                 f"raster={output_name}",
@@ -1041,7 +1108,7 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
             
             # Verify the imported raster
             info_cmd = [
-                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                grass_exec,
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "r.info",
                 f"map={output_name}"
@@ -1100,6 +1167,8 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
     print(f"☀️ Running r.sunmask on DEM layer...")
     
     try:
+        grass_exec = grass_session.get('grass_executable', GRASS_EXECUTABLE)
+
         # Set region to the imported DEM raster
         if '@' in dem_layer_name:
             elevation_layer = dem_layer_name.split('@')[0]
@@ -1109,7 +1178,7 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
         # Set region to the imported DEM raster extent but maintain configured resolution
         resolution = grass_session.get('resolution', 100)  # Default to 100m if not specified
         region_cmd = [
-            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            grass_exec,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "g.region",
             f"raster={elevation_layer}",
@@ -1128,7 +1197,7 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
         
         # Run r.sunmask with specified date and time
         sunmask_cmd = [
-            r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+            grass_exec,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "r.sunmask",
             f"elevation={elevation_layer}",
@@ -1172,7 +1241,7 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
             
             # Verify the output raster
             info_cmd = [
-                r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                grass_exec,
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "r.info",
                 f"map={output_name}"
@@ -1190,7 +1259,7 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
             if custom_output_dir:
                 output_dir = custom_output_dir
             else:
-                output_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"
+                output_dir = r"C:\Users\Kenne\Dev\oggeosint\Qgis\sunmaskRes"
             os.makedirs(output_dir, exist_ok=True)
             
             # Generate output filename
@@ -1204,7 +1273,7 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
 
             # Use r.mapcalc to scale values: shadows=255 (black), sunlight=0 (white)
             mapcalc_cmd = [
-                r"C:\\PROGRA~1\\QGIS34~1.6\\bin\\grass84.bat",
+                grass_exec,
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "r.mapcalc",
                 f"expression={scaled_output_name} = if({output_name} == 0, 0, 255)",
@@ -1214,7 +1283,7 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
 
             # Export the scaled version using r.out.gdal
             export_cmd = [
-                r"C:\\PROGRA~1\\QGIS34~1.6\\bin\\grass84.bat",
+                grass_exec,
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "r.out.gdal",
                 f"input={scaled_output_name}",
@@ -1243,7 +1312,7 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
             else:
                 # Try to export the original unscaled version as fallback
                 fallback_cmd = [
-                    r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+                    grass_exec,
                     os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                     "--exec", "r.out.gdal",
                     f"input={output_name}",
@@ -1574,7 +1643,7 @@ if __name__ == "__main__":
         print(f"⏱️  Estimated processing time: ~{len(dem_files) * 2} minutes (2 min per DEM)")
         print(f"📅 Date/Time for sunmask: 2024-05-07 05:45:00 (timezone +2)")
         print(f"📏 Resolution: {DEFAULT_RESOLUTION}m x {DEFAULT_RESOLUTION}m")
-        print(f"💾 Output directory: C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+        print(f"💾 Output directory: C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes")
         
         # Track batch statistics
         batch_start_time = datetime.datetime.now()
@@ -1593,7 +1662,7 @@ if __name__ == "__main__":
             
             # Check if sunmask already exists for this DEM to prevent duplicates
             dem_basename = os.path.splitext(os.path.basename(dem_path))[0]
-            output_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"
+            output_dir = r"C:\Users\Kenne\Dev\oggeosint\Qgis\sunmaskRes"
             
             # Look for existing sunmask files for this DEM
             existing_pattern = os.path.join(output_dir, f"sunmask*{dem_basename}*.tif")
@@ -1760,7 +1829,7 @@ if __name__ == "__main__":
             grass_cleanup(grass_session)
 
     # Step 4: Load all generated sunmasks into QGIS project
-    if successful_sunmasks and os.path.exists(r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"):
+    if successful_sunmasks and os.path.exists(r"C:\Users\Kenne\Dev\oggeosint\Qgis\sunmaskRes"):
         print(f"\n{'='*80}")
         print("📋 Step 4: Loading all sunmasks into QGIS project...")
         print(f"{'='*80}")
@@ -1773,12 +1842,12 @@ if __name__ == "__main__":
             if not qgs:
                 print("❌ Cannot initialize QGIS environment")
                 print("💡 QGIS functionality skipped - sunmask files are available at:")
-                print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+                print(f"   C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes")
             else:
                 print("✅ QGIS environment initialized successfully")
                 
                 # Configuration paths
-                project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
+                project_path = r"C:\Users\Kenne\Dev\oggeosint\geosint.qgz"
                 group_name = "Sunmask Layers"
                 
                 # Verify project file exists
@@ -1786,14 +1855,14 @@ if __name__ == "__main__":
                     print(f"❌ QGIS project file not found: {project_path}")
                     print("💡 Make sure the geosint.qgz project file exists")
                     print("💡 Sunmask files are available at:")
-                    print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+                    print(f"   C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes")
                 else:
                     # Load the QGIS project
                     project = load_project(project_path)
                     if not project:
                         print("❌ Cannot load QGIS project")
                         print("💡 Sunmask files are available at:")
-                        print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+                        print(f"   C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes")
                     else:
                         print(f"✅ QGIS project loaded successfully")
                         
@@ -1877,7 +1946,7 @@ if __name__ == "__main__":
             print(f"❌ Error during QGIS integration: {e}")
             print("💡 Sunmask calculations completed successfully, but QGIS integration failed")
             print("   You can manually load the sunmask files into QGIS:")
-            print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+            print(f"   C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes")
             
         finally:
             # Clean up QGIS resources
@@ -1905,7 +1974,7 @@ if __name__ == "__main__":
         print(f"   Average time per DEM: {batch_duration/max(1, total_processed)}")
         print(f"🧹 Cleanup: GRASS temporary locations automatically removed after each successful calculation")
         print(f"💾 Generated files are available at:")
-        print(f"   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes")
+        print(f"   C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes")
         if successful_sunmasks:
             print(f"🌄 Successfully processed {len(successful_sunmasks)} DEM files:")
             for result in successful_sunmasks:
@@ -1963,7 +2032,7 @@ if __name__ == "__main__":
             
             body += f"""
 💾 Generated files are available at:
-   C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes
+   C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes
 
 🧹 GRASS temporary locations have been automatically cleaned up.
 

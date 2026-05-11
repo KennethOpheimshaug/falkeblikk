@@ -227,7 +227,7 @@ def get_script_directory():
     else:
         # Fallback when __file__ is not available (e.g., when running through QGIS)
         # Use explicit path to the Qgis folder
-        script_dir = r"c:\Users\KennethOpheimshaug\Dev\geosint\Qgis"
+        script_dir = r"c:\Users\Kenne\Dev\oggeosint\Qgis"
     
     print(f"🔍 Script directory detected as: {script_dir}")
     return script_dir
@@ -322,7 +322,8 @@ def create_webcam_csv():
         print(f"❌ Image folder not found: {image_folder}")
         return None
     
-    rows = ["latitude,longitude,filename,image_path"]
+    # Write longitude before latitude so direct CSV imports default to x/y order.
+    rows = ["longitude,latitude,filename,image_path"]
     
     for fname in os.listdir(image_folder):
         if fname.lower().endswith(".jpg"):
@@ -337,7 +338,7 @@ def create_webcam_csv():
                     lon = float(lon_str)
                     
                     full_image_path = os.path.join(image_folder, fname).replace("\\", "/")
-                    rows.append(f"{lat},{lon},{fname},{full_image_path}")
+                    rows.append(f"{lon},{lat},{fname},{full_image_path}")
                     
             except Exception as e:
                 print(f"⚠️ Skipping: {fname} — Error: {e}")
@@ -350,26 +351,48 @@ def create_webcam_csv():
     
     return output_csv
 
-def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
+def create_permanent_layer_from_csv(csv_path, layer_name="webcams", target_crs=None):
     """Create a permanent GeoPackage layer from CSV data."""
     try:
-        from qgis.core import QgsVectorLayer, QgsField, QgsFeature, QgsPointXY, QgsGeometry, QgsVectorFileWriter, QgsCoordinateReferenceSystem
+        from qgis.core import (
+            QgsVectorLayer, QgsField, QgsFeature, QgsPointXY, QgsGeometry,
+            QgsVectorFileWriter, QgsCoordinateReferenceSystem,
+            QgsCoordinateTransform, QgsProject
+        )
         from PyQt5.QtCore import QVariant
         import csv
+        import re
         
-        # Create output path for permanent layer
         output_dir = os.path.dirname(csv_path)
-        gpkg_path = os.path.join(output_dir, f"{layer_name}.gpkg")
+        file_slug = re.sub(r"[^0-9A-Za-z_\-]+", "_", layer_name.replace(" ", "_")) or "layer"
+        gpkg_path = os.path.join(output_dir, f"{file_slug}.gpkg")
+
+        source_crs = QgsCoordinateReferenceSystem("EPSG:4326")
+        if isinstance(target_crs, QgsCoordinateReferenceSystem):
+            layer_crs = target_crs
+            target_crs_label = layer_crs.authid() or layer_crs.description() or "custom CRS"
+        elif target_crs:
+            layer_crs = QgsCoordinateReferenceSystem(target_crs)
+            target_crs_label = str(target_crs)
+        else:
+            layer_crs = source_crs
+            target_crs_label = source_crs.authid()
+        if not layer_crs.isValid():
+            print(f"⚠️ Invalid target CRS '{target_crs_label}', falling back to EPSG:4326")
+            layer_crs = source_crs
         
-        # Create temporary memory layer first
-        temp_layer = QgsVectorLayer("Point?crs=EPSG:4326", layer_name, "memory")
-        
+        temp_layer = QgsVectorLayer("Point", layer_name, "memory")
         if not temp_layer.isValid():
-            print("❌ Failed to create temporary layer")
+            print("❌ Failed to create temporary memory layer")
             return None
+        temp_layer.setCrs(layer_crs)
+
+        transformer = None
+        if layer_crs != source_crs:
+            transformer = QgsCoordinateTransform(source_crs, layer_crs, QgsProject.instance())
         
-        # Add fields  
-        temp_layer.dataProvider().addAttributes([
+        provider = temp_layer.dataProvider()
+        provider.addAttributes([
             QgsField("latitude", QVariant.Double),
             QgsField("longitude", QVariant.Double),
             QgsField("filename", QVariant.String),
@@ -377,53 +400,66 @@ def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
         ])
         temp_layer.updateFields()
         
-        # Read CSV and add features
+        features = []
         with open(csv_path, 'r', encoding='utf-8') as csvfile:
             reader = csv.DictReader(csvfile)
-            features = []
-            
             for row in reader:
                 try:
                     lat = float(row['latitude'])
                     lon = float(row['longitude'])
-                    
-                    feature = QgsFeature()
-                    feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(lon, lat)))
-                    feature.setAttributes([
-                        lat,
-                        lon,
-                        row['filename'],
-                        row['image_path']
-                    ])
-                    features.append(feature)
-                except (ValueError, KeyError) as e:
-                    print(f"⚠️ Skipping invalid row: {e}")
+                except (ValueError, KeyError):
                     continue
-            
-            temp_layer.dataProvider().addFeatures(features)
-            temp_layer.updateExtents()
+                point = QgsPointXY(lon, lat)
+                if transformer is not None:
+                    point = transformer.transform(point)
+                feature = QgsFeature()
+                feature.setGeometry(QgsGeometry.fromPointXY(point))
+                feature.setAttributes([
+                    lat,
+                    lon,
+                    row.get('filename', ''),
+                    row.get('image_path', '')
+                ])
+                features.append(feature)
+        provider.addFeatures(features)
+        temp_layer.updateExtents()
+
+        if not features:
+            print("⚠️ No features in CSV; skipping layer creation")
+            return None
         
-        # Save temporary layer as permanent GeoPackage
         options = QgsVectorFileWriter.SaveVectorOptions()
         options.driverName = "GPKG"
         options.fileEncoding = "UTF-8"
         options.layerName = layer_name
-        options.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteLayer  # ← critical line
-        error = QgsVectorFileWriter.writeAsVectorFormatV3(
+        if os.path.exists(gpkg_path):
+            options.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteLayer
+        else:
+            options.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteFile
+        result = QgsVectorFileWriter.writeAsVectorFormatV3(
             temp_layer,
             gpkg_path,
             temp_layer.transformContext(),
             options
         )
-        options.actionOnExistingFile = QgsVectorFileWriter.ActionOnExistingFile.CreateOrOverwriteLayer
+        if isinstance(result, tuple) and len(result) >= 2:
+            err_code, err_msg = result[0], result[1]
+            if err_code != QgsVectorFileWriter.NoError:
+                print(f"❌ Writer error {err_code}: {err_msg}")
+                return temp_layer
+        if not os.path.exists(gpkg_path):
+            print(f"❌ Expected GPKG not found: {gpkg_path}")
+            return temp_layer
 
-        
-        # Load the permanent layer
         permanent_layer = QgsVectorLayer(gpkg_path, layer_name, "ogr")
-        
+        if not permanent_layer.isValid():
+            fallback_name = os.path.splitext(os.path.basename(gpkg_path))[0]
+            permanent_layer = QgsVectorLayer(gpkg_path, fallback_name, "ogr")
         if not permanent_layer.isValid():
             print("❌ Failed to load permanent layer")
-            return None
+            return temp_layer
+        if permanent_layer.crs() != layer_crs:
+            permanent_layer.setCrs(layer_crs)
         
         print(f"✅ Permanent layer created successfully: {layer_name}")
         print(f"   File: {gpkg_path}")
@@ -436,6 +472,36 @@ def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
         import traceback
         traceback.print_exc()
         return None
+
+def resolve_project_layer_crs(project):
+    """Return a usable target CRS for generated webcam layers."""
+    from qgis.core import QgsCoordinateReferenceSystem
+
+    project_crs = project.crs()
+    if project_crs.isValid():
+        return project_crs
+
+    crs_counts: dict[str, int] = {}
+    for layer in project.mapLayers().values():
+        if (layer.name() or "") == "webcams":
+            continue
+        layer_crs = layer.crs()
+        authid = layer_crs.authid()
+        if not layer_crs.isValid() or not authid:
+            continue
+        crs_counts[authid] = crs_counts.get(authid, 0) + 1
+
+    if not crs_counts:
+        return None
+
+    fallback_authid = max(crs_counts.items(), key=lambda item: item[1])[0]
+    fallback_crs = QgsCoordinateReferenceSystem(fallback_authid)
+    if not fallback_crs.isValid():
+        return None
+
+    project.setCrs(fallback_crs)
+    print(f"🧭 Project CRS was invalid; using dominant layer CRS instead: {fallback_authid}")
+    return fallback_crs
 
 def setup_layer_group(project, group_name):
     """Set up layer group."""
@@ -529,11 +595,11 @@ def setup_raster_marker_symbology(layer):
         # Get the data-defined properties collection
         dd_properties = raster_marker.dataDefinedProperties()
         
-        # Set up required data-defined properties
+        # Use the stored image_path field instead of a hard-coded folder path.
         required_properties = {
-            2: {  # ANGLE property - using for dynamic image path
+            2: {  # ANGLE property repurposed for dynamic image path
                 'name': 'ANGLE',
-                'expression': "'C:/Users/KennethOpheimshaug/Dev/geosint/Qgis/preview_folder/' || \"filename\"",
+                'expression': '"image_path"',
                 'description': 'Dynamic image path expression'
             },
             9: {  # SIZE_SCALE property 
@@ -682,7 +748,7 @@ def main():
             return
         
         # Configuration
-        project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
+        project_path = r"C:\Users\Kenne\Dev\oggeosint\geosint.qgz"
         group_name = "Windy Webcams"
         layer_name = "webcams"
         
@@ -691,6 +757,13 @@ def main():
         if not project:
             print("❌ Cannot proceed without valid project")
             return
+
+        project_crs = resolve_project_layer_crs(project)
+        if project_crs:
+            project_crs_label = project_crs.authid() or project_crs.description() or "custom CRS"
+            print(f"🧭 Using project CRS for webcam layer: {project_crs_label}")
+        else:
+            print("⚠️ Project CRS is invalid; webcam layer will stay in EPSG:4326")
         
         # Set up layer group
         group = setup_layer_group(project, group_name)
@@ -699,7 +772,7 @@ def main():
             return
         
         # Create permanent layer from CSV
-        layer = create_permanent_layer_from_csv(csv_path, layer_name)
+        layer = create_permanent_layer_from_csv(csv_path, layer_name, target_crs=project_crs)
         if not layer:
             print("❌ Failed to create layer")
             return
