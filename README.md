@@ -87,6 +87,20 @@ Environment and config:
 
 ---
 
+## Testing
+
+Run the dedicated regression suite from the repo root with:
+
+```powershell
+python -m unittest discover -s Tests
+```
+
+The suite covers shared workflow wiring, repository paths, database config and connectivity, and QGIS project archive integrity.
+
+The root CLI (`python .\main.py`) also includes a **Run tests** entry that launches the same command.
+
+---
+
 ## Windows setup guide (new computer)
 
 This section is meant as a “fresh Windows machine” checklist, assuming you want to run both:

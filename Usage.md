@@ -65,6 +65,7 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
   - `Qgis\sunmask_time_series_processor.py`
   - `Qgis\webcams_last15.py`
   - `Utils\anagram.py`
+  - `python -m unittest discover -s Tests`
 
 ---
 

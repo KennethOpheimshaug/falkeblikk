@@ -408,6 +408,17 @@ def run_aircraft_surveillance() -> int:
         return 1
 
 
+def run_test_suite() -> int:
+    """Run the dedicated regression suite from the repository root."""
+    cmd = [sys.executable, "-m", "unittest", "discover", "-s", "Tests"]
+    try:
+        cwd = os.path.abspath(os.path.dirname(__file__))
+        return subprocess.run(cmd, cwd=cwd).returncode
+    except Exception as error:
+        print(f"Failed to run test suite: {error}")
+        return 1
+
+
 def launch_task(label: str, target: str, runner: Callable[[], int]) -> None:
     clear_screen()
     print(chip("launch", "accent"), paint(label, fg=THEME_TEXT, bold=True))
@@ -470,6 +481,7 @@ MAIN_MENU = MenuDefinition(
         MenuItem("4", "Webcams", "Generate the last-15-minutes webcam workflow and update QGIS layers.", "Qgis\\webcams_last15.py", "Windy + DATEX + Kamerakartet"),
         MenuItem("5", "Anagram solver", "Open the text-based anagram and synonym helper.", "Utils\\anagram.py", "Runs in the current Python environment"),
         MenuItem("6", "Cabins", "Reserved entry point for the cabins workflow.", "Not yet wired", "Currently unavailable"),
+        MenuItem("7", "Run tests", "Execute the dedicated regression test suite.", "python -m unittest discover -s Tests", "Runs in the current Python environment"),
     ),
 )
 
@@ -568,6 +580,8 @@ def menu() -> None:
             launch_anagram()
         elif choice == "6":
             show_cabins_placeholder()
+        elif choice == "7":
+            launch_task("Run tests", "python -m unittest discover -s Tests", run_test_suite)
 
 
 def main() -> None:
