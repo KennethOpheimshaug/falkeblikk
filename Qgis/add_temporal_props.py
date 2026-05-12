@@ -24,6 +24,7 @@ from Utils.gis_tools import (
     load_raster_layer,
     add_layer_to_project
 )
+from Utils.paths import BEEN, QGIS_PROJECT_FILE
 
 def parse_timestamp_from_filename(filename):
     """Parse timestamp from filename following PyQGIS naming conventions."""
@@ -259,8 +260,8 @@ def main():
             sys.exit(1)
         
         # Configuration paths
-        project_path = r"C:\Users\Kenne\dev\oggeosint\geosint.qgz"
-        raster_directory = r"C:\Users\Kenne\dev\oggeosint\Weather\log\radar\been"
+        project_path = QGIS_PROJECT_FILE
+        raster_directory = BEEN
         group_name = "MET API TEST"
         
         # Load project following PyQGIS project management

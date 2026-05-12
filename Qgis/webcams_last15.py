@@ -25,6 +25,7 @@ from DATEX.datex_CCTV_links import percipitation, update_data, download_datex_im
 
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from Utils import paths
 from Utils.gis_tools import (
     initialize_qgis_application,
     load_project,
@@ -36,8 +37,8 @@ from Utils.utils import (
     format_last_updated
 )
 
-# Load environment variables from .env file
-load_dotenv()
+# Load environment variables from the project root .env file
+load_dotenv(paths.repo_path(".env"))
 
 # =============================================================================
 # WEBCAM DOWNLOAD FUNCTIONS
@@ -230,8 +231,7 @@ def get_script_directory():
     if '__file__' in globals():
         script_dir = os.path.dirname(os.path.abspath(__file__))
     else:
-        # Use explicit path to the Qgis folder
-        script_dir = r"c:\Users\Kenne\Dev\oggeosint\Qgis"
+        script_dir = paths.QGIS_DIR
     
     print(f"🔍 Script directory detected as: {script_dir}")
     return script_dir
@@ -835,16 +835,13 @@ def main():
     try:
         import shutil
         # 1) Clean temporary artifacts folder
-        webcams15_dir = os.path.join(os.path.dirname(__file__), 'webcams15') if '__file__' in globals() else 'webcams15'
+        webcams15_dir = paths.QGIS_WEBCAMS15_DIR
         if os.path.exists(webcams15_dir):
             shutil.rmtree(webcams15_dir)
             print(f"🧹 Fjernet gammel katalog: {webcams15_dir}")
 
         # 2) Clean external Vegvesen + Kamerakartet images folder so we always fetch fresh images
-        if '__file__' in globals():
-            _project_root_early = os.path.dirname(os.path.dirname(__file__))
-        else:
-            _project_root_early = os.getcwd()
+        _project_root_early = paths.BASE_DIR
         vegvesen_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'vegvesen_images')
         if os.path.exists(vegvesen_dir_early):
             shutil.rmtree(vegvesen_dir_early)
@@ -873,11 +870,7 @@ def main():
     
     # Ensure fylker geojson exists (download if missing)
     # Resolve fylker.geojson in the project root Data directory (one level above Qgis)
-    if '__file__' in globals():
-        _project_root = os.path.dirname(os.path.dirname(__file__))  # geosint/
-        fylker_path = os.path.join(_project_root, 'Data', 'fylker.geojson')
-    else:
-        fylker_path = os.path.join('Data', 'fylker.geojson')
+    fylker_path = paths.FYLKER_GEOJSON_FILE
     if not os.path.exists(fylker_path):
         fylker_result = fylkesgrenser(fylker_path)
         if not fylker_result:

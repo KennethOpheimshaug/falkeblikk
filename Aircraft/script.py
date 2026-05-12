@@ -74,16 +74,16 @@ aircraft_type = ""
 summary = "########## FLIGHT SUMMARY ##########\n"
 
 def is_micro_registered(flight) -> bool:
-    return (getattr(flight, 'registration', '') in mikro_registreringsmerker) or str(getattr(flight, 'registration', '')).startswith('LN-Y')
+    return utils.is_micro_registered_flight(flight, mikro_registreringsmerker)
 
 def is_helicopter(flight) -> bool:
-    return str(getattr(flight, 'registration', '')).startswith('LN-O')
+    return utils.is_helicopter_flight(flight)
 
 def is_glider(flight) -> bool:
-    return str(getattr(flight, 'registration', '')).startswith('LN-G') or getattr(flight, 'aircraft_code', None) == 'GLID'
+    return utils.is_glider_flight(flight)
 
 def is_norwegian_registered(flight) -> bool:
-    return getattr(flight, 'registration', None) in norske_registreringsmerker
+    return utils.is_norwegian_registered_flight(flight, norske_registreringsmerker)
 
 luftambulanse_registreringsmerker = {fartøy['Registreringsmerke'] for fartøy in luftambulanse_fartøy}
 

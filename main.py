@@ -91,7 +91,7 @@ def run_with_qgis_bat(script_path: str) -> int:
 		return 1
 	if not os.path.isfile(bat_path):
 		print(f"Required launcher not found: {bat_path}")
-		print("Install OSGeo4W or adjust the path in main.py -> run_with_qgis_bat().")
+		print("Install OSGeo4W or adjust Utils\\paths.py -> QGIS_LTR_BAT.")
 		return 1
 	command = f'"{bat_path}" "{script_abs}"'
 	try:

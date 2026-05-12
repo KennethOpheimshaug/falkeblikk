@@ -18,15 +18,6 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
 
 ### 📸 Webcam Management
 
-**`Qgis/webcam.py`**
-
-- End-to-end Windy webcams workflow for Norway (paginate, download, CSV, QGIS)
-- Downloads fresh images into `Qgis/preview_folder/` (cleans old images per run)
-- Builds `Qgis/preview.csv` with lat/lon and file paths
-- Integrates a permanent layer "webcams" into `geosint.qgz` under group "Windy Webcams"
-- Uses Raster Image Marker symbology with dynamic image paths
-- Usage: `C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis\webcam.py`
-
 **`webcams_last_15.py`** (file: `Qgis/webcams_last15.py`)
 
 - Filters webcams updated in the last 15 minutes
@@ -65,7 +56,15 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
 
 **`main.py`**
 
-- Audio processing and aircraft tracking
+- Interactive launcher for:
+  - `Aircraft\main.py`
+  - `Weather\weather.py`
+  - `Qgis\convertion.py`
+  - `Qgis\add_temporal_props.py`
+  - `Qgis\sunmask_parallel.py`
+  - `Qgis\sunmask_time_series_processor.py`
+  - `Qgis\webcams_last15.py`
+  - `Utils\anagram.py`
 
 ---
 
@@ -73,7 +72,7 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
 
 1. Install dependencies: `pip install requests qgis-python gdal`
 2. Set API keys for Windy and Frost APIs
-3. Run scripts in order: `Weather/weather.py` → `Qgis/webcam.py` (optional: `Qgis/webcams_last15.py`)
+3. Run `python .\main.py` for the supported launcher flow, or execute individual scripts directly when needed
 4. Load CSV files in QGIS for visualization
 
 ---

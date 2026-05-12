@@ -47,11 +47,12 @@ utils_path = os.path.join(os.path.dirname(__file__), '..', 'Utils')
 sys.path.append(utils_path)
 from gis_tools import initialize_qgis_application, load_project, setup_layer_group
 from email_sender import send_email
+from paths import QGIS_PROJECT_FILE, QGIS_SUNMASK_RESULTS_DIR
 
 
 DEFAULT_DEM_DIRECTORY = r"C:\Users\Kenne\Downloads\DTM10 UTM32"
-DEFAULT_SUNMASK_OUTPUT_DIR = r"C:\Users\Kenne\Dev\oggeosint\Qgis\sunmaskRes"
-DEFAULT_QGIS_PROJECT_PATH = r"C:\Users\Kenne\Dev\oggeosint\geosint.qgz"
+DEFAULT_SUNMASK_OUTPUT_DIR = QGIS_SUNMASK_RESULTS_DIR
+DEFAULT_QGIS_PROJECT_PATH = QGIS_PROJECT_FILE
 DEFAULT_QGIS_GROUP_NAME = "Sunmask Layers"
 
 
@@ -228,7 +229,7 @@ def send_success_notification(successful_count, total_count, elapsed_time, succe
 ⏱️  Total Processing Time: {elapsed_time:.2f} seconds (~{elapsed_time/60:.2f} minutes)
 🧠 Processing Method: Parallel threading with {min(3, os.cpu_count() - 1 if os.cpu_count() > 1 else 1)} worker threads
 
-📁 Output Directory: C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes
+📁 Output Directory: {DEFAULT_SUNMASK_OUTPUT_DIR}
 
 Generated Sunmask Files:
 """

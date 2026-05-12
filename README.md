@@ -60,7 +60,6 @@ Primary capabilities:
   - `overlay.py` — color extraction helper for PNG radar images
 - Qgis/
   - `add_temporal_props.py` — add .tif overlays (temporal properties) to `geosint.qgz`
-  - `webcam.py` — Windy API: download previews, build CSV/GPKG, add layer
   - `sunmaskV2.py` — GRASS r.sunmask batch processing and QGIS import
 - database/
   - `create_tables.py`, `insert.py`, `config.py` (reads `database.ini` at repo root)
@@ -172,7 +171,7 @@ Run PyQGIS scripts with:
 
 ```powershell
 C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\add_temporal_props.py
-C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\webcam.py
+C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\webcams_last15.py
 C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\sunmaskV2.py
 ```
 
@@ -225,7 +224,7 @@ python .\Weather\weather.py
 C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\add_temporal_props.py
 
 # 3) Webcams → download previews, build CSV/GPKG, add to project
-C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\webcam.py
+C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\webcams_last15.py
 
 # 4) Terrain shadow (interactive region selection; GRASS r.sunmask)
 C:\OSGeo4W\bin\python-qgis-ltr.bat .\Qgis\sunmaskV2.py
@@ -259,16 +258,9 @@ Notes:
 - Parses timestamps from filenames like `MMDD_HHMM.tif` and applies a +2h correction
 - Configures fixed temporal ranges and adds layers to `geosint.qgz` (group configurable in script)
 
-### Qgis/webcam.py
-
-- Calls Windy API (requires `WINDY_KEY`) for webcams in Norway bounds `63.91,12.72,57.95,4.72`
-- Downloads current previews to `Qgis/preview_folder/` (cleans old images), writes `Qgis/preview.csv`
-- Creates permanent `webcams.gpkg` and adds layer to the project group “Windy Webcams”
-- Sets Raster Image Marker symbology with data-defined path and scale-based sizing
-
 ### Qgis/webcams_last_15.py
 
-- Same as webcam.py - however only shows webcams that are updated within 15 minutes timeframe.
+- Only shows webcams that are updated within 15 minutes timeframe.
 - Downloads current previews to `Qgis/Filtered webcams/` (cleans old images). Stores images based on counties.
 - Creates permanent `{county_name}.gpkg` and adds layer to the project group “Webcams last 15”
 - Sets Raster Image Marker symbology with data-defined path and scale-based sizing
@@ -432,7 +424,6 @@ geosint/
 │   ├── sunmaskV2.py              # Batch r.sunmask + QGIS import
 │   ├── sunmask_parallel.py       # Parallel sunmask runner
 │   ├── sunmask_time_series_processor.py
-│   ├── webcam.py                 # Windy webcams → CSV/GPKG + layer
 │   ├── webcams_last15.py         # Recent webcams only
 │   ├── preview.csv
 │   ├── preview_folder/

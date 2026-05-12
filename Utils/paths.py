@@ -58,7 +58,11 @@ KAMERAKARTET_CSV_FALLBACK = repo_path("kamerakartet", "kamerakartet.csv")
 
 # QGIS preview CSV
 QGIS_DIR = repo_path("Qgis")
+QGIS_PROJECT_FILE = repo_path("geosint.qgz")
 QGIS_PREVIEW_CSV = os.path.join(QGIS_DIR, "preview.csv")
+QGIS_FILTERED_WEBCAMS_DIR = os.path.join(QGIS_DIR, "Filtered webcams")
+QGIS_WEBCAMS15_DIR = os.path.join(QGIS_DIR, "webcams15")
+QGIS_SUNMASK_RESULTS_DIR = os.path.join(QGIS_DIR, "sunmaskRes")
 
 # Radar directory
 SRC = os.path.join(WEATHER_DIR, "log", "radar", "current", "radar_image.png")
@@ -68,3 +72,6 @@ POINTS = os.path.join(WEATHER_DIR, "log", "georeferencertest.points")
 TRANS = os.path.join(WEATHER_DIR, "log", "radar", "current", "georeferencertest_trans.tif")
 FINAL_TIFF = os.path.join(WEATHER_DIR, "log", "radar", "current", "radar_current.tif")
 RADAR_LAST_3_HOURS_DIR = os.path.join(WEATHER_DIR, "log", "radar", "radar_last_3_hours")
+
+# Shared data files
+FYLKER_GEOJSON_FILE = repo_path("Data", "fylker.geojson")

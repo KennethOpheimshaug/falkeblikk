@@ -14,7 +14,7 @@ TODO:
     Opprette DB-tabell for temperatur - temperature
 
 Usage: 
-    C:/Users/KennethOpheimshaug/AppData/Local/Programs/Python/Python313/python.exe c:/Users/KennethOpheimshaug/Dev/geosint/Weather/weather.py
+    python Weather\weather.py
 
 Data-filer:
     PRECIPITATION_BASES_FILE
@@ -65,12 +65,12 @@ sys.path.append(parent_dir)
 
 from Utils import paths, utils
 from database.config import load_config
-from dotenv import load_dotenv; load_dotenv()  # load .env in one line
+from dotenv import load_dotenv; load_dotenv(paths.repo_path(".env"))
 
 # API credentials (minimal)
 CLIENT_ID = os.getenv("FROST_API_KEY")  # expects key in .env or environment
 if not CLIENT_ID:
-    print("⚠️  Missing CLIENT_ID in environment/.env")
+    print("⚠️  Missing FROST_API_KEY in environment/.env")
 
 # Load weather station data
 precipitation_bases = utils.load_json(paths.PRECIPITATION_BASES_FILE)["data"]
