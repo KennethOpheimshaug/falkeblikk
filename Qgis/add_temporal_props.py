@@ -259,8 +259,8 @@ def main():
             sys.exit(1)
         
         # Configuration paths
-        project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
-        raster_directory = r"C:\Users\KennethOpheimshaug\Dev\geosint\Weather\log\radar\been"
+        project_path = r"C:\Users\Kenne\dev\oggeosint\geosint.qgz"
+        raster_directory = r"C:\Users\Kenne\dev\oggeosint\Weather\log\radar\been"
         group_name = "MET API TEST"
         
         # Load project following PyQGIS project management

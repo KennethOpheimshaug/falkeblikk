@@ -48,3 +48,9 @@ todo.md
 /kamerakartet/__pycache__
 /.idea
 /Cabins/calendar
+/kamerakartet/unique_coordinates.csv
+/Qgis/combined.csv
+/DATEX/GetCCTVSiteTable.xml
+/DATEX/GetMeasuredWeatherData.xml
+/Data/Stedsvnavn.gml
+/Data/Basisdata_0000_Norge_25833_Stedsnavn_GML.gml

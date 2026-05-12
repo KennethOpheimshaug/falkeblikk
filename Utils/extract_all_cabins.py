@@ -9,7 +9,7 @@ Outputs:
 from pathlib import Path
 from Utils.gis_tools import initialize_qgis_application, extract_all_coordinates
 
-GPKG_PATH = Path(r"C:/Users/KennethOpheimshaug/Documents/alle_fritidsboliger__matrikkelen.gpkg")
+GPKG_PATH = Path(r"C:/Users/KennethOpheimshaug/Documents/alle_fritidsboliger__matrikkelen.gpkg") // TODO
 OUT_CRS = Path("cabins_all_coordinates.csv")
 OUT_WGS84 = Path("cabins_all_coordinates_wgs84.csv")
 

@@ -665,7 +665,7 @@ def setup_qgis_project_layers(successful_outputs, difference_results=None):
             return False
         
         # Load the Geosint project
-        geosint_project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
+        geosint_project_path = r"C:\Users\Kenne\dev\oggeosint\geosint.qgz"
         project = load_project(geosint_project_path)
         if not project:
             print("❌ Failed to load Geosint project")
@@ -945,7 +945,7 @@ def process_single_dem():
     
     # Configuration
     dem_filename = "6503_2_10m_z32.tif"
-    dem_directory = r"C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32"
+    dem_directory = r"C:\Users\Kenne\Downloads\DTM10 UTM32"
     dem_file_path = os.path.join(dem_directory, dem_filename)
     
     # Define the time versions with expected file patterns (5-minute intervals)
@@ -987,7 +987,7 @@ def process_single_dem():
     print(f"📊 File size: {file_size_mb:.2f} MB")
     
     # Create custom output directory for sun propagation analysis
-    base_output_dir = r"C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes"
+    base_output_dir = r"C:\Users\Kenne\Dev\oggeosint\Qgis\sunmaskRes"
     sun_propagation_dir = os.path.join(base_output_dir, "sun_propagation")
     
     # Ensure the sun_propagation directory exists
@@ -1325,7 +1325,7 @@ def main():
     if success:
         print(f"✅ Status: SUCCESS")
         print(f"\n💡 Next steps:")
-        print(f"   - Check output files in: C:\\Users\\KennethOpheimshaug\\Dev\\geosint\\Qgis\\sunmaskRes\\sun_propagation")
+        print(f"   - Check output files in: C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes\\sun_propagation")
         print(f"   - Load the generated sunmask into QGIS for visualization")
     else:
         print(f"❌ Status: FAILED")
