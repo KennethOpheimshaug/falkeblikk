@@ -74,7 +74,7 @@ Primary capabilities:
 
 Prerequisites:
 
-- QGIS 3.x installed; use `C:\OSGeo4W\bin\python-qgis-ltr.bat` to run PyQGIS scripts
+- QGIS installed; use `C:\OSGeo4W\bin\python-qgis.bat` to run PyQGIS scripts for this project
 - PostgreSQL with PostGIS enabled
 - Python dependencies: FlightRadar24, psycopg2, requests, python-dotenv, prettytable, backoff, geopy
 
@@ -112,8 +112,8 @@ This section is meant as a “fresh Windows machine” checklist, assuming you w
 
 1. **Git** (to clone the repo)
 2. **Python 3.12+** (recommended for the non-QGIS scripts)
-3. **QGIS 3.x (LTR recommended) via OSGeo4W**
-   - You should end up with `C:\OSGeo4W\bin\python-qgis-ltr.bat`
+3. **QGIS via OSGeo4W**
+   - You should end up with `C:\OSGeo4W\bin\python-qgis.bat`
    - The QGIS bundle also ships **GRASS GIS** (used by `r.sunmask`)
 
 Optional (only needed if you want database storage):

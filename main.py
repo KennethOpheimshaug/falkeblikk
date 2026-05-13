@@ -562,7 +562,7 @@ def show_result(title: str, message: str, *, tone: str = "info") -> None:
 
 
 def run_with_qgis_bat(script_path: str) -> int:
-    """Run a Python script using OSGeo4W's python-qgis-ltr.bat."""
+    """Run a Python script using the configured OSGeo4W QGIS Python launcher."""
     bat_path = paths.QGIS_LTR_BAT
     script_abs = os.path.abspath(script_path)
     if not os.path.isfile(script_abs):

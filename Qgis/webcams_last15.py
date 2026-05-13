@@ -8,7 +8,7 @@ This script:
 
 Must be run with QGIS Python environment for QGIS integration.
 
-Usage: C:\OSGeo4W\bin\python-qgis-ltr.bat webcams_last15.py
+Usage: C:\OSGeo4W\bin\python-qgis.bat webcams_last15.py
 """
 
 import os
@@ -585,7 +585,7 @@ def create_permanent_layer_from_csv(csv_path, layer_name="webcams", target_crs=N
             QgsVectorFileWriter, QgsCoordinateReferenceSystem,
             QgsCoordinateTransform, QgsProject
         )
-        from PyQt5.QtCore import QVariant
+        from qgis.PyQt.QtCore import QVariant
         import csv, re
 
         output_dir = os.path.dirname(csv_path)

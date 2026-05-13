@@ -5,11 +5,24 @@ def repo_path(*parts: str) -> str:
     return os.path.join(BASE_DIR, *parts)
 
 
+def _first_existing_path(*candidates: str) -> str:
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate):
+            return candidate
+    return candidates[0] if candidates else ""
+
+
 # Define base directory (repo root), overrideable for external runtime setups.
 BASE_DIR = os.path.abspath(os.getenv("FALKEBLIKK_BASE_DIR", os.path.join(os.path.dirname(__file__), os.pardir)))
 
 # Shared launch paths
-QGIS_LTR_BAT = os.getenv("QGIS_LTR_BAT", r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\python-qgis-ltr.bat")
+QGIS_LTR_BAT = os.getenv(
+    "QGIS_LTR_BAT",
+    _first_existing_path(
+        r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\python-qgis.bat",
+        r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\python-qgis-ltr.bat",
+    ),
+)
 
 # Main launcher script targets
 AIRCRAFT_MAIN_SCRIPT = repo_path("Aircraft", "main.py")

@@ -26,7 +26,7 @@ FALKE+BLIKK is a geospatial intelligence toolkit for automated data collection a
 - Builds `Qgis/webcams15/preview15.csv` and per-county CSVs
 - Integrates per-county layers into `geosint.qgz` under `Prod/Webcams last 15`
 - Uses Raster Image Marker symbology reading the `image_path` attribute
-- Usage: `C:\OSGeo4W\bin\python-qgis-ltr.bat Qgis\webcams_last15.py`
+- Usage: `C:\OSGeo4W\bin\python-qgis.bat Qgis\webcams_last15.py`
 
 ### 🗺️ Radar Processing
 
