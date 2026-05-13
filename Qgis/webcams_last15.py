@@ -15,6 +15,7 @@ import os
 import sys
 import requests
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Optional
 from dotenv import load_dotenv
@@ -50,6 +51,8 @@ session.headers.update({
     'accept': 'application/json',
     'x-windy-api-key': os.getenv('WINDY_KEY')
 })
+
+RUN_ARTIFACT_DIR_RE = re.compile(r"^\d{8}_\d{6}$")
 
 def get_all_webcams_data():
     """Retrieve all webcam data from Windy API by paginating through all pages"""
@@ -420,7 +423,37 @@ def sort_existing_images_into_counties(
             print("ℹ️ dry_run=True: Ingen faktiske filer ble flyttet/kopiert.")
     return stats
 
-def create_webcam_csv(extra_dirs: Optional[List[str] | str] = None):
+def _is_run_artifact_dir(name: str) -> bool:
+    return bool(RUN_ARTIFACT_DIR_RE.fullmatch(name))
+
+
+def _next_available_filepath(directory: str, filename: str, preferred_suffix: Optional[str] = None) -> str:
+    """Return a non-existing file path inside directory without deleting existing files."""
+    stem, ext = os.path.splitext(filename)
+    candidates: list[str] = [filename]
+    if preferred_suffix:
+        candidates.append(f"{stem}_{preferred_suffix}{ext}")
+
+    for candidate in candidates:
+        candidate_path = os.path.join(directory, candidate)
+        if not os.path.exists(candidate_path):
+            return candidate_path
+
+    counter = 2
+    while True:
+        suffix_base = f"{stem}_{preferred_suffix}" if preferred_suffix else stem
+        candidate = f"{suffix_base}_{counter}{ext}"
+        candidate_path = os.path.join(directory, candidate)
+        if not os.path.exists(candidate_path):
+            return candidate_path
+        counter += 1
+
+
+def create_webcam_csv(
+    extra_dirs: Optional[List[str] | str] = None,
+    *,
+    artifact_dir_name: Optional[str] = None,
+):
     """Create CSV file with webcam metadata.
 
     Scans the default 'Filtered webcams' folder and optionally additional directories.
@@ -442,16 +475,17 @@ def create_webcam_csv(extra_dirs: Optional[List[str] | str] = None):
         if d and os.path.isdir(d):
             roots_to_scan.append(d)
 
-    # All temporary CSV/layer artifacts go into dedicated webcams15 folder
+    # All generated CSV/layer artifacts go into a per-run subfolder so older QGIS layers remain valid.
     temp_dir = os.path.join(script_dir, "webcams15")
+    if artifact_dir_name:
+        temp_dir = os.path.join(temp_dir, artifact_dir_name)
     os.makedirs(temp_dir, exist_ok=True)
     output_csv = os.path.join(temp_dir, "preview15.csv")
 
     # Write longitude before latitude so direct CSV imports default to x/y order.
-    rows = ["longitude,latitude,filename,image_path"]
     allowed_ext = {".jpg", ".jpeg", ".png"}
-    # Track seen coordinate pairs per source root to avoid duplicates within the same source only
-    seen_coords: dict[tuple[float, float], set[str]] = {}
+    # Keep the newest file per source root + coordinate so historical image directories can accumulate safely.
+    latest_rows: dict[tuple[str, tuple[float, float]], tuple[float, str, str]] = {}
 
     for image_root in roots_to_scan:
         if not os.path.isdir(image_root):
@@ -476,15 +510,25 @@ def create_webcam_csv(extra_dirs: Optional[List[str] | str] = None):
                     lon = float(lon_str)
                     key = (round(lat, 5), round(lon, 5))
                     source_tag = os.path.abspath(image_root)
-                    coord_sources = seen_coords.setdefault(key, set())
-                    if source_tag in coord_sources:
-                        # Duplicate coordinate pair already recorded for this source root
-                        continue
-                    coord_sources.add(source_tag)
                     full_image_path = os.path.join(root, fname).replace("\\", "/")
-                    rows.append(f"{lon},{lat},{fname},{full_image_path}")
+                    file_mtime = os.path.getmtime(os.path.join(root, fname))
+                    row_key = (source_tag, key)
+                    current_best = latest_rows.get(row_key)
+                    row_value = f"{lon},{lat},{fname},{full_image_path}"
+                    if (
+                        current_best is None
+                        or file_mtime > current_best[0]
+                        or (file_mtime == current_best[0] and full_image_path > current_best[1])
+                    ):
+                        latest_rows[row_key] = (file_mtime, full_image_path, row_value)
                 except Exception as e:
                     print(f"⚠️ Skipping: {fname} — Error: {e}")
+
+    rows = ["longitude,latitude,filename,image_path"]
+    rows.extend(
+        row_value
+        for _mtime, _path, row_value in sorted(latest_rows.values(), key=lambda entry: entry[1])
+    )
 
     # Write CSV
     try:
@@ -826,40 +870,10 @@ def debug_layer_setup(layer):
         
 def main(): 
     print("🚀 Windy Webcam Check")
-
-    # ------------------------------------------------------------------
-    # Early cleanup: remove old 'webcams15' folder if it exists so no stale
-    # images linger between runs (user request). Keep behavior for existing
-    # 'Filtered webcams' cleanup later. This runs before any downloads.
-    # ------------------------------------------------------------------
-    try:
-        import shutil
-        # 1) Clean temporary artifacts folder
-        webcams15_dir = paths.QGIS_WEBCAMS15_DIR
-        if os.path.exists(webcams15_dir):
-            shutil.rmtree(webcams15_dir)
-            print(f"🧹 Fjernet gammel katalog: {webcams15_dir}")
-
-        # 2) Clean external Vegvesen + Kamerakartet images folder so we always fetch fresh images
-        _project_root_early = paths.BASE_DIR
-        vegvesen_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'vegvesen_images')
-        if os.path.exists(vegvesen_dir_early):
-            shutil.rmtree(vegvesen_dir_early)
-            print(f"🧹 Fjernet gammel katalog: {vegvesen_dir_early}")
-        vegvesen_2_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'nedbørsbilder_datex')
-        if os.path.exists(vegvesen_2_dir_early):
-            shutil.rmtree(vegvesen_2_dir_early)
-            print(f"🧹 Fjernet gammel katalog: {vegvesen_2_dir_early}")
-        kamerakartet_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'kamerakartet_images')
-        if os.path.exists(kamerakartet_dir_early):
-            shutil.rmtree(kamerakartet_dir_early)
-            print(f"🧹 Fjernet gammel katalog: {kamerakartet_dir_early}")
-        jpg_dir_early = os.path.join(_project_root_early, 'kamerakartet', 'jpg_images')
-        if os.path.exists(jpg_dir_early):
-            shutil.rmtree(jpg_dir_early)
-            print(f"🧹 Fjernet gammel katalog: {jpg_dir_early}")
-    except Exception as e:
-        print(f"⚠️ Klarte ikke å rydde tidlige kataloger: {e}")
+    run_started_at = datetime.now().astimezone()
+    run_group_name = run_started_at.strftime("%H%M")
+    artifact_dir_name = run_started_at.strftime("%Y%m%d_%H%M%S")
+    print(f"🕒 Run group for this session: {run_group_name}")
         
     webcam_data = get_all_webcams_data()
     if not webcam_data or not webcam_data.get('webcams'):
@@ -948,15 +962,8 @@ def main():
         return cleaned or "unnamed"
 
     base_folder = os.path.join(os.path.dirname(__file__), "Filtered webcams") if '__file__' in globals() else "Filtered webcams"
-    # Clean out any previous images to ensure only fresh set exists
-    try:
-        if os.path.exists(base_folder):
-            import shutil
-            shutil.rmtree(base_folder)
-            print(f"🧹 Slettet tidligere bildekatalog: {base_folder}")
-    except Exception as cleanup_err:
-        print(f"⚠️ Klarte ikke å slette gammel katalog '{base_folder}': {cleanup_err}")
-    os.makedirs(base_folder, exist_ok=True)
+    run_base_folder = os.path.join(base_folder, artifact_dir_name)
+    os.makedirs(run_base_folder, exist_ok=True)
 
     download_count = 0
     skip_count = 0
@@ -966,7 +973,7 @@ def main():
     # otherwise Windy downloads are silently skipped when spatial grouping fails.
     for group_name in sorted_group_names:
         county_folder_name = safe_filename(group_name)
-        county_folder = os.path.join(base_folder, county_folder_name)
+        county_folder = os.path.join(run_base_folder, county_folder_name)
         os.makedirs(county_folder, exist_ok=True)
         for cam in groups[group_name]:
             img_url = get_current_webcam_image_url(cam)
@@ -998,9 +1005,11 @@ def main():
             else:
                 time_part = '0000'
             filename = f"{lat_str}_{lon_str} - {time_part}{ext}"
-            if os.path.exists(os.path.join(county_folder, filename)):
-                filename = f"{lat_str}_{lon_str} - {time_part}_{cam.get('webcamId')}{ext}"
-            filepath = os.path.join(county_folder, filename)
+            filepath = _next_available_filepath(
+                county_folder,
+                filename,
+                preferred_suffix=str(cam.get('webcamId') or "").strip() or None,
+            )
             try:
                 resp = session.get(img_url, timeout=20)
                 resp.raise_for_status()
@@ -1012,7 +1021,7 @@ def main():
                 # Minimal logging to avoid huge console spam
                 print(f"⚠️  Kunne ikke laste ned bilde for {cam.get('webcamId')} ({group_name}): {e}")
 
-    print(f"\n🖼️ Lagret bilder: {download_count} | Hoppet over (ingen URL): {skip_count} | Feil: {error_count} i '{base_folder}'")
+    print(f"\n🖼️ Lagret bilder: {download_count} | Hoppet over (ingen URL): {skip_count} | Feil: {error_count} i '{run_base_folder}'")
 
     # (Optional) ensure fylker file exists for later reuse
     if os.path.exists(fylker_path):
@@ -1163,7 +1172,10 @@ def main():
 
     # print("\n📄 Rebuilding master CSV from freshly downloaded images ...")
     # Include any external_sorted_dirs if present so those images are included too
-    csv_path = create_webcam_csv(external_sorted_dirs if external_sorted_dirs else None)
+    csv_path = create_webcam_csv(
+        external_sorted_dirs if external_sorted_dirs else None,
+        artifact_dir_name=artifact_dir_name,
+    )
     # csv_path = create_webcam_csv(r"C:\Users\KennethOpheimshaug\Dev\geosint\kamerakartet\vegvesen_images") 
     if not csv_path:
         print("❌ Failed to create CSV after downloads – aborting QGIS integration")
@@ -1213,7 +1225,8 @@ def main():
                 return parent_group.addGroup(name)
 
             main_group = get_or_create_subgroup(prod_group, main_group_name)
-            print(f"🗂️ Using group path: Prod/{main_group_name}")
+            run_group = get_or_create_subgroup(main_group, run_group_name)
+            print(f"🗂️ Using group path: Prod/{main_group_name}/{run_group_name}")
         except Exception as group_err:
             print(f"❌ Cannot set up group hierarchy Prod/{main_group_name}: {group_err}")
             return
@@ -1236,7 +1249,8 @@ def main():
                             rel = os.path.relpath(abs_img, base_folder)
                             parts = rel.split(os.sep)
                             if len(parts) >= 2:
-                                county = parts[0]
+                                county_index = 1 if len(parts) >= 3 and _is_run_artifact_dir(parts[0]) else 0
+                                county = parts[county_index]
                                 source = "filtered_cams"
                         # 2) Vegvesen images
                         elif 'vegvesen_unsorted' in locals() and os.path.isdir(vegvesen_unsorted) and os.path.commonpath([abs_img, os.path.abspath(vegvesen_unsorted)]) == os.path.abspath(vegvesen_unsorted):
@@ -1293,42 +1307,6 @@ def main():
             print("⚠️ Ingen fylkesmapper funnet for lagopprettelse.")
             return
 
-        webcams15_dir = os.path.dirname(csv_path)
-        webcams15_root = os.path.abspath(webcams15_dir)
-
-        for layer in list(project.mapLayers().values()):
-            src = getattr(layer, 'source', lambda: '')() or ''
-            normalized_src = src.replace('/', os.sep)
-            if webcams15_root in os.path.abspath(normalized_src):
-                print(f"🗑️ Removing old layer: {layer.name()}")
-                project.removeMapLayer(layer.id())
-
-        for child in list(main_group.children()):
-            main_group.removeChildNode(child)
-
-        # # Also remove any obsolete source subgroups (filtered_cams, kamerakartet, vegvesen, jpg, unknown)
-        # try:
-        #     obsolete_names = {"filtered_cams", "kamerakartet", "vegvesen", "jpg", "unknown"}
-        #     from qgis.core import QgsLayerTreeGroup
-        #     # Traverse only within our main group to avoid touching unrelated groups
-        #     def _prune_subgroups(group: QgsLayerTreeGroup):
-        #         # Collect to remove after iteration
-        #         to_remove = []
-        #         for child in group.children():
-        #             if isinstance(child, QgsLayerTreeGroup):
-        #                 if child.name() in obsolete_names:
-        #                     to_remove.append(child)
-        #                 else:
-        #                     _prune_subgroups(child)
-        #         for ch in to_remove:
-        #             parent = ch.parent()
-        #             if parent:
-        #                 parent.removeChildNode(ch)
-        #                 print(f"🧹 Removed obsolete subgroup '{ch.name()}'")
-        #     _prune_subgroups(main_group)
-        # except Exception as cleanup_err:
-        #     print(f"⚠️ Unable to prune obsolete subgroups: {cleanup_err}")
-
         created_layers = 0
         total_features = 0
         temp_csv_paths: list[str] = []
@@ -1337,7 +1315,7 @@ def main():
         for county, source_map in sorted(county_source_rows.items()):
             if not source_map:
                 continue
-            county_group = get_or_create_subgroup(main_group, county)
+            county_group = get_or_create_subgroup(run_group, county)
 
             for source, rows_list in sorted(source_map.items()):
                 if not rows_list:
@@ -1390,6 +1368,7 @@ def main():
         print("\n" + "=" * 60)
         print("🎉 Per-county integration completed!")
         print(f"📍 Main Group: {main_group_name}")
+        print(f"🕒 Run subgroup: {run_group_name}")
         print(f"🗂️ County groups: {len(county_source_rows)}")
         print(f"📊 Layers added (flattened): {created_layers}")
 
