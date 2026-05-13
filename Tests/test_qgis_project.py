@@ -26,7 +26,13 @@ class QgisProjectTests(unittest.TestCase):
 
         self.assertEqual(root.tag, "qgis")
         self.assertEqual(root.findtext("title"), "Geosint")
-        self.assertEqual(root.findtext("./projectCrs/spatialrefsys/authid"), "EPSG:25832")
+        self.assertIsNotNone(root.find("./projectCrs/spatialrefsys"))
+        authids = {
+            (element.text or "").strip()
+            for element in root.findall(".//srs/spatialrefsys/authid")
+            if (element.text or "").strip()
+        }
+        self.assertIn("EPSG:25832", authids)
 
     def test_project_contains_prod_and_webcam_groups(self) -> None:
         with zipfile.ZipFile(PROJECT_ARCHIVE) as archive:

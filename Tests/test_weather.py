@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 import unittest
+from unittest.mock import patch
 
 from Weather import weather
 
@@ -26,58 +27,56 @@ class WeatherDatePickerTests(unittest.TestCase):
             date(2026, 2, 28),
         )
 
-    def test_move_weather_date_crosses_month_boundary(self) -> None:
-        self.assertEqual(
-            weather.move_weather_date(date(2026, 1, 31), "right"),
-            date(2026, 2, 1),
-        )
-
-    def test_move_weather_date_clamps_to_2026_bounds(self) -> None:
-        self.assertEqual(
-            weather.move_weather_date(date(2026, 1, 1), "left"),
-            date(2026, 1, 1),
-        )
-        self.assertEqual(
-            weather.move_weather_date(date(2026, 12, 31), "right"),
-            date(2026, 12, 31),
-        )
-
-    def test_prompt_for_weather_date_supports_arrow_navigation(self) -> None:
-        keys = iter(["right", "right", "down", "enter"])
-        printed: list[str] = []
-
-        with unittest.mock.patch.object(weather, "get_default_weather_picker_date", return_value=date(2026, 5, 13)):
-            selected_date = weather.prompt_for_weather_date(
-                key_reader=lambda: next(keys),
-                print_func=printed.append,
-                clear_func=lambda: None,
-            )
-
-        self.assertEqual(selected_date, "22.05.2026")
-        self.assertTrue(any("Use arrow keys" in line for line in printed))
-        self.assertIn("Using weather date: 22.05.2026", printed)
-
-    def test_prompt_for_weather_date_fallback_defaults_to_todays_date(self) -> None:
-        answers = iter(["", ""])
-        printed: list[str] = []
-
-        with unittest.mock.patch.object(weather, "get_default_weather_picker_date", return_value=date(2026, 5, 13)):
-            selected_date = weather.prompt_for_weather_date_fallback(
-                input_func=lambda _prompt: next(answers),
-                print_func=printed.append,
-            )
+    def test_prompt_for_weather_date_uses_shared_picker_configuration(self) -> None:
+        with (
+            patch.object(weather, "get_default_weather_picker_date", return_value=date(2026, 5, 13)),
+            patch.object(weather.utils, "prompt_for_date", return_value="13.05.2026") as prompt_for_date,
+        ):
+            selected_date = weather.prompt_for_weather_date()
 
         self.assertEqual(selected_date, "13.05.2026")
-        self.assertIn("Using weather date: 13.05.2026", printed)
+        self.assertEqual(prompt_for_date.call_args.kwargs["title"], "Weather date picker")
+        self.assertEqual(prompt_for_date.call_args.kwargs["result_label"], "Using weather date")
+        self.assertEqual(prompt_for_date.call_args.kwargs["default_date"], date(2026, 5, 13))
 
-    def test_prompt_for_weather_date_fallback_reprompts_invalid_day_for_month(self) -> None:
-        answers = iter(["2", "29", "28"])
-        printed: list[str] = []
+    def test_prompt_for_weather_date_fallback_uses_shared_picker_configuration(self) -> None:
+        with (
+            patch.object(weather, "get_default_weather_picker_date", return_value=date(2026, 5, 13)),
+            patch.object(weather.utils, "prompt_for_date_fallback", return_value="13.05.2026") as prompt_for_date,
+        ):
+            selected_date = weather.prompt_for_weather_date_fallback()
 
-        selected_date = weather.prompt_for_weather_date_fallback(
-            input_func=lambda _prompt: next(answers),
-            print_func=printed.append,
+        self.assertEqual(selected_date, "13.05.2026")
+        self.assertEqual(prompt_for_date.call_args.kwargs["title"], "Weather date picker")
+        self.assertEqual(prompt_for_date.call_args.kwargs["result_label"], "Using weather date")
+        self.assertEqual(prompt_for_date.call_args.kwargs["default_date"], date(2026, 5, 13))
+
+    def test_weather_main_returns_early_when_picker_goes_back(self) -> None:
+        with (
+            patch.object(weather, "prompt_for_weather_date", return_value=None),
+            patch.object(weather, "create_table_with_date") as create_table_with_date,
+            patch.object(weather, "fetch_sunshine_duration_last_24h") as fetch_sunshine_duration_last_24h,
+            patch.object(weather, "get_precipitation_last_day") as get_precipitation_last_day,
+            patch("builtins.print") as print_mock,
+        ):
+            weather.main()
+
+        create_table_with_date.assert_not_called()
+        fetch_sunshine_duration_last_24h.assert_not_called()
+        get_precipitation_last_day.assert_not_called()
+        print_mock.assert_called_with("Weather workflow cancelled.")
+
+    def test_precipitation_crs_matches_project_crs(self) -> None:
+        self.assertEqual(weather.load_project_crs_authid(), "EPSG:25832")
+        self.assertEqual(
+            weather.ensure_precipitation_crs_matches_project(),
+            weather.PRECIPITATION_TARGET_AUTHID,
         )
 
-        self.assertEqual(selected_date, "28.02.2026")
-        self.assertIn("Please enter a number between 1 and 28.", printed)
+    def test_rain_table_uses_project_srid(self) -> None:
+        table_sql = weather.build_rain_table_sql()
+        self.assertIn("GEOMETRY(Point, 25832)", table_sql)
+
+    def test_rain_insert_transforms_wgs84_into_project_srid(self) -> None:
+        insert_sql = weather.build_rain_insert_sql()
+        self.assertIn("ST_Transform(ST_SetSRID(ST_GeomFromText(%s), 4326), 25832)", insert_sql)

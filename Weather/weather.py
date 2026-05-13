@@ -1,4 +1,3 @@
-import calendar
 import requests
 import os
 import sys
@@ -7,6 +6,8 @@ import psycopg2
 import json
 from psycopg2 import connect
 from datetime import date, datetime, timedelta, UTC, timezone
+import xml.etree.ElementTree as ET
+import zipfile
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 """
@@ -82,7 +83,7 @@ temperature_bases = utils.load_json(paths.TEMPERATURE_BASES_FILE)["data"]
 station_ids = []
 stations = []
 
-DEFAULT_WEATHER_YEAR = 2026
+DEFAULT_WEATHER_YEAR = utils.DEFAULT_PICKER_YEAR
 
 try:
     OSLO_TZ = ZoneInfo("Europe/Oslo")
@@ -113,184 +114,141 @@ baseID_list , stations = get_stations()
 
 def format_weather_date(day: int, month: int, year: int = DEFAULT_WEATHER_YEAR) -> str:
     """Validate and format a weather date as DD.MM.YYYY."""
-    return datetime(year, month, day).strftime("%d.%m.%Y")
+    return utils.format_picker_date(day, month, year)
 
 
 def get_default_weather_picker_date(current_date: date | None = None) -> date:
     """Return the default 2026 weather date, seeded from today's local month/day."""
     today = current_date or datetime.now(OSLO_TZ).date()
-    day = min(today.day, calendar.monthrange(DEFAULT_WEATHER_YEAR, today.month)[1])
-    return date(DEFAULT_WEATHER_YEAR, today.month, day)
+    return utils.get_default_picker_date(today, year=DEFAULT_WEATHER_YEAR)
 
 
 DEFAULT_WEATHER_PICKER_DATE = get_default_weather_picker_date()
 DEFAULT_WEATHER_MONTH = DEFAULT_WEATHER_PICKER_DATE.month
 DEFAULT_WEATHER_DAY = DEFAULT_WEATHER_PICKER_DATE.day
 DEFAULT_WEATHER_DATE = DEFAULT_WEATHER_PICKER_DATE.strftime("%d.%m.%Y")
+PRECIPITATION_SOURCE_SRID = 4326
+PRECIPITATION_TARGET_AUTHID = "EPSG:25832"
+PRECIPITATION_TARGET_SRID = int(PRECIPITATION_TARGET_AUTHID.split(":", maxsplit=1)[1])
 
 
-def clear_cli_screen() -> None:
-    """Clear the active terminal window when interactive navigation is in use."""
-    os.system("cls" if os.name == "nt" else "clear")
+def load_project_crs_authid(project_path: str = paths.QGIS_PROJECT_FILE) -> str:
+    """Read the QGIS project CRS auth id from the archived project file."""
+    with zipfile.ZipFile(project_path) as archive:
+        project_xml_name = next(name for name in archive.namelist() if name.endswith(".qgs"))
+        root = ET.fromstring(archive.read(project_xml_name))
+    project_authid = root.findtext("./projectCrs/spatialrefsys/authid", default="").strip()
+    if project_authid:
+        return project_authid
+
+    for authid in root.findall(".//srs/spatialrefsys/authid"):
+        resolved_authid = (authid.text or "").strip()
+        if resolved_authid:
+            return resolved_authid
+
+    return ""
 
 
-def prompt_for_numeric_choice(
-    prompt: str,
-    *,
-    minimum: int,
-    maximum: int,
-    default: int,
-    input_func=input,
-    print_func=print,
-) -> int:
-    """Read a numeric choice from the CLI with range validation."""
-    while True:
-        raw_value = input_func(f"{prompt} [{minimum}-{maximum}] (default {default}): ").strip()
-        if not raw_value:
-            return default
-        if raw_value.isdigit():
-            value = int(raw_value)
-            if minimum <= value <= maximum:
-                return value
-        print_func(f"Please enter a number between {minimum} and {maximum}.")
+def ensure_precipitation_crs_matches_project(
+    project_authid: str | None = None,
+    precipitation_authid: str = PRECIPITATION_TARGET_AUTHID,
+) -> str:
+    """Ensure precipitation storage uses the same CRS as the QGIS project."""
+    resolved_project_authid = project_authid or load_project_crs_authid()
+    if resolved_project_authid != precipitation_authid:
+        raise RuntimeError(
+            f"Precipitation CRS {precipitation_authid} does not match project CRS {resolved_project_authid}."
+        )
+    return resolved_project_authid
+
+
+def build_rain_table_sql(target_srid: int = PRECIPITATION_TARGET_SRID) -> str:
+    """Return the rain observations table definition in the project CRS."""
+    return f"""
+    CREATE TABLE IF NOT EXISTS rain_observations (
+        id SERIAL PRIMARY KEY,
+        source_id TEXT NOT NULL,
+        coordinates GEOMETRY(Point, {target_srid}) NOT NULL,
+        value DOUBLE PRECISION NOT NULL,
+        unit TEXT NOT NULL,
+        reference_time TIMESTAMP NOT NULL,
+        time_resolution TEXT,
+        time_offset TEXT,
+        quality_code INT
+    );
+    """
+
+
+def build_rain_insert_sql(target_srid: int = PRECIPITATION_TARGET_SRID) -> str:
+    """Return the rain observation insert statement transformed into the project CRS."""
+    return f"""
+    INSERT INTO rain_observations (
+        source_id, coordinates, value, unit, reference_time, time_resolution, time_offset, quality_code
+    ) VALUES (
+        %s,
+        ST_Transform(ST_SetSRID(ST_GeomFromText(%s), {PRECIPITATION_SOURCE_SRID}), {target_srid}),
+        %s, %s, %s, %s, %s, %s
+    );
+    """
+
+
+clear_cli_screen = utils.clear_cli_screen
+
+
+prompt_for_numeric_choice = utils.prompt_for_numeric_choice
 
 
 def move_weather_date(selected_date: date, direction: str) -> date:
     """Move the selected date within 2026 using arrow-key style directions."""
-    delta_days = {
-        "left": -1,
-        "right": 1,
-        "up": -7,
-        "down": 7,
-    }.get(direction, 0)
-    moved_date = selected_date + timedelta(days=delta_days)
-    if moved_date.year < DEFAULT_WEATHER_YEAR:
-        return date(DEFAULT_WEATHER_YEAR, 1, 1)
-    if moved_date.year > DEFAULT_WEATHER_YEAR:
-        return date(DEFAULT_WEATHER_YEAR, 12, 31)
-    return moved_date
+    return utils.move_picker_date(selected_date, direction, year=DEFAULT_WEATHER_YEAR)
 
 
 def build_weather_date_picker_lines(selected_date: date) -> list[str]:
     """Build a simple month calendar with the selected day highlighted."""
-    month_calendar = calendar.Calendar(firstweekday=0)
-    lines = [
-        f"Weather date picker ({DEFAULT_WEATHER_YEAR})",
-        "Use arrow keys: left/right = day, up/down = week.",
-        "Press Enter to confirm the selected date.",
-        "",
-        f"{calendar.month_name[selected_date.month]} {DEFAULT_WEATHER_YEAR}".center(28),
-        "Mo  Tu  We  Th  Fr  Sa  Su",
-    ]
-
-    for week in month_calendar.monthdayscalendar(DEFAULT_WEATHER_YEAR, selected_date.month):
-        cells: list[str] = []
-        for day_number in week:
-            if day_number == 0:
-                cells.append("    ")
-            elif day_number == selected_date.day:
-                cells.append(f"[{day_number:02d}]")
-            else:
-                cells.append(f" {day_number:02d} ")
-        lines.append(" ".join(cells).rstrip())
-
-    lines.extend(
-        [
-            "",
-            f"Selected: {selected_date.strftime('%d.%m.%Y')}",
-        ]
+    return utils.build_date_picker_lines(
+        selected_date,
+        year=DEFAULT_WEATHER_YEAR,
+        title="Weather date picker",
     )
-    return lines
 
 
 def render_weather_date_picker(selected_date: date, print_func=print) -> None:
     """Render the interactive weather date picker."""
-    for line in build_weather_date_picker_lines(selected_date):
-        print_func(line)
+    utils.render_date_picker(
+        selected_date,
+        print_func=print_func,
+        year=DEFAULT_WEATHER_YEAR,
+        title="Weather date picker",
+    )
 
 
-def read_weather_datepicker_key() -> str | None:
-    """Read a single navigation key from the terminal on Windows."""
-    if os.name != "nt" or not sys.stdin.isatty():
-        return None
-
-    try:
-        import msvcrt
-    except Exception:
-        return None
-
-    ch = msvcrt.getch()
-    if ch in (b"\x00", b"\xe0"):
-        arrow = msvcrt.getch()
-        return {
-            b"H": "up",
-            b"P": "down",
-            b"K": "left",
-            b"M": "right",
-        }.get(arrow, "")
-    if ch in (b"\r", b"\n"):
-        return "enter"
-    if ch == b"\x1b":
-        return "escape"
-    return ""
+read_weather_datepicker_key = utils.read_datepicker_key
 
 
-def prompt_for_weather_date_fallback(input_func=input, print_func=print) -> str:
+def prompt_for_weather_date_fallback(input_func=input, print_func=print) -> str | None:
     """Fallback prompt for environments where arrow-key navigation is unavailable."""
-    default_date = get_default_weather_picker_date()
-    print_func(f"Weather date picker ({DEFAULT_WEATHER_YEAR})")
-    print_func("Select a month:")
-    for month_number in range(1, 13):
-        print_func(f"  {month_number:>2}. {calendar.month_name[month_number]}")
-
-    month = prompt_for_numeric_choice(
-        "Month",
-        minimum=1,
-        maximum=12,
-        default=default_date.month,
+    return utils.prompt_for_date_fallback(
         input_func=input_func,
         print_func=print_func,
+        year=DEFAULT_WEATHER_YEAR,
+        title="Weather date picker",
+        result_label="Using weather date",
+        default_date=get_default_weather_picker_date(),
     )
 
-    days_in_month = calendar.monthrange(DEFAULT_WEATHER_YEAR, month)[1]
-    print_func("")
-    print_func(calendar.month(DEFAULT_WEATHER_YEAR, month).rstrip())
-    day = prompt_for_numeric_choice(
-        "Day",
-        minimum=1,
-        maximum=days_in_month,
-        default=min(default_date.day, days_in_month),
-        input_func=input_func,
-        print_func=print_func,
-    )
 
-    selected_date = format_weather_date(day=day, month=month)
-    print_func(f"Using weather date: {selected_date}")
-    return selected_date
-
-
-def prompt_for_weather_date(input_func=input, print_func=print, key_reader=None, clear_func=None) -> str:
+def prompt_for_weather_date(input_func=input, print_func=print, key_reader=None, clear_func=None) -> str | None:
     """Prompt the user to choose a 2026 date with arrow keys when possible."""
-    interactive_available = key_reader is not None or (os.name == "nt" and sys.stdin.isatty())
-    if not interactive_available:
-        return prompt_for_weather_date_fallback(input_func=input_func, print_func=print_func)
-
-    resolved_key_reader = key_reader or read_weather_datepicker_key
-    resolved_clear_func = clear_func or clear_cli_screen
-
-    selected_date = get_default_weather_picker_date()
-
-    while True:
-        resolved_clear_func()
-        render_weather_date_picker(selected_date, print_func=print_func)
-        key = resolved_key_reader()
-        if key in {"left", "right", "up", "down"}:
-            selected_date = move_weather_date(selected_date, key)
-            continue
-        if key in {"enter", "escape"}:
-            selected_date_str = selected_date.strftime("%d.%m.%Y")
-            print_func(f"Using weather date: {selected_date_str}")
-            return selected_date_str
+    return utils.prompt_for_date(
+        input_func=input_func,
+        print_func=print_func,
+        key_reader=key_reader,
+        clear_func=clear_func,
+        year=DEFAULT_WEATHER_YEAR,
+        title="Weather date picker",
+        result_label="Using weather date",
+        default_date=get_default_weather_picker_date(),
+    )
 
 def sun_bases() -> int:
     """Print and return total count of sunshine bases (no per-base detail)."""
@@ -305,19 +263,8 @@ def create_table_with_date():
     config = load_config()
     config['sslmode'] = 'disable'  # Ensure SSL doesn't block the connection
 
-    create_table_sql = f"""
-    CREATE TABLE IF NOT EXISTS rain_observations (
-        id SERIAL PRIMARY KEY,
-        source_id TEXT NOT NULL,
-        coordinates GEOMETRY(Point, 4326) NOT NULL,
-        value DOUBLE PRECISION NOT NULL,
-        unit TEXT NOT NULL,
-        reference_time TIMESTAMP NOT NULL,
-        time_resolution TEXT,
-        time_offset TEXT,
-        quality_code INT
-    );
-    """
+    ensure_precipitation_crs_matches_project()
+    create_table_sql = build_rain_table_sql()
     create_sunshine_table_sql = f"""
     CREATE TABLE IF NOT EXISTS sunshine_last_24 (
         id SERIAL PRIMARY KEY,
@@ -345,12 +292,9 @@ def save_rain_observations_to_db(observations):
     """Save rain observations to the database"""
     config = load_config()
     config['sslmode'] = 'disable'  # Ensure SSL doesn't block the connection
-
-    insert_sql = f"""
-    INSERT INTO rain_observations (
-        source_id, coordinates, value, unit, reference_time, time_resolution, time_offset, quality_code
-    ) VALUES (%s, ST_SetSRID(ST_GeomFromText(%s), 4326), %s, %s, %s, %s, %s, %s);
-    """
+ 
+    ensure_precipitation_crs_matches_project()
+    insert_sql = build_rain_insert_sql()
     try:
         with psycopg2.connect(**config) as conn:
             with conn.cursor() as cur:
@@ -846,6 +790,9 @@ def print_hourly_precip_for_one_station(date_str: str = DEFAULT_WEATHER_DATE) ->
 def main(date_str: str | None = None):
     """Run the interactive weather workflow for a selected 2026 date."""
     selected_date = date_str or prompt_for_weather_date()
+    if not selected_date:
+        print("Weather workflow cancelled.")
+        return
     create_table_with_date()
 
     # Iterate over batches and fetch observations
