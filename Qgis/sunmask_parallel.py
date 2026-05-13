@@ -34,6 +34,7 @@ import threading
 import datetime
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import date
 from sunmaskV2 import (
     import_dem,
     grass_setUp,
@@ -45,6 +46,7 @@ from sunmaskV2 import (
 )
 utils_path = os.path.join(os.path.dirname(__file__), '..', 'Utils')
 sys.path.append(utils_path)
+import utils
 from gis_tools import initialize_qgis_application, load_project, setup_layer_group
 from email_sender import send_email
 from paths import QGIS_PROJECT_FILE, QGIS_SUNMASK_RESULTS_DIR
@@ -54,6 +56,154 @@ DEFAULT_DEM_DIRECTORY = r"C:\Users\Kenne\Downloads\DTM10 UTM32"
 DEFAULT_SUNMASK_OUTPUT_DIR = QGIS_SUNMASK_RESULTS_DIR
 DEFAULT_QGIS_PROJECT_PATH = QGIS_PROJECT_FILE
 DEFAULT_QGIS_GROUP_NAME = "Sunmask Layers"
+DEFAULT_SUNMASK_YEAR = 2026
+DEFAULT_SUNMASK_DATE = date(DEFAULT_SUNMASK_YEAR, 5, 7)
+DEFAULT_SUNMASK_HOUR = 5
+DEFAULT_SUNMASK_MINUTE = 45
+DEFAULT_SUNMASK_SECOND = 0
+DEFAULT_SUNMASK_TIMEZONE = 2
+DEFAULT_SUNMASK_RESOLUTION = 100
+DEFAULT_SUNMASK_CONFIG = {
+    'year': DEFAULT_SUNMASK_YEAR,
+    'month': DEFAULT_SUNMASK_DATE.month,
+    'day': DEFAULT_SUNMASK_DATE.day,
+    'hour': DEFAULT_SUNMASK_HOUR,
+    'minute': DEFAULT_SUNMASK_MINUTE,
+    'second': DEFAULT_SUNMASK_SECOND,
+    'timezone': DEFAULT_SUNMASK_TIMEZONE,
+    'resolution': DEFAULT_SUNMASK_RESOLUTION,
+}
+
+
+def build_default_sunmask_config() -> dict:
+    """Return the default sunmask configuration used by the interactive picker."""
+    return DEFAULT_SUNMASK_CONFIG.copy()
+
+
+def prompt_for_sunmask_time(input_func=input, print_func=print, *, default_config: dict | None = None) -> tuple[int, int, int]:
+    """Prompt for the sunmask time using a 24-hour clock including seconds."""
+    resolved_default = default_config or build_default_sunmask_config()
+    print_func("Sunmask time picker (24-hour clock)")
+    hour = utils.prompt_for_numeric_choice(
+        "Hour",
+        minimum=0,
+        maximum=23,
+        default=resolved_default['hour'],
+        input_func=input_func,
+        print_func=print_func,
+    )
+    minute = utils.prompt_for_numeric_choice(
+        "Minute",
+        minimum=0,
+        maximum=59,
+        default=resolved_default['minute'],
+        input_func=input_func,
+        print_func=print_func,
+    )
+    second = utils.prompt_for_numeric_choice(
+        "Second",
+        minimum=0,
+        maximum=59,
+        default=resolved_default['second'],
+        input_func=input_func,
+        print_func=print_func,
+    )
+    return hour, minute, second
+
+
+def prompt_for_sunmask_parameters(
+    input_func=input,
+    print_func=print,
+    key_reader=None,
+    clear_func=None,
+    *,
+    default_config: dict | None = None,
+) -> dict | None:
+    """Prompt for the sunmask date and time configuration."""
+    resolved_default = default_config or build_default_sunmask_config()
+    selected_date = utils.prompt_for_date(
+        input_func=input_func,
+        print_func=print_func,
+        key_reader=key_reader,
+        clear_func=clear_func,
+        year=DEFAULT_SUNMASK_YEAR,
+        title="Sunmask date picker",
+        result_label="Using sunmask date",
+        default_date=date(
+            DEFAULT_SUNMASK_YEAR,
+            resolved_default['month'],
+            resolved_default['day'],
+        ),
+    )
+    if not selected_date:
+        return None
+
+    hour, minute, second = prompt_for_sunmask_time(
+        input_func=input_func,
+        print_func=print_func,
+        default_config=resolved_default,
+    )
+
+    selected_date_value = datetime.datetime.strptime(selected_date, "%d.%m.%Y")
+    return {
+        'year': selected_date_value.year,
+        'month': selected_date_value.month,
+        'day': selected_date_value.day,
+        'hour': hour,
+        'minute': minute,
+        'second': second,
+        'timezone': DEFAULT_SUNMASK_TIMEZONE,
+        'resolution': resolved_default.get('resolution', DEFAULT_SUNMASK_RESOLUTION),
+    }
+
+
+def build_sunmask_output_filename(dem_path: str, sunmask_config: dict) -> str:
+    """Build a deterministic output filename for a configurable sunmask result."""
+    dem_basename = os.path.splitext(os.path.basename(dem_path))[0]
+    timestamp = (
+        f"{sunmask_config['month']:02d}{sunmask_config['day']:02d}_"
+        f"{sunmask_config['hour']:02d}{sunmask_config['minute']:02d}{sunmask_config['second']:02d}"
+    )
+    return f"{dem_basename}_{timestamp}.tif"
+
+
+def format_county_group_name(selected_area: str | None) -> str:
+    """Convert the selected area key into a display-friendly county subgroup name."""
+    area_name = (selected_area or "Unknown area").strip()
+    if not area_name:
+        return "Unknown area"
+    return area_name.replace("_", " ").title()
+
+
+def build_sunmask_layer_name(sunmask_config: dict) -> str:
+    """Build the requested daymonth_hourminute layer name."""
+    return (
+        f"{sunmask_config['day']:02d}{sunmask_config['month']:02d}_"
+        f"{sunmask_config['hour']:02d}{sunmask_config['minute']:02d}"
+    )
+
+
+def get_or_create_subgroup(parent_group, subgroup_name: str):
+    """Return an existing child group or create it under the parent group."""
+    for child in parent_group.children():
+        child_name = child.name() if hasattr(child, "name") else None
+        if child_name == subgroup_name:
+            return child
+    return parent_group.addGroup(subgroup_name)
+
+
+def layer_group_contains_source(layer_group, raster_path: str) -> bool:
+    """Return True if a layer group already contains the same raster source path."""
+    normalized_raster_path = os.path.abspath(raster_path)
+    for child in layer_group.children():
+        layer = child.layer() if hasattr(child, "layer") else None
+        if not layer:
+            continue
+        source = layer.source() if hasattr(layer, "source") else ""
+        source_path = (source or "").split("|", 1)[0]
+        if source_path and os.path.abspath(source_path) == normalized_raster_path:
+            return True
+    return False
 
 
 
@@ -74,8 +224,9 @@ def extract_sunmask_parameters():
             print(f"⚠️  Warning: Could not find sunmaskV2.py at {sunmask_v2_path}")
             # Return default values as fallback
             return {
-                'year': 2024, 'month': 5, 'day': 7, 
-                'hour': 5, 'minute': 45, 'second': 0, 'timezone': 2
+                'year': DEFAULT_SUNMASK_YEAR, 'month': 5, 'day': 7,
+                'hour': DEFAULT_SUNMASK_HOUR, 'minute': DEFAULT_SUNMASK_MINUTE,
+                'second': DEFAULT_SUNMASK_SECOND, 'timezone': DEFAULT_SUNMASK_TIMEZONE
             }
         
         # Read the file and extract sunmask_cmd parameters
@@ -104,7 +255,15 @@ def extract_sunmask_parameters():
             else:
                 print(f"⚠️  Warning: Could not extract {param_name} from sunmaskV2.py")
                 # Set default values
-                defaults = {'year': 2024, 'month': 5, 'day': 7, 'hour': 5, 'minute': 45, 'second': 0, 'timezone': 2}
+                defaults = {
+                    'year': DEFAULT_SUNMASK_YEAR,
+                    'month': 5,
+                    'day': 7,
+                    'hour': DEFAULT_SUNMASK_HOUR,
+                    'minute': DEFAULT_SUNMASK_MINUTE,
+                    'second': DEFAULT_SUNMASK_SECOND,
+                    'timezone': DEFAULT_SUNMASK_TIMEZONE,
+                }
                 params[param_name] = defaults.get(param_name, 0)
         
         print(f"📅 Extracted sunmask parameters: {params['year']}-{params['month']:02d}-{params['day']:02d} {params['hour']:02d}:{params['minute']:02d}:{params['second']:02d} (timezone +{params['timezone']})")
@@ -114,8 +273,9 @@ def extract_sunmask_parameters():
         print(f"⚠️  Warning: Error extracting sunmask parameters: {e}")
         # Return default values as fallback
         return {
-            'year': 2024, 'month': 5, 'day': 7, 
-            'hour': 5, 'minute': 45, 'second': 0, 'timezone': 2
+            'year': DEFAULT_SUNMASK_YEAR, 'month': 5, 'day': 7,
+            'hour': DEFAULT_SUNMASK_HOUR, 'minute': DEFAULT_SUNMASK_MINUTE,
+            'second': DEFAULT_SUNMASK_SECOND, 'timezone': DEFAULT_SUNMASK_TIMEZONE
         }
 
 try:
@@ -531,18 +691,11 @@ def test_1_dem():
     """
     Run a single configurable sunmask test for one DEM and add it to the QGIS project.
     """
-    config = {
+    config = build_default_sunmask_config()
+    config.update({
         'dem_filename': '6403_1_10m_z32.tif',
-        'year': 2024,
-        'month': 5,
-        'day': 7,
-        'hour': 5,
-        'minute': 45,
-        'second': 0,
-        'timezone': 2,
-        'resolution': 50,
         'layer_name': 'test_1_dem',
-    }
+    })
 
     grass_info = None
     dem_path = None
@@ -611,7 +764,7 @@ def test_1_dem():
             cleanup_on_error(grass_info, f"test_1_dem failed: {error}")
         return False
 
-def process_single_dem(dem_path_info):
+def process_single_dem(dem_path_info, sunmask_config):
     dem_path, index, total = dem_path_info
     process_id = str(uuid.uuid4())[:8]  # Unique identifier for this process
     thread_id = threading.current_thread().name
@@ -630,12 +783,18 @@ def process_single_dem(dem_path_info):
         if not dem_layer:
             raise RuntimeError("Failed to import DEM to GRASS.")
 
-        result = sunmask(grass_info, dem_layer, file_info={'current': index, 'total': total})
+        result = run_configurable_sunmask(
+            grass_info,
+            dem_layer,
+            sunmask_config,
+            output_name=f"sunmask_{process_id}",
+            output_filename=build_sunmask_output_filename(dem_path, sunmask_config),
+        )
         if result is None:
             raise RuntimeError("Sunmask calculation failed.")
 
         print(f"✅ Done with {os.path.basename(dem_path)} [Thread: {thread_id}, ID: {process_id}]")
-        return result['output_file']
+        return result
 
     except Exception as e:
         print(f"❌ Error processing {dem_path} [Thread: {thread_id}, ID: {process_id}]: {e}")
@@ -643,8 +802,10 @@ def process_single_dem(dem_path_info):
         return None
 
 def main():
-    # Extract sunmask parameters dynamically from sunmaskV2.py
-    sunmask_params = extract_sunmask_parameters()
+    sunmask_params = prompt_for_sunmask_parameters()
+    if not sunmask_params:
+        print("❌ Sunmask workflow cancelled.")
+        return
     
     dem_files, selected_area = import_dem_with_area()
     if not dem_files:
@@ -666,7 +827,10 @@ def main():
     # Use ThreadPoolExecutor for better compatibility with QGIS Python environment
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         # Submit all tasks
-        future_to_dem = {executor.submit(process_single_dem, dem_info): dem_info for dem_info in indexed_dems}
+        future_to_dem = {
+            executor.submit(process_single_dem, dem_info, sunmask_params): dem_info
+            for dem_info in indexed_dems
+        }
         
         # Process completed tasks as they finish
         completed_count = 0
@@ -678,9 +842,10 @@ def main():
                 if result:
                     # Create result dictionary with both output file and original DEM info, plus selected area
                     result_info = {
-                        'output_file': result,
+                        'output_file': result['output_file'],
                         'dem_file': dem_path,
-                        'selected_area': selected_area
+                        'selected_area': selected_area,
+                        'calculation_seconds': result.get('calculation_seconds'),
                     }
                     successful_results.append(result_info)
                 completed_count += 1
@@ -757,27 +922,17 @@ def main():
                                         if not os.path.exists(sunmask_file):
                                             print(f"⚠️  Skipping missing file: {os.path.basename(sunmask_file)}")
                                             continue
-                                            
+                                        
                                         try:
-                                            # Extract DEM identifier from filename for layer naming
                                             filename = os.path.basename(sunmask_file)
-                                            # Create more descriptive layer name with selected area and sunmask calculation time
-                                            dem_basename = os.path.splitext(os.path.basename(result['dem_file']))[0]
                                             selected_area = result.get('selected_area', 'unknown_area')
-                                            # Use the sunmask calculation date/time parameters dynamically
-                                            sunmask_time_str = f"{sunmask_params['month']:02d}{sunmask_params['day']:02d}_{sunmask_params['hour']:02d}{sunmask_params['minute']:02d}"
-                                            layer_name = f"Sunmask_{selected_area}_{sunmask_time_str}"
+                                            county_group_name = format_county_group_name(selected_area)
+                                            county_group = get_or_create_subgroup(group, county_group_name)
+                                            layer_name = build_sunmask_layer_name(sunmask_params)
                                             
-                                            # Check if any layer for this DEM already exists in the group (robust duplicate prevention)
-                                            existing_layers = [child.layer().name() for child in group.children() if hasattr(child, 'layer') and child.layer()]
-                                            dem_pattern = f"Sunmask_{selected_area}_{filename}_{sunmask_time_str}"
-                                            
-                                            # Check if any existing layer starts with the DEM pattern
-                                            existing_for_dem = [layer for layer in existing_layers if layer.startswith(dem_pattern)]
-                                            if existing_for_dem:
-                                                print(f"⚠️  Sunmask layer for DEM '{dem_basename}' in area '{selected_area}' already exists:")
-                                                for existing in existing_for_dem:
-                                                    print(f"     - {existing}")
+                                            if layer_group_contains_source(county_group, sunmask_file):
+                                                print(f"⚠️  Sunmask layer for file '{filename}' already exists in county group '{county_group_name}':")
+                                                print(f"     - {sunmask_file}")
                                                 print(f"   Skipping duplicate to prevent multiple layers for same DEM...")
                                                 continue
                                             
@@ -801,11 +956,11 @@ def main():
                                                 raster_layer.setRenderer(renderer)
                                                 raster_layer.triggerRepaint()
  
-                                                # Add layer to the group
+                                                # Add layer to the county subgroup
                                                 project.addMapLayer(raster_layer, False)
-                                                group.addLayer(raster_layer)
+                                                county_group.addLayer(raster_layer)
                                                 added_layers += 1
-                                                print(f"✅ Added sunmask layer: {layer_name}")
+                                                print(f"✅ Added sunmask layer '{layer_name}' to county group '{county_group_name}'")
                                                 print(f"   File: {os.path.basename(sunmask_file)}")
                                             else:
                                                 print(f"❌ Could not create valid raster layer from: {sunmask_file}")
