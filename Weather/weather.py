@@ -1,3 +1,4 @@
+import calendar
 import requests
 import os
 import sys
@@ -5,7 +6,8 @@ import time
 import psycopg2
 import json
 from psycopg2 import connect
-from datetime import datetime, timedelta, UTC, timezone
+from datetime import date, datetime, timedelta, UTC, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 """
 Henter ut nedbør- og solskinnsdata for 600 værstasjoner som er sør for Trondheim. 
@@ -14,7 +16,7 @@ TODO:
     Opprette DB-tabell for temperatur - temperature
 
 Usage: 
-    python Weather\weather.py
+    python Weather\\weather.py
 
 Data-filer:
     PRECIPITATION_BASES_FILE
@@ -79,8 +81,17 @@ temperature_bases = utils.load_json(paths.TEMPERATURE_BASES_FILE)["data"]
 
 station_ids = []
 stations = []
-# Fixed local timezone offset (+01:00) per user request
-OSLO_TZ = timezone(timedelta(hours=1))
+
+DEFAULT_WEATHER_YEAR = 2026
+DEFAULT_WEATHER_MONTH = 1
+DEFAULT_WEATHER_DAY = 1
+DEFAULT_WEATHER_DATE = f"{DEFAULT_WEATHER_DAY:02d}.{DEFAULT_WEATHER_MONTH:02d}.{DEFAULT_WEATHER_YEAR}"
+
+try:
+    OSLO_TZ = ZoneInfo("Europe/Oslo")
+except ZoneInfoNotFoundError:
+    # Keep the workflow usable even if the local tz database is unavailable.
+    OSLO_TZ = timezone(timedelta(hours=1))
 # station_coordinates = []
 
 def get_stations():
@@ -101,6 +112,174 @@ def get_stations():
     return station_ids, stations
 
 baseID_list , stations = get_stations()
+
+
+def format_weather_date(day: int, month: int, year: int = DEFAULT_WEATHER_YEAR) -> str:
+    """Validate and format a weather date as DD.MM.YYYY."""
+    return datetime(year, month, day).strftime("%d.%m.%Y")
+
+
+def clear_cli_screen() -> None:
+    """Clear the active terminal window when interactive navigation is in use."""
+    os.system("cls" if os.name == "nt" else "clear")
+
+
+def prompt_for_numeric_choice(
+    prompt: str,
+    *,
+    minimum: int,
+    maximum: int,
+    default: int,
+    input_func=input,
+    print_func=print,
+) -> int:
+    """Read a numeric choice from the CLI with range validation."""
+    while True:
+        raw_value = input_func(f"{prompt} [{minimum}-{maximum}] (default {default}): ").strip()
+        if not raw_value:
+            return default
+        if raw_value.isdigit():
+            value = int(raw_value)
+            if minimum <= value <= maximum:
+                return value
+        print_func(f"Please enter a number between {minimum} and {maximum}.")
+
+
+def move_weather_date(selected_date: date, direction: str) -> date:
+    """Move the selected date within 2026 using arrow-key style directions."""
+    delta_days = {
+        "left": -1,
+        "right": 1,
+        "up": -7,
+        "down": 7,
+    }.get(direction, 0)
+    moved_date = selected_date + timedelta(days=delta_days)
+    if moved_date.year < DEFAULT_WEATHER_YEAR:
+        return date(DEFAULT_WEATHER_YEAR, 1, 1)
+    if moved_date.year > DEFAULT_WEATHER_YEAR:
+        return date(DEFAULT_WEATHER_YEAR, 12, 31)
+    return moved_date
+
+
+def build_weather_date_picker_lines(selected_date: date) -> list[str]:
+    """Build a simple month calendar with the selected day highlighted."""
+    month_calendar = calendar.Calendar(firstweekday=0)
+    lines = [
+        f"Weather date picker ({DEFAULT_WEATHER_YEAR})",
+        "Use arrow keys: left/right = day, up/down = week.",
+        "Press Enter to confirm the selected date.",
+        "",
+        f"{calendar.month_name[selected_date.month]} {DEFAULT_WEATHER_YEAR}".center(28),
+        "Mo  Tu  We  Th  Fr  Sa  Su",
+    ]
+
+    for week in month_calendar.monthdayscalendar(DEFAULT_WEATHER_YEAR, selected_date.month):
+        cells: list[str] = []
+        for day_number in week:
+            if day_number == 0:
+                cells.append("    ")
+            elif day_number == selected_date.day:
+                cells.append(f"[{day_number:02d}]")
+            else:
+                cells.append(f" {day_number:02d} ")
+        lines.append(" ".join(cells).rstrip())
+
+    lines.extend(
+        [
+            "",
+            f"Selected: {selected_date.strftime('%d.%m.%Y')}",
+        ]
+    )
+    return lines
+
+
+def render_weather_date_picker(selected_date: date, print_func=print) -> None:
+    """Render the interactive weather date picker."""
+    for line in build_weather_date_picker_lines(selected_date):
+        print_func(line)
+
+
+def read_weather_datepicker_key() -> str | None:
+    """Read a single navigation key from the terminal on Windows."""
+    if os.name != "nt" or not sys.stdin.isatty():
+        return None
+
+    try:
+        import msvcrt
+    except Exception:
+        return None
+
+    ch = msvcrt.getch()
+    if ch in (b"\x00", b"\xe0"):
+        arrow = msvcrt.getch()
+        return {
+            b"H": "up",
+            b"P": "down",
+            b"K": "left",
+            b"M": "right",
+        }.get(arrow, "")
+    if ch in (b"\r", b"\n"):
+        return "enter"
+    if ch == b"\x1b":
+        return "escape"
+    return ""
+
+
+def prompt_for_weather_date_fallback(input_func=input, print_func=print) -> str:
+    """Fallback prompt for environments where arrow-key navigation is unavailable."""
+    print_func(f"Weather date picker ({DEFAULT_WEATHER_YEAR})")
+    print_func("Select a month:")
+    for month_number in range(1, 13):
+        print_func(f"  {month_number:>2}. {calendar.month_name[month_number]}")
+
+    month = prompt_for_numeric_choice(
+        "Month",
+        minimum=1,
+        maximum=12,
+        default=DEFAULT_WEATHER_MONTH,
+        input_func=input_func,
+        print_func=print_func,
+    )
+
+    days_in_month = calendar.monthrange(DEFAULT_WEATHER_YEAR, month)[1]
+    print_func("")
+    print_func(calendar.month(DEFAULT_WEATHER_YEAR, month).rstrip())
+    day = prompt_for_numeric_choice(
+        "Day",
+        minimum=1,
+        maximum=days_in_month,
+        default=DEFAULT_WEATHER_DAY,
+        input_func=input_func,
+        print_func=print_func,
+    )
+
+    selected_date = format_weather_date(day=day, month=month)
+    print_func(f"Using weather date: {selected_date}")
+    return selected_date
+
+
+def prompt_for_weather_date(input_func=input, print_func=print, key_reader=None, clear_func=None) -> str:
+    """Prompt the user to choose a 2026 date with arrow keys when possible."""
+    interactive_available = key_reader is not None or (os.name == "nt" and sys.stdin.isatty())
+    if not interactive_available:
+        return prompt_for_weather_date_fallback(input_func=input_func, print_func=print_func)
+
+    resolved_key_reader = key_reader or read_weather_datepicker_key
+    resolved_clear_func = clear_func or clear_cli_screen
+
+    selected_date = date(DEFAULT_WEATHER_YEAR, DEFAULT_WEATHER_MONTH, DEFAULT_WEATHER_DAY)
+
+    while True:
+        resolved_clear_func()
+        render_weather_date_picker(selected_date, print_func=print_func)
+        key = resolved_key_reader()
+        if key in {"left", "right", "up", "down"}:
+            selected_date = move_weather_date(selected_date, key)
+            continue
+        if key in {"enter", "escape"}:
+            selected_date_str = selected_date.strftime("%d.%m.%Y")
+            print_func(f"Using weather date: {selected_date_str}")
+            return selected_date_str
 
 def sun_bases() -> int:
     """Print and return total count of sunshine bases (no per-base detail)."""
@@ -212,7 +391,7 @@ def save_sunshine_observations_to_db(observations):
     except (Exception, psycopg2.DatabaseError) as error:
         print(f"❌ Database error while inserting sunshine data: {error}")
 
-def get_rain_observations(batch, date_str: str = "01.01.2026"):
+def get_rain_observations(batch, date_str: str = DEFAULT_WEATHER_DATE):
     """Fetch hourly rain observations for a given day for a batch of stations.
 
     Uses an interval referencetime covering the entire day so that the returned
@@ -222,16 +401,16 @@ def get_rain_observations(batch, date_str: str = "01.01.2026"):
     """
     endpoint = 'https://frost.met.no/observations/v0.jsonld'
 
-    # Build UTC interval for the requested date (hardcoded default: 27.08.2025)
+    # Build the full requested local-day interval for Frost.
     try:
-        # Interpret provided date as local day in OSLO_TZ (+02:00)
+        # Interpret the provided date as a local Oslo day.
         day = datetime.strptime(date_str, "%d.%m.%Y").replace(tzinfo=OSLO_TZ)
     except ValueError:
         # If date is wrong, nothing to do
         return
     start_time = day.replace(hour=0, minute=0, second=0, microsecond=0)
     end_time = start_time + timedelta(days=1)
-    # Use explicit +02:00 offset in interval
+    # Use the resolved local Oslo offset in the interval.
     reference_interval = f"{start_time.isoformat()}/{end_time.isoformat()}"
 
     # Station metadata lookup for coordinates
@@ -289,13 +468,13 @@ def get_rain_observations(batch, date_str: str = "01.01.2026"):
                 val = observation.get('value')
                 if val is None or float(val) <= 0:
                     continue
-                # Convert returned referenceTime (likely UTC/Z) to local (+02:00) naive datetime for DB
+                # Convert returned referenceTime (likely UTC/Z) to local Oslo naive datetime for DB.
                 ref_iso = entry.get('referenceTime')
                 local_ref_dt = None
                 if ref_iso:
                     try:
                         parsed = datetime.fromisoformat(ref_iso.replace('Z', '+00:00'))
-                        # Shift to +02:00 and drop tzinfo for TIMESTAMP column
+                        # Shift to local Oslo time and drop tzinfo for TIMESTAMP column.
                         local_ref_dt = (parsed.astimezone(OSLO_TZ)).replace(tzinfo=None)
                     except Exception:
                         # Fallback: try naive parse or default to start_time
@@ -330,21 +509,21 @@ def batch_sources(sources, batch_size=50):
         yield sources[i:i + batch_size]
 
 
-def get_precipitation_last_day(date_str: str = "27.08.2025", batch_size: int = 50) -> list[str]:
+def get_precipitation_last_day(date_str: str = DEFAULT_WEATHER_DATE, batch_size: int = 50) -> list[str]:
     """Return a list of station IDs that registered precipitation on the given date.
 
     - Queries Frost API with elements=sum(precipitation_amount P1D) for all precipitation stations
     - Returns a list like ["SN47230", "SN23670", ...] for stations with value > 0 on that date
 
     Args:
-        date_str: Date in format DD.MM.YYYY (e.g., "27.08.2025").
+        date_str: Date in format DD.MM.YYYY (e.g., "01.01.2026").
         batch_size: Number of sources per API call.
 
     Returns:
         List[str]: Station IDs with precipitation > 0 for the specified date. Empty list on error/no data.
     """
     try:
-        # Local day with +02:00
+        # Treat the requested date as a local Oslo day.
         day = datetime.strptime(date_str, "%d.%m.%Y").replace(tzinfo=OSLO_TZ)
     except ValueError:
         # Invalid date format -> no results
@@ -352,7 +531,7 @@ def get_precipitation_last_day(date_str: str = "27.08.2025", batch_size: int = 5
 
     start_time = day.replace(hour=0, minute=0, second=0, microsecond=0)
     end_time = start_time + timedelta(days=1)
-    # Include +02:00 offset explicitly
+    # Include the resolved local Oslo offset explicitly.
     reference_interval = f"{start_time.isoformat()}/{end_time.isoformat()}"
 
     endpoint = 'https://frost.met.no/observations/v0.jsonld'
@@ -398,24 +577,22 @@ def get_precipitation_last_day(date_str: str = "27.08.2025", batch_size: int = 5
     return [sid for sid in baseID_list if sid in stations_with_precip]
 
 
-def fetch_sunshine_duration_last_24h(batch_size: int = 50):
-    """Fetch sunshine duration for a specific date (hardcoded: 27.08.2025) for all sunshine bases and print a summary table.
+def fetch_sunshine_duration_last_24h(date_str: str = DEFAULT_WEATHER_DATE, batch_size: int = 50):
+    """Fetch sunshine duration for a specific date for all sunshine bases and print a summary table.
 
     Strategy:
         1) Primary request uses elements=sum(duration_of_sunshine PT1H) letting the element expression define aggregation.
         2) On 400 errors for a batch, fallback to raw element duration_of_sunshine with explicit timeresolutions=PT1H then sum client-side.
 
     Notes:
-        - Uses timezone aware datetimes with fixed local offset (+02:00).
+        - Uses timezone-aware Oslo datetimes.
         - Prints debug info when a batch fails to aid troubleshooting.
     """
     endpoint = 'https://frost.met.no/observations/v0.jsonld'
-    # Hardcoded date: build full-day interval in local time (+02:00)
-    date_str = "27.08.2025"
     day = datetime.strptime(date_str, "%d.%m.%Y").replace(tzinfo=OSLO_TZ)
     start_time = day.replace(hour=0, minute=0, second=0, microsecond=0)
     end_time = start_time + timedelta(days=1)
-    # Frost accepts ISO8601 intervals with offsets; using fixed +02:00
+    # Frost accepts ISO8601 intervals with local offsets.
     reference_interval = f"{start_time.isoformat()}/{end_time.isoformat()}"
 
     # Collect source IDs from sunshine bases
@@ -457,16 +634,14 @@ def fetch_sunshine_duration_last_24h(batch_size: int = 50):
             except requests.exceptions.RequestException as e:
                 return None, (e, None, label, params)
 
-        mode_used = 'primary'
         js, err = run(primary_params, 'primary')
         if err:
             # Log and fallback
-            exc, body, label, params_dbg = err
+            exc, body, _label, params_dbg = err
             print(f"Primary request failed for batch {batch[0]}..{batch[-1]}: {exc} | params={params_dbg} | body={body}")
-            mode_used = 'fallback'
             js, err = run(fallback_params, 'fallback')
             if err:
-                exc2, body2, label2, params_dbg2 = err
+                exc2, body2, _label2, params_dbg2 = err
                 print(f"Fallback request failed for batch {batch[0]}..{batch[-1]}: {exc2} | params={params_dbg2} | body={body2}")
                 return
 
@@ -559,7 +734,7 @@ def fetch_sunshine_duration_last_24h(batch_size: int = 50):
     # def fmt_row(cells):
     #     return '| ' + ' | '.join(cells[i].ljust(col_widths[i]) for i in range(len(cells))) + ' |'
 
-    # # print(f"Sunshine duration for {date_str} (local +02:00 interval {reference_interval})")
+    # # print(f"Sunshine duration for {date_str} (local Oslo interval {reference_interval})")
     # print(sep)
     # print(fmt_row(headers))
     # print(sep)
@@ -568,7 +743,7 @@ def fetch_sunshine_duration_last_24h(batch_size: int = 50):
     # print(sep)
     # print(f"Stations with data: {len(rows)} / {len(sunshine_ids)}")
 
-def print_hourly_precip_for_one_station(date_str: str = "27.08.2025") -> None:
+def print_hourly_precip_for_one_station(date_str: str = DEFAULT_WEATHER_DATE) -> None:
     """Print all hourly precipitation entries for the first station that had precipitation.
 
     Picks the first station from get_precipitation_last_day(date_str) and prints each
@@ -633,7 +808,7 @@ def print_hourly_precip_for_one_station(date_str: str = "27.08.2025") -> None:
         print(f"No hourly data for {station_id} on {date_str}.")
         return
 
-    print(f"Hourly precipitation for station {station_id} on {date_str} (local +02:00)")
+    print(f"Hourly precipitation for station {station_id} on {date_str} (local Oslo time)")
     if coord:
         print(f"Coordinates: ({coord[0]}, {coord[1]})")
     print("Time, Value, Unit, Quality, TimeResolution, TimeOffset")
@@ -657,8 +832,9 @@ def print_hourly_precip_for_one_station(date_str: str = "27.08.2025") -> None:
 
     print(f"Total hourly records: {rows}")
 
-def main():
-    """Main entry point: call sun_bases then fetch sunshine stats."""
+def main(date_str: str | None = None):
+    """Run the interactive weather workflow for a selected 2026 date."""
+    selected_date = date_str or prompt_for_weather_date()
     create_table_with_date()
 
     # Iterate over batches and fetch observations
@@ -667,19 +843,18 @@ def main():
     #     time.sleep(0.1)  # Optional: Add a delay to avoid overwhelming the API
         
     # sun_bases()
-    fetch_sunshine_duration_last_24h()
+    fetch_sunshine_duration_last_24h(selected_date)
     
-    # Report precipitation for a specific date
-    ids = get_precipitation_last_day("01.01.2026")
+    ids = get_precipitation_last_day(selected_date)
     # print(f"Weatherstations that has registered percipitation 24.08: {len(ids)}: {ids}")
     for batch in batch_sources(ids, batch_size=50):
-        get_rain_observations(batch)
+        get_rain_observations(batch, selected_date)
         time.sleep(0.1)
 
     # Print detailed hourly precipitation for a single station
     # print_hourly_precip_for_one_station("27.08.2025")
         
-    print("Done fetching weather data.")
+    print(f"Done fetching weather data for {selected_date}.")
 
 if __name__ == "__main__":
     main()
