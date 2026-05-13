@@ -83,9 +83,6 @@ station_ids = []
 stations = []
 
 DEFAULT_WEATHER_YEAR = 2026
-DEFAULT_WEATHER_MONTH = 1
-DEFAULT_WEATHER_DAY = 1
-DEFAULT_WEATHER_DATE = f"{DEFAULT_WEATHER_DAY:02d}.{DEFAULT_WEATHER_MONTH:02d}.{DEFAULT_WEATHER_YEAR}"
 
 try:
     OSLO_TZ = ZoneInfo("Europe/Oslo")
@@ -117,6 +114,19 @@ baseID_list , stations = get_stations()
 def format_weather_date(day: int, month: int, year: int = DEFAULT_WEATHER_YEAR) -> str:
     """Validate and format a weather date as DD.MM.YYYY."""
     return datetime(year, month, day).strftime("%d.%m.%Y")
+
+
+def get_default_weather_picker_date(current_date: date | None = None) -> date:
+    """Return the default 2026 weather date, seeded from today's local month/day."""
+    today = current_date or datetime.now(OSLO_TZ).date()
+    day = min(today.day, calendar.monthrange(DEFAULT_WEATHER_YEAR, today.month)[1])
+    return date(DEFAULT_WEATHER_YEAR, today.month, day)
+
+
+DEFAULT_WEATHER_PICKER_DATE = get_default_weather_picker_date()
+DEFAULT_WEATHER_MONTH = DEFAULT_WEATHER_PICKER_DATE.month
+DEFAULT_WEATHER_DAY = DEFAULT_WEATHER_PICKER_DATE.day
+DEFAULT_WEATHER_DATE = DEFAULT_WEATHER_PICKER_DATE.strftime("%d.%m.%Y")
 
 
 def clear_cli_screen() -> None:
@@ -227,6 +237,7 @@ def read_weather_datepicker_key() -> str | None:
 
 def prompt_for_weather_date_fallback(input_func=input, print_func=print) -> str:
     """Fallback prompt for environments where arrow-key navigation is unavailable."""
+    default_date = get_default_weather_picker_date()
     print_func(f"Weather date picker ({DEFAULT_WEATHER_YEAR})")
     print_func("Select a month:")
     for month_number in range(1, 13):
@@ -236,7 +247,7 @@ def prompt_for_weather_date_fallback(input_func=input, print_func=print) -> str:
         "Month",
         minimum=1,
         maximum=12,
-        default=DEFAULT_WEATHER_MONTH,
+        default=default_date.month,
         input_func=input_func,
         print_func=print_func,
     )
@@ -248,7 +259,7 @@ def prompt_for_weather_date_fallback(input_func=input, print_func=print) -> str:
         "Day",
         minimum=1,
         maximum=days_in_month,
-        default=DEFAULT_WEATHER_DAY,
+        default=min(default_date.day, days_in_month),
         input_func=input_func,
         print_func=print_func,
     )
@@ -267,7 +278,7 @@ def prompt_for_weather_date(input_func=input, print_func=print, key_reader=None,
     resolved_key_reader = key_reader or read_weather_datepicker_key
     resolved_clear_func = clear_func or clear_cli_screen
 
-    selected_date = date(DEFAULT_WEATHER_YEAR, DEFAULT_WEATHER_MONTH, DEFAULT_WEATHER_DAY)
+    selected_date = get_default_weather_picker_date()
 
     while True:
         resolved_clear_func()
