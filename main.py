@@ -8,6 +8,7 @@ import textwrap
 from dataclasses import dataclass
 from typing import Callable, Sequence
 
+from Themes import DEFAULT_THEME_ID, THEMES, get_theme
 from Utils import paths
 
 # Should serve as startingpoint for FALKE+BLIKK
@@ -16,19 +17,43 @@ from Utils import paths
 
 TITLE = "falke+blikk"
 TAGLINE = "copilot-style command center for Falke+Blikk workflows"
-THEME_BG = (13, 17, 23)
-THEME_PANEL = (22, 27, 34)
-THEME_PANEL_ALT = (16, 20, 26)
-THEME_SELECTED = (29, 49, 97)
-THEME_BORDER = (48, 54, 61)
-THEME_TEXT = (230, 237, 243)
-THEME_MUTED = (139, 148, 158)
-THEME_ACCENT = (88, 166, 255)
-THEME_ACCENT_ALT = (31, 111, 235)
-THEME_SUCCESS = (63, 185, 80)
-THEME_WARNING = (210, 153, 34)
-THEME_ERROR = (248, 81, 73)
 RESET = "\033[0m"
+TAB_WORKFLOWS = "workflows"
+TAB_THEMES = "themes"
+CURRENT_THEME_ID = DEFAULT_THEME_ID
+
+
+def apply_theme(theme_id: str) -> None:
+    """Apply a named CLI theme to the current process."""
+    global CURRENT_THEME_ID
+    global THEME_BG, THEME_PANEL, THEME_PANEL_ALT, THEME_SELECTED
+    global THEME_BORDER, THEME_TEXT, THEME_MUTED, THEME_ACCENT
+    global THEME_ACCENT_ALT, THEME_SUCCESS, THEME_WARNING, THEME_ERROR
+
+    palette = get_theme(theme_id)
+    CURRENT_THEME_ID = palette.theme_id
+    THEME_BG = palette.bg
+    THEME_PANEL = palette.panel
+    THEME_PANEL_ALT = palette.panel_alt
+    THEME_SELECTED = palette.selected
+    THEME_BORDER = palette.border
+    THEME_TEXT = palette.text
+    THEME_MUTED = palette.muted
+    THEME_ACCENT = palette.accent
+    THEME_ACCENT_ALT = palette.accent_alt
+    THEME_SUCCESS = palette.success
+    THEME_WARNING = palette.warning
+    THEME_ERROR = palette.error
+
+
+def current_theme_index() -> int:
+    for index, theme in enumerate(THEMES):
+        if theme.theme_id == CURRENT_THEME_ID:
+            return index
+    return 0
+
+
+apply_theme(CURRENT_THEME_ID)
 
 
 @dataclass(frozen=True)
@@ -176,42 +201,67 @@ def style_panel_line(
     return paint(line, fg=THEME_TEXT, bg=background)
 
 
-def render_header(menu: MenuDefinition) -> None:
-    cols, _ = terminal_size()
-    content_width = min(max(cols - 1, 40), 100)
-    qgis_ready = os.path.isfile(paths.QGIS_LTR_BAT)
-    python_version = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-    repo_line = f"repo  {paths.BASE_DIR}"
-
-    print(paint(TITLE, fg=THEME_TEXT, bold=True))
-    print(paint(TAGLINE, fg=THEME_MUTED))
-    print(
-        " ".join(
-            [
-                chip(menu.title.lower(), "accent"),
-                chip(f"python {python_version}", "neutral"),
-                chip(f"qgis {'ready' if qgis_ready else 'missing'}", "success" if qgis_ready else "warning"),
-            ]
+def render_tabs(active_tab: str) -> None:
+    tabs = []
+    for tab_id, label in ((TAB_WORKFLOWS, "Workflows"), (TAB_THEMES, "Themes")):
+        is_active = tab_id == active_tab
+        tabs.append(
+            paint(
+                f" {label} ",
+                fg=THEME_TEXT if is_active else THEME_MUTED,
+                bg=THEME_SELECTED if is_active else THEME_PANEL_ALT,
+                bold=is_active,
+            )
         )
-    )
-    print(paint("─" * min(content_width, 110), fg=THEME_BORDER))
-    print(paint(f"> {menu.subtitle}", fg=THEME_ACCENT, bold=True))
-    print(paint(fit_text(repo_line, content_width), fg=THEME_MUTED))
+    tabs.append(chip(f"active theme {CURRENT_THEME_ID}", "neutral"))
+    print(" ".join(tabs))
     print()
 
 
-def render_menu(menu: MenuDefinition, selected_index: int) -> None:
-    clear_screen()
-    render_header(menu)
+def format_color(color: tuple[int, int, int]) -> str:
+    return f"rgb({color[0]}, {color[1]}, {color[2]})"
 
-    cols, _ = terminal_size()
-    content_width = max(cols - 1, 90)
-    gap = 2
-    left_width = max(44, min(58, (content_width - gap) // 2))
-    right_width = max(32, content_width - left_width - gap)
+
+def render_two_panel_layout(
+    left_panel: Sequence[str],
+    right_panel: Sequence[str],
+    *,
+    gap: int,
+    left_background: tuple[int, int, int],
+    right_background: tuple[int, int, int],
+    selected_panel_lines: set[int],
+    right_accent_titles: set[str],
+) -> None:
+    left_width_plain = max(len(line) for line in left_panel)
+    right_width_plain = max(len(line) for line in right_panel)
+    rows = max(len(left_panel), len(right_panel))
+
+    for row in range(rows):
+        left_line = left_panel[row] if row < len(left_panel) else " " * left_width_plain
+        right_line = right_panel[row] if row < len(right_panel) else " " * right_width_plain
+        right_label = right_line.strip("│ ").strip()
+        left_styled = style_panel_line(
+            left_line,
+            background=left_background,
+            selected=row in selected_panel_lines,
+        )
+        right_styled = style_panel_line(
+            right_line,
+            background=right_background,
+            accent=right_label in right_accent_titles or right_label.startswith("Selected  "),
+        )
+        print(f"{left_styled}{' ' * gap}{right_styled}")
+
+
+def build_workflow_panels(
+    menu: MenuDefinition,
+    selected_index: int,
+    *,
+    left_width: int,
+    right_width: int,
+) -> tuple[list[str], list[str], set[int], set[str]]:
     left_inner = max(left_width - 2, 12)
     right_inner = max(right_width - 2, 12)
-
     selected_item = menu.items[selected_index]
 
     menu_lines: list[str] = []
@@ -245,29 +295,135 @@ def render_menu(menu: MenuDefinition, selected_index: int) -> None:
 
     left_panel = build_panel("Workflows", menu_lines, left_width)
     right_panel = build_panel("Details", detail_lines, right_width)
-    left_width_plain = max(len(line) for line in left_panel)
-    right_width_plain = max(len(line) for line in right_panel)
-    right_accent_titles = {"Selected", "Launch target", "Notes"}
     selected_panel_lines = {line_index + 1 for line_index in selected_body_lines}
-    rows = max(len(left_panel), len(right_panel))
+    return left_panel, right_panel, selected_panel_lines, {"Selected", "Launch target", "Notes"}
 
-    for row in range(rows):
-        left_line = left_panel[row] if row < len(left_panel) else " " * left_width_plain
-        right_line = right_panel[row] if row < len(right_panel) else " " * right_width_plain
-        right_label = right_line.strip("│ ").strip()
-        left_styled = style_panel_line(
-            left_line,
-            background=THEME_PANEL,
-            selected=row in selected_panel_lines,
-        )
-        right_styled = style_panel_line(
-            right_line,
-            background=THEME_PANEL_ALT,
-            accent=right_label in right_accent_titles or right_label.startswith("Selected  "),
-        )
-        print(f"{left_styled}{' ' * gap}{right_styled}")
 
-    footer_parts = [chip("↑/↓ move"), chip("enter open", "accent"), chip("1-9 jump")]
+def build_theme_panels(
+    selected_theme_index: int,
+    *,
+    left_width: int,
+    right_width: int,
+) -> tuple[list[str], list[str], set[int], set[str]]:
+    left_inner = max(left_width - 2, 12)
+    right_inner = max(right_width - 2, 12)
+    selected_theme = THEMES[selected_theme_index]
+
+    theme_lines: list[str] = []
+    selected_body_lines: set[int] = set()
+    for index, theme in enumerate(THEMES):
+        is_selected = index == selected_theme_index
+        start_line = len(theme_lines)
+        marker = "›" if is_selected else " "
+        detail_width = max(left_inner - 4, 10)
+        theme_lines.append(f"{marker} {fit_text(f'[{index + 1}] {theme.label}', left_inner - 2)}")
+        theme_lines.append(f"  {fit_text(theme.theme_id, detail_width)}")
+        for line in wrap_text(theme.description, detail_width):
+            theme_lines.append(f"  {line}")
+        theme_lines.append(f"  {'active' if theme.theme_id == CURRENT_THEME_ID else 'available'}")
+        if is_selected:
+            selected_body_lines.update(range(start_line, len(theme_lines)))
+        if index != len(THEMES) - 1:
+            theme_lines.append("")
+
+    status_text = "This theme is currently active." if selected_theme.theme_id == CURRENT_THEME_ID else "Press Enter to apply this theme."
+    detail_lines = [
+        f"Selected  {selected_theme.label}",
+        "",
+        *wrap_text(selected_theme.description, right_inner),
+        "",
+        "Theme id",
+        selected_theme.theme_id,
+        "",
+        "Palette",
+        f"text    {format_color(selected_theme.text)}",
+        f"accent  {format_color(selected_theme.accent)}",
+        f"panel   {format_color(selected_theme.panel)}",
+        "",
+        "Status",
+        status_text,
+        "",
+        "Controls",
+        "Tab switches back to workflows.",
+        "Up/Down browse themes.",
+    ]
+
+    left_panel = build_panel("Themes", theme_lines, left_width)
+    right_panel = build_panel("Theme details", detail_lines, right_width)
+    selected_panel_lines = {line_index + 1 for line_index in selected_body_lines}
+    return left_panel, right_panel, selected_panel_lines, {"Selected", "Theme id", "Palette", "Status", "Controls"}
+
+
+def render_header(menu: MenuDefinition, *, active_tab: str) -> None:
+    cols, _ = terminal_size()
+    content_width = min(max(cols - 1, 40), 100)
+    qgis_ready = os.path.isfile(paths.QGIS_LTR_BAT)
+    python_version = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+    repo_line = f"repo  {paths.BASE_DIR}"
+    subtitle = menu.subtitle if active_tab == TAB_WORKFLOWS else "Choose a CLI theme"
+
+    print(paint(TITLE, fg=THEME_TEXT, bold=True))
+    print(paint(TAGLINE, fg=THEME_MUTED))
+    print(
+        " ".join(
+            [
+                chip(menu.title.lower(), "accent"),
+                chip(f"python {python_version}", "neutral"),
+                chip(f"qgis {'ready' if qgis_ready else 'missing'}", "success" if qgis_ready else "warning"),
+            ]
+        )
+    )
+    print(paint("─" * min(content_width, 110), fg=THEME_BORDER))
+    print(paint(f"> {subtitle}", fg=THEME_ACCENT, bold=True))
+    print(paint(fit_text(repo_line, content_width), fg=THEME_MUTED))
+    print()
+
+
+def render_menu(
+    menu: MenuDefinition,
+    selected_index: int,
+    *,
+    active_tab: str = TAB_WORKFLOWS,
+    selected_theme_index: int = 0,
+) -> None:
+    clear_screen()
+    render_header(menu, active_tab=active_tab)
+    render_tabs(active_tab)
+
+    cols, _ = terminal_size()
+    content_width = max(cols - 1, 90)
+    gap = 2
+    left_width = max(44, min(58, (content_width - gap) // 2))
+    right_width = max(32, content_width - left_width - gap)
+
+    if active_tab == TAB_THEMES:
+        left_panel, right_panel, selected_panel_lines, right_accent_titles = build_theme_panels(
+            selected_theme_index,
+            left_width=left_width,
+            right_width=right_width,
+        )
+    else:
+        left_panel, right_panel, selected_panel_lines, right_accent_titles = build_workflow_panels(
+            menu,
+            selected_index,
+            left_width=left_width,
+            right_width=right_width,
+        )
+
+    render_two_panel_layout(
+        left_panel,
+        right_panel,
+        gap=gap,
+        left_background=THEME_PANEL,
+        right_background=THEME_PANEL_ALT,
+        selected_panel_lines=selected_panel_lines,
+        right_accent_titles=right_accent_titles,
+    )
+
+    if active_tab == TAB_THEMES:
+        footer_parts = [chip("↑/↓ move"), chip("enter apply", "accent"), chip("1-3 quick apply"), chip("tab workflows")]
+    else:
+        footer_parts = [chip("↑/↓ move"), chip("enter open", "accent"), chip("1-9 jump"), chip("tab themes")]
     if menu.allow_back:
         footer_parts.append(chip("b back"))
     footer_parts.append(chip("q quit", "muted"))
@@ -289,13 +445,20 @@ def wait_key(prompt: str = "Press any key to return to the menu...") -> None:
     input()
 
 
-def read_menu_input(menu: MenuDefinition) -> str:
-    valid_keys = {item.key.lower() for item in menu.items}
+def read_menu_input(
+    menu: MenuDefinition,
+    *,
+    valid_keys: set[str] | None = None,
+    active_tab: str = TAB_WORKFLOWS,
+) -> str:
+    accepted_keys = valid_keys if valid_keys is not None else {item.key.lower() for item in menu.items}
     if os.name == "nt":
         try:
             import msvcrt
 
             ch = msvcrt.getch()
+            if ch == b"\t":
+                return "tab"
             if ch in (b"\x00", b"\xe0"):
                 arrow = msvcrt.getch()
                 if arrow == b"H":
@@ -311,38 +474,69 @@ def read_menu_input(menu: MenuDefinition) -> str:
                 key = ch.decode("utf-8").lower()
             except UnicodeDecodeError:
                 return ""
-            if key in valid_keys or key in {"b", "q"}:
+            if key in accepted_keys or key in {"b", "q"}:
                 return key
             return ""
         except Exception:
             pass
 
     prompt = "falke+blikk > select option"
+    prompt += f" ({'themes' if active_tab == TAB_THEMES else 'workflows'} tab, type 'tab' to switch"
     if menu.allow_back:
-        prompt += " (or b to go back, q to quit)"
+        prompt += ", b to go back, q to quit)"
     else:
-        prompt += " (or q to quit)"
+        prompt += ", q to quit)"
     choice = input(f"{prompt}: ").strip().lower()
+    if choice == "tab":
+        return "tab"
     return choice[:1] if choice else ""
 
 
 def select_menu_item(menu: MenuDefinition) -> str | None:
     selected_index = 0
+    selected_theme_index = current_theme_index()
+    active_tab = TAB_WORKFLOWS
     key_to_index = {item.key.lower(): index for index, item in enumerate(menu.items)}
+    theme_key_to_index = {str(index + 1): index for index in range(len(THEMES))}
 
     while True:
-        render_menu(menu, selected_index)
-        key = read_menu_input(menu)
+        render_menu(
+            menu,
+            selected_index,
+            active_tab=active_tab,
+            selected_theme_index=selected_theme_index,
+        )
+        active_keys = set(theme_key_to_index) if active_tab == TAB_THEMES else set(key_to_index)
+        key = read_menu_input(menu, valid_keys=active_keys, active_tab=active_tab)
+        if key == "tab":
+            if active_tab == TAB_WORKFLOWS:
+                active_tab = TAB_THEMES
+                selected_theme_index = current_theme_index()
+            else:
+                active_tab = TAB_WORKFLOWS
+            continue
+        if key == "b" and menu.allow_back:
+            return None
+        if key == "q":
+            raise SystemExit(0)
+        if active_tab == TAB_THEMES:
+            if key == "up":
+                selected_theme_index = (selected_theme_index - 1) % len(THEMES)
+            elif key == "down":
+                selected_theme_index = (selected_theme_index + 1) % len(THEMES)
+            elif key == "enter":
+                apply_theme(THEMES[selected_theme_index].theme_id)
+            elif key in theme_key_to_index:
+                selected_theme_index = theme_key_to_index[key]
+                apply_theme(THEMES[selected_theme_index].theme_id)
+            continue
+
         if key == "up":
             selected_index = (selected_index - 1) % len(menu.items)
         elif key == "down":
             selected_index = (selected_index + 1) % len(menu.items)
         elif key == "enter":
             return menu.items[selected_index].key
-        elif key == "b" and menu.allow_back:
-            return None
-        elif key == "q":
-            raise SystemExit(0)
         elif key in key_to_index:
             return menu.items[key_to_index[key]].key
 
