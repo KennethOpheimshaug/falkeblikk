@@ -1,12 +1,13 @@
 # Need to add comments here
-database.ini
+todo.md
 .env
-connect.py
-config.py
 __pycache__
-.venv
+database.ini
 bin
 /database/__pycache__
+connect.py
+config.py
+.venv
 pyenc.cfg
 requirements.txt
 /lib
@@ -35,7 +36,6 @@ fullflightdata_example.json
 /Qgis/Filtered webcams
 /Qgis/webcams15
 /images
-todo.md
 /kamerakartet/images
 /kamerakartet/logs
 /kamerakartet/kamerakartet_images
@@ -47,9 +47,11 @@ todo.md
 /DATEX/perciputation_images
 /kamerakartet/__pycache__
 /.idea
-/Cabins/calendar
 /kamerakartet/unique_coordinates.csv
 /Qgis/combined.csv
 /DATEX/*.xml
 /Data/Stedsvnavn.gml
 /Data/Basisdata_0000_Norge_25833_Stedsnavn_GML.gml
+/Cabins/calendar
+/Cabins/test_listing_calendars
+/Data/alle_fritidsboliger__matrikkelen.gpkg

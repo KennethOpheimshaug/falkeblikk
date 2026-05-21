@@ -31,6 +31,97 @@ import time
 # CONFIGURATION AND CONSTANTS
 # =============================================================================
 
+def _first_existing_file(paths):
+    """Return the first existing file from a sequence of candidate paths."""
+    for path in paths:
+        if path and os.path.isfile(path):
+            return os.path.normpath(path)
+    return None
+
+
+def _existing_directories(paths):
+    """Return unique existing directories while preserving order."""
+    seen = set()
+    existing_paths = []
+    for path in paths:
+        if not path:
+            continue
+        normalized = os.path.normpath(path)
+        key = os.path.normcase(normalized)
+        if key in seen or not os.path.isdir(normalized):
+            continue
+        seen.add(key)
+        existing_paths.append(normalized)
+    return existing_paths
+
+
+def _candidate_osgeo4w_roots():
+    """Return likely OSGeo4W installation roots for this machine."""
+    candidates = []
+
+    for env_var in ("OSGEO4W_ROOT", "OSGEO4W_HOME", "OSGeo4W_ROOT"):
+        env_value = os.environ.get(env_var)
+        if env_value:
+            candidates.append(env_value)
+
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        candidates.append(os.path.join(local_app_data, "Programs", "OSGeo4W"))
+
+    candidates.append(r"C:\OSGeo4W")
+    return candidates
+
+
+def _resolve_grass_executable():
+    """Resolve the active GRASS launcher from the current OSGeo4W installation."""
+    candidates = [
+        os.path.join(root, "bin", "grass84.bat")
+        for root in _candidate_osgeo4w_roots()
+    ]
+    candidates.extend([
+        r"C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat",
+        r"C:\Program Files\QGIS 3.40.6\bin\grass84.bat",
+        r"C:\Program Files\QGIS 3.40.4\bin\grass84.bat",
+    ])
+    return _first_existing_file(candidates)
+
+
+def _build_qgis_paths():
+    """Build the list of available QGIS prefix paths for this machine."""
+    candidates = []
+
+    for env_var in ("QGIS_PREFIX_PATH", "QGIS_PREFIX", "QGIS_PREFIXPATH"):
+        env_value = os.environ.get(env_var)
+        if env_value:
+            candidates.append(env_value)
+
+    for root in _candidate_osgeo4w_roots():
+        candidates.extend([
+            os.path.join(root, "apps", "qgis-ltr"),
+            os.path.join(root, "apps", "qgis"),
+        ])
+
+    candidates.extend([
+        r"C:\Program Files\QGIS 3.40.6",
+        r"C:\Program Files\QGIS 3.40.4",
+    ])
+
+    return _existing_directories(candidates)
+
+
+def _get_grass_executable(grass_session=None):
+    """Return the GRASS executable for the active session or resolved default."""
+    if isinstance(grass_session, dict):
+        session_exec = grass_session.get("grass_executable")
+        if session_exec and os.path.isfile(session_exec):
+            return session_exec
+
+    configured_exec = DEFAULT_CONFIG.get("grass_executable")
+    if configured_exec and os.path.isfile(configured_exec):
+        return configured_exec
+
+    return _resolve_grass_executable()
+
 # TODO: Move these to a configuration file
 # - Find leisure cabins for diff files (Layer: All leisure cabins - Matrikkelen)
 # - Connect to DB - matrikkelen and DNT
@@ -42,7 +133,7 @@ DEFAULT_CONFIG = {
     'dem_directory': r'C:\Users\Kenne\Downloads\DTM10 UTM32',
     'output_base_dir': r'C:\Users\Kenne\Dev\oggeosint\Qgis\sunmaskRes',
     'project_file': r'C:\Users\Kenne\Dev\oggeosint\geosint.qgz',
-    'grass_executable': r'C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat',
+    'grass_executable': _resolve_grass_executable() or r'C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat',
     'analysis_date': '2024-05-07',
     'timezone': 2,
     'time_interval_minutes': 5,
@@ -50,20 +141,14 @@ DEFAULT_CONFIG = {
     'end_time': '06:15:00',
     'resolution': 100,  # Resolution in meters (50x50 = ~18-20 min per calculation, 100x100 = ~4-6 min)
     # Cabin layer path (used for Sunrise cabin intersections)
-    'cabin_layer_path': r'C:/Users/KennethOpheimshaug/Documents/alle_fritidsboliger__matrikkelen.gpkg|layername=alle_fritidsboliger__matrikkelen',
+    'cabin_layer_path': r'C:/Users/Kenne/dev/oggeosint/Data/alle_fritidsboliger__matrikkelen.gpkg|layername=alle_fritidsboliger__matrikkelen',
     # Extra specific times to always include (HH:MM:SS), regardless of interval/range
     # Ensures creation of layers like "Sunmask Dawn + 20 min" and "+ 25 min"
     'extra_times': ['06:20:00', '06:25:00', '06:35:00', '06:45:00', '06:50:00', '07:00:00']
 }
 
 # QGIS installation paths
-QGIS_PATHS = [
-    r"C:\PROGRA~1\QGIS34~1.6\apps\qgis",
-    r"C:\OSGeo4W\apps\qgis-ltr", 
-    r"C:\OSGeo4W\apps\qgis",
-    r"C:\Program Files\QGIS 3.40.6",
-    r"C:\Program Files\QGIS 3.40.4"
-]
+QGIS_PATHS = _build_qgis_paths()
 
 # =============================================================================
 # SETUP AND INITIALIZATION
@@ -120,50 +205,69 @@ def initialize_qgis_environment():
         
         if not QgsApplication.instance():
             qgis_initialized = False
-            for qgis_path in QGIS_PATHS:
-                if os.path.exists(qgis_path):
+            active_qgis_path = None
+            candidate_paths = list(QGIS_PATHS)
+
+            env_prefix = os.environ.get("QGIS_PREFIX_PATH")
+            if env_prefix:
+                candidate_paths = _existing_directories([env_prefix] + candidate_paths)
+
+            for qgis_path in candidate_paths:
+                try:
+                    QgsApplication.setPrefixPath(qgis_path, True)
+                    qgs = QgsApplication([], False)
+                    qgs.initQgis()
+                    print(f"✅ QGIS initialized from: {qgis_path}")
+                    qgis_initialized = True
+                    active_qgis_path = qgis_path
+                    QGIS_AVAILABLE = True
+                    break
+                except Exception as e:
+                    print(f"⚠️ Failed to initialize QGIS from {qgis_path}: {e}")
+                    continue
+
+            if not qgis_initialized:
+                try:
+                    qgs = QgsApplication([], False)
+                    qgs.initQgis()
+                    active_qgis_path = QgsApplication.prefixPath() or None
+                    print("✅ QGIS initialized from current environment")
+                    qgis_initialized = True
+                    QGIS_AVAILABLE = True
+                except Exception as e:
+                    print(f"⚠️ Failed to initialize QGIS from current environment: {e}")
+
+            if qgis_initialized:
+                try:
+                    plugin_candidates = []
+                    if active_qgis_path:
+                        plugin_candidates.extend([
+                            os.path.join(active_qgis_path, 'python', 'plugins'),
+                            os.path.join(active_qgis_path, 'plugins'),
+                        ])
+
+                    for plugin_path in _existing_directories(plugin_candidates):
+                        if plugin_path not in sys.path:
+                            sys.path.append(plugin_path)
+                            print(f"🧩 Added plugin path: {plugin_path}")
+
                     try:
-                        QgsApplication.setPrefixPath(qgis_path, True)
-                        qgs = QgsApplication([], False)
-                        qgs.initQgis()
-                        print(f"✅ QGIS initialized from: {qgis_path}")
-                        qgis_initialized = True
-                        QGIS_AVAILABLE = True
-                        
-                        # -----------------------------------------------------------------
-                        # Attempt to prepare Processing framework (providers, algorithms)
-                        # -----------------------------------------------------------------
-                        try:
-                            # Add potential plugin paths (Processing lives in plugins folder)
-                            plugin_path = os.path.join(qgis_path, 'plugins')
-                            if os.path.isdir(plugin_path) and plugin_path not in sys.path:
-                                sys.path.append(plugin_path)
-                                print(f"🧩 Added plugin path: {plugin_path}")
+                        from qgis.analysis import QgsNativeAlgorithms
+                        reg = QgsApplication.processingRegistry()
+                        if reg and not any(p.id() == 'native' for p in reg.providers()):
+                            reg.addProvider(QgsNativeAlgorithms())
+                            print("✅ Registered native processing provider")
+                    except Exception as native_err:
+                        print(f"⚠️ Native provider registration issue: {native_err}")
 
-                            # Native provider registration (does not require 'processing' import)
-                            try:
-                                from qgis.analysis import QgsNativeAlgorithms
-                                reg = QgsApplication.processingRegistry()
-                                if reg and not any(p.id() == 'native' for p in reg.providers()):
-                                    reg.addProvider(QgsNativeAlgorithms())
-                                    print("✅ Registered native processing provider")
-                            except Exception as native_err:
-                                print(f"⚠️ Native provider registration issue: {native_err}")
+                    try:
+                        from qgis import processing  # noqa: F401
+                        print("✅ 'processing' module import succeeded")
+                    except Exception as proc_error:
+                        print(f"⚠️ 'processing' module not fully available: {proc_error}")
+                except Exception as prep_err:
+                    print(f"⚠️ Processing preparation error: {prep_err}")
 
-                            # Try to import full processing module (optional but nice to have)
-                            try:
-                                from qgis import processing  # noqa: F401
-                                print("✅ 'processing' module import succeeded")
-                            except Exception as proc_error:
-                                print(f"⚠️ 'processing' module not fully available: {proc_error}")
-                        except Exception as prep_err:
-                            print(f"⚠️ Processing preparation error: {prep_err}")
-                        
-                        break
-                    except Exception as e:
-                        print(f"⚠️ Failed to initialize QGIS from {qgis_path}: {e}")
-                        continue
-            
             if not qgis_initialized:
                 print("⚠️ Failed to initialize QGIS from any path")
                 QGIS_AVAILABLE = False
@@ -415,6 +519,10 @@ def execute_grass_sunmask_calculation(grass_session, grass_dem_layer, time_confi
     from sunmaskV2 import progress_bar_thread
     
     try:
+        grass_executable = _get_grass_executable(grass_session)
+        if not grass_executable:
+            raise FileNotFoundError("Could not locate grass84.bat for the active GRASS session")
+
         # Parse time configuration
         hour, minute, second = map(int, time_config['time'].split(':'))
         time_suffix = time_config['time'].replace(':', '')
@@ -424,7 +532,7 @@ def execute_grass_sunmask_calculation(grass_session, grass_dem_layer, time_confi
         
         # Build GRASS command
         sunmask_command = [
-            DEFAULT_CONFIG['grass_executable'],
+            grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "r.sunmask",
             f"elevation={grass_dem_layer}",
@@ -491,12 +599,16 @@ def export_sunmask_to_geotiff(grass_session, sunmask_layer_name, time_config, ou
         dict: Result with grass_layer and output_file, or None if failed
     """
     try:
+        grass_executable = _get_grass_executable(grass_session)
+        if not grass_executable:
+            raise FileNotFoundError("Could not locate grass84.bat for the active GRASS session")
+
         grass_layer = f"{sunmask_layer_name}@{grass_session['mapset']}"
         output_filename = f"{time_config['expected_pattern']}.tif"
         output_file = os.path.join(output_dir, output_filename)
         
         export_command = [
-            DEFAULT_CONFIG['grass_executable'],
+            grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "r.out.gdal",
             f"input={sunmask_layer_name}",
@@ -540,10 +652,14 @@ def import_existing_sunmask_to_grass(grass_session, sunmask_file, layer_name):
         str: Full GRASS layer name or None if failed
     """
     try:
+        grass_executable = _get_grass_executable(grass_session)
+        if not grass_executable:
+            raise FileNotFoundError("Could not locate grass84.bat for the active GRASS session")
+
         print(f"📥 Importing: {os.path.basename(sunmask_file)}")
         
         import_command = [
-            DEFAULT_CONFIG['grass_executable'],
+            grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "r.in.gdal",
             f"input={sunmask_file}",
@@ -728,8 +844,12 @@ def rasterize_sunmask_to_vector(grass_session, sunmask_file, output_dir, time_la
 def import_raster_to_grass(grass_session, raster_file, layer_name):
     """Import raster file to GRASS GIS."""
     try:
+        grass_executable = _get_grass_executable(grass_session)
+        if not grass_executable:
+            return False
+
         command = [
-            DEFAULT_CONFIG['grass_executable'],
+            grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "r.in.gdal",
             f"input={raster_file}",
@@ -746,8 +866,12 @@ def import_raster_to_grass(grass_session, raster_file, layer_name):
 def convert_raster_to_vector(grass_session, raster_name, vector_name):
     """Convert raster to vector using GRASS r.to.vect."""
     try:
+        grass_executable = _get_grass_executable(grass_session)
+        if not grass_executable:
+            return False
+
         command = [
-            DEFAULT_CONFIG['grass_executable'],
+            grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "r.to.vect",
             f"input={raster_name}",
@@ -766,8 +890,12 @@ def convert_raster_to_vector(grass_session, raster_name, vector_name):
 def export_vector_to_geopackage(grass_session, vector_name, output_file):
     """Export vector to GeoPackage format."""
     try:
+        grass_executable = _get_grass_executable(grass_session)
+        if not grass_executable:
+            return False
+
         command = [
-            DEFAULT_CONFIG['grass_executable'],
+            grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "v.out.ogr",
             f"input={vector_name}",
@@ -785,8 +913,12 @@ def export_vector_to_geopackage(grass_session, vector_name, output_file):
 def cleanup_grass_raster(grass_session, raster_name):
     """Clean up temporary GRASS raster."""
     try:
+        grass_executable = _get_grass_executable(grass_session)
+        if not grass_executable:
+            return
+
         command = [
-            DEFAULT_CONFIG['grass_executable'],
+            grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "g.remove",
             "type=raster",
@@ -1069,8 +1201,12 @@ def perform_grass_difference(grass_session, vector_layer1, vector_layer2, time_l
 def import_vector_to_grass(grass_session, vector_file, layer_name):
     """Import vector file to GRASS."""
     try:
+        grass_executable = _get_grass_executable(grass_session)
+        if not grass_executable:
+            return False
+
         command = [
-            DEFAULT_CONFIG['grass_executable'],
+            grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "v.in.ogr",
             f"input={vector_file}",
@@ -1087,13 +1223,17 @@ def import_vector_to_grass(grass_session, vector_file, layer_name):
 def calculate_grass_overlay(grass_session, vector1, vector2, output_name):
     """Calculate overlay using GRASS v.overlay."""
     try:
+        grass_executable = _get_grass_executable(grass_session)
+        if not grass_executable:
+            return False
+
         # Use session/configured resolution as snapping threshold to align geometry grid
         snap_threshold = grass_session.get('resolution') if isinstance(grass_session, dict) else None
         if not isinstance(snap_threshold, (int, float)) or snap_threshold <= 0:
             snap_threshold = DEFAULT_CONFIG.get('resolution', 0)
         snap_arg = f"snap={float(snap_threshold)}" if snap_threshold else None
         command = [
-            DEFAULT_CONFIG['grass_executable'],
+            grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "v.overlay",
             f"ainput={vector1}",
@@ -1115,8 +1255,12 @@ def calculate_grass_overlay(grass_session, vector1, vector2, output_name):
 def cleanup_grass_vectors(grass_session, vector_names):
     """Clean up temporary GRASS vectors."""
     try:
+        grass_executable = _get_grass_executable(grass_session)
+        if not grass_executable:
+            return
+
         command = [
-            DEFAULT_CONFIG['grass_executable'],
+            grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "g.remove",
             "type=vector",
@@ -1224,11 +1368,7 @@ def integrate_layers_into_qgis_project(successful_outputs, difference_results=No
     Returns:
         bool: True if successful, False otherwise
     """
-    dependencies = import_dependencies()
-    
-    if not dependencies.get('gis_tools'):
-        print("⚠️ GIS tools not available - skipping project integration")
-        return False
+    import_dependencies()
     
     if not verify_qgis_availability():
         print("⚠️ QGIS not available - skipping project integration")
@@ -1237,17 +1377,19 @@ def integrate_layers_into_qgis_project(successful_outputs, difference_results=No
     try:
         print("\n🗺️ Integrating layers into QGIS project...")
 
-        from gis_tools import initialize_qgis_application, load_project, setup_layer_group  # noqa: F401
-
-        qgs_app = initialize_qgis_application()
-        if not qgs_app:
-            print("❌ Failed to initialize QGIS application")
+        project = QgsProject.instance()
+        if project is None:
+            print("❌ QGIS project instance unavailable")
             return False
 
-        project = load_project(DEFAULT_CONFIG['project_file'])
-        if not project:
-            print("❌ Failed to load project")
-            return False
+        target_project = os.path.normcase(os.path.normpath(DEFAULT_CONFIG['project_file']))
+        current_project = project.fileName()
+        current_project_norm = os.path.normcase(os.path.normpath(current_project)) if current_project else None
+
+        if current_project_norm != target_project:
+            if not project.read(DEFAULT_CONFIG['project_file']):
+                print("❌ Failed to load project")
+                return False
 
         diff_group = get_or_create_layer_group(project, "Sunmask Analysis")
         if not diff_group:
