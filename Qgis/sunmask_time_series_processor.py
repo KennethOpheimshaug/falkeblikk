@@ -26,10 +26,29 @@ import subprocess
 import threading
 import time
 import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # =============================================================================
 # CONFIGURATION AND CONSTANTS
 # =============================================================================
+
+RASTER_EXTENSIONS = ['.tif', '.tiff', '.img', '.bil', '.hgt', '.dem']
+ROLLING_TIME_SERIES_MINUTES = 10
+
+DIGITAL_CLOCK_GLYPHS = {
+    '0': [" ███  ", "█   █ ", "█   █ ", "█   █ ", " ███  "],
+    '1': ["  █   ", " ██   ", "  █   ", "  █   ", " ███  "],
+    '2': [" ███  ", "    █ ", " ███  ", "█     ", "█████ "],
+    '3': ["████  ", "    █ ", " ███  ", "    █ ", "████  "],
+    '4': ["█  █  ", "█  █  ", "█████ ", "   █  ", "   █  "],
+    '5': ["█████ ", "█     ", "████  ", "    █ ", "████  "],
+    '6': [" ███  ", "█     ", "████  ", "█   █ ", " ███  "],
+    '7': ["█████ ", "    █ ", "   █  ", "  █   ", "  █   "],
+    '8': [" ███  ", "█   █ ", " ███  ", "█   █ ", " ███  "],
+    '9': [" ███  ", "█   █ ", " ████ ", "    █ ", " ███  "],
+    ':': ["      ", "  ██  ", "      ", "  ██  ", "      "],
+}
 
 def _first_existing_file(paths):
     """Return the first existing file from a sequence of candidate paths."""
@@ -140,6 +159,11 @@ DEFAULT_CONFIG = {
     'start_time': '05:00:00',
     'end_time': '06:15:00',
     'resolution': 100,  # Resolution in meters (50x50 = ~18-20 min per calculation, 100x100 = ~4-6 min)
+    'use_county_picker': True,
+    'selected_area': None,
+    'use_time_interval_picker': True,
+    'selected_time_interval_label': None,
+    'max_workers': min(4, os.cpu_count() - 1 if os.cpu_count() and os.cpu_count() > 1 else 1),
     # Cabin layer path (used for Sunrise cabin intersections)
     'cabin_layer_path': r'C:/Users/Kenne/dev/oggeosint/Data/alle_fritidsboliger__matrikkelen.gpkg|layername=alle_fritidsboliger__matrikkelen',
     # Extra specific times to always include (HH:MM:SS), regardless of interval/range
@@ -497,11 +521,508 @@ def generate_time_series(start_time, end_time, interval_minutes, extra_times=Non
 
     return time_versions
 
+
+def _build_time_version(time_value):
+    """Build a single time-version entry from an HH:MM:SS value."""
+    pattern = time_value.replace(':', '')[:4]
+    return {'time': time_value, 'label': time_value[:5], 'expected_pattern': pattern}
+
+
+def clear_cli_screen():
+    """Clear the interactive CLI screen."""
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+
+def render_cli_clock(time_text):
+    """Render a digital clock representation for HH:MM."""
+    lines = [""] * 5
+    for char in time_text:
+        glyph = DIGITAL_CLOCK_GLYPHS.get(char, [f"  {char}   "] * 5)
+        for index, segment in enumerate(glyph):
+            lines[index] += segment + "  "
+    return "\n".join(lines)
+
+
+def cycle_clock_value(value, delta, min_value, max_value):
+    """Cycle a numeric picker value within an inclusive range."""
+    span = max_value - min_value + 1
+    return ((value - min_value + delta) % span) + min_value
+
+
+def read_clock_picker_key():
+    """Read a single keypress for the CLI clock picker."""
+    if os.name == 'nt':
+        import msvcrt
+
+        while True:
+            key = msvcrt.getwch()
+            if key in ('\x00', '\xe0'):
+                special = msvcrt.getwch()
+                return {
+                    'H': 'up',
+                    'P': 'down',
+                    'K': 'left',
+                    'M': 'right',
+                }.get(special, 'unknown')
+            if key in ('\r', '\n'):
+                return 'enter'
+            if key == '\x1b':
+                return 'escape'
+            lowered = key.lower()
+            if lowered in ('a', 'd', 'w', 's', 'q'):
+                return lowered
+            if key.isdigit():
+                return key
+            return 'unknown'
+
+    try:
+        import termios
+        import tty
+
+        fd = sys.stdin.fileno()
+        old_settings = termios.tcgetattr(fd)
+        try:
+            tty.setraw(fd)
+            key = sys.stdin.read(1)
+            if key == '\x1b':
+                next_char = sys.stdin.read(1)
+                if next_char == '[':
+                    arrow = sys.stdin.read(1)
+                    return {
+                        'A': 'up',
+                        'B': 'down',
+                        'C': 'right',
+                        'D': 'left',
+                    }.get(arrow, 'escape')
+                return 'escape'
+            if key in ('\r', '\n'):
+                return 'enter'
+            lowered = key.lower()
+            if lowered in ('a', 'd', 'w', 's', 'q'):
+                return lowered
+            if key.isdigit():
+                return key
+            return 'unknown'
+        finally:
+            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+    except Exception:
+        return 'enter'
+
+
+def prompt_for_clock_component(stage_name, initial_value, min_value, max_value, display_hour, display_minute):
+    """Prompt for one clock component using a digital CLI clock."""
+    value = initial_value
+    typed_digits = ""
+
+    while True:
+        hour_value = value if stage_name == 'hour' else display_hour
+        minute_value = value if stage_name == 'minute' else display_minute
+        clear_cli_screen()
+        print("🕐 CLI Clock Time Picker")
+        print("=" * 50)
+        print(render_cli_clock(f"{hour_value:02d}:{minute_value:02d}"))
+        print()
+        print(f"Selecting: {stage_name.upper()}")
+        if typed_digits:
+            print(f"Typed digits: {typed_digits}")
+        enter_action = "go to minutes" if stage_name == 'hour' else "OK"
+        print(f"Controls: ↑/↓ = +/-1 | type digits | Enter = {enter_action} | Esc/Q = cancel")
+
+        key = read_clock_picker_key()
+        if key == 'up':
+            value = cycle_clock_value(value, 1, min_value, max_value)
+            typed_digits = ""
+        elif key == 'down':
+            value = cycle_clock_value(value, -1, min_value, max_value)
+            typed_digits = ""
+        elif key == 'enter':
+            return value
+        elif key in ('escape', 'q'):
+            return None
+        elif key.isdigit():
+            typed_digits += key
+            max_digits = 2
+            if len(typed_digits) >= max_digits:
+                numeric_value = int(typed_digits[-max_digits:])
+                if min_value <= numeric_value <= max_value:
+                    value = numeric_value
+                    typed_digits = ""
+                else:
+                    typed_digits = ""
+
+
+def build_rolling_interval(end_time_value, duration_minutes=ROLLING_TIME_SERIES_MINUTES):
+    """Build a rolling interval ending at the selected time."""
+    from datetime import datetime, timedelta
+
+    end_dt = datetime.strptime(end_time_value, "%H:%M:%S")
+    start_dt = end_dt - timedelta(minutes=duration_minutes)
+    return {
+        'label': f"{start_dt.strftime('%H%M')}-{end_dt.strftime('%H%M')}",
+        'start': start_dt.strftime("%H:%M:%S"),
+        'end': end_dt.strftime("%H:%M:%S"),
+        'duration_minutes': duration_minutes,
+    }
+
+
+def parse_selected_time_interval_label(interval_label):
+    """Parse a saved interval label back into interval metadata."""
+    normalized_label = format_interval_group_label(interval_label)
+    if not normalized_label:
+        return None
+
+    parts = normalized_label.split('-')
+    if len(parts) != 2 or any(len(part) != 4 or not part.isdigit() for part in parts):
+        return None
+
+    start_label, end_label = parts
+    return {
+        'label': normalized_label,
+        'start': f"{start_label[:2]}:{start_label[2:]}:00",
+        'end': f"{end_label[:2]}:{end_label[2:]}:00",
+        'duration_minutes': ROLLING_TIME_SERIES_MINUTES,
+    }
+
+
+def build_time_versions_for_interval(interval_info):
+    """Build the two timestamps needed for the selected interval."""
+    return [
+        _build_time_version(interval_info['start']),
+        _build_time_version(interval_info['end']),
+    ]
+
+
+def prompt_for_time_interval_selection(config=None):
+    """Prompt the user to choose hour and minutes with a CLI clock picker."""
+    picker_config = config or {}
+    default_end_time = picker_config.get('end_time', DEFAULT_CONFIG.get('end_time', '06:15:00'))
+    try:
+        default_hour = int(default_end_time[:2])
+        default_minute = int(default_end_time[3:5])
+    except Exception:
+        default_hour = 6
+        default_minute = 15
+
+    selected_hour = prompt_for_clock_component(
+        'hour',
+        default_hour,
+        0,
+        23,
+        default_hour,
+        default_minute,
+    )
+    if selected_hour is None:
+        return None
+
+    selected_minute = prompt_for_clock_component(
+        'minute',
+        default_minute,
+        0,
+        59,
+        selected_hour,
+        default_minute,
+    )
+    if selected_minute is None:
+        return None
+
+    clear_cli_screen()
+    selected_end_time = f"{selected_hour}:{selected_minute}:00"
+    return build_rolling_interval(selected_end_time)
+
+
+def resolve_selected_time_interval(config):
+    """Resolve the selected 10-minute rolling interval for the run."""
+    selected_label = config.get('selected_time_interval_label')
+    if selected_label:
+        interval = parse_selected_time_interval_label(selected_label)
+        if interval:
+            return interval
+
+    if config.get('use_time_interval_picker') and sys.stdin.isatty():
+        return prompt_for_time_interval_selection(config)
+
+    return build_rolling_interval(config.get('end_time', DEFAULT_CONFIG['end_time']))
+
+
+def format_interval_group_label(interval_label):
+    """Convert an interval label like '0510 - 0520' to '0510-0520'."""
+    if not interval_label:
+        return None
+    return str(interval_label).replace(" ", "").strip()
+
+
+def get_selected_area_key(config):
+    """Return a filesystem-safe area key when a county/area is selected."""
+    selected_area = (config or {}).get('selected_area')
+    if not selected_area:
+        return None
+    return str(selected_area).strip().replace(' ', '_')
+
+
+def get_dem_stem(context):
+    """Return a filesystem-safe DEM identifier without extension."""
+    dem_stem = (context or {}).get('dem_stem')
+    if dem_stem:
+        return str(dem_stem).strip().replace(' ', '_')
+
+    dem_path = (context or {}).get('dem_path')
+    if dem_path:
+        return os.path.splitext(os.path.basename(dem_path))[0].replace(' ', '_')
+
+    dem_filename = (context or {}).get('dem_filename')
+    if dem_filename:
+        return os.path.splitext(os.path.basename(dem_filename))[0].replace(' ', '_')
+
+    return None
+
+
+def format_county_group_name(selected_area, interval_label=None):
+    """Convert the selected county key to a display-friendly subgroup name."""
+    area_name = (selected_area or "Unknown area").strip()
+    if not area_name:
+        return "Unknown area"
+    display_name = area_name.replace("_", " ").title()
+    interval_group_label = format_interval_group_label(interval_label)
+    if interval_group_label:
+        return f"{display_name} - {interval_group_label}"
+    return display_name
+
+
+def build_time_series_raster_filename(context, expected_pattern):
+    """Build the raster output filename for a time step."""
+    area_key = get_selected_area_key(context)
+    dem_stem = get_dem_stem(context)
+    if area_key and dem_stem:
+        return f"{area_key}_{dem_stem}_{expected_pattern}.tif"
+    if dem_stem:
+        return f"{dem_stem}_{expected_pattern}.tif"
+    if area_key:
+        return f"{area_key}_{expected_pattern}.tif"
+    return f"{expected_pattern}.tif"
+
+
+def build_time_series_vector_filename(context, time_label):
+    """Build the vector output filename for a time step."""
+    base_name = os.path.splitext(build_time_series_raster_filename(context, time_label))[0]
+    return f"{base_name}_vector.gpkg"
+
+
+def build_time_series_difference_filename(context, time_label1, time_label2):
+    """Build the difference output filename for two time steps."""
+    area_key = get_selected_area_key(context)
+    dem_stem = get_dem_stem(context)
+    if area_key and dem_stem:
+        return f"{area_key}_{dem_stem}_{time_label1}-{time_label2}_diff.gpkg"
+    if dem_stem:
+        return f"{dem_stem}_{time_label1}-{time_label2}_diff.gpkg"
+    if area_key:
+        return f"{area_key}_{time_label1}-{time_label2}_diff.gpkg"
+    return f"{time_label1}-{time_label2}_diff.gpkg"
+
+
+def build_time_series_sunrise_filename(context, time_label1, time_label2):
+    """Build the sunrise intersection output filename for two time steps."""
+    area_key = get_selected_area_key(context)
+    dem_stem = get_dem_stem(context)
+    if area_key and dem_stem:
+        return f"{area_key}_{dem_stem}_{time_label1}-{time_label2}_sunrise.gpkg"
+    if dem_stem:
+        return f"{dem_stem}_{time_label1}-{time_label2}_sunrise.gpkg"
+    if area_key:
+        return f"{area_key}_{time_label1}-{time_label2}_sunrise.gpkg"
+    return f"{time_label1}-{time_label2}_sunrise.gpkg"
+
+
+def build_time_layer_name(context, label, fallback_prefix):
+    """Build the layer name for a single time instant."""
+    dem_stem = get_dem_stem(context)
+    if dem_stem:
+        return dem_stem
+    area_key = get_selected_area_key(context)
+    if area_key:
+        return area_key
+    return f"{fallback_prefix} {label}"
+
+
+def build_transition_layer_name(context, time_label1, time_label2, fallback_prefix):
+    """Build the layer name for a time transition."""
+    dem_stem = get_dem_stem(context)
+    if dem_stem:
+        return dem_stem
+    area_key = get_selected_area_key(context)
+    if area_key:
+        return area_key
+    return f"{fallback_prefix} {time_label1} → {time_label2}"
+
+
+def build_dem_output_directory(base_output_dir, context):
+    """Build the output directory for a specific county/DEM pair."""
+    area_key = get_selected_area_key(context) or "single_dem"
+    dem_stem = get_dem_stem(context) or "unknown_dem"
+    return os.path.join(base_output_dir, area_key, dem_stem)
+
+
+def resolve_dem_file_path(dem_directory, dem_filename):
+    """Resolve a DEM filename to an existing raster file path."""
+    if not dem_directory or not dem_filename:
+        return None
+
+    exact_match = os.path.join(dem_directory, dem_filename)
+    if os.path.exists(exact_match):
+        return exact_match
+
+    base_name = os.path.splitext(dem_filename)[0]
+    for ext in RASTER_EXTENSIONS:
+        candidate = os.path.join(dem_directory, f"{base_name}{ext}")
+        if os.path.exists(candidate):
+            return candidate
+
+    return None
+
+
+def _select_menu_option(options):
+    """Reuse the sunmaskV2 interactive menu implementations."""
+    from sunmaskV2 import (
+        KEYBOARD_AVAILABLE,
+        MSVCRT_AVAILABLE,
+        interactive_menu_fallback,
+        interactive_menu_keyboard,
+        interactive_menu_msvcrt,
+    )
+
+    if os.name == 'nt' and MSVCRT_AVAILABLE:
+        return interactive_menu_msvcrt(options)
+    if KEYBOARD_AVAILABLE:
+        return interactive_menu_keyboard(options)
+    return interactive_menu_fallback(options)
+
+
+def resolve_dem_file_paths(dem_directory, dem_filenames):
+    """Resolve a list of DEM filenames to existing raster file paths."""
+    resolved_paths = []
+    missing_files = []
+
+    for dem_filename in dem_filenames:
+        resolved_path = resolve_dem_file_path(dem_directory, dem_filename)
+        if resolved_path:
+            resolved_paths.append(resolved_path)
+        else:
+            missing_files.append(dem_filename)
+
+    return resolved_paths, missing_files
+
+
+def prompt_for_time_series_dem_selection(config):
+    """Prompt for county selection and resolve all DEM files for that county."""
+    from sunmaskV2 import load_dem_lists
+
+    print("🚀 Loading DEM area options...")
+    dem_lists = load_dem_lists()
+
+    if not dem_lists:
+        print("❌ Could not load DEM lists. Exiting.")
+        return None
+
+    selected_area = _select_menu_option(list(dem_lists.keys()))
+    selected_dem_list = dem_lists.get(selected_area) or []
+    if not selected_dem_list:
+        print(f"❌ No DEM files configured for area: {selected_area}")
+        return None
+
+    resolved_paths, missing_files = resolve_dem_file_paths(config['dem_directory'], selected_dem_list)
+    if not resolved_paths:
+        print(f"❌ None of the DEM files for {selected_area} were found in {config['dem_directory']}")
+        return None
+
+    print("DEM files to process:")
+    for dem_file in selected_dem_list[:5]:
+        print(f"  • {dem_file}")
+    if len(selected_dem_list) > 5:
+        print(f"  ... and {len(selected_dem_list) - 5} more files")
+    if missing_files:
+        print()
+        print(f"⚠️ Missing DEM files: {len(missing_files)}")
+
+    print(f"Selected area: {selected_area}")
+    print(f"Resolved DEM files: {len(resolved_paths)}")
+    if missing_files:
+        print(f"Missing DEM files: {len(missing_files)}")
+    print()
+
+    return {
+        'selected_area': selected_area,
+        'dem_file_paths': resolved_paths,
+        'missing_dem_files': missing_files,
+    }
+
+
+def resolve_time_series_targets(config):
+    """Resolve the DEM targets, optionally prompting with the county picker."""
+    if config.get('use_county_picker'):
+        from sunmaskV2 import load_dem_lists
+
+        selected_area = config.get('selected_area')
+        if selected_area:
+            dem_lists = load_dem_lists()
+            selected_dem_list = dem_lists.get(selected_area) if dem_lists else None
+            if not selected_dem_list:
+                return None
+            resolved_paths, missing_files = resolve_dem_file_paths(config['dem_directory'], selected_dem_list)
+            if not resolved_paths:
+                return None
+            return {
+                'selected_area': selected_area,
+                'dem_file_paths': resolved_paths,
+                'missing_dem_files': missing_files,
+            }
+
+        if sys.stdin.isatty():
+            selection = prompt_for_time_series_dem_selection(config)
+            if not selection:
+                return None
+            return selection
+
+    dem_file_path = resolve_dem_file_path(config['dem_directory'], config['dem_filename'])
+    if not dem_file_path:
+        return None
+
+    return {
+        'selected_area': config.get('selected_area'),
+        'dem_file_paths': [dem_file_path],
+        'missing_dem_files': [],
+    }
+
+
+def build_dem_context(config, dem_path):
+    """Build naming and grouping context for a single DEM worker."""
+    dem_stem = os.path.splitext(os.path.basename(dem_path))[0].replace(' ', '_')
+    selected_area = config.get('selected_area')
+    return {
+        'selected_area': selected_area,
+        'county_group_name': (
+            format_county_group_name(selected_area, config.get('selected_time_interval_label'))
+            if selected_area else None
+        ),
+        'dem_path': dem_path,
+        'dem_stem': dem_stem,
+        'dem_filename': os.path.basename(dem_path),
+    }
+
+
+def flatten_worker_results(worker_results):
+    """Flatten successful outputs and differences from all DEM workers."""
+    successful_outputs = []
+    difference_results = []
+    for result in worker_results:
+        successful_outputs.extend(result.get('successful_outputs', []))
+        difference_results.extend(result.get('difference_results', []))
+    return successful_outputs, difference_results
+
 # =============================================================================
 # GRASS GIS OPERATIONS
 # =============================================================================
 
-def execute_grass_sunmask_calculation(grass_session, grass_dem_layer, time_config, label, file_info, output_dir):
+def execute_grass_sunmask_calculation(grass_session, grass_dem_layer, time_config, label, file_info, output_dir, config):
     """
     Execute sunmask calculation for a specific time using GRASS GIS.
     
@@ -531,18 +1052,20 @@ def execute_grass_sunmask_calculation(grass_session, grass_dem_layer, time_confi
         print(f"☀️ Computing sunmask for {label} ({time_config['time']})")
         
         # Build GRASS command
+        analysis_date = str(config.get('analysis_date', DEFAULT_CONFIG['analysis_date'])).split('-')
+        timezone = config.get('timezone', DEFAULT_CONFIG['timezone'])
         sunmask_command = [
             grass_executable,
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "r.sunmask",
             f"elevation={grass_dem_layer}",
-            f"year={DEFAULT_CONFIG['analysis_date'].split('-')[0]}",
-            f"month={DEFAULT_CONFIG['analysis_date'].split('-')[1]}",
-            f"day={DEFAULT_CONFIG['analysis_date'].split('-')[2]}",
+            f"year={analysis_date[0]}",
+            f"month={analysis_date[1]}",
+            f"day={analysis_date[2]}",
             f"hour={hour:02d}",
             f"minute={minute:02d}",
             f"second={second:02d}",
-            f"timezone={DEFAULT_CONFIG['timezone']}",
+            f"timezone={timezone}",
             f"output={sunmask_layer_name}",
             "--overwrite"
         ]
@@ -555,28 +1078,33 @@ def execute_grass_sunmask_calculation(grass_session, grass_dem_layer, time_confi
             res = 100
         # Heuristic: 50m can take much longer; give a generous estimate for the progress bar
         est_seconds = 7200 if res <= 50 else 1800  # 2h for 50m; 30m for >=100m
+        show_progress_bar = bool(config.get('show_progress_bar', True))
         progress_dict = {'completed': False, 'error': False, 'start_time': time.time()}
-        progress_thread = threading.Thread(
-            target=progress_bar_thread,
-            args=(progress_dict, est_seconds, file_info)
-        )
-        progress_thread.daemon = True
-        progress_thread.start()
+        progress_thread = None
+        if show_progress_bar:
+            progress_thread = threading.Thread(
+                target=progress_bar_thread,
+                args=(progress_dict, est_seconds, file_info)
+            )
+            progress_thread.daemon = True
+            progress_thread.start()
         
         # Run without a hard timeout to avoid aborting long 50m runs
         result = subprocess.run(
             sunmask_command,
             capture_output=True,
             text=True,
-            cwd=grass_session['location_path']
+            cwd=grass_session['location_path'],
+            env=grass_session.get('env'),
         )
         
         progress_dict['completed'] = True
-        progress_thread.join(timeout=1)
+        if progress_thread:
+            progress_thread.join(timeout=1)
         
         if result.returncode == 0:
             print(f"✅ Sunmask calculation completed for {label}")
-            return export_sunmask_to_geotiff(grass_session, sunmask_layer_name, time_config, output_dir)
+            return export_sunmask_to_geotiff(grass_session, sunmask_layer_name, time_config, output_dir, config)
         else:
             print(f"❌ Sunmask calculation failed for {label}: {result.stderr}")
             return None
@@ -585,7 +1113,7 @@ def execute_grass_sunmask_calculation(grass_session, grass_dem_layer, time_confi
         print(f"❌ Error in sunmask calculation for {label}: {e}")
         return None
 
-def export_sunmask_to_geotiff(grass_session, sunmask_layer_name, time_config, output_dir):
+def export_sunmask_to_geotiff(grass_session, sunmask_layer_name, time_config, output_dir, config):
     """
     Export GRASS sunmask layer to GeoTIFF format.
     
@@ -604,7 +1132,7 @@ def export_sunmask_to_geotiff(grass_session, sunmask_layer_name, time_config, ou
             raise FileNotFoundError("Could not locate grass84.bat for the active GRASS session")
 
         grass_layer = f"{sunmask_layer_name}@{grass_session['mapset']}"
-        output_filename = f"{time_config['expected_pattern']}.tif"
+        output_filename = build_time_series_raster_filename(config, time_config['expected_pattern'])
         output_file = os.path.join(output_dir, output_filename)
         
         export_command = [
@@ -618,7 +1146,13 @@ def export_sunmask_to_geotiff(grass_session, sunmask_layer_name, time_config, ou
             "--overwrite"
         ]
         
-        result = subprocess.run(export_command, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            export_command,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            env=grass_session.get('env'),
+        )
         
         if result.returncode == 0:
             print(f"✅ Exported to GeoTIFF: {output_filename}")
@@ -667,7 +1201,13 @@ def import_existing_sunmask_to_grass(grass_session, sunmask_file, layer_name):
             "--overwrite"
         ]
         
-        result = subprocess.run(import_command, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            import_command,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            env=grass_session.get('env'),
+        )
         
         if result.returncode == 0:
             full_layer_name = f"{layer_name}@{grass_session['mapset']}"
@@ -771,7 +1311,7 @@ def create_sunmask_vector_layer(vector_file, layer_name):
 # =============================================================================
 # =============================================================================
 
-def rasterize_sunmask_to_vector(grass_session, sunmask_file, output_dir, time_label):
+def rasterize_sunmask_to_vector(grass_session, sunmask_file, output_dir, time_label, config):
     """
     Convert sunmask raster to vector polygons using GRASS GIS.
     
@@ -788,7 +1328,7 @@ def rasterize_sunmask_to_vector(grass_session, sunmask_file, output_dir, time_la
         print(f"🔄 Vectorizing: {os.path.basename(sunmask_file)}")
         
         # Check if vector already exists
-        vector_filename = f"sunmask_vector_{time_label}.gpkg"
+        vector_filename = build_time_series_vector_filename(config, time_label)
         vector_output_file = os.path.join(output_dir, vector_filename)
         
         if os.path.exists(vector_output_file):
@@ -857,7 +1397,13 @@ def import_raster_to_grass(grass_session, raster_file, layer_name):
             "--overwrite"
         ]
         
-        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            env=grass_session.get('env'),
+        )
         return result.returncode == 0
         
     except Exception:
@@ -881,7 +1427,13 @@ def convert_raster_to_vector(grass_session, raster_name, vector_name):
             "--overwrite"
         ]
         
-        result = subprocess.run(command, capture_output=True, text=True, timeout=120)
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            env=grass_session.get('env'),
+        )
         return result.returncode == 0
         
     except Exception:
@@ -904,7 +1456,13 @@ def export_vector_to_geopackage(grass_session, vector_name, output_file):
             "--overwrite"
         ]
         
-        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            env=grass_session.get('env'),
+        )
         return result.returncode == 0
         
     except Exception:
@@ -926,12 +1484,18 @@ def cleanup_grass_raster(grass_session, raster_name):
             "-f"
         ]
         
-        subprocess.run(command, capture_output=True, text=True, timeout=30)
+        subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            env=grass_session.get('env'),
+        )
         
     except Exception:
         pass
 
-def calculate_vector_difference(grass_session, vector_layer1, vector_layer2, time_label1, time_label2, output_dir):
+def calculate_vector_difference(grass_session, vector_layer1, vector_layer2, time_label1, time_label2, output_dir, config):
     """
     Calculate vector difference between consecutive sunmask layers with robust error handling.
     
@@ -950,7 +1514,7 @@ def calculate_vector_difference(grass_session, vector_layer1, vector_layer2, tim
         print(f"🔀 Computing difference: {time_label1} → {time_label2}")
         
         # Check if difference already exists
-        diff_filename = f"diff_{time_label1}-{time_label2}.gpkg"
+        diff_filename = build_time_series_difference_filename(config, time_label1, time_label2)
         diff_output_file = os.path.join(output_dir, diff_filename)
         
         if os.path.exists(diff_output_file):
@@ -973,41 +1537,13 @@ def calculate_vector_difference(grass_session, vector_layer1, vector_layer2, tim
         print(f"   📁 Input 1: {os.path.basename(vector_layer1)}")
         print(f"   📁 Input 2: {os.path.basename(vector_layer2)}")
         
-        # Try QGIS processing first (with enhanced error handling)
-        print(f"   🎯 Attempting QGIS processing...")
-        qgis_result = attempt_qgis_difference(vector_layer1, vector_layer2, diff_output_file)
-        if qgis_result:
-            print(f"   ✅ QGIS processing successful")
-            return qgis_result
-        
-        # Fallback to GRASS processing
-        print(f"   🌱 Falling back to GRASS processing...")
+        # Use GRASS processing only here so worker threads never create QGIS objects.
+        print(f"   🌱 Running GRASS processing...")
         grass_result = perform_grass_difference(grass_session, vector_layer1, vector_layer2, 
                                                time_label1, time_label2, diff_output_file)
         if grass_result:
             print(f"   ✅ GRASS processing successful")
             return grass_result
-        
-        # If both methods fail, create an empty result file to avoid repeated attempts
-        print(f"   ⚠️ Both processing methods failed, creating empty result...")
-        try:
-            # Create an empty GeoPackage to mark this difference as attempted
-            empty_layer = QgsVectorLayer("Polygon?crs=EPSG:25833", "empty", "memory")
-            if empty_layer.isValid():
-                from qgis.core import QgsVectorFileWriter
-                writer = QgsVectorFileWriter.writeAsVectorFormat(
-                    empty_layer, diff_output_file, "UTF-8", empty_layer.crs(), "GPKG"
-                )
-                if writer == QgsVectorFileWriter.NoError:
-                    print(f"   📝 Created empty result file: {diff_filename}")
-                    return {
-                        'diff_file': diff_output_file,
-                        'size_mb': 0.0,
-                        'empty': True
-                    }
-        except Exception as empty_error:
-            print(f"   ⚠️ Could not create empty result: {empty_error}")
-        
         return None
         
     except Exception as e:
@@ -1214,7 +1750,13 @@ def import_vector_to_grass(grass_session, vector_file, layer_name):
             "--overwrite"
         ]
         
-        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            env=grass_session.get('env'),
+        )
         return result.returncode == 0
         
     except Exception:
@@ -1246,7 +1788,13 @@ def calculate_grass_overlay(grass_session, vector1, vector2, output_name):
             # Insert snap before overwrite to be safe
             command.insert(-1, snap_arg)
         
-        result = subprocess.run(command, capture_output=True, text=True, timeout=120)
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            env=grass_session.get('env'),
+        )
         return result.returncode == 0
         
     except Exception:
@@ -1268,7 +1816,13 @@ def cleanup_grass_vectors(grass_session, vector_names):
             "-f"
         ]
         
-        subprocess.run(command, capture_output=True, text=True, timeout=30)
+        subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            env=grass_session.get('env'),
+        )
         
     except Exception:
         pass
@@ -1337,27 +1891,47 @@ def get_or_create_subgroup(parent_group, subgroup_name):
         print(f"   ❌ Error with subgroup {subgroup_name}: {e}")
         return None
 
-def layer_exists_in_group(group, layer_name):
+def layer_exists_in_group(group, layer_name, source_path=None):
     """
     Check if a layer with the given name already exists in the group.
     
     Args:
         group: QgsLayerTreeGroup to search in
         layer_name: Name of the layer to find
+        source_path: Optional file path to distinguish layers with the same display name
     
     Returns:
         bool: True if layer exists, False otherwise
     """
     try:
+        normalized_source_path = None
+        if source_path:
+            normalized_source_path = os.path.normcase(os.path.normpath(source_path))
         for child in group.children():
             if hasattr(child, 'layer') and child.layer():
                 if child.layer().name() == layer_name:
-                    return True
+                    if not normalized_source_path:
+                        return True
+                    layer_source = child.layer().source()
+                    normalized_layer_source = os.path.normcase(os.path.normpath(layer_source))
+                    if (
+                        normalized_layer_source == normalized_source_path
+                        or normalized_layer_source.startswith(f"{normalized_source_path}|")
+                    ):
+                        return True
         return False
     except Exception:
         return False
 
-def integrate_layers_into_qgis_project(successful_outputs, difference_results=None):
+
+def get_target_subgroup(parent_group, item):
+    """Return the county subgroup for an item, or the parent group if not grouped by county."""
+    county_group_name = (item or {}).get('county_group_name')
+    if county_group_name:
+        return get_or_create_subgroup(parent_group, county_group_name)
+    return parent_group
+
+def integrate_layers_into_qgis_project(successful_outputs, difference_results=None, config=None):
     """
     Integrate all generated layers into QGIS project with organized structure.
     
@@ -1382,12 +1956,13 @@ def integrate_layers_into_qgis_project(successful_outputs, difference_results=No
             print("❌ QGIS project instance unavailable")
             return False
 
-        target_project = os.path.normcase(os.path.normpath(DEFAULT_CONFIG['project_file']))
+        project_path = (config or {}).get('project_file', DEFAULT_CONFIG['project_file'])
+        target_project = os.path.normcase(os.path.normpath(project_path))
         current_project = project.fileName()
         current_project_norm = os.path.normcase(os.path.normpath(current_project)) if current_project else None
 
         if current_project_norm != target_project:
-            if not project.read(DEFAULT_CONFIG['project_file']):
+            if not project.read(project_path):
                 print("❌ Failed to load project")
                 return False
 
@@ -1410,27 +1985,25 @@ def integrate_layers_into_qgis_project(successful_outputs, difference_results=No
         print("      📁 Fixed Geometry Layers")
         print("      📁 Sunrise cabins")
 
-        raster_count = add_raster_layers_to_group(project, raster_group, successful_outputs)
-        vector_count = add_vector_layers_to_group(project, vector_group, successful_outputs)
-        diff_count = add_difference_layers_to_group(project, diff_layer_group, difference_results)
+        raster_count = add_raster_layers_to_group(project, raster_group, successful_outputs, config)
+        vector_count = add_vector_layers_to_group(project, vector_group, successful_outputs, config)
+        diff_count = add_difference_layers_to_group(project, diff_layer_group, difference_results, config)
 
         fixed_count = 0
         sunrise_count = 0
         if difference_results:
             try:
-                first_diff_path = difference_results[0].get('diff_result', {}).get('diff_file') if difference_results else None
-                if first_diff_path:
-                    diff_dir = os.path.dirname(first_diff_path)
-                    difference_results = fix_difference_geometries(difference_results, diff_dir)
-                    fixed_count = add_fixed_difference_layers_to_group(project, fixed_layer_group, difference_results)
-                    cabin_path = DEFAULT_CONFIG.get('cabin_layer_path')
+                if difference_results:
+                    difference_results = fix_difference_geometries(difference_results)
+                    fixed_count = add_fixed_difference_layers_to_group(project, fixed_layer_group, difference_results, config)
+                    cabin_path = (config or {}).get('cabin_layer_path', DEFAULT_CONFIG.get('cabin_layer_path'))
                     if cabin_path and sunrise_group:
                         sunrise_count = intersect_fixed_layers_with_cabins(
                             project,
                             sunrise_group,
                             difference_results,
                             cabin_path,
-                            diff_dir
+                            config,
                         )
             except Exception as fix_err:
                 print(f"⚠️ Geometry fixing / sunrise integration failed: {fix_err}")
@@ -1453,21 +2026,22 @@ def integrate_layers_into_qgis_project(successful_outputs, difference_results=No
         print(f"❌ Error integrating layers: {e}")
         return False
 
-def add_raster_layers_to_group(project, group, successful_outputs):
+def add_raster_layers_to_group(project, group, successful_outputs, config=None):
     """Add raster layers to the specified group."""
     count = 0
     
     for output in successful_outputs:
-        layer_name = f"Sunmask {output['version']['label']}"
+        target_group = get_target_subgroup(group, output)
+        layer_name = build_time_layer_name(output, output['version']['label'], "Sunmask")
+        raster_file = output.get('file')
         
         # Check if layer already exists
-        if layer_exists_in_group(group, layer_name):
+        if layer_exists_in_group(target_group, layer_name, raster_file):
             print(f"   ✅ Layer already exists: {layer_name}")
             count += 1
             continue
         
-        if not output.get('qgis_layer') and output.get('file'):
-            raster_file = output['file']
+        if not output.get('qgis_layer') and raster_file:
             if os.path.exists(raster_file):
                 raster_layer = create_sunmask_raster_layer(raster_file, layer_name)
                 if raster_layer:
@@ -1476,7 +2050,7 @@ def add_raster_layers_to_group(project, group, successful_outputs):
         if output.get('qgis_layer'):
             try:
                 project.addMapLayer(output['qgis_layer'], False)
-                group.addLayer(output['qgis_layer'])
+                target_group.addLayer(output['qgis_layer'])
                 count += 1
                 print(f"   ✅ Added raster: {output['qgis_layer'].name()}")
             except Exception as e:
@@ -1484,21 +2058,22 @@ def add_raster_layers_to_group(project, group, successful_outputs):
     
     return count
 
-def add_vector_layers_to_group(project, group, successful_outputs):
+def add_vector_layers_to_group(project, group, successful_outputs, config=None):
     """Add vector layers to the specified group."""
     count = 0
     
     for output in successful_outputs:
-        layer_name = f"Vector {output['version']['label']}"
+        target_group = get_target_subgroup(group, output)
+        layer_name = build_time_layer_name(output, output['version']['label'], "Vector")
+        vector_file = output.get('vector_result', {}).get('vector_file')
         
         # Check if layer already exists
-        if layer_exists_in_group(group, layer_name):
+        if layer_exists_in_group(target_group, layer_name, vector_file):
             print(f"   ✅ Layer already exists: {layer_name}")
             count += 1
             continue
         
-        if not output.get('vector_qgis_layer') and output.get('vector_result', {}).get('vector_file'):
-            vector_file = output['vector_result']['vector_file']
+        if not output.get('vector_qgis_layer') and vector_file:
             if os.path.exists(vector_file):
                 vector_layer = create_sunmask_vector_layer(vector_file, layer_name)
                 if vector_layer:
@@ -1507,7 +2082,7 @@ def add_vector_layers_to_group(project, group, successful_outputs):
         if output.get('vector_qgis_layer'):
             try:
                 project.addMapLayer(output['vector_qgis_layer'], False)
-                group.addLayer(output['vector_qgis_layer'])
+                target_group.addLayer(output['vector_qgis_layer'])
                 count += 1
                 print(f"   ✅ Added vector: {output['vector_qgis_layer'].name()}")
             except Exception as e:
@@ -1515,7 +2090,7 @@ def add_vector_layers_to_group(project, group, successful_outputs):
     
     return count
 
-def add_difference_layers_to_group(project, group, difference_results):
+def add_difference_layers_to_group(project, group, difference_results, config=None):
     """Add difference layers to the specified group."""
     count = 0
     
@@ -1523,16 +2098,17 @@ def add_difference_layers_to_group(project, group, difference_results):
         return count
     
     for diff in difference_results:
-        layer_name = f"Difference {diff['from_label']} → {diff['to_label']}"
+        target_group = get_target_subgroup(group, diff)
+        layer_name = build_transition_layer_name(diff, diff['from_label'], diff['to_label'], "Difference")
+        diff_file = diff.get('diff_result', {}).get('diff_file')
         
         # Check if layer already exists
-        if layer_exists_in_group(group, layer_name):
+        if layer_exists_in_group(target_group, layer_name, diff_file):
             print(f"   ✅ Layer already exists: {layer_name}")
             count += 1
             continue
         
-        if not diff.get('qgis_layer') and diff.get('diff_result', {}).get('diff_file'):
-            diff_file = diff['diff_result']['diff_file']
+        if not diff.get('qgis_layer') and diff_file:
             if os.path.exists(diff_file):
                 diff_layer = create_sunmask_vector_layer(diff_file, layer_name)
                 if diff_layer:
@@ -1541,7 +2117,7 @@ def add_difference_layers_to_group(project, group, difference_results):
         if diff.get('qgis_layer'):
             try:
                 project.addMapLayer(diff['qgis_layer'], False)
-                group.addLayer(diff['qgis_layer'])
+                target_group.addLayer(diff['qgis_layer'])
                 count += 1
                 print(f"   ✅ Added difference: {diff['qgis_layer'].name()}")
             except Exception as e:
@@ -1549,7 +2125,7 @@ def add_difference_layers_to_group(project, group, difference_results):
     
     return count
 
-def fix_difference_geometries(difference_results, output_dir):
+def fix_difference_geometries(difference_results):
     """Run native:fixgeometries on each difference layer and store results.
 
     Args:
@@ -1586,6 +2162,7 @@ def fix_difference_geometries(difference_results, output_dir):
             continue
 
         base_name = os.path.splitext(os.path.basename(diff_file))[0]
+        output_dir = os.path.dirname(diff_file)
         fixed_filename = f"{base_name}_fixed.gpkg"
         fixed_path = os.path.join(output_dir, fixed_filename)
 
@@ -1649,7 +2226,7 @@ def fix_difference_geometries(difference_results, output_dir):
 
     return difference_results
 
-def add_fixed_difference_layers_to_group(project, group, difference_results):
+def add_fixed_difference_layers_to_group(project, group, difference_results, config=None):
     """Add fixed geometry difference layers to the specified group."""
     count = 0
     if not difference_results:
@@ -1660,9 +2237,15 @@ def add_fixed_difference_layers_to_group(project, group, difference_results):
         if not fixed_file or not os.path.exists(fixed_file):
             continue
 
-        layer_name = f"Fixed {diff.get('from_label','?')} → {diff.get('to_label','?')}"
+        target_group = get_target_subgroup(group, diff)
+        layer_name = build_transition_layer_name(
+            diff,
+            diff.get('from_label', '?'),
+            diff.get('to_label', '?'),
+            "Fixed",
+        )
 
-        if layer_exists_in_group(group, layer_name):
+        if layer_exists_in_group(target_group, layer_name, fixed_file):
             count += 1
             continue
 
@@ -1670,7 +2253,7 @@ def add_fixed_difference_layers_to_group(project, group, difference_results):
         if layer:
             try:
                 project.addMapLayer(layer, False)
-                group.addLayer(layer)
+                target_group.addLayer(layer)
                 count += 1
                 diff['fixed_result']['qgis_layer'] = layer
                 print(f"   ✅ Added fixed difference: {layer.name()}")
@@ -1681,7 +2264,7 @@ def add_fixed_difference_layers_to_group(project, group, difference_results):
 # -----------------------------------------------------------------------------
 # Sunrise cabins intersection
 # -----------------------------------------------------------------------------
-def intersect_fixed_layers_with_cabins(project, sunrise_group, difference_results, cabin_layer_path, output_dir):
+def intersect_fixed_layers_with_cabins(project, sunrise_group, difference_results, cabin_layer_path, config=None):
     """Run intersection (native:intersection) between cabin layer and each fixed difference layer.
 
     Produces a new layer named "Sunrise <from_label> → <to_label>" added under Sunrise Cabins group.
@@ -1716,17 +2299,19 @@ def intersect_fixed_layers_with_cabins(project, sunrise_group, difference_result
             continue
         from_label = diff.get('from_label', '?')
         to_label = diff.get('to_label', '?')
-        layer_name = f"Sunrise {from_label} → {to_label}"
-        if layer_exists_in_group(sunrise_group, layer_name):
+        target_group = get_target_subgroup(sunrise_group, diff)
+        layer_name = build_transition_layer_name(diff, from_label, to_label, "Sunrise")
+        output_dir = os.path.dirname(fixed_file)
+        sunrise_filename = build_time_series_sunrise_filename(diff, from_label, to_label)
+        sunrise_path = os.path.join(output_dir, sunrise_filename)
+        if layer_exists_in_group(target_group, layer_name, sunrise_path):
             added += 1
             continue
-        sunrise_filename = f"sunrise_{from_label.replace(' ', '_')}-{to_label.replace(' ', '_')}.gpkg".replace('→','-')
-        sunrise_path = os.path.join(output_dir, sunrise_filename)
         if os.path.exists(sunrise_path):
             sunrise_layer = create_sunmask_vector_layer(sunrise_path, layer_name)
             if sunrise_layer:
                 project.addMapLayer(sunrise_layer, False)
-                sunrise_group.addLayer(sunrise_layer)
+                target_group.addLayer(sunrise_layer)
                 diff['sunrise_result'] = {
                     'sunrise_file': sunrise_path,
                     'size_mb': os.path.getsize(sunrise_path)/(1024*1024),
@@ -1768,7 +2353,7 @@ def intersect_fixed_layers_with_cabins(project, sunrise_group, difference_result
             sunrise_layer = create_sunmask_vector_layer(out_path, layer_name)
             if sunrise_layer:
                 project.addMapLayer(sunrise_layer, False)
-                sunrise_group.addLayer(sunrise_layer)
+                target_group.addLayer(sunrise_layer)
                 diff['sunrise_result'] = {
                     'sunrise_file': out_path,
                     'size_mb': os.path.getsize(out_path)/(1024*1024),
@@ -1784,6 +2369,101 @@ def intersect_fixed_layers_with_cabins(project, sunrise_group, difference_result
 # MAIN PROCESSING LOGIC
 # =============================================================================
 
+def process_single_dem_time_series(dem_path_info, time_versions, output_root_dir, base_config):
+    """Process all time steps for a single DEM, intended to run inside a worker."""
+    dem_path, index, total = dem_path_info
+    dem_context = build_dem_context(base_config, dem_path)
+    output_dir = build_dem_output_directory(output_root_dir, dem_context)
+    os.makedirs(output_dir, exist_ok=True)
+
+    worker_config = base_config.copy()
+    worker_config['show_progress_bar'] = bool(worker_config.get('max_workers', 1) <= 1)
+
+    print(f"\n🚀 Processing DEM {index}/{total}: {os.path.basename(dem_path)}")
+    existing_files = check_existing_sunmask_files(output_dir, time_versions, dem_context)
+    missing_count = len(time_versions) - len(existing_files)
+
+    successful_outputs = []
+    difference_results = []
+    grass_session = None
+
+    try:
+        from sunmaskV2 import grass_setUp, import_dem_to_grass, cleanup_on_error, cleanup_grass_location
+
+        location_name = f"sunmask_ts_{dem_context['dem_stem']}_{uuid.uuid4().hex[:8]}"
+        grass_session = grass_setUp(dem_path, location_name, worker_config['resolution'])
+        if not grass_session:
+            raise RuntimeError("Failed to setup GRASS environment")
+
+        grass_dem_layer = None
+        if missing_count > 0:
+            print(f"\n📥 Importing DEM to GRASS for {dem_context['dem_stem']}...")
+            grass_dem_layer = import_dem_to_grass(dem_path, grass_session)
+            if not grass_dem_layer:
+                raise RuntimeError("Failed to import DEM to GRASS")
+            print(f"✅ DEM imported: {grass_dem_layer}")
+
+        successful_outputs = process_time_versions(
+            grass_session,
+            grass_dem_layer,
+            time_versions,
+            existing_files,
+            output_dir,
+            dem_context,
+            worker_config,
+        )
+
+        if len(successful_outputs) >= 2:
+            difference_results = compute_consecutive_differences(
+                grass_session,
+                successful_outputs,
+                output_dir,
+                dem_context,
+            )
+
+        cleanup_grass_location(grass_session)
+        grass_session = None
+
+        successful_time_set = {output['version']['time'] for output in successful_outputs}
+        skipped_differences = []
+        for i in range(len(time_versions) - 1):
+            if (
+                time_versions[i]['time'] not in successful_time_set
+                or time_versions[i + 1]['time'] not in successful_time_set
+            ):
+                skipped_differences.append(
+                    f"{time_versions[i]['expected_pattern']}-{time_versions[i + 1]['expected_pattern']}"
+                )
+
+        return {
+            'dem_context': dem_context,
+            'output_dir': output_dir,
+            'successful_outputs': successful_outputs,
+            'difference_results': difference_results,
+            'missing_time_labels': [
+                version['label']
+                for version in time_versions
+                if version['time'] not in successful_time_set
+            ],
+            'skipped_differences': skipped_differences,
+            'error': None,
+        }
+
+    except Exception as e:
+        print(f"❌ Error processing {os.path.basename(dem_path)}: {e}")
+        if grass_session:
+            cleanup_on_error(grass_session, f"{dem_context['dem_stem']} failed: {e}")
+        return {
+            'dem_context': dem_context,
+            'output_dir': output_dir,
+            'successful_outputs': successful_outputs,
+            'difference_results': difference_results,
+            'missing_time_labels': [version['label'] for version in time_versions],
+            'skipped_differences': [],
+            'error': str(e),
+        }
+
+
 def process_sunmask_time_series(config=None):
     """
     Main processing function for sunmask time series analysis.
@@ -1795,129 +2475,126 @@ def process_sunmask_time_series(config=None):
         bool: True if successful, False otherwise
     """
     if config is None:
-        config = DEFAULT_CONFIG
+        config = DEFAULT_CONFIG.copy()
+    else:
+        merged_config = DEFAULT_CONFIG.copy()
+        merged_config.update(config)
+        config = merged_config
     
     print("🌄 Sunmask Time Series Analysis")
     print("=" * 50)
     
-    # Validate inputs
-    dem_file_path = os.path.join(config['dem_directory'], config['dem_filename'])
-    if not os.path.exists(dem_file_path):
-        print(f"❌ DEM file not found: {dem_file_path}")
+    output_dir = os.path.join(config['output_base_dir'], "time_series_analysis")
+    os.makedirs(output_dir, exist_ok=True)
+
+    target_selection = resolve_time_series_targets(config)
+    if not target_selection:
+        print(f"❌ DEM targets could not be resolved")
+        return False
+
+    config['selected_area'] = target_selection.get('selected_area')
+    dem_file_paths = target_selection.get('dem_file_paths') or []
+    missing_dem_files = target_selection.get('missing_dem_files') or []
+    if not dem_file_paths:
+        print(f"❌ No DEM files resolved for processing")
         return False
     
-    print(f"🎯 Target DEM: {config['dem_filename']}")
-    print(f"📁 Source directory: {config['dem_directory']}")
-    print(f"📊 File size: {os.path.getsize(dem_file_path) / (1024 * 1024):.2f} MB")
-    
-    # Generate time series
-    time_versions = generate_time_series(
-    config['start_time'], 
-    config['end_time'], 
-    config['time_interval_minutes'],
-    config.get('extra_times')
+    summary_label = (
+        f"{config['selected_area']} ({len(dem_file_paths)} DEMs)"
+        if config.get('selected_area')
+        else os.path.basename(dem_file_paths[0])
     )
+    print(f"🎯 Target: {summary_label}")
+    if config.get('selected_area'):
+        print(f"🗺️ Selected area: {config['selected_area']}")
+    print(f"🧩 Source DEMs: {len(dem_file_paths)}")
+    if missing_dem_files:
+        print(f"⚠️ Missing DEM files skipped: {len(missing_dem_files)}")
+    print(f"📁 Source directory: {config['dem_directory']}")
+    if len(dem_file_paths) == 1:
+        print(f"📊 File size: {os.path.getsize(dem_file_paths[0]) / (1024 * 1024):.2f} MB")
     
-    print(f"⏰ Processing {len(time_versions)} time intervals:")
+    selected_interval = resolve_selected_time_interval(config)
+    if not selected_interval:
+        print("❌ Time interval selection was cancelled")
+        return False
+    config['selected_time_interval_label'] = selected_interval['label']
+    time_versions = build_time_versions_for_interval(selected_interval)
+    
+    print(f"⏰ Selected interval: {selected_interval['label']}")
+    print(f"⏰ Processing {len(time_versions)} time points:")
     for i, version in enumerate(time_versions, 1):
         print(f"   {i:2d}. {version['label']}: {version['time']}")
     
-    # Setup output directory
-    output_dir = os.path.join(config['output_base_dir'], "time_series_analysis")
-    os.makedirs(output_dir, exist_ok=True)
+    max_workers = max(1, min(config['max_workers'], len(dem_file_paths)))
+    config['max_workers'] = max_workers
     print(f"📁 Output directory: {output_dir}")
-    
-    # Check existing files
-    existing_files = check_existing_sunmask_files(output_dir, time_versions)
-    missing_count = len(time_versions) - len(existing_files)
-    
-    if missing_count > 0:
-        print(f"📊 Found {len(existing_files)}/{len(time_versions)} existing files")
-        print(f"🔧 Need to generate {missing_count} new files")
-    else:
-        print(f"✅ All {len(time_versions)} files found!")
-    
-    # Process each time version
-    grass_session = None
-    successful_outputs = []
+    print(f"🧠 Parallel DEM workers: {max_workers}")
     
     try:
-        # Setup GRASS environment
-        print(f"\n🔧 Setting up GRASS GIS environment...")
-        from sunmaskV2 import grass_setUp, import_dem_to_grass, cleanup_on_error
-        
-        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        location_name = f"sunmask_analysis_{timestamp}"
-        
-        grass_session = grass_setUp(dem_file_path, location_name, config['resolution'])
-        if not grass_session:
-            print(f"❌ Failed to setup GRASS environment")
-            return False
-        
-        print(f"✅ GRASS environment ready")
-        print(f"   📂 Location: {grass_session['location_path']}")
-        print(f"   📁 Mapset: {grass_session['mapset']}")
-        
-        # Import DEM if needed
-        grass_dem_layer = None
-        if missing_count > 0:
-            print(f"\n📥 Importing DEM to GRASS...")
-            grass_dem_layer = import_dem_to_grass(dem_file_path, grass_session)
-            if not grass_dem_layer:
-                print(f"❌ Failed to import DEM")
-                cleanup_on_error(grass_session, "DEM import failed")
-                return False
-            print(f"✅ DEM imported: {grass_dem_layer}")
-        
-        # Process each time version
+        indexed_dems = [(dem_path, i + 1, len(dem_file_paths)) for i, dem_path in enumerate(dem_file_paths)]
+        worker_results = []
+        completed_count = 0
+
         print(f"\n☀️ Processing sunmask calculations...")
-        successful_outputs = process_time_versions(
-            grass_session, grass_dem_layer, time_versions, 
-            existing_files, output_dir
-        )
-        
-        # Calculate vector differences
-        if len(successful_outputs) >= 2:
-            print(f"\n🔀 Computing vector differences...")
-            difference_results = compute_consecutive_differences(
-                grass_session, successful_outputs, output_dir
-            )
+        if max_workers == 1:
+            for dem_info in indexed_dems:
+                worker_results.append(process_single_dem_time_series(dem_info, time_versions, output_dir, config))
+                completed_count += 1
+                print(f"📊 DEM progress: {completed_count}/{len(indexed_dems)} completed")
         else:
-            difference_results = []
-        
-        # Integrate into QGIS project
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                future_to_dem = {
+                    executor.submit(process_single_dem_time_series, dem_info, time_versions, output_dir, config): dem_info
+                    for dem_info in indexed_dems
+                }
+                for future in as_completed(future_to_dem):
+                    worker_results.append(future.result())
+                    completed_count += 1
+                    print(f"📊 DEM progress: {completed_count}/{len(indexed_dems)} completed")
+
+        successful_outputs, difference_results = flatten_worker_results(worker_results)
+        successful_outputs.sort(key=lambda item: (item.get('county_group_name') or '', item.get('dem_stem') or '', item['version']['time']))
+        difference_results.sort(key=lambda item: (item.get('county_group_name') or '', item.get('dem_stem') or '', item['from_time']))
+
         print(f"\n🗺️ Integrating layers into QGIS project...")
-        integration_success = integrate_layers_into_qgis_project(
-            successful_outputs, difference_results
+        integration_success = integrate_layers_into_qgis_project(successful_outputs, difference_results, config)
+
+        print_processing_summary(
+            successful_outputs,
+            difference_results,
+            summary_label,
+            output_dir,
+            integration_success,
+            config.get('selected_time_interval_label'),
         )
-        
-        # Print summary
-        print_processing_summary(successful_outputs, difference_results, 
-                                config['dem_filename'], output_dir, integration_success)
-        
+
+        worker_failures = [result for result in worker_results if result.get('error')]
+        if worker_failures:
+            print("\n⚠️ Worker failures:")
+            for failure in worker_failures:
+                dem_name = failure.get('dem_context', {}).get('dem_stem', 'unknown_dem')
+                print(f"   - {dem_name}: {failure['error']}")
+
         return len(successful_outputs) > 0
         
     except KeyboardInterrupt:
         print(f"\n❌ Processing interrupted by user")
-        if grass_session:
-            cleanup_on_error(grass_session, "User interrupted")
         return False
         
     except Exception as e:
         print(f"\n❌ Processing error: {e}")
         print(f"📋 Error details:")
         traceback.print_exc()
-        if grass_session:
-            cleanup_on_error(grass_session, f"Error: {e}")
         return False
 
-def check_existing_sunmask_files(output_dir, time_versions):
+def check_existing_sunmask_files(output_dir, time_versions, dem_context):
     """Check for existing sunmask files."""
     existing_files = {}
     
     print(f"\n🔍 Checking for existing files...")
     for version in time_versions:
-        expected_filename = f"{version['expected_pattern']}.tif"
+        expected_filename = build_time_series_raster_filename(dem_context, version['expected_pattern'])
         file_path = os.path.join(output_dir, expected_filename)
         
         if os.path.exists(file_path):
@@ -1932,7 +2609,7 @@ def check_existing_sunmask_files(output_dir, time_versions):
     
     return existing_files
 
-def process_time_versions(grass_session, grass_dem_layer, time_versions, existing_files, output_dir):
+def process_time_versions(grass_session, grass_dem_layer, time_versions, existing_files, output_dir, dem_context, config):
     """Process each time version for sunmask calculation."""
     successful_outputs = []
     
@@ -1942,12 +2619,12 @@ def process_time_versions(grass_session, grass_dem_layer, time_versions, existin
         if version['time'] in existing_files:
             # Process existing file
             result = process_existing_sunmask_file(
-                grass_session, existing_files[version['time']], version, output_dir
+                grass_session, existing_files[version['time']], version, output_dir, dem_context
             )
         else:
             # Generate new sunmask
             result = generate_new_sunmask(
-                grass_session, grass_dem_layer, version, i, len(time_versions), output_dir
+                grass_session, grass_dem_layer, version, i, len(time_versions), output_dir, dem_context, config
             )
         
         if result:
@@ -1957,7 +2634,7 @@ def process_time_versions(grass_session, grass_dem_layer, time_versions, existin
     
     return successful_outputs
 
-def process_existing_sunmask_file(grass_session, existing_info, version, output_dir):
+def process_existing_sunmask_file(grass_session, existing_info, version, output_dir, dem_context):
     """Process an existing sunmask file."""
     print(f"   📁 Using existing: {existing_info['filename']}")
     
@@ -1976,33 +2653,24 @@ def process_existing_sunmask_file(grass_session, existing_info, version, output_
     file_size = os.path.getsize(existing_info['file_path']) / (1024 * 1024)
     print(f"   📊 File size: {file_size:.2f} MB")
     
-    # Create QGIS layers
-    qgis_layer = create_sunmask_raster_layer(
-        existing_info['file_path'], f"Sunmask {version['label']}"
-    )
-    
     # Vectorize
     vector_result = rasterize_sunmask_to_vector(
-        grass_session, existing_info['file_path'], output_dir, version['expected_pattern']
+        grass_session, existing_info['file_path'], output_dir, version['expected_pattern'], dem_context
     )
     
-    vector_qgis_layer = None
-    if vector_result:
-        vector_qgis_layer = create_sunmask_vector_layer(
-            vector_result['vector_file'], f"Vector {version['label']}"
-        )
-    
     return {
+        'selected_area': dem_context.get('selected_area'),
+        'county_group_name': dem_context.get('county_group_name'),
+        'dem_path': dem_context.get('dem_path'),
+        'dem_stem': dem_context.get('dem_stem'),
         'version': version,
         'file': existing_info['file_path'],
         'grass_layer': imported_layer,
-        'qgis_layer': qgis_layer,
         'vector_result': vector_result,
-        'vector_qgis_layer': vector_qgis_layer,
         'size_mb': file_size
     }
 
-def generate_new_sunmask(grass_session, grass_dem_layer, version, current_idx, total_count, output_dir):
+def generate_new_sunmask(grass_session, grass_dem_layer, version, current_idx, total_count, output_dir, dem_context, config):
     """Generate a new sunmask calculation."""
     print(f"   🔧 Generating new sunmask...")
     
@@ -2015,7 +2683,7 @@ def generate_new_sunmask(grass_session, grass_dem_layer, version, current_idx, t
     
     # Execute sunmask calculation
     sunmask_result = execute_grass_sunmask_calculation(
-        grass_session, grass_dem_layer, version, version['label'], file_info, output_dir
+        grass_session, grass_dem_layer, version, version['label'], file_info, output_dir, dict(config, **dem_context)
     )
     
     if not sunmask_result:
@@ -2025,33 +2693,24 @@ def generate_new_sunmask(grass_session, grass_dem_layer, version, current_idx, t
     print(f"   📄 Output: {sunmask_result['output_file']}")
     print(f"   📊 Size: {sunmask_result['file_size_mb']:.2f} MB")
     
-    # Create QGIS layer
-    qgis_layer = create_sunmask_raster_layer(
-        sunmask_result['output_file'], f"Sunmask {version['label']}"
-    )
-    
     # Vectorize
     vector_result = rasterize_sunmask_to_vector(
-        grass_session, sunmask_result['output_file'], output_dir, version['expected_pattern']
+        grass_session, sunmask_result['output_file'], output_dir, version['expected_pattern'], dem_context
     )
     
-    vector_qgis_layer = None
-    if vector_result:
-        vector_qgis_layer = create_sunmask_vector_layer(
-            vector_result['vector_file'], f"Vector {version['label']}"
-        )
-    
     return {
+        'selected_area': dem_context.get('selected_area'),
+        'county_group_name': dem_context.get('county_group_name'),
+        'dem_path': dem_context.get('dem_path'),
+        'dem_stem': dem_context.get('dem_stem'),
         'version': version,
         'file': sunmask_result['output_file'],
         'grass_layer': sunmask_result['grass_layer'],
-        'qgis_layer': qgis_layer,
         'vector_result': vector_result,
-        'vector_qgis_layer': vector_qgis_layer,
         'size_mb': sunmask_result['file_size_mb']
     }
 
-def compute_consecutive_differences(grass_session, successful_outputs, output_dir):
+def compute_consecutive_differences(grass_session, successful_outputs, output_dir, dem_context):
     """Compute differences between consecutive time periods."""
     print(f"   📊 Computing {len(successful_outputs)-1} consecutive differences")
     
@@ -2077,23 +2736,21 @@ def compute_consecutive_differences(grass_session, successful_outputs, output_di
                 next_output['vector_result']['vector_file'],
                 current_label,
                 next_label,
-                output_dir
+                output_dir,
+                dem_context,
             )
             
             if diff_result:
-                # Create QGIS layer
-                diff_layer_name = f"Difference {current_label} → {next_label}"
-                diff_qgis_layer = create_sunmask_vector_layer(
-                    diff_result['diff_file'], diff_layer_name
-                )
-                
                 difference_results.append({
+                    'selected_area': dem_context.get('selected_area'),
+                    'county_group_name': dem_context.get('county_group_name'),
+                    'dem_path': dem_context.get('dem_path'),
+                    'dem_stem': dem_context.get('dem_stem'),
                     'from_time': current_output['version']['time'],
                     'to_time': next_output['version']['time'],
                     'from_label': current_label,
                     'to_label': next_label,
                     'diff_result': diff_result,
-                    'qgis_layer': diff_qgis_layer
                 })
     
     if difference_results:
@@ -2105,11 +2762,13 @@ def compute_consecutive_differences(grass_session, successful_outputs, output_di
     
     return difference_results
 
-def print_processing_summary(successful_outputs, difference_results, dem_filename, output_dir, integration_success):
+def print_processing_summary(successful_outputs, difference_results, dem_filename, output_dir, integration_success, selected_interval_label=None):
     """Print processing summary."""
     print(f"\n🎉 Processing completed successfully!")
     print(f"   📤 Input: {dem_filename}")
-    print(f"   ✅ Processed {len(successful_outputs)} time periods")
+    if selected_interval_label:
+        print(f"   ⏰ Interval: {selected_interval_label}")
+    print(f"   ✅ Processed {len(successful_outputs)} time points")
     
     vector_count = sum(1 for output in successful_outputs if output.get('vector_result'))
     print(f"   🔄 Vectorized {vector_count}/{len(successful_outputs)} layers")
