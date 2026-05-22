@@ -161,6 +161,7 @@ DEFAULT_CONFIG = {
     'resolution': 100,  # Resolution in meters (50x50 = ~18-20 min per calculation, 100x100 = ~4-6 min)
     'use_county_picker': True,
     'selected_area': None,
+    'use_date_picker': True,
     'use_time_interval_picker': True,
     'selected_time_interval_label': None,
     'max_workers': min(4, os.cpu_count() - 1 if os.cpu_count() and os.cpu_count() > 1 else 1),
@@ -690,6 +691,48 @@ def build_time_versions_for_interval(interval_info):
         _build_time_version(interval_info['start']),
         _build_time_version(interval_info['end']),
     ]
+
+
+def normalize_analysis_date(value):
+    """Normalize supported date formats to YYYY-MM-DD."""
+    if not value:
+        return None
+
+    date_text = str(value).strip()
+    for fmt in ("%Y-%m-%d", "%d.%m.%Y"):
+        try:
+            return datetime.datetime.strptime(date_text, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return None
+
+
+def resolve_analysis_date(config):
+    """Resolve the analysis date, prompting first when running interactively."""
+    normalized_date = normalize_analysis_date(config.get('analysis_date', DEFAULT_CONFIG['analysis_date']))
+    if normalized_date is None:
+        normalized_date = normalize_analysis_date(DEFAULT_CONFIG['analysis_date'])
+
+    if config.get('use_date_picker') and sys.stdin.isatty():
+        setup_python_path()
+        import utils
+
+        default_date = datetime.datetime.strptime(normalized_date, "%Y-%m-%d").date()
+        selected_date = utils.prompt_for_date(
+            year=default_date.year,
+            title="Sunmask date picker",
+            result_label="Using sunmask date",
+            default_date=default_date,
+        )
+        if not selected_date:
+            return None
+
+        normalized_selected_date = normalize_analysis_date(selected_date)
+        if normalized_selected_date:
+            return normalized_selected_date
+        return None
+
+    return normalized_date
 
 
 def prompt_for_time_interval_selection(config=None):
@@ -2514,6 +2557,12 @@ def process_sunmask_time_series(config=None):
     if len(dem_file_paths) == 1:
         print(f"📊 File size: {os.path.getsize(dem_file_paths[0]) / (1024 * 1024):.2f} MB")
     
+    selected_analysis_date = resolve_analysis_date(config)
+    if not selected_analysis_date:
+        print("❌ Date selection was cancelled")
+        return False
+    config['analysis_date'] = selected_analysis_date
+
     selected_interval = resolve_selected_time_interval(config)
     if not selected_interval:
         print("❌ Time interval selection was cancelled")
@@ -2521,6 +2570,7 @@ def process_sunmask_time_series(config=None):
     config['selected_time_interval_label'] = selected_interval['label']
     time_versions = build_time_versions_for_interval(selected_interval)
     
+    print(f"📅 Selected date: {selected_analysis_date}")
     print(f"⏰ Selected interval: {selected_interval['label']}")
     print(f"⏰ Processing {len(time_versions)} time points:")
     for i, version in enumerate(time_versions, 1):
