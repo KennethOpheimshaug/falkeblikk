@@ -1,0 +1,1510 @@
+[
+  {
+    "room_id": "1453067892977986376",
+    "description": "Velkommen til Foss og vakre Sande. Foss er et nedlagt gårdsbruk og vi leier ut huset på gården. Standarden fremstår som enkel men praktisk. Eiendommen ligger usjenert til med Fossfossen som nærmeste nabo. Det er gode solforhold og huset har det meste av moderne fasiliteter og boareal er på ca 150 m2 fordelt på to etasjer.<br /><br />1 etasje inneholder stue/spisestue, kjøkken, bad og entre. 2 etasje inneholder 4 x soverom.<br /><br /><b>Stedet</b><br />Huset er plassert på Foss gård og nærmeste nabo er Fossfossen. Gården og Sande er sentralt plasser i Sunnfjord med tilgang til flotte turområder, både sommer og vinter. Turer i nærområdet man kan ta til fots er: Steiafjellet, Folkestien, Sande sentrum og Foss støen. Er det ønskelig kan man fiske i elven Gaula på angitte steder. Det er for tiden en del restriksjoner som man må forholde seg til.<br /><br />Avstander:<br />- Førde by - 25 minutter.<br />- Hestad kapell og badestrand - 9 minutter.<br />- Start Fossestien - 9 minutter. <br />- Utsikten Gaulafjell - 48 minutter.<br />- Osen laksetrapp - 14 minutter.<br /><br /><b>Gjestetilgang</b><br />Det er vei helt frem til huset og veien er vinterbrøytet. Parkering rett utenfor huset for flere biler.<br /><br /><b>Andre ting det er verdt å merke seg</b><br />Sengetøy og håndkle er inkludert.",
+    "title": [],
+    "coordinates": {
+      "latitude": 61.3382,
+      "longitude": 5.8421
+    },
+    "room_type": "Entire home/apt",
+    "person_capacity": 6,
+    "images": [
+      {
+        "title": "Stue-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/7d876375-cd38-47dc-a739-e836e49f6c25.jpeg"
+      },
+      {
+        "title": "Stue-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/883dc89a-bd1d-4930-a13a-b99d7d9d8e3c.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/814f5cbc-a535-4c29-86a8-55377c15ea94.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/7793a986-696c-46f5-bfaa-0309165dbcb4.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/045da309-5e21-47c1-9631-e5a24955e6ce.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/84ab74d2-0c29-4cb5-8943-4ad05ea4afe8.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/c1da02fa-2000-4ac7-a75e-1ae56c3a8a67.jpeg"
+      },
+      {
+        "title": "Soverom 3-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/6c0e0e8c-8f95-4097-8826-e6b3adc48102.jpeg"
+      },
+      {
+        "title": "Soverom 4-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/b944a0f8-d90a-415c-b4e1-2d56d0639245.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/68452a73-9112-45a7-b3c9-989314d1bbeb.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/4d8edb9e-bc40-4ec5-af64-edd5a7cdc189.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/624a8e08-a051-4c3c-8398-e5a907890f40.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/0b5772ce-f0d3-46e6-894c-9f8f385766fa.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/c043374a-ee2c-467b-967d-25fce81affef.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/bc2a24ba-68e1-43d2-bf87-fa08603addea.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/00f03fd2-a62b-459e-9bd2-444b5585fcae.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1453067892977986376/original/7c25aeed-6835-4d66-94ca-4a4439dbaf00.jpeg"
+      }
+    ],
+    "house_rules": {
+      "general_check_in_titles": [
+        "Innsjekking uten vert med nøkkelboks"
+      ]
+    }
+  },
+  {
+    "room_id": "1379884986649138423",
+    "description": "Liten hytte ligger på et rolig sted, med vakker utsikt over den imponerende Stongfjorden.<br />Ideelt sted for f.eks. (hobby)maleren.<br /><br />Nøkternt innredet men koselig og alt du trenger. Liten hytte er egnet maximal 4 personer og er ikke egnet for bevegelseshemmede. Fullstendig privatliv, utstyrt med vedovn og et enkelt kjøkken.<br /><br />Huset er tilgjengelig via en fjelltrapp.<br /><br /><b>Stedet</b><br />Liten hytte har 4 soveplasser: en dobbeltseng i det ene soverommet og 2 enkeltsenger i et mer åpent soverom. Kjøkkenet er enkelt innredet, kjøleskap med frysedel, gasskomfyr med 4 bluss og stekeovn, kaffetrakter, diverse kjøkken- og spisegrej.",
+    "title": [],
+    "coordinates": {
+      "latitude": 61.426,
+      "longitude": 5.1623
+    },
+    "room_type": "Entire home/apt",
+    "person_capacity": 4,
+    "images": [
+      {
+        "title": "Annonsebilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/8b8a2ea5-e4f0-4276-bc5f-fe999c140cd6.jpeg"
+      },
+      {
+        "title": "Annonsebilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/254f71b5-c844-464b-b24c-6db399299d47.jpeg"
+      },
+      {
+        "title": "Annonsebilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/8eeddbaa-f56e-41d6-864b-c8048b457998.jpeg"
+      },
+      {
+        "title": "Annonsebilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/12d0778d-8eb1-4071-9714-d900f7367325.jpeg"
+      },
+      {
+        "title": "Annonsebilde 5",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1379884986649138423/original/e33afa9a-5e46-47f1-8701-84e71068770a.jpeg"
+      },
+      {
+        "title": "Annonsebilde 6",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/2aac9308-1047-4094-b008-cbc3d8faf620.jpeg"
+      },
+      {
+        "title": "Annonsebilde 7",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/46daa040-7368-408c-bd2e-18770accdf0a.jpeg"
+      },
+      {
+        "title": "Annonsebilde 8",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/fa655e0d-72ba-46e9-b754-f3638fc1e098.jpeg"
+      },
+      {
+        "title": "Annonsebilde 9",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/3352e284-0d92-43b0-a709-3f621e27f987.jpeg"
+      },
+      {
+        "title": "Annonsebilde 10",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/2e1e3452-d310-4bc4-8914-9d6a05b2ef50.jpeg"
+      },
+      {
+        "title": "Annonsebilde 11",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/f073c681-6ed9-4a98-9ee9-8e17e5977908.jpeg"
+      },
+      {
+        "title": "Annonsebilde 12",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/fe4cdd05-55ac-4622-896e-3a57b666f214.jpeg"
+      },
+      {
+        "title": "Annonsebilde 13",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/9ee640f3-8cc2-4396-af2e-6f4aae535df3.jpeg"
+      },
+      {
+        "title": "Annonsebilde 14",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/711e4c45-b0bc-436d-974e-7af1bb60534d.jpeg"
+      },
+      {
+        "title": "Annonsebilde 15",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/335fcc73-89fe-4bbd-88dc-98287d32361e.jpeg"
+      },
+      {
+        "title": "Annonsebilde 16",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/3460a4b5-3f5a-426c-994c-d8cc60287558.jpeg"
+      },
+      {
+        "title": "Annonsebilde 17",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/59ef183b-a7fa-4bb9-8441-a6a743463ad0.jpeg"
+      },
+      {
+        "title": "Annonsebilde 18",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/88803c5f-4b43-4300-b20a-8e3fe5373e91.jpeg"
+      },
+      {
+        "title": "Annonsebilde 19",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/062524a7-16cb-4a72-8291-4409d379a3f6.jpeg"
+      },
+      {
+        "title": "Annonsebilde 20",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/bb1e2835-7991-47cc-ab22-9e828e2d2623.jpeg"
+      },
+      {
+        "title": "Annonsebilde 21",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/92d1116b-ae98-45e7-b7e6-f6603b5ceaf9.jpeg"
+      },
+      {
+        "title": "Annonsebilde 22",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/a865fcac-e0aa-46aa-b4d2-a2ee8aea1f65.jpeg"
+      },
+      {
+        "title": "Annonsebilde 23",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/a1b85b17-3a89-4512-985c-8e87aed9bfe3.jpeg"
+      },
+      {
+        "title": "Annonsebilde 24",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTM3OTg4NDk4NjY0OTEzODQyMw==/original/272e8ca9-c1c5-4df3-a253-e038c622c8b5.jpeg"
+      }
+    ],
+    "house_rules": {
+      "general_check_in_titles": [
+        "Innsjekking uten vert med nøkkelboks"
+      ]
+    }
+  },
+  {
+    "room_id": "1178656101330907403",
+    "description": "Hytta ligger i rolige og naturskjønne omgivelser i Innvik, med fjordutsikt og kort vei til Loen, Olden og Stryn. Den passer spesielt godt for familier, par og rolige vennegjenger som ønsker et komfortabelt opphold med nærhet til natur, fjord og fjell.<br /><br />Her har dere gangavstand til bading i fjorden og lekeplass, stor tomt med frukttrær, bær og gressplen for lek og avslapning, samt gode turmuligheter året rundt.<br /><br /><b>Stedet</b><br />Familievennlig hytte med fjordutsikt – perfekt base for Loen, Olden & Stryn<br /><br />Velkommen til en romslig og moderne hytte i vakre Innvik, med flott fjordutsikt og rolige omgivelser. Hytta er i stor grad oppgradert og holder gjennomgående god standard, og passer spesielt godt for familier, par og rolige vennegjenger som ønsker et komfortabelt og naturnært ferieopphold.<br /><br />Området er stille og familievennlig, med lekeplass i umiddelbar nærhet til hytta, gangavstand til svaberg og badeplass i sjøen, samt stor tomt med gressplen som egner seg godt til lek og avslapning. Samtidig har dere kort kjøreavstand til noen av Vestlandets mest populære attraksjoner:<br /><br />• ca. 20 min til Loen og Loen Skylift<br />• ca. 15 min til Olden<br />• ca. 30 min til Stryn sentrum<br />• ca. 20 min til nærmeste skianlegg<br />• flotte turmuligheter sommer og vinter<br /><br />Hytta er ca. 80 kvm + hems og inneholder:<br />• 2 soverom + hems (totalt opptil 10 sengeplasser)<br />• 1 bad + eget vaskerom<br />• Fullt utstyrt kjøkken for vanlig matlaging<br />• Terrasse med utemøbler og grill<br />• Stor tomt med gressplen<br />• Parkering til opptil 3 biler<br />• Elbillader (mot tillegg)<br /><br />Merk: De to oppførte soverommene og hemsen er fullt tilgjengelige for gjester.<br />Et ekstra, tredje soverom er låst og ikke tilgjengelig under oppholdet.<br /><br />Pågående oppgraderinger<br /><br />Hytta er i hovedsak oppgradert innvendig, men stuedelen er per i dag midlertidig oppusset i påvente av totalrenovering planlagt i 2027. Stuen er fullt funksjonell og hyggelig å bruke, men ikke ferdig oppgradert til samme standard som resten av hytta.<br /><br />Utvendig kledning og vinduer på stuedelen er ennå ikke fornyet. Uteplassen vil få noe oppgradering i tiden fremover, men holder foreløpig en enklere standard. <br /><br />Vi legger stor vekt på at hytta er ren, funksjonell og komfortabel, med flotte omgivelser, god planløsning og gode ute- og opplevelsesmuligheter.<br /><br />Viktig informasjon<br /><br />Trådløst internett vil bli installert iløpet av våren 2027.<br /><br />Hytta er ment for rolig feriebruk og passer best for gjester som ønsker å bruke området til naturopplevelser, familietid og avslapning. Den egner seg ikke for arrangementer, fester eller andre former for bruk som avviker fra vanlig ferieopphold.<br /><br />Vi ønsker å ta godt vare på hytta og naboene, og setter stor pris på gjester som gjør det samme 😊<br /><br /><b>Gjestetilgang</b><br />Gjester har tilgang til hele hytta med unntak av ett avlåst soverom som brukes til privat oppbevaring. De to øvrige soverommene og hemsen er fullt tilgjengelige under oppholdet.<br /><br />Uteområdet, terrasse og parkering er fritt tilgjengelig for gjestene.<br /><br />Elbillader er tilgjengelig mot ekstra gebyr og avtale.<br /><br /><b>Andre ting det er verdt å merke seg</b><br />Hytta er ment for rolig feriebruk og egner seg ikke for fester eller arrangementer.<br /><br />Stuedelen er midlertidig oppgradert i påvente av totalrenovering i 2027. Den er fullt funksjonell og hyggelig, men ikke oppgradert til samme standard som resten av hytta.<br /><br />Uteplassen vil få noe oppgradering i tiden fremover, men holder foreløpig en enklere standard.<br /><br />Elbillading er tilgjengelig mot tillegg og må avtales på forhånd.<br /><br />Husregler:<br />- Maks antall gjester: 10 (kun forhåndsregistrerte gjester)<br />- Ingen fester, arrangementer eller sammenkomster.<br />- Stille tid mellom kl. 23:00–07:00<br />- Hytta skal brukes på en måte som ikke medfører unormal slitasje, skade, lukt eller behov for ekstraordinær rengjøring.<br />- Kjøkkenet er kun tilrettelagt for vanlig matlaging.<br />- Matlaging som medfører sterk lukt, omfattende tilsøling eller hygienisk krevende håndtering av råvarer er ikke tillatt.<br />- Slakting, partering eller tilsvarende håndtering av fisk eller dyr innendørs er ikke tillatt.<br />- Kommersiell eller religiøs virksomhet er ikke tillatt.<br />- Røyking er ikke tillatt innendørs.<br />- Bruk av hytta som avviker fra vanlig ferieopphold er ikke tillatt.<br />- Brudd på husreglene kan medføre ekstra gebyr eller avkortet opphold uten refusjon.<br /><br />Dyr:<br />Hytta må holdes helt dyrefri på grunn av allergi i familien. Vi kan derfor dessverre ikke tillate dyr, heller ikke allergivennlige hunder eller andre kjæledyr.<br /><br />Nabolaget:<br />Hytta ligger i et rolig og familievennlig område i Innvik, med nærhet til fjorden, turstier og flotte naturopplevelser. Området er godt egnet for barnefamilier og for dem som ønsker et fredelig opphold med kort vei til aktiviteter i Loen, Olden og Stryn.<br /><br />Viktig før booking:<br />Vi ber om at informasjonen i annonsen og husreglene leses før dere booker.",
+    "title": [],
+    "coordinates": {
+      "latitude": 61.860665609342185,
+      "longitude": 6.598512216806718
+    },
+    "room_type": "Entire home/apt",
+    "person_capacity": 10,
+    "images": [
+      {
+        "title": "Et hyggelig sted å samle familien",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/28b252b5-9bef-432d-97e9-8431538352fb.jpeg"
+      },
+      {
+        "title": "Stue med store vinduer og flott utsikt mot fjorden",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/ef93742f-ff0b-4f43-b5da-edd0d09a8060.jpeg"
+      },
+      {
+        "title": "Stue-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/d6c78622-5bc7-42d5-8644-a245afd348b1.jpeg"
+      },
+      {
+        "title": "Stue-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/a5950d42-d518-4195-bad8-27eac8765ed6.jpeg"
+      },
+      {
+        "title": "Stue-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/41359c96-7539-482c-ad98-d1ec9f4915ae.jpeg"
+      },
+      {
+        "title": "Moderne kjøkken med god arbeidsplass",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/dedc2644-c2dd-4293-9cb8-74f9e70607a2.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/8b1cc9dc-bdcf-4fd4-91d4-2f16a65b45d4.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/9db215fc-ceb4-4a78-bc64-2a27002ce7a3.jpeg"
+      },
+      {
+        "title": "Perfekt for felles måltider og hyggelige kvelder",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/412de3c2-4c3c-468d-bfbd-6e49945e6c06.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/370c21d3-f849-49e1-ad02-b253ddf075c5.jpeg"
+      },
+      {
+        "title": "Nyt måltider med utsikt mot fjell og fjord",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/5d1c5a4f-120f-47a1-b110-73b0d3a2cf15.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/c58f9d07-d20d-4cc1-b0a2-ee255a8b41d3.jpeg"
+      },
+      {
+        "title": "Hovedsoverom med rolig og behagelig atmosfære",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/1048a914-a88b-40dc-a74c-e1cf20012072.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/85d1b5d0-a818-4fa0-9f2b-63a24ff05a3c.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/5ca55861-970b-4251-aefd-769530dbbb98.png"
+      },
+      {
+        "title": "Soverom 1-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/93ac8a02-569e-4034-84d8-b10776ca6212.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/d612e223-3b1c-4da7-8bc2-f3bc100eec24.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/63ee4d4e-0d12-46e8-9d70-06df5f8e10a4.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/677885c9-61fa-4452-8197-cdfca5b5961b.jpeg"
+      },
+      {
+        "title": "Hems med ekstra soveplasser - Populært område for barn og ungdom",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/07bf960b-777b-4554-afcc-c18a0e96e0e5.jpeg"
+      },
+      {
+        "title": "Soverom 3-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/16d74e22-6d56-49b1-b702-95b8a67d98e4.png"
+      },
+      {
+        "title": "Komplett bad-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/e513bbc0-b962-433d-b56f-afea269c1dfa.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/1d9e0aa4-7df6-4908-a297-7bb7eafb97b7.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/8b39ce0a-75a4-49c7-8556-0ae2d093b049.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/ba200693-87d1-4798-b07f-ea45f911497c.jpeg"
+      },
+      {
+        "title": "Veranda-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/3058fea9-5827-4671-bbbb-1d40f2d2b33a.jpeg"
+      },
+      {
+        "title": "Veranda-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/80a88990-b4f5-4d65-82c9-f44e63e8bca5.jpeg"
+      },
+      {
+        "title": "Nydelig utsikt fra uteplassen",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/13c5c0c5-aea0-4a94-a22c-643952ca9371.jpeg"
+      },
+      {
+        "title": "Veranda-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/42f77ec6-b879-49be-818d-74044d9eb5b1.jpeg"
+      },
+      {
+        "title": "Utsikt fra tomten mot fjorden og fjellene rundt",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/4cffd00d-d7ec-4c94-9b8e-111679e3f0fc.png"
+      },
+      {
+        "title": "Hage-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/b8e15775-30f4-4c0c-a7dc-84ce703b5938.jpeg"
+      },
+      {
+        "title": "Hage-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/6dceeadb-ec48-46ce-89af-2a5298c99a62.jpeg"
+      },
+      {
+        "title": "Privat uteområde med huske og nydelig utsikt over fjorden",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/2c3de533-8c00-44b1-bd74-35bc7f08b5e2.jpeg"
+      },
+      {
+        "title": "Hage-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/1dafec72-4c44-4f17-8fde-e226be2b5274.jpeg"
+      },
+      {
+        "title": "Hage-bilde 6",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/94b208fa-8ce0-4033-a65b-edb7eb283a69.jpeg"
+      },
+      {
+        "title": "Praktisk vaskerom med en vaskemaskin og en tørketrommel.",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/cdfaf117-27d6-48eb-9bec-3aed260c42ed.png"
+      },
+      {
+        "title": "Vaskerom-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/db5b3d20-7043-46b8-9169-54377f0e34a2.jpeg"
+      },
+      {
+        "title": "Vaskerom-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/bc104ffe-8365-48b0-adb0-cf65ddda62a1.png"
+      },
+      {
+        "title": "Eksteriør-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/5894f45b-f2b7-461d-bb20-3f0d2739d491.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/6eaf4c04-0947-487c-b3e4-eeef5d21beb6.png"
+      },
+      {
+        "title": "Flere bilder-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/c294ea29-17fe-4214-aca6-0d0ddcb8abc4.png"
+      },
+      {
+        "title": "Hemstrapp som trekkes ut ved bruk.",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/14fc53ee-cc9f-4751-8a63-0ed5c00bb2d1.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/89e5fdcc-7db3-4646-a40c-c1b52dc79ad4.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/ac71d19a-55e9-4083-9c44-9a5b4b53d398.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 6",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/4d2315c3-1a96-4a68-be5b-a76fa147fa9b.jpeg"
+      },
+      {
+        "title": "Badeplass i nærheten – perfekt på varme sommerdager",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/9933268d-d893-4aaa-8c10-d947b66c0a3f.jpeg"
+      },
+      {
+        "title": "Hengekøya - fredelig sted for avslapping med utsikt mot fjorden",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/58b4f6e7-6d58-454b-bd73-dcf17c063847.jpeg"
+      },
+      {
+        "title": "Magiske kveldsfarger over fjorden",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/894aec62-f758-460a-89e9-36ec11711074.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 10",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1178656101330907403/original/a045b41a-ae3e-4019-9428-4b5a9be2e1cb.jpeg"
+      }
+    ],
+    "house_rules": {
+      "general_check_in_titles": [
+        "Innsjekking uten vert med tastatur"
+      ]
+    }
+  },
+  {
+    "room_id": "1408151618617473407",
+    "description": "Ta deg en pause og slapp av i denne fredelige oasen.",
+    "title": [],
+    "coordinates": {
+      "latitude": 62.124280105083315,
+      "longitude": 5.314472972372563
+    },
+    "room_type": "Entire home/apt",
+    "person_capacity": 6,
+    "images": [
+      {
+        "title": "Stue-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/c3fbd6be-468f-461f-b0c3-6dfb16468da0.jpeg"
+      },
+      {
+        "title": "Stue-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/34b0374b-39b2-4018-b538-2c34fff4882a.jpeg"
+      },
+      {
+        "title": "Stue-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/f24b14b1-715f-49fd-8d9b-00554eff5fbb.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/a389067b-0900-4239-9742-29835e74c4e3.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/289487b4-7ee2-48c9-b3a4-f427d617e834.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/f6b170d4-399a-425b-8d8e-61b240338b6e.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/8699145e-f4b7-4e67-afc4-34219465aa78.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/a259e2a8-71f5-4e3f-848c-162994d078e9.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/ca389c05-19b5-498a-a287-caf2496b8a90.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/48e08e28-55da-4233-b7a2-6a09812dd3d5.jpeg"
+      },
+      {
+        "title": "Soverom 3-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/536b07bf-8e01-4379-be73-03032fb0b172.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/0f7c146d-147b-4991-97b1-ed5896301132.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/1535359c-4a46-49f5-95e8-ae3be7d85c87.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/1604c64c-7ec8-4215-8e00-0ac5684d662d.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/0c4ed2ab-0518-4e55-896f-dd2cf4934ef6.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/32b03cc2-b0bd-4a0b-abf4-c0bf67c8b08c.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1408151618617473407/original/ab41467c-28e1-4d82-aad7-9070f655ece9.jpeg"
+      }
+    ],
+    "house_rules": {
+      "general_check_in_titles": [
+        "Innsjekking uten vert med nøkkelboks"
+      ]
+    }
+  },
+  {
+    "room_id": "1374254901806055653",
+    "description": "Rullestolvennlig feriehus på Årsheim, Stadlandet – Perfekt for familien eller vennegjengen!<br /><br />Velkommen til vår idylliske hytte på Årsheim, Stadlandet, et perfekt sted for å oppleve den storslåtte naturen på Vestlandet. Hytten ligger i rolige omgivelser, omringet av fjorder, fjell og vakre turmuligheter – et fantastisk utgangspunkt for både avslapning og eventyr.<br /><br /><b>Stedet</b><br />Feriehuset har 4 soverom, hvorav 3 med dobbeltsenger og ett med familiekøyeseng, totalt 9 sengeplasser. Dette gir god plass for både små og store grupper. Huset er helt tilpasset rullestolbrukere, med brede dører og enkel tilgang til alle rom og fasiliteter.<br /><br />Det er 2 moderne bad, begge lett tilgjengelig, samt et praktisk vaskerom. Den åpne kjøkken-stue løsningen gir et sosialt og innbydende miljø, perfekt for hyggelige måltider og kvalitetstid med familien. Uteområdet er overbygget og her kan du nyte den friske sjøluften og den vakre naturen rundt huset, uansett vær.<br /><br /><br />Opplevelser i området:<br />Stadlandet er et ekte paradis for naturelskere og de som ønsker å oppleve det beste av Vestlandet. Her er noen av de mange opplevelsene du kan nyte i området:<br /><br />•\tSurfing i Hoddevika: Hoddevika er en av de mest kjente surfestrendene i Norge, og er perfekt for både nybegynnere og erfarne surfere. Med sin fantastiske utsikt og flotte bølger, er surfing i Hoddevika en opplevelse du sent vil glemme.<br /><br />•\tSelje: Den sjarmerende kystbyen Selje ligger ikke langt unna, og her kan du besøke Selje-klosteret, som har en rik historie, og utforske de vakre omgivelsene. Selje er også et flott utgangspunkt for turer i nærområdet.<br /><br />•\tVestkapp: Vestkapp er et spektakulært utsiktspunkt, og det er et must å besøke. Her får du en utrolig panoramautsikt over havet og fjellene, og det er et perfekt sted for å ta bilder og nyte den dramatiske kystlandskapet.<br /><br />•\tTurer og vandringer: Området rundt Sandvika og Årsheim byr på flere flotte turmuligheter, med stier som gir deg tilgang til fantastisk natur og utsikt over fjordene og fjellene. Det finnes også flere tilrettelagte turstier som passer for rullestolbrukere, slik at alle kan nyte den imponerende naturen.<br /><br />•\tHakallegarden: Ca 30 min kjøring unna finner du den glade besøksgården fra barne-tv serien Marit og dyra på NRK Super. Her kan du møte møte små og store dyr ruslende i tunet blant de besøkende.<br /><br />•\tFiske: Området har rike fiskevann både i sjøen og i elver. Her kan du tilbringe rolige dager med fiske, enten du er erfaren eller nybegynner.<br /><br />Feriehuset er det perfekte utgangspunktet for å oppleve det beste av Vestlandet, uansett om du ønsker rolige dager i naturen eller spennende aktiviteter som surfing, fjellturer og mer.<br /><br />Book ditt opphold på Sandholmen Panorama på Stadlandet i dag – vi ser frem til å ønske deg velkommen!",
+    "title": [],
+    "coordinates": {
+      "latitude": 62.070659728324486,
+      "longitude": 5.437609457577352
+    },
+    "room_type": "Entire home/apt",
+    "person_capacity": 9,
+    "images": [
+      {
+        "title": "Stue-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/4d09aa77-b1ad-4cfe-b41c-de7badeacd8a.jpeg"
+      },
+      {
+        "title": "Stue-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/cedd83d5-9f9c-4351-8197-400b1a111217.jpeg"
+      },
+      {
+        "title": "Stue-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/943287f3-e22e-4c63-bee9-eaa0a88f3de2.jpeg"
+      },
+      {
+        "title": "Stue-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/1254e662-f51c-4520-9667-6b6eb16b6e8d.jpeg"
+      },
+      {
+        "title": "Stue-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/3fec0c6c-4c02-4b90-8ab8-f478e4e6dba9.jpeg"
+      },
+      {
+        "title": "Stue-bilde 6",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/81f54981-334d-42e3-9d21-4346a3bb6f86.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/dee87559-fc14-436c-a31e-d9a1b17ee912.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/bb8ac8f2-db16-437e-a022-cdef6e8cfd01.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/14ac1b68-0f20-4293-b73d-5f9ee59a61b9.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/0fbca06f-3041-488b-af57-4dc05c351370.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/a593d6af-6c9d-426b-a4f1-10db1eea661d.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/efbe8717-f55a-4143-878d-b3a67bfa9e4c.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/45446a17-24b4-431b-944b-8bc9c4f246ee.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/1460ab98-ab6a-41f1-8812-843a3bdfd15b.jpeg"
+      },
+      {
+        "title": "Soverom 3-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/102bdd63-05ff-4f67-a817-48fea34562cc.jpeg"
+      },
+      {
+        "title": "Soverom 4-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/7701365a-6348-484c-ab5a-1d8a93ac06cc.jpeg"
+      },
+      {
+        "title": "Soverom 4-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/c829169b-5d8f-4ea0-9575-596c9a34f6f2.jpeg"
+      },
+      {
+        "title": "Fullt bad 1-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/fe88d46f-d14e-4ee7-b74c-584f99f9b2f7.jpeg"
+      },
+      {
+        "title": "Fullt bad 1-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/d604d5c1-5958-4399-8d24-5c02ef4e11ae.jpeg"
+      },
+      {
+        "title": "Fullt bad 1-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/c9f04fab-37c7-4d15-830d-dd79a64ce6d0.jpeg"
+      },
+      {
+        "title": "Fullt bad 2-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/23ebddc8-fba3-4daa-b537-0859c17b230b.jpeg"
+      },
+      {
+        "title": "Fullt bad 2-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/2c668672-bee7-4914-b3bd-13066aed8494.jpeg"
+      },
+      {
+        "title": "Vaskerom-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/81c73f8a-97e9-46b6-9d61-fddfbb0592dd.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/c5fa3528-b1bc-4cea-adb1-7df5daa63592.png"
+      },
+      {
+        "title": "Flere bilder-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/10c84696-92ae-4d81-a611-76bab5bc54aa.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/ca128df3-87f7-426c-a9d3-9601af8e6ce2.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/9d285da5-1406-416e-a466-e7fd7318715a.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/3c902b88-c28a-44e2-b4ff-32fa5d0c2fae.png"
+      },
+      {
+        "title": "Flere bilder-bilde 6",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/d532978d-2018-46ad-9ae8-e11a2e98caed.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 7",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/daebc13a-1483-43a8-a266-621439a067d5.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 8",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/45987a20-28f8-4307-9c7d-05359bd514e6.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 9",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/fac2f0c5-0cd4-4fe7-a8ed-c56381909431.png"
+      },
+      {
+        "title": "Flere bilder-bilde 10",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/1be95168-27cf-4996-8e1d-3ebee8324728.png"
+      },
+      {
+        "title": "Flere bilder-bilde 11",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/59892865-c647-4b2d-87e1-d107bba3a4cb.png"
+      },
+      {
+        "title": "Flere bilder-bilde 12",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/a7a65bfb-11e3-4dc3-9c06-bc126f368b6d.png"
+      },
+      {
+        "title": "Flere bilder-bilde 13",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/d5e7ff75-b5ff-4f86-86f3-731376e77f1f.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 14",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/30ab0c7e-a30d-463c-9356-954a51c896d7.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 15",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/5e08a8a6-8eb7-487d-bb62-25b60e8bd3da.png"
+      },
+      {
+        "title": "Flere bilder-bilde 16",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/e96a40d4-6b58-4045-99b5-bde1fde67d60.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 17",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/b258bc31-cbf9-47fd-af6e-db5cb73aa81f.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 18",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/aa176ff1-db96-4395-90e6-3ccfd58fe69a.png"
+      },
+      {
+        "title": "Flere bilder-bilde 19",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/b698067a-6402-4b6a-abea-e1b8e10d2209.png"
+      },
+      {
+        "title": "Flere bilder-bilde 20",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1374254901806055653/original/3d9b826e-ed49-4bab-ae87-3159970c964d.jpeg"
+      }
+    ],
+    "house_rules": {
+      "general_check_in_titles": [
+        "Innsjekking uten vert med nøkkelboks"
+      ]
+    }
+  },
+  {
+    "room_id": "51021726",
+    "description": "Godt brukt hytte med 15 senger i fredelige omgivelser. Store vinduer som slipper inn mye lys og gir god utsikt mot fjellene. Bygget i 2019. Hytta har det man normalt kan finne i et lite hus, som kjøleskap, oppvaskmaskin, stekeovn, TV osv.<br /><br />Velkommen!<br /><br /><b>Stedet</b><br />Hytta ligger fint til på Tverrfjellet i åpent terreng med utsikt mot fjellene. Den ligger utenfor de tettbygde hyttefeltene Hydla/Bøandesetra og ligger i et mer spredt hyttefelt.<br /><br /><b>Gjestetilgang</b><br />Gjestene har tilgang til hele hytta og kan benytte seg av det som er av fasiliteter som bålpanne, badestamp (hvis den er på), TV, spill osv. Kjelleren er under arbeid, og skap på soverom vil kunne inneholde private klær.<br /><br /><b>Andre ting det er verdt å merke seg</b><br />Hytta er først og fremst rigget som en familiehytte som vi bruker i helger og ferie. Det er derfor viktig for oss at den er enkel å bruke for oss. Det betyr at det til vanlig er klær i skapet, noe mat i kjøleskap osv. Det er likevel kjekt om noen ønsker å leie, men husk da på at hytta står «som den er», og at den ikke er supertilpasset utleie.<br /><br />Det er bomvei opp til hytta som koster kr. 60,- pr parkering.",
+    "title": [],
+    "coordinates": {
+      "latitude": 61.91951,
+      "longitude": 6.65616
+    },
+    "room_type": "Entire home/apt",
+    "person_capacity": 13,
+    "images": [
+      {
+        "title": "Stue-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/2daed213-2f62-4567-99ee-6e8a417b8b51.jpeg"
+      },
+      {
+        "title": "Stue-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/90a30072-c072-4655-82bc-a7a6e7d6e808.jpeg"
+      },
+      {
+        "title": "Stue-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/589c58ef-a925-40d4-98e0-bb54309f71a3.jpeg"
+      },
+      {
+        "title": "Stue-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/919deb43-9be3-4d4d-9f41-f4cff502f4fd.jpeg"
+      },
+      {
+        "title": "Stue-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/5a92d047-0529-425c-81cd-24a37ca8c86f.jpeg"
+      },
+      {
+        "title": "Stue-bilde 6",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/f771d3a8-880c-4998-bc76-344627034790.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/17833eee-3399-4415-bb58-2ac3354fb5c4.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/0cfa2e4e-fa76-47ba-92f6-0fbb138fa06c.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/329f87a8-8661-4e96-a022-fef5893e8b34.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/5b5ee832-0929-4b3b-a087-aabc14fbaecf.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/8612632d-3e8b-4938-a572-95a9fb8e0edd.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/a8dd9883-267c-478f-ad0b-62ff15d966a0.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/824f84c9-06fa-45e0-a860-67737aae19ac.jpeg"
+      },
+      {
+        "title": "Soverom 3-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/958734f0-3885-4486-b9d9-6150e8a7050d.jpeg"
+      },
+      {
+        "title": "Soverom 3-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/8289074a-e62f-4b07-886a-0371a2d30620.jpeg"
+      },
+      {
+        "title": "Soverom 4-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/49a0e346-50ff-441c-9be0-221f1adc5533.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/6da60023-9f0b-48e5-9bab-5b0167cdab05.jpeg"
+      },
+      {
+        "title": "Patio-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/13d4fc20-49b0-4716-9560-1a8eca349d03.jpeg"
+      },
+      {
+        "title": "Patio-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/c695cda3-3bed-4c86-990e-e66bbdbe9bb2.jpeg"
+      },
+      {
+        "title": "Patio-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/cfc80f9f-5dc5-4c60-bb49-313cb21d9625.jpg"
+      },
+      {
+        "title": "Balkong-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/1510d3a1-dbd9-431f-a666-f9c930ad820c.jpg"
+      },
+      {
+        "title": "Vaskerom-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/2e33d984-50a2-4116-92a8-1fcf18419b01.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/fe576855-146a-47ae-bed3-b49e394987cd.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/fe7d2944-36a6-44cf-9ab1-966324af7414.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/afe0f15b-21a8-4209-8c36-f80314bf1ec3.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/fdd513e8-8ceb-409c-a729-0c38d7b38fec.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/51c869e6-2a66-484a-bf37-97ce289a5ece.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 6",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/015aa94d-2df7-4055-9ec4-6f2f428fd036.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 7",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/aee6284c-3d9b-4bb9-bab5-d8c70bd9c1da.jpeg"
+      },
+      {
+        "title": "Boblebad-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/acc51735-8cad-4c86-9635-3bb39628a676.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/67048fd7-6cc9-44ac-87c1-a34725268f9c.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/48804969-b941-4c7c-8ec4-c5e9f0d00386.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/27928a80-9cdc-48ec-bc00-29eb66a63c4e.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/4fb2beaf-4bb8-4488-a509-9642dc4462c8.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/28043e8a-49de-49dd-9fb8-3e3f68d9e356.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 6",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/bd7055b5-5314-4a8c-946c-1f8c80b91864.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 7",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/e65b6124-15a9-4125-afa4-67f3ae84f487.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 8",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/dc691693-d72b-413c-a179-883ec755c9af.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 9",
+        "url": "https://a0.muscache.com/im/pictures/e74ed4a1-20b9-4f7b-85a9-32f73c3c634f.jpg"
+      },
+      {
+        "title": "Flere bilder-bilde 10",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/45953b72-7552-4555-83af-92f18423b904.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 11",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/52a7c7ae-6b7d-442b-95e2-6c96a5e613f5.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 12",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/b3737aab-ab57-4934-9eb0-f7ff36e344b8.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 13",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/36fa82cc-62f2-4cc9-85c5-528a755f8b61.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 14",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/29728b58-142f-4133-ba2f-606c6670866b.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 15",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-51021726/original/6d35c6f3-4a1b-4cbf-96fd-c9efa2e20024.jpeg"
+      }
+    ],
+    "house_rules": {
+      "general_check_in_titles": [
+        "Innsjekking uten vert med smartlås"
+      ]
+    }
+  },
+  {
+    "room_id": "1452044347501824357",
+    "description": "Sjarmerende sjøhus med moderne standard innerst i Dalsfjorden. Opplev denne private perlen med egen stor brygge, perfekt for bading, fiske og avslapning. Eiendommen ligger lunt og skjermet, kun 150 meter fra dagligvarebutikk. Du har tilgang på kajakk og SUP (stand up paddle). I tillegg egen båt som kan leies. <br /><br />Området byr på vakre fjell og turmuligheter, ideelt for både rolige dager og eventyr. En sjelden mulighet til å bo tett på naturen, samtidig som du har nærhet til nødvendige fasiliteter.<br /><br /><b>Gjestetilgang</b><br />Du kan bruke hele huset og uteområdet.",
+    "title": [],
+    "coordinates": {
+      "latitude": 61.3747,
+      "longitude": 5.6534
+    },
+    "room_type": "Entire home/apt",
+    "person_capacity": 7,
+    "images": [
+      {
+        "title": "Annonsebilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/b57b8f06-ce6f-4d27-9e9e-663ea5795a90.jpeg"
+      },
+      {
+        "title": "Annonsebilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/cc613652-b176-4dc5-9fec-770c5bbe8da1.jpeg"
+      },
+      {
+        "title": "Annonsebilde 3",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/951c387e-3d98-4622-8d5d-592de2d94c77.jpeg"
+      },
+      {
+        "title": "Annonsebilde 4",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/535716c5-4e79-4a69-ba91-9b818e768b3d.jpeg"
+      },
+      {
+        "title": "Annonsebilde 5",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/8ad9bf76-4134-4c4b-b8d1-aea13cd07e94.jpeg"
+      },
+      {
+        "title": "Annonsebilde 6",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/d6643795-1da1-411a-b7a1-c19bf66e7f4a.jpeg"
+      },
+      {
+        "title": "Annonsebilde 7",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/5acc36a3-9485-4e6b-a0d1-f41664a59b83.jpeg"
+      },
+      {
+        "title": "Annonsebilde 8",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/ca5a3d19-be1d-4681-9ce9-d76efb988575.jpeg"
+      },
+      {
+        "title": "Annonsebilde 9",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/52406a3c-5a9d-48a0-8b6b-593408245bde.jpeg"
+      },
+      {
+        "title": "Annonsebilde 10",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/1f7102e8-698e-40be-8f57-84ed04998763.jpeg"
+      },
+      {
+        "title": "Annonsebilde 11",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/477cc99f-d606-4295-b5d2-8a357965f507.jpeg"
+      },
+      {
+        "title": "Annonsebilde 12",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/f99db97a-fdb7-4872-bd53-1dbec86ad77b.jpeg"
+      },
+      {
+        "title": "Annonsebilde 13",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/428cf573-842e-40ec-a389-626109306c69.jpeg"
+      },
+      {
+        "title": "Annonsebilde 14",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/5313bfbc-2d90-4738-a341-114734c5de92.jpeg"
+      },
+      {
+        "title": "Annonsebilde 15",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/8a279dc4-1f9b-4eb6-bb18-2ddca322b488.jpeg"
+      },
+      {
+        "title": "Annonsebilde 16",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/d3578660-999b-4200-b18a-a5f2b4c5cb94.jpeg"
+      },
+      {
+        "title": "Annonsebilde 17",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/22fb6ae7-d1ac-4ae1-aeb7-505643c23327.jpeg"
+      },
+      {
+        "title": "Annonsebilde 18",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/7f1bee7e-a825-42bf-8be7-2ffa2b9e32ea.jpeg"
+      },
+      {
+        "title": "Annonsebilde 19",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/45007c0f-1fa0-47dd-b62a-908c3664ab34.jpeg"
+      },
+      {
+        "title": "Annonsebilde 20",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/5bec336a-0cca-496b-8b8a-3731531e5f5d.jpeg"
+      },
+      {
+        "title": "Annonsebilde 21",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/8372efb3-e9ed-4a0f-8d1c-5ade80dd3c8f.jpeg"
+      },
+      {
+        "title": "Annonsebilde 22",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/73464868-f749-4dbc-8a4f-8862ea8d4538.jpeg"
+      },
+      {
+        "title": "Annonsebilde 23",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1452044347501824357/original/93d2c718-d278-4922-a69d-f68c4d3bd933.jpeg"
+      },
+      {
+        "title": "Annonsebilde 24",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1452044347501824357/original/63f7e1c5-6ed6-43d7-832c-1d44aeb1ff82.jpeg"
+      },
+      {
+        "title": "Annonsebilde 25",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1452044347501824357/original/72a2ef84-81bd-43bf-9a76-d66f583d29ef.jpeg"
+      }
+    ],
+    "house_rules": {
+      "general_check_in_titles": [
+        "Innsjekking uten vert med nøkkelboks"
+      ]
+    }
+  },
+  {
+    "room_id": "25728488",
+    "description": "Huset er renovert i 2018 med nytt bad og kjøkken. Her er mulighet for fisking og båtleige. Sjøbod som kan brukes når man skal holde på med fisk eller krabber. Her er det en fryser til fisk eller annet ønskelig. <br />Ca 500meter til dagligvarebutikk, cafe/resturant/pub. Ca 1500meter til bensinstasjon. <br />Det er ca 15minutt å kjøre til ervik og hoddevik som har fine muligheter for surfing og fjellturer.<br /><br /><b>Andre ting det er verdt å merke seg</b><br />Kartet er feil, og får ikkje til å endre dette. Huset ligg på leikanger, ca 500 meter mot borgundvåg fra bunnprisbutikken. Huset ligg på høgresiden av vegen ned mot sjøen, som vist på bilde.",
+    "title": [],
+    "coordinates": {
+      "latitude": 62.12519,
+      "longitude": 5.31449
+    },
+    "room_type": "Entire home/apt",
+    "person_capacity": 6,
+    "images": [
+      {
+        "title": "Stue med TV/stue med to",
+        "url": "https://a0.muscache.com/im/pictures/8275f87c-9ccc-4b60-bb3c-3de3854bc57b.jpg"
+      },
+      {
+        "title": "Kjøkken med ovn, mikrobølgeovn og kjøleskap+fryser/Kitchen with oven, microwave, refrigerator + freezer.",
+        "url": "https://a0.muscache.com/im/pictures/4d8c671c-481d-47f9-bdc3-26990eb48a7a.jpg"
+      },
+      {
+        "title": "Soverom med en seng på 120 cm og 90, disse kan settes sammen til en stor seng/soverom med én seng på 120 cm og én seng på 90 cm. Disse kan settes sammen til en. ",
+        "url": "https://a0.muscache.com/im/pictures/0bc86796-7abf-4e14-a564-1e19b05d1417.jpg"
+      },
+      {
+        "title": "Hovedsoverom med 180 cm seng og skapplass/Bedroom with 180cm bed. ",
+        "url": "https://a0.muscache.com/im/pictures/2e155719-1eaf-46fb-bc44-44f2c4b12496.jpg"
+      },
+      {
+        "title": "Soverom med til 90 cm senger/soverom med to 90 cm senger.",
+        "url": "https://a0.muscache.com/im/pictures/9648d51b-876b-49f7-b22b-f22fe2401093.jpg"
+      },
+      {
+        "title": "Dårlig/bad ",
+        "url": "https://a0.muscache.com/im/pictures/d7dfcb7d-d5af-43a6-9c2e-20662082bcb1.jpg"
+      },
+      {
+        "title": "Vaskemaskin og tørketrommel/vaskemaskin og tørketrommel.",
+        "url": "https://a0.muscache.com/im/pictures/6dc014b7-d8a2-4b10-af77-b6c8286b89e3.jpg"
+      },
+      {
+        "title": "Eksteriør-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/2e82830f-fd29-4e53-b875-79c6903e740a.jpg"
+      },
+      {
+        "title": "Krabbeteiner",
+        "url": "https://a0.muscache.com/im/pictures/434928c4-8043-4fb7-bb20-d9f9914ca8b4.jpg"
+      },
+      {
+        "title": "Gjeng",
+        "url": "https://a0.muscache.com/im/pictures/4cc2cc98-1268-464a-8572-59797eb3178a.jpg"
+      },
+      {
+        "title": "Mulighet for bading",
+        "url": "https://a0.muscache.com/im/pictures/c8e2b81d-bf59-4c1b-8df7-3085f022b71c.jpg"
+      },
+      {
+        "title": "Muligheiter til å sitte ute å spise",
+        "url": "https://a0.muscache.com/im/pictures/ac771565-7778-41bf-bb4a-1265c5beafb1.jpg"
+      },
+      {
+        "title": "Ca 15 min kjøretur til Ervika",
+        "url": "https://a0.muscache.com/im/pictures/1208ed66-ce83-4a8b-bbfc-81e8a83f3233.jpg"
+      },
+      {
+        "title": "Båt med 25 hk",
+        "url": "https://a0.muscache.com/im/pictures/3e51802a-40c7-42f0-9623-4bec98339a5e.jpg"
+      },
+      {
+        "title": "15 min å kjøre til hoddevika/ervika med surfemuligheter/15minutes drive to hoddevik/ervik with surfing opportunities",
+        "url": "https://a0.muscache.com/im/pictures/1636518e-9789-43ea-a0d9-ea08dde26009.jpg"
+      },
+      {
+        "title": "Ca. 15 minutter med bil til Hoddevika.",
+        "url": "https://a0.muscache.com/im/pictures/3c1e9d70-3106-4310-a3e1-4a7d79256297.jpg"
+      },
+      {
+        "title": "Fiksing i fjorden ",
+        "url": "https://a0.muscache.com/im/pictures/fbb7fbe9-5f67-4381-b30a-d55c422ee91d.jpg"
+      },
+      {
+        "title": "Utsikt fra stuen",
+        "url": "https://a0.muscache.com/im/pictures/56426fa0-fab2-49b2-bd9f-12b78c7f2103.jpg"
+      },
+      {
+        "title": "Utsikt fra stuen ",
+        "url": "https://a0.muscache.com/im/pictures/f4bcee87-17dd-468c-84d5-1bef413db5e1.jpg"
+      },
+      {
+        "title": "Arbeid med flytebroen ",
+        "url": "https://a0.muscache.com/im/pictures/d3a45863-53d0-48f8-9938-fb1d62c55d79.jpg"
+      }
+    ],
+    "house_rules": {
+      "general_check_in_titles": [
+        "Innsjekking uten vert med nøkkelboks"
+      ]
+    }
+  },
+  {
+    "room_id": "1414566251407684757",
+    "description": "Gardstun med historisk sus. Nydelig utsikt over vakre Nordfjorden og spektakulære Hornelen. Hage til rekreasjon og lek. Strand 100 meter unna huset.. Robåt med 4 Hk påhengsmotor kan leies. kano og Supbrett gratis.<br /><br /><b>Stedet</b><br />Velkommen til min barndomsheim! Eg er 7. generasjon eigar av denne garden. Bur no på Sunnmøre, men steller på Maurstad så godt eg kan. Huset var bygd I 1896, og vi har reparert og pussa opp med jamne mellomrom! God sovekomfort i alle 3 soverom! Gode madrasser og lystette gardiner.<br /><br /><b>Gjestetilgang</b><br />Størstedelen av huset står til disposisjon! Eitt lagerrom på loftet, og kjellar er avlåst.<br /><br /><b>Andre ting det er verdt å merke seg</b><br />Huset er fint og kjekt! Trappa til loftet er ei rettløps trapp, og litt brattere enn dagens standard. Men byr ikkje på problem for folk med vanlig førlighet.<br />Sengetøy er inkludert i prisen!",
+    "title": [],
+    "coordinates": {
+      "latitude": 61.94106282560535,
+      "longitude": 5.462396253419558
+    },
+    "room_type": "Entire home/apt",
+    "person_capacity": 5,
+    "images": [
+      {
+        "title": "Stue-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/c4959b9c-b3d8-47f5-8d74-4180fbd0f8dc.jpeg"
+      },
+      {
+        "title": "Stue-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/182b82fb-b88e-4b99-a4cb-4f60f2ad5852.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/3be58ac1-be4d-434d-a3f6-82c0a974722c.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/a183a63a-6aa6-4f72-b1b1-448edc69ed7e.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/fc9edaca-beb0-4020-8fc3-bca34c4b1166.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/1c982788-0f5b-4068-986c-1bd717888614.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/b30f3e08-4801-411e-8bc9-37a6693c422d.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/6e84da43-8d92-479a-9eaf-1ebd186051dc.jpeg"
+      },
+      {
+        "title": "Soverom 3-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/b8d6096e-d8f3-4879-b60f-dd5dd4bc39b8.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/d64b1a6a-e8b7-45c7-b29e-10d32af0e95f.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/3b926c4f-1a43-4582-9be1-15f8026e20fc.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/5eeb74ca-f866-4bb4-828c-ceb472685b16.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/bc96cffe-db86-4216-947a-e048f330a46b.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/f0154e5f-d332-478a-a226-9fd04a69d273.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/64d6a9e6-3ffe-466e-888b-ee8483982468.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/272e2c34-734e-4a19-9820-480bb4a0e1c4.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/8ed08222-775b-4d39-9258-988746466e62.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/5b3adb21-8bab-4d69-8fb8-c2dd4bab59c2.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 6",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/731f8bfd-4142-43b8-ba6d-228564441a1b.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 7",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/d558ba73-8ba7-4e14-8de0-b188c6fae66f.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 8",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/7d9c3e09-6903-43d8-a0fb-fc1d411a7b1a.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 9",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/e1692b92-44a0-4892-9a72-96f2a73a793a.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 10",
+        "url": "https://a0.muscache.com/im/pictures/miso/Hosting-1414566251407684757/original/137c5219-d368-4c60-9392-90c06f991cc9.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 11",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1414566251407684757/original/4b47a942-71e4-4cbd-a06f-67741a5f1fee.jpeg"
+      }
+    ],
+    "house_rules": {
+      "general_check_in_titles": [
+        "Innsjekking uten vert med nøkkelboks"
+      ]
+    }
+  },
+  {
+    "room_id": "1419430696901570768",
+    "description": "Ei fin hytte ved havet og flott natur. Ca 80 meter til stranden. Gode fiskemuligheter. Det er mange fine turer å gå eller sykle i området. Hytten ligg i et rolig og familievennlig område.<br /><br />I Stongfjorden er det tennisbane, sandvolleyballbane og ei kommunal kai som det er fint å fiske frå. Båt kan leies i Stongfjorden om sommeren.<br /><br />Fra kommunesenteret Askvoll kan man ta ferje til øyene Værlandet og Bulandet. Øyene er bundne sammen med 11 km veg som går over 6 bruer.<br /><br /><b>Stedet</b><br />Hytten har gjerde rundt seg. Tomten er ca 1,1 mål.<br /><br />Det er innlagt strøm og vann. Ta med vann til matlaging, eller hent hos vert i området.<br /><br /><b>Gjestetilgang</b><br />De kan bruke hele stedet.<br /><br /><b>Andre ting det er verdt å merke seg</b><br />Rydd og vask ut av hytten ved avreise.",
+    "title": [],
+    "coordinates": {
+      "latitude": 61.4394,
+      "longitude": 5.0512
+    },
+    "room_type": "Entire home/apt",
+    "person_capacity": 5,
+    "images": [
+      {
+        "title": "Stue-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/40e37427-991e-4dcd-8a2b-2daa9cca7d3c.jpeg"
+      },
+      {
+        "title": "Stue-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/b2064215-3bf6-43cc-bfee-4a5dffaf3186.jpeg"
+      },
+      {
+        "title": "Stue-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/8c321792-a262-4a79-959d-42dbeb410710.jpeg"
+      },
+      {
+        "title": "Stue-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/cddab494-a423-43cd-a4ec-ca649f36dd16.jpeg"
+      },
+      {
+        "title": "Stue-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/04e2d161-7380-4966-a642-d1a7802618ac.jpeg"
+      },
+      {
+        "title": "Stue-bilde 6",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/93b33b19-fcf0-4da5-867f-45be24c1ec2e.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/43ca7762-2583-4ea7-9cd3-ec34bdd5a862.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/15fc8970-564c-479d-9ae5-5b2c9ed1befc.jpeg"
+      },
+      {
+        "title": "Kjøkken-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/01a3d86f-318a-4ac6-a740-0fb8fd3983ff.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/07873aaf-5b62-48cb-bd1a-251d5fb6387c.jpeg"
+      },
+      {
+        "title": "Spiseområde-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/8c8fda21-aee5-4571-a30b-1a91b7b1afc0.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/1c7366a7-7ca9-4c62-95cb-08bd777d6cd2.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/1a6af02a-a4fc-4287-a622-395437f3509e.jpeg"
+      },
+      {
+        "title": "Soverom 1-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTQxOTQzMDY5NjkwMTU3MDc2OA==/original/2c6d4fa2-ea66-4ea8-a6b3-a89da6ace407.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/7a69d4d4-5a77-48a1-936f-ab50a67486ef.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/e6e6ef51-5c83-4c69-8b72-135e2b345dc0.jpeg"
+      },
+      {
+        "title": "Soverom 2-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/6ad864ab-eba9-4ac3-a338-cea554f6945f.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/6f293832-f274-4f11-8e1a-19326187ecd6.jpeg"
+      },
+      {
+        "title": "Komplett bad-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/5bc6cf29-f0c6-43bc-8192-5ea47757ebb2.jpeg"
+      },
+      {
+        "title": "Vaskerom-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/a714e950-437b-4489-bb95-5adb5aea3262.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 1",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/3847ab05-acef-4259-9a93-8ada1819ef9d.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/41521cab-e13e-4250-bc98-839a078978d9.jpeg"
+      },
+      {
+        "title": "Overbygd sitteplass.",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/60febb90-017b-498e-a100-84519b186c55.jpeg"
+      },
+      {
+        "title": "Eksteriør-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/4a67c5f6-0f13-429d-aff4-5dd486e648b5.jpeg"
+      },
+      {
+        "title": "Utsikt frå hagen. Solnedgang.",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/f9185c3e-f102-4d70-af61-512a010058f3.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 2",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/c2523851-2fee-4de3-be14-b1c449dd94fd.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 3",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/cb6291f4-24b2-4dc3-8584-7e8713896024.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 4",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/339f418c-4cc6-43c6-b9cd-2c485650a8ab.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 5",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/343e58eb-bc68-4e0a-b0c3-52fa5483d98b.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 6",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/1b64cf2f-d276-4869-abe3-a2ec4c7181b3.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 7",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/2f60434b-ae36-4b27-b1cf-0ad121d743cf.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 8",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/6e0c2e1d-4f1c-4a30-ab4c-9c425bb27cc6.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 9",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/1486a34c-ce4a-423e-ace6-75765151df39.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 10",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/dec1c420-4f1a-4445-abf0-dc47c74ad052.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 11",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/9d668ef3-e634-47a6-bf4d-de63b5fd5996.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 12",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/fb9ca670-4cb2-4282-82f0-f83fdb0a7462.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 13",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/0a0d75cf-9175-43dd-b460-17b6befe77cf.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 14",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/331b31f8-96c7-46cd-b908-a52a039b176d.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 15",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/1d1ed35c-da06-440f-aa7d-4860a3eab011.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 16",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/79627369-784c-4475-9779-e487994abf8d.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 17",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/d858f703-4737-4875-88db-ce43c319bad3.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 18",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/f7771636-b8d9-4b99-84ab-3a6d9c57c73b.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 19",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/49da285c-9bea-4b3f-8731-175c00f3f4b5.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 20",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/2c17d0eb-c353-48cf-a182-5026909d5441.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 21",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/befc5afd-d4ad-4e4c-96cf-cd176703c545.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 22",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/e8211b80-c6da-4f93-a0db-88e35e156164.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 23",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/54f24ca7-2b36-4d29-864c-6fa0d653ceae.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 24",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/ae1e1701-3ac7-4739-88bc-5797edf32f8a.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 25",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/3c61d947-223f-4fef-9ec7-3354fdc5374c.jpeg"
+      },
+      {
+        "title": "Gamle kobbergruver i området.",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/4f9b8a31-d2d8-4155-b136-8f9290ad3d10.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 27",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/aef42a11-5382-4160-9c62-7e5a8a286d01.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 28",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/6ecf1b5b-d49b-435f-92e3-5c1b5542ca43.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 29",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/448146be-0712-4ae2-bdca-5e154813a4fd.jpeg"
+      },
+      {
+        "title": "Frå juli av er det masse blåbær i skogen som kan plukkast.",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/bceb0616-0854-4922-b475-61e506829e5d.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 31",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/bc92bee6-8f9e-4a66-8473-2875381abdc6.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 32",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/344b6dd1-0331-4ffb-8894-5ecba73639d1.jpeg"
+      },
+      {
+        "title": "Det er bringebær i hagen.",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/61fc6d96-90dd-4677-b3ea-d80d6fb1fa25.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 34",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/e126e753-a66a-4d06-9e38-c2e46fea0d1b.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 35",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/3b68e0f0-2228-41fd-a897-a566ffed24a2.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 36",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/08623b5b-d8f9-4541-86d9-cd0365d3b3c3.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 37",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/0b831ec1-db4b-46e3-af32-1bb92edcd8ee.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 38",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/3d117301-23d2-4f9f-a84c-bf4641021a7b.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 39",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/b2b94539-abd8-47bf-8155-12515743644d.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 40",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/65577262-b594-4298-b707-548e8a161619.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 41",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-1419430696901570768/original/7f9b8212-96ca-45e8-b28a-ddf7850f9178.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 42",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTQxOTQzMDY5NjkwMTU3MDc2OA==/original/b7f2021e-d947-4ca2-a919-bbdba8169cf7.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 43",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTQxOTQzMDY5NjkwMTU3MDc2OA==/original/9063b3d0-e188-4dbc-9120-3c8518093019.jpeg"
+      },
+      {
+        "title": "Flere bilder-bilde 44",
+        "url": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6MTQxOTQzMDY5NjkwMTU3MDc2OA==/original/c0d0c1a2-044a-4622-b985-d591ed9fa515.jpeg"
+      }
+    ],
+    "house_rules": {
+      "general_check_in_titles": [
+        "Innsjekking uten vert med nøkkelboks"
+      ]
+    }
+  }
+]

@@ -3,10 +3,31 @@ import pyairbnb
 import json
 import time
 import os
+import html
+import importlib.util
+import re
+import sys
+import requests
 from datetime import date, timedelta
 from collections import defaultdict
 import hashlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import urlparse
+import pyairbnb.api as pyairbnb_api
+import pyairbnb.calendarinfo as pyairbnb_calendarinfo
+import pyairbnb.host_details as pyairbnb_host_details
+import pyairbnb.parse as pyairbnb_parse
+import pyairbnb.price as pyairbnb_price
+import pyairbnb.reviews as pyairbnb_reviews
+import pyairbnb.search as pyairbnb_search
+import pyairbnb.standardize as pyairbnb_standardize
+import pyairbnb.utils as pyairbnb_utils
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
+
+from Utils.utils import prompt_for_date
 
 def _daterange(start: date, end: date):
     d = start
@@ -24,6 +45,437 @@ def _extract_candidates(results):
     else:
         candidates = []
     return candidates
+
+
+_AIRBNB_DETAILS_HEADERS = {
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+    "Cache-Control": "no-cache",
+    "Pragma": "no-cache",
+    "Sec-Ch-Ua": '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"',
+    "Sec-Ch-Ua-Mobile": "?0",
+    "Sec-Ch-Ua-Platform": '"Windows"',
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none",
+    "Sec-Fetch-User": "?1",
+    "Upgrade-Insecure-Requests": "1",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+}
+
+
+class AirbnbListingNotFoundError(RuntimeError):
+    """Raised when an Airbnb room page resolves to a 404 page."""
+
+
+class AirbnbDetailsParseError(RuntimeError):
+    """Raised when Airbnb details HTML no longer matches the parser shape."""
+
+
+AIRBNB_WINDOW_DAYS = 7
+AIRBNB_PICKER_FORMAT = "%d.%m.%Y"
+
+
+def _env_worker_count(name: str, default: int) -> int:
+    raw_value = os.getenv(name, str(default))
+    try:
+        return max(1, int(raw_value))
+    except (TypeError, ValueError):
+        return default
+
+
+AIRBNB_SUBTILE_SEARCH_WORKERS = _env_worker_count("AIRBNB_SUBTILE_SEARCH_WORKERS", 4)
+AIRBNB_SEARCH_REQUEST_CONCURRENCY = _env_worker_count("AIRBNB_SEARCH_REQUEST_CONCURRENCY", 1)
+AIRBNB_SEARCH_RATE_LIMIT_RETRIES = _env_worker_count("AIRBNB_SEARCH_RATE_LIMIT_RETRIES", 5)
+AIRBNB_SEARCH_RATE_LIMIT_BACKOFF_SECONDS = max(
+    0.0,
+    float(os.getenv("AIRBNB_SEARCH_RATE_LIMIT_BACKOFF_SECONDS", "2.0")),
+)
+AIRBNB_SEARCH_RATE_LIMIT_BACKOFF_CAP_SECONDS = max(
+    AIRBNB_SEARCH_RATE_LIMIT_BACKOFF_SECONDS,
+    float(os.getenv("AIRBNB_SEARCH_RATE_LIMIT_BACKOFF_CAP_SECONDS", "30.0")),
+)
+AIRBNB_SEARCH_MIN_REQUEST_INTERVAL_SECONDS = max(
+    0.0,
+    float(os.getenv("AIRBNB_SEARCH_MIN_REQUEST_INTERVAL_SECONDS", "0.25")),
+)
+AIRBNB_SEARCH_HTTP_TIMEOUT_SECONDS = max(
+    1.0,
+    float(os.getenv("AIRBNB_SEARCH_HTTP_TIMEOUT_SECONDS", "20.0")),
+)
+AIRBNB_CALENDAR_WORKERS = _env_worker_count("AIRBNB_CALENDAR_WORKERS", 12)
+AIRBNB_CALENDAR_REQUEST_CONCURRENCY = _env_worker_count("AIRBNB_CALENDAR_REQUEST_CONCURRENCY", 4)
+AIRBNB_CALENDAR_RATE_LIMIT_RETRIES = _env_worker_count("AIRBNB_CALENDAR_RATE_LIMIT_RETRIES", 5)
+AIRBNB_CALENDAR_RATE_LIMIT_BACKOFF_SECONDS = max(
+    0.0,
+    float(os.getenv("AIRBNB_CALENDAR_RATE_LIMIT_BACKOFF_SECONDS", "2.0")),
+)
+AIRBNB_CALENDAR_RATE_LIMIT_BACKOFF_CAP_SECONDS = max(
+    AIRBNB_CALENDAR_RATE_LIMIT_BACKOFF_SECONDS,
+    float(os.getenv("AIRBNB_CALENDAR_RATE_LIMIT_BACKOFF_CAP_SECONDS", "30.0")),
+)
+LAST_SEARCH_USED_CACHED_IDS = False
+
+
+def _airbnb_proxies(proxy_url: str):
+    return {"http": proxy_url, "https": proxy_url} if proxy_url else {}
+
+
+def _coerce_detail_date(value, field_name: str):
+    if value is None:
+        return None
+    if isinstance(value, datetime.datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str):
+        return date.fromisoformat(value)
+    raise TypeError(f"{field_name} must be a date, datetime, or ISO date string; got {type(value).__name__}")
+
+
+def _extract_room_id_from_url(room_url: str) -> str:
+    path = urlparse(room_url).path.rstrip("/")
+    room_id = path.split("/")[-1]
+    if not room_id:
+        raise ValueError(f"Could not extract room_id from {room_url!r}")
+    return room_id
+
+
+def _resolve_date_window(start_date: date = None, end_date: date = None) -> tuple[date, date]:
+    resolved_start = start_date or date.today()
+    resolved_end = end_date or (resolved_start + timedelta(days=AIRBNB_WINDOW_DAYS))
+    if resolved_end < resolved_start:
+        raise ValueError("end_date must be on or after start_date")
+    return resolved_start, resolved_end
+
+
+def _prompt_for_airbnb_date_window() -> tuple[date, date] | None:
+    default_start = date.today()
+    selected_start = prompt_for_date(
+        year=default_start.year,
+        title="Airbnb start date",
+        result_label="Using start date",
+        default_date=default_start,
+    )
+    if selected_start is None:
+        return None
+
+    start_date = datetime.datetime.strptime(selected_start, AIRBNB_PICKER_FORMAT).date()
+    end_date = start_date + timedelta(days=AIRBNB_WINDOW_DAYS)
+    print(f"Using Airbnb window: {start_date.isoformat()} -> {end_date.isoformat()}")
+    return start_date, end_date
+
+
+def _iter_month_starts(start_date: date, end_date: date):
+    current = date(start_date.year, start_date.month, 1)
+    last = date(end_date.year, end_date.month, 1)
+    while current <= last:
+        yield current
+        if current.month == 12:
+            current = date(current.year + 1, 1, 1)
+        else:
+            current = date(current.year, current.month + 1, 1)
+
+
+def _build_airbnb_search_config(start_date: date = None, end_date: date = None) -> dict:
+    resolved_start, resolved_end = _resolve_date_window(start_date, end_date)
+    return {
+        **AIRBNB_TILE_SEARCH_OPTIONS,
+        "check_in": resolved_start.isoformat(),
+        "check_out": resolved_end.isoformat(),
+    }
+
+
+def _bounded_worker_count(configured_count: int, item_count: int) -> int:
+    if item_count <= 0:
+        return 1
+    return max(1, min(configured_count, item_count))
+
+
+def _is_airbnb_rate_limited_error(exc: Exception) -> bool:
+    message = str(exc).lower()
+    return (
+        "429" in message
+        or "405" in message
+        or "not allowed" in message
+        or "nginx" in message
+        or "not corret status code" in message
+        or "too many request" in message
+        or "too many requests" in message
+        or "rate limit" in message
+        or "ratelimit" in message
+    )
+
+
+_PYAIRBNB_SEARCH_TIMEOUT_PATCHED = False
+
+
+def _ensure_pyairbnb_search_request_timeouts() -> None:
+    global _PYAIRBNB_SEARCH_TIMEOUT_PATCHED
+    if _PYAIRBNB_SEARCH_TIMEOUT_PATCHED:
+        return
+
+    original_post = pyairbnb_search.requests.post
+    original_get = pyairbnb_search.requests.get
+
+    def _post_with_timeout(*args, **kwargs):
+        kwargs.setdefault("timeout", AIRBNB_SEARCH_HTTP_TIMEOUT_SECONDS)
+        return original_post(*args, **kwargs)
+
+    def _get_with_timeout(*args, **kwargs):
+        kwargs.setdefault("timeout", AIRBNB_SEARCH_HTTP_TIMEOUT_SECONDS)
+        return original_get(*args, **kwargs)
+
+    pyairbnb_search.requests.post = _post_with_timeout
+    pyairbnb_search.requests.get = _get_with_timeout
+    _PYAIRBNB_SEARCH_TIMEOUT_PATCHED = True
+
+
+def _search_all_with_shared_api_key(
+    api_key: str,
+    *,
+    check_in: str,
+    check_out: str,
+    ne_lat: float,
+    ne_long: float,
+    sw_lat: float,
+    sw_long: float,
+    zoom_value: int,
+    price_min: int,
+    price_max: int,
+    place_type: str = "",
+    amenities: list | None = None,
+    free_cancellation: bool = False,
+    adults: int = 0,
+    children: int = 0,
+    infants: int = 0,
+    min_bedrooms: int = 0,
+    min_beds: int = 0,
+    min_bathrooms: int = 0,
+    currency: str = "USD",
+    language: str = "en",
+    proxy_url: str = "",
+    hash_value: str = "",
+):
+    _ensure_pyairbnb_search_request_timeouts()
+
+    all_results = []
+    cursor = ""
+    amenities = amenities or []
+
+    while True:
+        results_raw = pyairbnb_search.get(
+            api_key,
+            cursor,
+            check_in,
+            check_out,
+            ne_lat,
+            ne_long,
+            sw_lat,
+            sw_long,
+            zoom_value,
+            currency,
+            place_type,
+            price_min,
+            price_max,
+            amenities,
+            free_cancellation,
+            adults,
+            children,
+            infants,
+            min_bedrooms,
+            min_beds,
+            min_bathrooms,
+            language,
+            proxy_url,
+            hash_value,
+        )
+        pagination_info = pyairbnb_utils.get_nested_value(
+            results_raw,
+            "data.presentation.staysSearch.results.paginationInfo",
+            {},
+        )
+        results = pyairbnb_standardize.from_search(results_raw)
+        all_results.extend(results)
+        if not results or pagination_info.get("nextPageCursor") is None:
+            break
+        cursor = pagination_info["nextPageCursor"]
+
+    return all_results
+
+
+def _merge_calendar_month_payloads(calendar_payloads):
+    merged_months = {}
+    month_order = []
+
+    for month_data in calendar_payloads:
+        if not isinstance(month_data, dict):
+            continue
+
+        month_key = (month_data.get("year"), month_data.get("month"))
+        if month_key not in merged_months:
+            month_copy = dict(month_data)
+            month_copy["days"] = list(month_data.get("days", [])) if isinstance(month_data.get("days"), list) else []
+            if isinstance(month_data.get("conditionRanges"), list):
+                month_copy["conditionRanges"] = list(month_data["conditionRanges"])
+            merged_months[month_key] = month_copy
+            month_order.append(month_key)
+            continue
+
+        merged = merged_months[month_key]
+        existing_days = {
+            day.get("calendarDate"): day
+            for day in merged.get("days", [])
+            if isinstance(day, dict) and day.get("calendarDate")
+        }
+        for day in month_data.get("days", []):
+            if isinstance(day, dict) and day.get("calendarDate"):
+                existing_days[day["calendarDate"]] = day
+        merged["days"] = [existing_days[calendar_date] for calendar_date in sorted(existing_days)]
+
+        if isinstance(month_data.get("conditionRanges"), list):
+            merged_ranges = {}
+            for condition_range in merged.get("conditionRanges", []):
+                if isinstance(condition_range, dict):
+                    merged_ranges[json.dumps(condition_range, sort_keys=True)] = condition_range
+            for condition_range in month_data["conditionRanges"]:
+                if isinstance(condition_range, dict):
+                    merged_ranges[json.dumps(condition_range, sort_keys=True)] = condition_range
+            merged["conditionRanges"] = list(merged_ranges.values())
+
+    return [merged_months[month_key] for month_key in month_order]
+
+
+def _calendar_date_in_range(day_payload, start_date: date, end_date: date) -> bool:
+    if not isinstance(day_payload, dict):
+        return False
+    calendar_date = day_payload.get("calendarDate")
+    if not isinstance(calendar_date, str):
+        return False
+    try:
+        day_date = date.fromisoformat(calendar_date)
+    except ValueError:
+        return False
+    return start_date <= day_date <= end_date
+
+
+def _condition_range_overlaps_window(condition_range, start_date: date, end_date: date) -> bool:
+    if not isinstance(condition_range, dict):
+        return False
+
+    start_value = condition_range.get("startDate")
+    end_value = condition_range.get("endDate")
+    if not isinstance(start_value, str) or not isinstance(end_value, str):
+        return False
+
+    try:
+        range_start = date.fromisoformat(start_value)
+        range_end = date.fromisoformat(end_value)
+    except ValueError:
+        return False
+
+    return range_start <= end_date and range_end >= start_date
+
+
+def get_airbnb_details(
+    room_url: str = None,
+    room_id: int = None,
+    domain: str = "www.airbnb.com",
+    check_in: str = None,
+    check_out: str = None,
+    adults: int = 1,
+    currency: str = "USD",
+    language: str = "en",
+    proxy_url: str = "",
+    include_calendar: bool = True,
+):
+    """
+    Fetch Airbnb details without relying on pyairbnb.get_details(), which is
+    currently broken for priced stays in the installed pyairbnb version.
+    """
+    if not room_url and room_id is None:
+        raise ValueError("Either room_url or room_id must be provided.")
+
+    if not room_url:
+        room_url = f"https://{domain}/rooms/{room_id}"
+
+    if room_id is None:
+        room_id = _extract_room_id_from_url(room_url)
+
+    headers = dict(_AIRBNB_DETAILS_HEADERS)
+    headers["Accept-Language"] = language
+
+    response = requests.get(
+        room_url,
+        headers=headers,
+        proxies=_airbnb_proxies(proxy_url),
+        timeout=30,
+    )
+    response.raise_for_status()
+
+    final_path = urlparse(response.url).path.rstrip("/")
+    expected_path = f"/rooms/{room_id}"
+    if final_path != expected_path:
+        raise AirbnbListingNotFoundError(
+            f"Listing {room_id} redirected to {response.url}"
+        )
+
+    page_title_match = re.search(r"<title>(.*?)</title>", response.text, re.IGNORECASE | re.DOTALL)
+    page_title = html.unescape(page_title_match.group(1).strip()) if page_title_match else ""
+    page_text = response.text.lower()
+    if (
+        "404 page not found" in page_title.lower()
+        or "we can't seem to find the page you're looking for" in page_text
+    ):
+        raise AirbnbListingNotFoundError(
+            f"Listing {room_id} is unavailable or no longer public on Airbnb"
+        )
+
+    try:
+        data, price_input = pyairbnb_parse.parse_body_details_wrapper(response.text)
+    except TypeError as exc:
+        unavailable_markers = (
+            '"stayproductdetailpage"' in page_text
+            and '"errordata"' in page_text
+            and '"pagetitle":null' in page_text
+        )
+        if unavailable_markers:
+            raise AirbnbListingNotFoundError(
+                f"Listing {room_id} is unavailable or no longer public on Airbnb"
+            ) from exc
+        raise AirbnbDetailsParseError(
+            f"Listing {room_id} page no longer matches the installed pyairbnb parser: {exc}"
+        ) from exc
+
+    cookies = response.cookies
+    api_key = price_input["api_key"]
+    product_id = price_input["product_id"]
+
+    data["reviews"] = pyairbnb_reviews.get(api_key, product_id, currency, language, proxy_url)
+    if include_calendar:
+        data["calendar"] = pyairbnb.get_calendar(api_key, str(room_id), proxy_url)
+
+    if check_in and check_out:
+        data["price"] = pyairbnb_price.get(
+            room_id=str(room_id),
+            check_in=_coerce_detail_date(check_in, "check_in"),
+            check_out=_coerce_detail_date(check_out, "check_out"),
+            adults=adults,
+            currency=currency,
+            language=language,
+            impresion_id=price_input["impression_id"],
+            api_key=api_key,
+            cookies=cookies,
+            proxy_url=proxy_url,
+        )
+
+    host_id = (data.get("host") or {}).get("id")
+    data["host_details"] = (
+        pyairbnb_host_details.get(api_key, cookies, host_id, language, proxy_url)
+        if host_id
+        else {}
+    )
+
+    return data
 
 def build_availability_from_search(
     tiles,
@@ -534,243 +986,697 @@ def filter_cabins(listings, cabin_keywords=None):
     return filtered
 
 
-def test():
-    # Define search parameters (common for all tiles)
-    currency = "NOK"  # Currency for the search
-    check_in = "2026-10-01"  # Check-in date
-    check_out = "2026-10-04"  # Check-out date
-    zoom_value = 2  # Zoom level for the map
-    price_min = 0
-    price_max = 0
-    place_type = "Entire home/apt"  # or empty
-    amenities = [51]  # Example: Filter for listings with WiFi and Pool or leave empty 51 = innsjekk uten vert
-    free_cancellation = False  # Filter for listings with free/flexible cancellation
-    language = "no"
-    proxy_url = ""
+AIRBNB_TILE_SEARCH_OPTIONS = {
+    "currency": "NOK",
+    "zoom_value": 2,
+    "price_min": 0,
+    "price_max": 0,
+    "place_type": "Entire home/apt",
+    "amenities": [51],
+    "free_cancellation": False,
+    "language": "no",
+    "proxy_url": "",
+}
 
-    # Sixteen smaller tiles within the original bbox
-    tiles_16 = [
-        # tile 1.1 (NW)
-        {
-            "ne_lat": 63.67723,
-            "ne_long": 6.81550975,
-            "sw_lat": 62.30161775,
-            "sw_long": 4.896198,
-        },
 
-        # tile 1.2 (NE)
-        {
-            "ne_lat": 63.67723,
-            "ne_long": 8.7348215,
-            "sw_lat": 62.30161775,
-            "sw_long": 6.81550975,
-        },
+AIRBNB_TILES_16 = [
+    {"ne_lat": 63.67723, "ne_long": 6.81550975, "sw_lat": 62.30161775, "sw_long": 4.896198},
+    {"ne_lat": 63.67723, "ne_long": 8.7348215, "sw_lat": 62.30161775, "sw_long": 6.81550975},
+    {"ne_lat": 62.30161775, "ne_long": 6.81550975, "sw_lat": 60.9260055, "sw_long": 4.896198},
+    {"ne_lat": 62.30161775, "ne_long": 8.7348215, "sw_lat": 60.9260055, "sw_long": 6.81550975},
+    {"ne_lat": 63.67723, "ne_long": 10.65413325, "sw_lat": 62.30161775, "sw_long": 8.7348215},
+    {"ne_lat": 63.67723, "ne_long": 12.573445, "sw_lat": 62.30161775, "sw_long": 10.65413325},
+    {"ne_lat": 62.30161775, "ne_long": 10.65413325, "sw_lat": 60.9260055, "sw_long": 8.7348215},
+    {"ne_lat": 62.30161775, "ne_long": 12.573445, "sw_lat": 60.9260055, "sw_long": 10.65413325},
+    {"ne_lat": 60.9260055, "ne_long": 6.81550975, "sw_lat": 59.55039325, "sw_long": 4.896198},
+    {"ne_lat": 60.9260055, "ne_long": 8.7348215, "sw_lat": 59.55039325, "sw_long": 6.81550975},
+    {"ne_lat": 59.55039325, "ne_long": 6.81550975, "sw_lat": 58.174781, "sw_long": 4.896198},
+    {"ne_lat": 59.55039325, "ne_long": 8.7348215, "sw_lat": 58.174781, "sw_long": 6.81550975},
+    {"ne_lat": 60.9260055, "ne_long": 10.65413325, "sw_lat": 59.55039325, "sw_long": 8.7348215},
+    {"ne_lat": 60.9260055, "ne_long": 12.573445, "sw_lat": 59.55039325, "sw_long": 10.65413325},
+    {"ne_lat": 59.55039325, "ne_long": 10.65413325, "sw_lat": 58.174781, "sw_long": 8.7348215},
+    {"ne_lat": 59.55039325, "ne_long": 12.573445, "sw_lat": 58.174781, "sw_long": 10.65413325},
+]
 
-        # tile 1.3 (SW)
-        {
-            "ne_lat": 62.30161775,
-            "ne_long": 6.81550975,
-            "sw_lat": 60.9260055,
-            "sw_long": 4.896198,
-        },
 
-        # tile 1.4 (SE)
-        {
-            "ne_lat": 62.30161775,
-            "ne_long": 8.7348215,
-            "sw_lat": 60.9260055,
-            "sw_long": 6.81550975,
-        },
-        # tile 2.1 (NW)
-        {
-            "ne_lat": 63.67723,
-            "ne_long": 10.65413325,
-            "sw_lat": 62.30161775,
-            "sw_long": 8.7348215,
-        },
+def _cabins_dir() -> str:
+    return os.path.dirname(__file__)
 
-        # tile 2.2 (NE)
-        {
-            "ne_lat": 63.67723,
-            "ne_long": 12.573445,
-            "sw_lat": 62.30161775,
-            "sw_long": 10.65413325,
-        },
 
-        # tile 2.3 (SW)
-        {
-            "ne_lat": 62.30161775,
-            "ne_long": 10.65413325,
-            "sw_lat": 60.9260055,
-            "sw_long": 8.7348215,
-        },
+def _search_results_path() -> str:
+    return os.path.join(_cabins_dir(), "search_results_all.json")
 
-        # tile 2.4 (SE)
-        {
-            "ne_lat": 62.30161775,
-            "ne_long": 12.573445,
-            "sw_lat": 60.9260055,
-            "sw_long": 10.65413325,
-        },
 
-        # tile 3.1 (NW)
-        {
-            "ne_lat": 60.9260055,
-            "ne_long": 6.81550975,
-            "sw_lat": 59.55039325,
-            "sw_long": 4.896198,
-        },
+def _all_ids_path() -> str:
+    return os.path.join(_cabins_dir(), "all_ids.py")
 
-        # tile 3.2 (NE)
-        {
-            "ne_lat": 60.9260055,
-            "ne_long": 8.7348215,
-            "sw_lat": 59.55039325,
-            "sw_long": 6.81550975,
-        },
 
-        # tile 3.3 (SW)
-        {
-            "ne_lat": 59.55039325,
-            "ne_long": 6.81550975,
-            "sw_lat": 58.174781,
-            "sw_long": 4.896198,
-        },
+def _calendar_dir() -> str:
+    return os.path.join(_cabins_dir(), "calendar")
 
-        # tile 3.4 (SE)
-        {
-            "ne_lat": 59.55039325,
-            "ne_long": 8.7348215,
-            "sw_lat": 58.174781,
-            "sw_long": 6.81550975,
-        },
 
-        # tile 4.1 (NW)
-        {
-            "ne_lat": 60.9260055,
-            "ne_long": 10.65413325,
-            "sw_lat": 59.55039325,
-            "sw_long": 8.7348215,
-        },
+def _test_listing_calendars_dir() -> str:
+    return os.path.join(_cabins_dir(), "test_listing_calendars")
 
-        # tile 4.2 (NE)
-        {
-            "ne_lat": 60.9260055,
-            "ne_long": 12.573445,
-            "sw_lat": 59.55039325,
-            "sw_long": 10.65413325,
-        },
 
-        # tile 4.3 (SW)
-        {
-            "ne_lat": 59.55039325,
-            "ne_long": 10.65413325,
-            "sw_lat": 58.174781,
-            "sw_long": 8.7348215,
-        },
+def _extract_listing_room_id(item):
+    payload = item.get("listing") if isinstance(item, dict) and isinstance(item.get("listing"), dict) else item
+    if not isinstance(payload, dict):
+        return None
+    room_id = (
+        payload.get("room_id")
+        or payload.get("roomId")
+        or payload.get("id")
+        or payload.get("listingId")
+        or payload.get("listing_id")
+    )
+    return str(room_id) if room_id is not None else None
 
-        # tile 4.4 (SE)
-        {
-            "ne_lat": 59.55039325,
-            "ne_long": 12.573445,
-            "sw_lat": 58.174781,
-            "sw_long": 10.65413325,
-        }
 
+def subdivide_tile(tile):
+    ne_lat = tile["ne_lat"]
+    ne_long = tile["ne_long"]
+    sw_lat = tile["sw_lat"]
+    sw_long = tile["sw_long"]
+
+    mid_lat = (ne_lat + sw_lat) / 2
+    mid_long = (ne_long + sw_long) / 2
+
+    return [
+        {"ne_lat": ne_lat, "ne_long": mid_long, "sw_lat": mid_lat, "sw_long": sw_long},
+        {"ne_lat": ne_lat, "ne_long": ne_long, "sw_lat": mid_lat, "sw_long": mid_long},
+        {"ne_lat": mid_lat, "ne_long": mid_long, "sw_lat": sw_lat, "sw_long": sw_long},
+        {"ne_lat": mid_lat, "ne_long": ne_long, "sw_lat": sw_lat, "sw_long": mid_long},
     ]
 
-    def subdivide_tile(tile):
-        ne_lat = tile["ne_lat"]
-        ne_long = tile["ne_long"]
-        sw_lat = tile["sw_lat"]
-        sw_long = tile["sw_long"]
 
-        mid_lat = (ne_lat + sw_lat) / 2
-        mid_long = (ne_long + sw_long) / 2
-
-        return [
-            # NW
-            {
-                "ne_lat": ne_lat,
-                "ne_long": mid_long,
-                "sw_lat": mid_lat,
-                "sw_long": sw_long,
-            },
-            # NE
-            {
-                "ne_lat": ne_lat,
-                "ne_long": ne_long,
-                "sw_lat": mid_lat,
-                "sw_long": mid_long,
-            },
-            # SW
-            {
-                "ne_lat": mid_lat,
-                "ne_long": mid_long,
-                "sw_lat": sw_lat,
-                "sw_long": sw_long,
-            },
-            # SE
-            {
-                "ne_lat": mid_lat,
-                "ne_long": ne_long,
-                "sw_lat": sw_lat,
-                "sw_long": mid_long,
-            },
-        ]
+def _write_all_ids_module(room_ids: list[str]):
+    output_path = _all_ids_path()
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write("# Auto-generated by extract_all_ids() in airbnb.py\n")
+        f.write("# Contains all room IDs from search_results_all.json as strings.\n\n")
+        f.write("ALL_IDS = [\n")
+        for room_id in room_ids:
+            f.write(f"    \"{room_id}\",\n")
+        f.write("]\n")
+    return output_path
 
 
-    # Local helper to normalize result structure
-    def _extract_candidates(results):
-        if isinstance(results, dict):
-            candidates = (
-                results.get("results")
-                or results.get("data")
-                or results.get("items")
-                or []
-            )
-            if isinstance(candidates, dict):
-                candidates = candidates.get("results", [])
-        elif isinstance(results, list):
-            candidates = results
-        else:
-            candidates = []
-        return candidates
-    
-    # Use all 16 base tiles, subdivide each, and fetch entries from all sub-tiles
-    print("Searching all tiles and their sub-tiles…")
+def _load_room_ids_from_search_results(input_path: str = None) -> list[str]:
+    input_path = input_path or _search_results_path()
+
+    try:
+        with open(input_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        print(f"File not found: {input_path}. Run search first to generate it.")
+        return []
+    except json.JSONDecodeError as e:
+        print(f"Failed to parse {input_path} as JSON: {e}")
+        return []
+
+    if not isinstance(data, list):
+        print(f"Unexpected format in {input_path}: expected a JSON list at top level.")
+        return []
+
+    room_ids = []
+    seen_room_ids = set()
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        room_id = item.get("room_id")
+        if room_id is None:
+            continue
+        room_id = str(room_id)
+        if room_id in seen_room_ids:
+            continue
+        seen_room_ids.add(room_id)
+        room_ids.append(room_id)
+    return room_ids
+
+
+def _search_all_tile_candidates(
+    max_retries: int = 3,
+    retry_delay_seconds: float = 1.5,
+    start_date: date = None,
+    end_date: date = None,
+):
+    global LAST_SEARCH_USED_CACHED_IDS
+    import threading
+
+    LAST_SEARCH_USED_CACHED_IDS = False
+    search_config = _build_airbnb_search_config(start_date, end_date)
     all_candidates = []
-    for base_idx, base_tile in enumerate(tiles_16, start=1):
-        print(f"  Processing base tile {base_idx}/{len(tiles_16)}…")
-        subtiles = subdivide_tile(base_tile)
-        for sub_idx, tile in enumerate(subtiles, start=1):
-            search_results = pyairbnb.search_all(
-                check_in=check_in,
-                check_out=check_out,
-                ne_lat=tile["ne_lat"],
-                ne_long=tile["ne_long"],
-                sw_lat=tile["sw_lat"],
-                sw_long=tile["sw_long"],
-                zoom_value=zoom_value,
-                price_min=price_min,
-                price_max=price_max,
-                place_type=place_type,
-                amenities=amenities,
-                free_cancellation=free_cancellation,
-                currency=currency,
-                language=language,
-                proxy_url=proxy_url,
+    unique_room_ids = []
+    seen_room_ids = set()
+    request_semaphore = threading.BoundedSemaphore(
+        _bounded_worker_count(AIRBNB_SEARCH_REQUEST_CONCURRENCY, len(AIRBNB_TILES_16) * 4)
+    )
+    rate_limit_lock = threading.Lock()
+    next_search_request_time = 0.0
+    adaptive_backoff_seconds = 0.0
+
+    def _wait_for_search_request_slot() -> None:
+        nonlocal next_search_request_time
+        while True:
+            with rate_limit_lock:
+                now = time.time()
+                wait_seconds = next_search_request_time - now
+                if wait_seconds <= 0:
+                    next_search_request_time = now + AIRBNB_SEARCH_MIN_REQUEST_INTERVAL_SECONDS
+                    return
+            time.sleep(min(wait_seconds, 1.0))
+
+    def _increase_search_backoff(attempt: int) -> None:
+        nonlocal adaptive_backoff_seconds, next_search_request_time
+        with rate_limit_lock:
+            base_delay = max(
+                AIRBNB_SEARCH_RATE_LIMIT_BACKOFF_SECONDS,
+                AIRBNB_SEARCH_RATE_LIMIT_BACKOFF_SECONDS * attempt,
+            )
+            if adaptive_backoff_seconds <= 0:
+                adaptive_backoff_seconds = base_delay
+            else:
+                adaptive_backoff_seconds = min(
+                    AIRBNB_SEARCH_RATE_LIMIT_BACKOFF_CAP_SECONDS,
+                    max(base_delay, adaptive_backoff_seconds * 1.5),
+                )
+            next_search_request_time = max(
+                next_search_request_time,
+                time.time() + adaptive_backoff_seconds,
             )
 
-            candidates_for_tile = _extract_candidates(search_results)
+    def _decrease_search_backoff() -> None:
+        nonlocal adaptive_backoff_seconds
+        with rate_limit_lock:
+            adaptive_backoff_seconds = max(
+                0.0,
+                adaptive_backoff_seconds - AIRBNB_SEARCH_RATE_LIMIT_BACKOFF_SECONDS / 2.0,
+            )
+
+    try:
+        _ensure_pyairbnb_search_request_timeouts()
+        search_api_key = pyairbnb_api.get(search_config["proxy_url"])
+    except Exception as error:
+        cached_room_ids, cached_source = _load_best_cached_room_ids()
+        if cached_room_ids:
+                LAST_SEARCH_USED_CACHED_IDS = True
+                print(
+                    "Airbnb search is unavailable right now; "
+                    f"using {len(cached_room_ids)} cached listing IDs from {cached_source} instead ({error})."
+                )
+                return [], cached_room_ids
+        raise
+
+    print("Searching all tiles and their sub-tiles…")
+    for base_idx, base_tile in enumerate(AIRBNB_TILES_16, start=1):
+        print(f"  Processing base tile {base_idx} of {len(AIRBNB_TILES_16)}")
+        subtiles = subdivide_tile(base_tile)
+
+        def _search_subtile(sub_idx: int, tile: dict):
+            last_error = None
+            search_results = None
+            max_attempts = max(max_retries, AIRBNB_SEARCH_RATE_LIMIT_RETRIES)
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    with request_semaphore:
+                        _wait_for_search_request_slot()
+                        search_results = _search_all_with_shared_api_key(
+                            search_api_key,
+                            check_in=search_config["check_in"],
+                            check_out=search_config["check_out"],
+                            ne_lat=tile["ne_lat"],
+                            ne_long=tile["ne_long"],
+                            sw_lat=tile["sw_lat"],
+                            sw_long=tile["sw_long"],
+                            zoom_value=search_config["zoom_value"],
+                            price_min=search_config["price_min"],
+                            price_max=search_config["price_max"],
+                            place_type=search_config["place_type"],
+                            amenities=search_config["amenities"],
+                            free_cancellation=search_config["free_cancellation"],
+                            currency=search_config["currency"],
+                            language=search_config["language"],
+                            proxy_url=search_config["proxy_url"],
+                        )
+                    last_error = None
+                    _decrease_search_backoff()
+                    break
+                except Exception as e:
+                    last_error = e
+                    if _is_airbnb_rate_limited_error(e):
+                        _increase_search_backoff(attempt)
+                    if attempt < max_attempts:
+                        if _is_airbnb_rate_limited_error(e):
+                            time.sleep(min(AIRBNB_SEARCH_RATE_LIMIT_BACKOFF_CAP_SECONDS, max(1.0, adaptive_backoff_seconds)))
+                        else:
+                            time.sleep(retry_delay_seconds * attempt)
+
+            return {
+                "sub_idx": sub_idx,
+                "error": last_error,
+                "rate_limited": _is_airbnb_rate_limited_error(last_error) if last_error is not None else False,
+                "candidates": [] if last_error is not None else _extract_candidates(search_results),
+            }
+
+        worker_count = _bounded_worker_count(AIRBNB_SUBTILE_SEARCH_WORKERS, len(subtiles))
+        results_by_index = {}
+        with ThreadPoolExecutor(max_workers=worker_count) as executor:
+            futures = {
+                executor.submit(_search_subtile, sub_idx, tile): sub_idx
+                for sub_idx, tile in enumerate(subtiles, start=1)
+            }
+            for future in as_completed(futures):
+                result = future.result()
+                results_by_index[result["sub_idx"]] = result
+
+        for sub_idx in range(1, len(subtiles) + 1):
+            result = results_by_index[sub_idx]
+            if result["error"] is not None:
+                print(
+                    f"    Sub-tile {sub_idx}/{len(subtiles)} in base tile {base_idx}: "
+                    f"FAILED after {max_retries} attempts -> {result['error']}"
+                )
+                continue
+
+            candidates_for_tile = result["candidates"]
             print(
                 f"    Sub-tile {sub_idx}/{len(subtiles)} in base tile {base_idx}: "
                 f"{len(candidates_for_tile)} candidates (running total {len(all_candidates) + len(candidates_for_tile)})"
             )
             all_candidates.extend(candidates_for_tile)
 
-    candidates = all_candidates
-    # first_ten = candidates[:10]
+            for item in candidates_for_tile:
+                room_id = _extract_listing_room_id(item)
+                if room_id and room_id not in seen_room_ids:
+                    seen_room_ids.add(room_id)
+                    unique_room_ids.append(room_id)
+
+        blocked_subtiles = sum(1 for result in results_by_index.values() if result["rate_limited"])
+        if blocked_subtiles == len(subtiles):
+            cached_room_ids, cached_source = _load_best_cached_room_ids()
+            if cached_room_ids:
+                LAST_SEARCH_USED_CACHED_IDS = True
+                print(
+                    "Airbnb search endpoint is blocked or throttled; "
+                    f"falling back to {len(cached_room_ids)} cached listing IDs from {cached_source}."
+                )
+                return all_candidates, cached_room_ids
+
+    return all_candidates, unique_room_ids
+
+
+def _has_saved_calendar(path: str) -> bool:
+    if not os.path.exists(path):
+        return False
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+    except Exception:
+        return False
+    if payload is None:
+        return False
+    if isinstance(payload, (list, dict)) and not payload:
+        return False
+    return True
+
+
+def _load_cached_all_ids() -> list[str]:
+    module_path = _all_ids_path()
+    if not os.path.exists(module_path):
+        return []
+
+    spec = importlib.util.spec_from_file_location("cabins_all_ids", module_path)
+    if spec is None or spec.loader is None:
+        return []
+
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    room_ids = getattr(module, "ALL_IDS", [])
+    if not isinstance(room_ids, list):
+        return []
+    return [str(room_id) for room_id in room_ids if room_id is not None]
+
+
+def _load_room_ids_from_calendar_dir() -> list[str]:
+    calendar_dir = _calendar_dir()
+    if not os.path.isdir(calendar_dir):
+        return []
+
+    reserved_names = {"failed_ids.json", "failed_diagnostics.json", "summary.json"}
+    room_ids = []
+    for name in os.listdir(calendar_dir):
+        if not name.lower().endswith(".json") or name in reserved_names:
+            continue
+        room_ids.append(os.path.splitext(name)[0])
+    return sorted(room_ids)
+
+
+def _load_best_cached_room_ids() -> tuple[list[str], str]:
+    sources = [
+        ("Cabins\\calendar", _load_room_ids_from_calendar_dir()),
+        ("Cabins\\all_ids.py", _load_cached_all_ids()),
+        ("Cabins\\search_results_all.json", _load_room_ids_from_search_results()),
+    ]
+
+    best_source = ""
+    best_room_ids: list[str] = []
+    for source_name, room_ids in sources:
+        if len(room_ids) > len(best_room_ids):
+            best_source = source_name
+            best_room_ids = room_ids
+
+    return best_room_ids, best_source
+
+
+def _fetch_calendar_for_room_id(
+    room_id: str,
+    start_date: date = None,
+    end_date: date = None,
+    proxy_url: str = "",
+    api_key: str = None,
+):
+    start_date, end_date = _resolve_date_window(start_date, end_date)
+    api_key = api_key or pyairbnb_api.get(proxy_url)
+    calendar_payloads = []
+    for month_start in _iter_month_starts(start_date, end_date):
+        calendar_data = pyairbnb_calendarinfo.get(
+            api_key,
+            str(room_id),
+            month_start.month,
+            month_start.year,
+            proxy_url,
+        )
+        if isinstance(calendar_data, list):
+            calendar_payloads.extend(calendar_data)
+        elif calendar_data is not None:
+            calendar_payloads.append(calendar_data)
+    return _merge_calendar_month_payloads(calendar_payloads)
+
+
+def _filter_calendar_data_to_date_range(calendar_data, start_date: date, end_date: date):
+    start_date, end_date = _resolve_date_window(start_date, end_date)
+    filtered_months = []
+
+    if not isinstance(calendar_data, list):
+        raise ValueError(f"unexpected calendar payload type: {type(calendar_data).__name__}")
+
+    for month_data in calendar_data:
+        if not isinstance(month_data, dict):
+            continue
+
+        matching_days = [
+            day
+            for day in month_data.get("days", [])
+            if _calendar_date_in_range(day, start_date, end_date)
+        ]
+        if not matching_days:
+            continue
+
+        month_copy = dict(month_data)
+        month_copy["days"] = matching_days
+        if isinstance(month_copy.get("conditionRanges"), list):
+            month_copy["conditionRanges"] = [
+                condition_range
+                for condition_range in month_copy["conditionRanges"]
+                if _condition_range_overlaps_window(condition_range, start_date, end_date)
+            ]
+        filtered_months.append(month_copy)
+
+    if not filtered_months:
+        raise ValueError(
+            "calendar payload did not contain dates between "
+            f"{start_date.isoformat()} and {end_date.isoformat()}"
+        )
+
+    return filtered_months
+
+
+def _clear_json_output_dir(output_dir: str):
+    if not os.path.isdir(output_dir):
+        return
+    for name in os.listdir(output_dir):
+        if not name.lower().endswith(".json"):
+            continue
+        path = os.path.join(output_dir, name)
+        if os.path.isfile(path):
+            os.remove(path)
+
+
+def _save_calendars_for_room_ids(
+    room_ids: list[str],
+    output_dir: str,
+    resume: bool = True,
+    start_date: date = None,
+    end_date: date = None,
+    include_listing_details: bool = False,
+    clear_output_dir: bool = False,
+):
+    start_date, end_date = _resolve_date_window(start_date, end_date)
+    search_config = _build_airbnb_search_config(start_date, end_date)
+    proxy_url = search_config["proxy_url"]
+    room_ids = [str(room_id) for room_id in room_ids]
+
+    if not room_ids:
+        print("No room IDs supplied for calendar fetch.")
+        return
+
+    os.makedirs(output_dir, exist_ok=True)
+    if clear_output_dir:
+        _clear_json_output_dir(output_dir)
+
+    failed_ids = []
+    failure_details = {}
+    saved_count = 0
+    skipped_count = 0
+    max_to_test = len(room_ids)
+
+    start_total = time.time()
+    pending_jobs = []
+    ordered_job_indices = []
+    completed_results = {}
+    for idx, room_id in enumerate(room_ids, start=1):
+        out_path = os.path.join(output_dir, f"{room_id}.json")
+        ordered_job_indices.append(idx)
+
+        if resume and _has_saved_calendar(out_path):
+            skipped_count += 1
+            completed_results[idx] = {
+                "idx": idx,
+                "room_id": room_id,
+                "status": "skipped",
+            }
+            continue
+
+        pending_jobs.append((idx, room_id, out_path))
+
+    calendar_api_key = None
+    if pending_jobs:
+        try:
+            calendar_api_key = pyairbnb_api.get(proxy_url)
+        except Exception as error:
+            print(f"WARNING: failed to fetch shared calendar API key; falling back to per-room lookup: {error}")
+
+    import threading
+
+    request_semaphore = threading.BoundedSemaphore(
+        _bounded_worker_count(AIRBNB_CALENDAR_REQUEST_CONCURRENCY, len(pending_jobs))
+    )
+    rate_limit_lock = threading.Lock()
+    next_calendar_request_time = 0.0
+    adaptive_backoff_seconds = 0.0
+
+    def _wait_for_calendar_request_slot() -> None:
+        nonlocal next_calendar_request_time
+        while True:
+            with rate_limit_lock:
+                now = time.time()
+                wait_seconds = next_calendar_request_time - now
+                if wait_seconds <= 0:
+                    next_calendar_request_time = now
+                    return
+            time.sleep(min(wait_seconds, 1.0))
+
+    def _increase_calendar_backoff(attempt: int) -> None:
+        nonlocal adaptive_backoff_seconds, next_calendar_request_time
+        with rate_limit_lock:
+            base_delay = max(
+                AIRBNB_CALENDAR_RATE_LIMIT_BACKOFF_SECONDS,
+                AIRBNB_CALENDAR_RATE_LIMIT_BACKOFF_SECONDS * attempt,
+            )
+            if adaptive_backoff_seconds <= 0:
+                adaptive_backoff_seconds = base_delay
+            else:
+                adaptive_backoff_seconds = min(
+                    AIRBNB_CALENDAR_RATE_LIMIT_BACKOFF_CAP_SECONDS,
+                    max(base_delay, adaptive_backoff_seconds * 1.5),
+                )
+            next_calendar_request_time = time.time() + adaptive_backoff_seconds
+
+    def _decrease_calendar_backoff() -> None:
+        nonlocal adaptive_backoff_seconds
+        with rate_limit_lock:
+            adaptive_backoff_seconds = max(
+                0.0,
+                adaptive_backoff_seconds - AIRBNB_CALENDAR_RATE_LIMIT_BACKOFF_SECONDS / 2.0,
+            )
+
+    def _process_room_calendar(job_idx: int, room_id: str, out_path: str) -> dict:
+        t0 = time.time()
+        last_error = None
+
+        max_attempts = max(3, AIRBNB_CALENDAR_RATE_LIMIT_RETRIES)
+        for attempt in range(1, max_attempts + 1):
+            try:
+                with request_semaphore:
+                    _wait_for_calendar_request_slot()
+                    calendar_data = _fetch_calendar_for_room_id(
+                        room_id=str(room_id),
+                        start_date=start_date,
+                        end_date=end_date,
+                        proxy_url=proxy_url,
+                        api_key=calendar_api_key,
+                    )
+
+                if (isinstance(calendar_data, (list, dict)) and not calendar_data) or calendar_data is None:
+                    raise ValueError("empty calendar payload")
+
+                calendar_data = _filter_calendar_data_to_date_range(calendar_data, start_date, end_date)
+
+                payload_to_save = calendar_data
+                if include_listing_details:
+                    details_data = get_airbnb_details(
+                        room_id=room_id,
+                        currency=search_config["currency"],
+                        language=search_config["language"],
+                        proxy_url=proxy_url,
+                        check_in=search_config["check_in"],
+                        check_out=search_config["check_out"],
+                        include_calendar=False,
+                    )
+                    details_data["room_id"] = str(room_id)
+                    details_data["calendar"] = calendar_data
+                    details_data["start_date"] = start_date.isoformat()
+                    details_data["end_date"] = end_date.isoformat()
+                    payload_to_save = details_data
+
+                with open(out_path, "w", encoding="utf-8") as f:
+                    json.dump(payload_to_save, f, ensure_ascii=False, indent=2)
+
+                _decrease_calendar_backoff()
+                return {
+                    "idx": job_idx,
+                    "room_id": room_id,
+                    "status": "saved",
+                    "elapsed": time.time() - t0,
+                    "out_path": out_path,
+                }
+            except Exception as e:
+                last_error = e
+                if _is_airbnb_rate_limited_error(e):
+                    _increase_calendar_backoff(attempt)
+                if attempt < max_attempts:
+                    if _is_airbnb_rate_limited_error(e):
+                        time.sleep(min(AIRBNB_CALENDAR_RATE_LIMIT_BACKOFF_CAP_SECONDS, max(1.0, adaptive_backoff_seconds)))
+                    else:
+                        time.sleep(float(attempt))
+
+        return {
+            "idx": job_idx,
+            "room_id": room_id,
+            "status": "failed",
+            "elapsed": time.time() - t0,
+            "error": str(last_error),
+        }
+
+    worker_count = _bounded_worker_count(AIRBNB_CALENDAR_WORKERS, len(pending_jobs))
+    next_print_pointer = 0
+
+    def _flush_ready_results() -> None:
+        nonlocal next_print_pointer, saved_count
+        while (
+            next_print_pointer < len(ordered_job_indices)
+            and ordered_job_indices[next_print_pointer] in completed_results
+        ):
+            ready_idx = ordered_job_indices[next_print_pointer]
+            ready_result = completed_results.pop(ready_idx)
+            next_print_pointer += 1
+
+            if ready_result["status"] == "skipped":
+                print(f"  [{ready_idx}/{max_to_test}] room_id {ready_result['room_id']}: skipped existing calendar")
+                continue
+
+            if ready_result["status"] == "saved":
+                saved_count += 1
+                print(
+                    f"  [{ready_idx}/{max_to_test}] room_id {ready_result['room_id']}: "
+                    f"{ready_result['elapsed']:.2f}s (saved to {ready_result['out_path']})"
+                )
+                continue
+
+            failed_ids.append(ready_result["room_id"])
+            failure_details[ready_result["room_id"]] = ready_result["error"]
+            print(
+                f"  [{ready_idx}/{max_to_test}] room_id {ready_result['room_id']}: "
+                f"FAILED after {ready_result['elapsed']:.2f}s -> {ready_result['error']}"
+            )
+
+    _flush_ready_results()
+
+    with ThreadPoolExecutor(max_workers=worker_count) as executor:
+        futures = {
+            executor.submit(_process_room_calendar, idx, room_id, out_path): idx
+            for idx, room_id, out_path in pending_jobs
+        }
+        for future in as_completed(futures):
+            result = future.result()
+            completed_results[result["idx"]] = result
+            _flush_ready_results()
+
+    _flush_ready_results()
+
+    if failed_ids:
+        failed_ids_path = os.path.join(output_dir, "failed_ids.json")
+        with open(failed_ids_path, "w", encoding="utf-8") as f:
+            json.dump(failed_ids, f, ensure_ascii=False, indent=2)
+
+        failed_diagnostics_path = os.path.join(output_dir, "failed_diagnostics.json")
+        with open(failed_diagnostics_path, "w", encoding="utf-8") as f:
+            json.dump(failure_details, f, ensure_ascii=False, indent=2)
+
+    summary_path = os.path.join(output_dir, "summary.json")
+    summary = {
+        "discovered_room_ids": max_to_test,
+        "saved": saved_count,
+        "skipped_existing": skipped_count,
+        "failed": len(failed_ids),
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat(),
+    }
+    with open(summary_path, "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=2)
+
+    total_elapsed = time.time() - start_total
+    print(
+        f"Total time for {max_to_test} get_calendar calls: {total_elapsed:.2f} seconds "
+        f"(saved={saved_count}, skipped={skipped_count}, failed={len(failed_ids)})"
+    )
+
+
+def get_all_listing_ids_from_tiles(
+    write_all_ids: bool = True,
+    start_date: date = None,
+    end_date: date = None,
+) -> list[str]:
+    _, room_ids = _search_all_tile_candidates(start_date=start_date, end_date=end_date)
+    if write_all_ids and room_ids and not LAST_SEARCH_USED_CACHED_IDS:
+        output_path = _write_all_ids_module(room_ids)
+        print(f"Wrote {len(room_ids)} room IDs to {output_path}")
+    return room_ids
+
+
+def test():
+    candidates, room_ids = _search_all_tile_candidates()
 
     # Helper to recursively collect body texts from any "primaryLine" blocks
     def _primaryline_bodies(obj):
@@ -799,13 +1705,7 @@ def test():
         if not isinstance(payload, dict):
             continue
 
-        room_id = (
-            payload.get("room_id")
-            or payload.get("roomId")
-            or payload.get("id")
-            or payload.get("listingId")
-            or payload.get("listing_id")
-        )
+        room_id = _extract_listing_room_id(payload)
 
         # Body: prefer bodies nested anywhere in "primaryLine" structures
         body_candidates = _primaryline_bodies(payload)
@@ -859,14 +1759,18 @@ def test():
             }
         )
 
-    # Save all simplified results
-    out_name = "search_results_all.json"
-    with open(out_name, "w", encoding="utf-8") as f:
-        json.dump(simplified, f, ensure_ascii=False)
+    if not LAST_SEARCH_USED_CACHED_IDS:
+        out_name = _search_results_path()
+        with open(out_name, "w", encoding="utf-8") as f:
+            json.dump(simplified, f, ensure_ascii=False, indent=2)
+
+        if room_ids:
+            _write_all_ids_module(room_ids)
 
     print(
         f"Total {len(candidates)} raw places from all tiles, "
-        f"saved {len(simplified)} simplified entries with selected fields",
+        f"saved {len(simplified)} simplified entries with selected fields and "
+        f"{len(room_ids)} unique room IDs",
     )
 
 
@@ -877,161 +1781,102 @@ def get_10_listings():
     extracts the room_id field and returns it as a list of strings.
     """
 
-    # Same search parameters as in test()
-    currency = "NOK"
-    check_in = "2026-10-01"
-    check_out = "2026-10-04"
-    zoom_value = 2
-    price_min = 0
-    price_max = 0
-    place_type = "Entire home/apt"
-    amenities = [51]
-    free_cancellation = False
-    language = "no"
-    proxy_url = ""
-
     # Tile 1.3 (SW) from tiles_16
-    tile_1_3 = {
-        "ne_lat": 62.30161775,
-        "ne_long": 6.81550975,
-        "sw_lat": 60.9260055,
-        "sw_long": 4.896198,
-    }
-
-    # Local helper to normalize result structure
-    def _extract_candidates(results):
-        if isinstance(results, dict):
-            candidates = (
-                results.get("results")
-                or results.get("data")
-                or results.get("items")
-                or []
-            )
-            if isinstance(candidates, dict):
-                candidates = candidates.get("results", [])
-        elif isinstance(results, list):
-            candidates = results
-        else:
-            candidates = []
-        return candidates
+    tile_1_3 = AIRBNB_TILES_16[2]
+    search_config = _build_airbnb_search_config()
 
     search_results = pyairbnb.search_all(
-        check_in=check_in,
-        check_out=check_out,
+        check_in=search_config["check_in"],
+        check_out=search_config["check_out"],
         ne_lat=tile_1_3["ne_lat"],
         ne_long=tile_1_3["ne_long"],
         sw_lat=tile_1_3["sw_lat"],
         sw_long=tile_1_3["sw_long"],
-        zoom_value=zoom_value,
-        price_min=price_min,
-        price_max=price_max,
-        place_type=place_type,
-        amenities=amenities,
-        free_cancellation=free_cancellation,
-        currency=currency,
-        language=language,
-        proxy_url=proxy_url,
+        zoom_value=search_config["zoom_value"],
+        price_min=search_config["price_min"],
+        price_max=search_config["price_max"],
+        place_type=search_config["place_type"],
+        amenities=search_config["amenities"],
+        free_cancellation=search_config["free_cancellation"],
+        currency=search_config["currency"],
+        language=search_config["language"],
+        proxy_url=search_config["proxy_url"],
     )
 
     candidates = _extract_candidates(search_results)
 
     room_ids: list[str] = []
     for item in candidates:
-        payload = item.get("listing") if isinstance(item, dict) and isinstance(item.get("listing"), dict) else item
-        if not isinstance(payload, dict):
-            continue
-
-        room_id = (
-            payload.get("room_id")
-            or payload.get("roomId")
-            or payload.get("id")
-            or payload.get("listingId")
-            or payload.get("listing_id")
-        )
+        room_id = _extract_listing_room_id(item)
         if room_id is not None:
-            room_ids.append(str(room_id))
+            room_ids.append(room_id)
 
-        # if len(room_ids) >= 10:
-        #     break
+        if len(room_ids) >= 10:
+            break
 
     return room_ids
 
 
-def get_calendar_for_listing():
-    """Benchmark get_calendar over the first 100 IDs in ALL_IDS.
-
-    Imports ALL_IDS from all_ids.py (generated by extract_all_ids()), then
-    calls pyairbnb.get_calendar for the first up to 100 IDs and prints the
-    elapsed time per ID and in total.
+def get_calendar_for_listing(
+    max_listings: int = None,
+    resume: bool = True,
+    room_ids: list[str] = None,
+    start_date: date = None,
+    end_date: date = None,
+):
     """
+    Fetch calendar data for every unique listing discovered in the configured
+    tiles and save one JSON file per room in Cabins\\calendar.
+    """
+    start_date, end_date = _resolve_date_window(start_date, end_date)
 
-    proxy_url = ""  # Proxy URL (if needed)
+    if room_ids is None:
+        room_ids = get_all_listing_ids_from_tiles(write_all_ids=True, start_date=start_date, end_date=end_date)
+    else:
+        room_ids = [str(room_id) for room_id in room_ids]
 
-    try:
-        from all_ids import ALL_IDS
-    except ImportError:
-        print("Could not import ALL_IDS from all_ids.py. Run extract_all_ids() first.")
+    if max_listings is not None:
+        room_ids = room_ids[:max(0, int(max_listings))]
+
+    if not room_ids:
+        print("No room IDs discovered from the configured tiles.")
         return
 
-    if not ALL_IDS:
-        print("ALL_IDS is empty; nothing to test.")
+    _save_calendars_for_room_ids(
+        room_ids,
+        _calendar_dir(),
+        resume=resume,
+        start_date=start_date,
+        end_date=end_date,
+    )
+
+
+def test_100_listing_calendar(start_date: date = None, end_date: date = None):
+    """
+    Fetch and save calendar data for a selected 7-day window plus full listing details for
+    the first 50 listing IDs, writing one JSON file per listing into
+    Cabins\\test_listing_calendars.
+    """
+    start_date, end_date = _resolve_date_window(start_date, end_date)
+
+    room_ids = _load_cached_all_ids()
+    if not room_ids:
+        room_ids = get_all_listing_ids_from_tiles(write_all_ids=True, start_date=start_date, end_date=end_date)
+
+    room_ids = room_ids[:50]
+    if not room_ids:
+        print("No room IDs available for test_100_listing_calendar.")
         return
 
-    max_to_test = len(ALL_IDS)
-    # houndred_ids = ALL_IDS[:100]
-    # # print(f"Testing get_calendar for all {max_to_test} IDs in ALL_IDS…")
-    # print(f"Testing get_calendar for all {len(houndred_ids)} IDs in ALL_IDS…")
-    
-#######################################
-    failed_ids = [
-  "1007174889689814800",
-  "1411642844148667600",
-  "574393339422031800",
-  "1559456204414379500",
-  "1482578146774517800",
-  "1272573184647401500",
-    ]
-#######################################
-
-    # Ensure output directory for per-listing calendar JSON files
-    calendar_dir = os.path.join(os.path.dirname(__file__), "calendar")
-    os.makedirs(calendar_dir, exist_ok=True)
-
-    start_total = time.time()
-    for idx, room_id in enumerate(failed_ids, start=1):
-    # for idx, room_id in enumerate(ALL_IDS, start=1):
-        t0 = time.time()
-        try:
-            # Let pyairbnb obtain the API key internally by passing an empty api_key
-            calendar_data = pyairbnb.get_calendar(
-                api_key="",
-                room_id=str(room_id),
-                proxy_url=proxy_url,
-            )
-
-            # Treat completely empty responses as failures (no useful calendar)
-            if (isinstance(calendar_data, (list, dict)) and not calendar_data) or calendar_data is None:
-                elapsed = time.time() - t0
-                print(
-                    f"  [{idx}/{max_to_test}] room_id {room_id}: FAILED (empty calendar) "
-                    f"after {elapsed:.2f}s"
-                )
-                continue
-
-            # Save each calendar response as its own JSON file
-            out_path = os.path.join(calendar_dir, f"{room_id}.json")
-            with open(out_path, "w", encoding="utf-8") as f:
-                json.dump(calendar_data, f, ensure_ascii=False)
-        except Exception as e:
-            elapsed = time.time() - t0
-            print(f"  [{idx}/{max_to_test}] room_id {room_id}: FAILED after {elapsed:.2f}s -> {e}")
-            continue
-
-        elapsed = time.time() - t0
-        print(f"  [{idx}/{max_to_test}] room_id {room_id}: {elapsed:.2f}s (saved to {out_path})")
-
-    total_elapsed = time.time() - start_total
-    print(f"Total time for {max_to_test} get_calendar calls: {total_elapsed:.2f} seconds")
+    _save_calendars_for_room_ids(
+        room_ids,
+        _test_listing_calendars_dir(),
+        resume=False,
+        start_date=start_date,
+        end_date=end_date,
+        include_listing_details=True,
+        clear_output_dir=True,
+    )
 
 
 def get_details_for_listing():
@@ -1118,7 +1963,7 @@ def get_details_for_listing():
 
     for room_id in room_ids:
         try:
-            data = pyairbnb.get_details(
+            data = get_airbnb_details(
                 room_id=room_id,
                 currency=currency,
                 proxy_url=proxy_url,
@@ -1169,22 +2014,16 @@ def get_details_for_listing():
             }
 
             all_simplified.append(simplified)
-        except TypeError as e:
-            # If we hit a 'NoneType' object is not subscriptable error,
-            # stop processing further room_ids but still save what we have.
-            if "NoneType" in str(e) and "not subscriptable" in str(e):
-                print(
-                    f"Stopping details fetch due to TypeError for room_id {room_id}: {e}. "
-                    "Writing collected results so far."
-                )
-                break
-            # Re-raise other TypeErrors so they are not silently hidden
-            raise
+        except (AirbnbListingNotFoundError, AirbnbDetailsParseError) as e:
+            print(f"Skipping room_id {room_id}: {e}")
+        except Exception as e:
+            print(f"Skipping room_id {room_id}: {type(e).__name__}: {e}")
 
 
     # Save all simplified details to a JSON file in a single write
     with open("details_data_all.json", "w", encoding="utf-8") as f:
         json.dump(all_simplified, f, ensure_ascii=False, indent=2)
+    print(f"Saved {len(all_simplified)} listing details to details_data_all.json")
 
 
 def extract_all_ids():
@@ -1194,41 +2033,11 @@ def extract_all_ids():
     room IDs as strings.
     """
 
-    input_path = "search_results_all.json"
-
-    try:
-        with open(input_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except FileNotFoundError:
-        print(f"File not found: {input_path}. Run test() first to generate it.")
-        return
-    except json.JSONDecodeError as e:
-        print(f"Failed to parse {input_path} as JSON: {e}")
+    room_ids = _load_room_ids_from_search_results()
+    if not room_ids:
         return
 
-    if not isinstance(data, list):
-        print(f"Unexpected format in {input_path}: expected a JSON list at top level.")
-        return
-
-    room_ids: list[str] = []
-    for item in data:
-        if not isinstance(item, dict):
-            continue
-        room_id = item.get("room_id")
-        if room_id is not None:
-            room_ids.append(str(room_id))
-
-    output_dir = os.path.dirname(__file__)
-    output_path = os.path.join(output_dir, "all_ids.py")
-
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write("# Auto-generated by extract_all_ids() in airbnb.py\n")
-        f.write("# Contains all room IDs from search_results_all.json as strings.\n\n")
-        f.write("ALL_IDS = [\n")
-        for rid in room_ids:
-            f.write(f"    \"{rid}\",\n")
-        f.write("]\n")
-
+    output_path = _write_all_ids_module(room_ids)
     print(f"Wrote {len(room_ids)} room IDs to {output_path}")
 
 
@@ -1245,6 +2054,7 @@ def get_failed_details():
     proxy_url = ""
     collected = []
     permanently_failed = []
+    failure_details = {}
 
     # Variations that ACTUALLY matter
     guest_variants = [1, 2, 4]
@@ -1252,24 +2062,26 @@ def get_failed_details():
     currency_variants = ["NOK", "EUR"]
 
     # A valid future date window (important)
-    check_in = "2026-02-10"
-    check_out = "2026-02-12"
+    start_date, end_date = _resolve_date_window()
+    check_in = start_date.isoformat()
+    check_out = end_date.isoformat()
 
     for room_id in failed_ids:
         print(f"\nTrying room_id {room_id}")
         success = False
+        hard_failure = False
 
         for adults in guest_variants:
-            if success:
+            if success or hard_failure:
                 break
 
             for language in language_variants:
-                if success:
+                if success or hard_failure:
                     break
 
                 for currency in currency_variants:
                     try:
-                        details = pyairbnb.get_details(
+                        details = get_airbnb_details(
                             room_id=room_id,
                             currency=currency,
                             proxy_url=proxy_url,
@@ -1299,17 +2111,29 @@ def get_failed_details():
                         success = True
                         break
 
+                    except AirbnbListingNotFoundError as e:
+                        print(f"  ✖ failed (adults={adults}, lang={language}, cur={currency}): {e}")
+                        failure_details[room_id] = str(e)
+                        hard_failure = True
+                        break
+                    except AirbnbDetailsParseError as e:
+                        print(f"  ✖ failed (adults={adults}, lang={language}, cur={currency}): {e}")
+                        failure_details[room_id] = str(e)
+                        hard_failure = True
+                        break
                     except TypeError as e:
-                        # Known pyairbnb failure mode
-                        if "NoneType" in str(e) or "invalid details" in str(e):
-                            print(
-                                f"  ✖ failed (adults={adults}, lang={language}, cur={currency})"
-                            )
-                            time.sleep(0.3)
-                        else:
-                            print(f"  ✖ unexpected TypeError: {e}")
+                        print(
+                            f"  ✖ failed (adults={adults}, lang={language}, cur={currency}): "
+                            f"{type(e).__name__}: {e}"
+                        )
+                        failure_details[room_id] = f"{type(e).__name__}: {e}"
+                        time.sleep(0.3)
                     except Exception as e:
-                        print(f"  ✖ exception: {e}")
+                        print(
+                            f"  ✖ failed (adults={adults}, lang={language}, cur={currency}): "
+                            f"{type(e).__name__}: {e}"
+                        )
+                        failure_details[room_id] = f"{type(e).__name__}: {e}"
                         time.sleep(0.3)
 
         if not success:
@@ -1328,6 +2152,10 @@ def get_failed_details():
         with open(fail_path, "w", encoding="utf-8") as f:
             json.dump(permanently_failed, f, indent=2)
 
+        diagnostics_path = os.path.join("details", "permanently_failed_diagnostics.json")
+        with open(diagnostics_path, "w", encoding="utf-8") as f:
+            json.dump(failure_details, f, ensure_ascii=False, indent=2)
+
     print(
         f"\nDone. Success: {len(collected)}, "
         f"permanently failed: {len(permanently_failed)}"
@@ -1335,30 +2163,38 @@ def get_failed_details():
 
 
 def main():
-    # test() # got 9392 listings
-    # get_calendar_for_listing()
+    mode = sys.argv[1].strip().lower() if len(sys.argv) > 1 else "details"
 
-    # build_availability_from_search(
-    #     tiles=tiles_test,               # reuse your existing tiles
-    #     start_date=date(2026, 10, 1),
-    #     end_date=date(2026, 10, 31),
-    #     stay_lengths=(1, 2, 3),
-    #     availability_path="availability_search.json",
-    # )
-    
-    #### 
-    # TEST
-    get_failed_details()  
-  
+    if mode == "details":
+        get_details_for_listing()
+        return
+    if mode == "failed-details":
+        get_failed_details()
+        return
+    if mode == "calendar":
+        selected_window = _prompt_for_airbnb_date_window()
+        if selected_window is None:
+            return
+        start_date, end_date = selected_window
+        get_calendar_for_listing(start_date=start_date, end_date=end_date)
+        return
+    if mode in ("test-100-calendar", "test_100_listing_calendar"):
+        selected_window = _prompt_for_airbnb_date_window()
+        if selected_window is None:
+            return
+        start_date, end_date = selected_window
+        test_100_listing_calendar(start_date=start_date, end_date=end_date)
+        return
+    if mode == "search":
+        test()
+        return
+    if mode == "extract-ids":
+        extract_all_ids()
+        return
 
-
-
-    # extract_all_ids() # DOne once, no need to repeat
-    
-    # start_time = time.time()
-    # get_details_for_listing()
-    # elapsed = time.time() - start_time
-    # print(f"get_details_for_listing took {elapsed:.2f} seconds")
+    raise SystemExit(
+        "Unknown mode. Use one of: details, failed-details, calendar, test-100-calendar, search, extract-ids"
+    )
     
 
 

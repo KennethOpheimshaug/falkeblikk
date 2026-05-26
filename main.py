@@ -613,6 +613,25 @@ def run_test_suite() -> int:
         return 1
 
 
+def run_python_script(script_path: str, *script_args: str) -> int:
+    """Run a repository Python script with the current interpreter."""
+    script_abs = os.path.abspath(script_path)
+    if not os.path.isfile(script_abs):
+        print(f"Script not found: {script_abs}")
+        return 1
+
+    cmd = [sys.executable, "-u", script_abs, *script_args]
+    try:
+        cwd = os.path.abspath(os.path.dirname(__file__))
+        env = os.environ.copy()
+        existing_pythonpath = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = cwd if not existing_pythonpath else os.pathsep.join((cwd, existing_pythonpath))
+        return subprocess.run(cmd, cwd=cwd, env=env).returncode
+    except Exception as error:
+        print(f"Failed to run Python script: {error}")
+        return 1
+
+
 def launch_task(label: str, target: str, runner: Callable[[], int]) -> None:
     clear_screen()
     print(chip("launch", "accent"), paint(label, fg=THEME_TEXT, bold=True))
@@ -636,16 +655,6 @@ def launch_aircraft_snapshot() -> None:
         show_result("Run completed", "Aircraft snapshot completed successfully.", tone="success")
     except Exception as error:
         show_result("Run failed", f"Failed to snap aircraft: {error}", tone="error")
-    wait_key()
-
-
-def show_cabins_placeholder() -> None:
-    clear_screen()
-    show_result(
-        "Cabins",
-        "Cabins is still under construction. The workflow is intentionally left disabled for now.",
-        tone="warning",
-    )
     wait_key()
 
 
@@ -674,7 +683,7 @@ MAIN_MENU = MenuDefinition(
         MenuItem("3", "Shadow analysis", "Run terrain shadow workflows for county batches and time series.", "Qgis\\sunmask_parallel.py", "GRASS + PyQGIS sunmask tooling"),
         MenuItem("4", "Webcams", "Generate the last-15-minutes webcam workflow and update QGIS layers.", "Qgis\\webcams_last15.py", "Windy + DATEX + Kamerakartet"),
         MenuItem("5", "Anagram solver", "Open the text-based anagram and synonym helper.", "Utils\\anagram.py", "Runs in the current Python environment"),
-        MenuItem("6", "Cabins", "Reserved entry point for the cabins workflow.", "Not yet wired", "Currently unavailable"),
+        MenuItem("6", "Cabins", "Browse cabin data collection workflows.", "Cabins\\*.py", "Airbnb + DNT + Statskog"),
         MenuItem("7", "Run tests", "Execute the dedicated regression test suite.", "python -m unittest discover -s Tests", "Runs in the current Python environment"),
     ),
 )
@@ -704,6 +713,17 @@ SUN_MENU = MenuDefinition(
     items=(
         MenuItem("1", "County sunrise and sunset", "Run the parallel county shadow workflow.", "Qgis\\sunmask_parallel.py", "Batch-oriented GRASS processing"),
         MenuItem("2", "Time series processor", "Generate the time-series shadow analysis workflow.", "Qgis\\sunmask_time_series_processor.py", "Creates consecutive shadow intervals"),
+    ),
+)
+
+CABINS_MENU = MenuDefinition(
+    title="Cabins",
+    subtitle="Cabin discovery workflows",
+    items=(
+        MenuItem("1", "Airbnb", "Search Airbnb cabins and fetch listing calendars.", "Cabins\\airbnb.py", "Uses the shared date picker for calendar runs"),
+        MenuItem("2", "DNT", "Fetch cabin data from DNT's cabin search API.", "Cabins\\dnt.py", "Runs in the current Python environment"),
+        MenuItem("3", "Statskog", "Open the placeholder entry point for Statskog cabins.", "Cabins\\statskog.py", "Minimal runnable stub"),
+        MenuItem("4", "Airbnb QGIS layer", "Add the current Airbnb search results as a QGIS project layer.", "Qgis\\airbnb_cabins.py", "Writes a persistent layer under Prod/Fritidsboliger"),
     ),
 )
 
@@ -755,6 +775,29 @@ def sun_analysis_menu() -> None:
             )
 
 
+def cabins_menu() -> None:
+    while True:
+        choice = select_menu_item(CABINS_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            launch_task(
+                "Airbnb",
+                "Cabins\\airbnb.py calendar",
+                lambda: run_python_script(paths.CABINS_AIRBNB_SCRIPT, "calendar"),
+            )
+        elif choice == "2":
+            launch_task("DNT", "Cabins\\dnt.py", lambda: run_python_script(paths.CABINS_DNT_SCRIPT))
+        elif choice == "3":
+            launch_task("Statskog", "Cabins\\statskog.py", lambda: run_python_script(paths.CABINS_STATSKOG_SCRIPT))
+        elif choice == "4":
+            launch_task(
+                "Airbnb QGIS layer",
+                "Qgis\\airbnb_cabins.py",
+                lambda: run_with_qgis_bat(paths.QGIS_AIRBNB_CABINS_SCRIPT),
+            )
+
+
 def menu() -> None:
     while True:
         choice = select_menu_item(MAIN_MENU)
@@ -773,7 +816,7 @@ def menu() -> None:
         elif choice == "5":
             launch_anagram()
         elif choice == "6":
-            show_cabins_placeholder()
+            cabins_menu()
         elif choice == "7":
             launch_task("Run tests", "python -m unittest discover -s Tests", run_test_suite)
 

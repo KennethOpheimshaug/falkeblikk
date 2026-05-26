@@ -27,8 +27,12 @@ QGIS_LTR_BAT = os.getenv(
 # Main launcher script targets
 AIRCRAFT_MAIN_SCRIPT = repo_path("Aircraft", "main.py")
 WEATHER_SCRIPT = repo_path("Weather", "weather.py")
+CABINS_AIRBNB_SCRIPT = repo_path("Cabins", "airbnb.py")
+CABINS_DNT_SCRIPT = repo_path("Cabins", "dnt.py")
+CABINS_STATSKOG_SCRIPT = repo_path("Cabins", "statskog.py")
 QGIS_CONVERTION_SCRIPT = repo_path("Qgis", "convertion.py")
 QGIS_ADD_TEMPORAL_PROPS_SCRIPT = repo_path("Qgis", "add_temporal_props.py")
+QGIS_AIRBNB_CABINS_SCRIPT = repo_path("Qgis", "airbnb_cabins.py")
 QGIS_SUNMASK_PARALLEL_SCRIPT = repo_path("Qgis", "sunmask_parallel.py")
 QGIS_SUNMASK_TIME_SERIES_SCRIPT = repo_path("Qgis", "sunmask_time_series_processor.py")
 QGIS_WEBCAMS_LAST15_SCRIPT = repo_path("Qgis", "webcams_last15.py")

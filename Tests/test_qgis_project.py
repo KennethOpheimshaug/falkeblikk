@@ -10,6 +10,7 @@ from Tests import REPO_ROOT
 
 PROJECT_ARCHIVE = REPO_ROOT / "geosint.qgz"
 PROJECT_XML_NAME = "geosint.qgs"
+AIRBNB_LAYER_FILE = REPO_ROOT / "Qgis" / "airbnb-cabins.gpkg"
 
 
 class QgisProjectTests(unittest.TestCase):
@@ -41,3 +42,19 @@ class QgisProjectTests(unittest.TestCase):
         group_names = {element.attrib.get("name") for element in root.iter("layer-tree-group")}
         self.assertIn("Prod", group_names)
         self.assertIn("Webcams last 15", group_names)
+
+    def test_project_contains_airbnb_cabins_layer(self) -> None:
+        with zipfile.ZipFile(PROJECT_ARCHIVE) as archive:
+            root = ET.fromstring(archive.read(PROJECT_XML_NAME))
+
+        layer_tree_names = {element.attrib.get("name") for element in root.iter("layer-tree-layer")}
+        self.assertIn("airbnb-cabins", layer_tree_names)
+
+        map_layers = {
+            map_layer.findtext("layername"): map_layer.findtext("datasource")
+            for map_layer in root.iter("maplayer")
+            if map_layer.findtext("layername")
+        }
+        self.assertIn("airbnb-cabins", map_layers)
+        self.assertIn("airbnb-cabins.gpkg", map_layers["airbnb-cabins"] or "")
+        self.assertTrue(AIRBNB_LAYER_FILE.exists(), f"Missing Airbnb layer GeoPackage: {AIRBNB_LAYER_FILE}")

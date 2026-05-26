@@ -156,8 +156,12 @@ async def fetch_cabins():
         print("\nFull data for the first pageTitle:")
         print(first_page_data)
 
-# Run the async function
-asyncio.run(fetch_cabins())
+def main():
+    asyncio.run(fetch_cabins())
+
+
+if __name__ == "__main__":
+    main()
 
 # if first_ten_pages:
 #     print("\nFirst 10 pages:")
