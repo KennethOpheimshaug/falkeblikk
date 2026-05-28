@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import argparse
 import json
 import os
+import re
 import sys
 from typing import Any
 
@@ -13,7 +15,8 @@ from Utils.gis_tools import initialize_qgis_application, load_project
 
 AIRBNB_LAYER_NAME = "airbnb-cabins"
 AIRBNB_GROUP_PATH = ("Prod", "Fritidsboliger")
-AIRBNB_RESULTS_JSON = paths.repo_path("search_results_all.json")
+AIRBNB_RESULTS_JSON = paths.repo_path("Cabins", "search_results_all.json")
+AIRBNB_RESULTS_METADATA_JSON = paths.repo_path("Cabins", "search_results_all.meta.json")
 AIRBNB_LAYER_GPKG = paths.repo_path("Qgis", f"{AIRBNB_LAYER_NAME}.gpkg")
 
 
@@ -125,6 +128,51 @@ def load_airbnb_feature_rows(search_results_path: str = AIRBNB_RESULTS_JSON) -> 
     return extract_airbnb_feature_rows(data)
 
 
+def load_search_run_metadata(metadata_path: str = AIRBNB_RESULTS_METADATA_JSON) -> dict[str, Any]:
+    if not metadata_path or not os.path.isfile(metadata_path):
+        return {}
+
+    with open(metadata_path, "r", encoding="utf-8") as handle:
+        metadata = json.load(handle)
+
+    return metadata if isinstance(metadata, dict) else {}
+
+
+def format_airbnb_subgroup_name(metadata: dict[str, Any] | None) -> str:
+    subgroup_name = (metadata or {}).get("subgroup_name")
+    if subgroup_name:
+        return str(subgroup_name)
+
+    area_label = (metadata or {}).get("selected_area_label") or "airbnb"
+    normalized_label = str(area_label).replace("/", "-").strip()
+    if normalized_label.casefold() == "airbnb":
+        return "airbnb"
+    return f"{normalized_label}-airbnb"
+
+
+def resolve_airbnb_layer_name(metadata: dict[str, Any] | None, default_layer_name: str = AIRBNB_LAYER_NAME) -> str:
+    layer_name = _as_text((metadata or {}).get("layer_name")).strip()
+    return layer_name or default_layer_name
+
+
+def _normalize_layer_file_stem(layer_name: str) -> str:
+    normalized = re.sub(r"[^A-Za-z0-9_-]+", "-", _as_text(layer_name)).strip("-")
+    return normalized or AIRBNB_LAYER_NAME
+
+
+def build_airbnb_gpkg_path(
+    metadata: dict[str, Any] | None,
+    default_path: str = AIRBNB_LAYER_GPKG,
+    layer_name: str | None = None,
+) -> str:
+    resolved_layer_name = layer_name or resolve_airbnb_layer_name(metadata)
+    file_stem = _normalize_layer_file_stem(resolved_layer_name)
+    selected_area = (metadata or {}).get("selected_area")
+    if not selected_area:
+        return paths.repo_path("Qgis", f"{file_stem}.gpkg") if file_stem != AIRBNB_LAYER_NAME else default_path
+    return paths.repo_path("Qgis", f"{file_stem}-{selected_area}.gpkg")
+
+
 def _get_or_create_group(parent_group, name: str):
     from qgis.core import QgsLayerTreeGroup
 
@@ -141,11 +189,29 @@ def ensure_group_path(project, group_path: tuple[str, ...] = AIRBNB_GROUP_PATH):
     return current_group
 
 
+def _layer_source_path(layer) -> str:
+    source = layer.source() if hasattr(layer, "source") else ""
+    return os.path.abspath((source or "").split("|", 1)[0]) if source else ""
+
+
 def remove_existing_layer_by_name(project, layer_name: str = AIRBNB_LAYER_NAME) -> int:
     removed_count = 0
     for layer_id, layer in list(project.mapLayers().items()):
         if layer.name() == layer_name:
             project.removeMapLayer(layer_id)
+            removed_count += 1
+    return removed_count
+
+
+def remove_existing_layers_from_group(project, target_group, gpkg_path: str, layer_name: str = AIRBNB_LAYER_NAME) -> int:
+    removed_count = 0
+    expected_source = os.path.abspath(gpkg_path)
+    for child in list(target_group.children()):
+        layer = child.layer() if hasattr(child, "layer") else None
+        if layer is None:
+            continue
+        if layer.name() == layer_name or _layer_source_path(layer) == expected_source:
+            project.removeMapLayer(layer.id())
             removed_count += 1
     return removed_count
 
@@ -267,10 +333,18 @@ def create_permanent_airbnb_layer(rows: list[dict[str, Any]], gpkg_path: str, la
 
 
 def update_airbnb_qgis_layer(
-    search_results_path: str = AIRBNB_RESULTS_JSON,
+    search_results_path: str | None = None,
     project_path: str = paths.QGIS_PROJECT_FILE,
-    gpkg_path: str = AIRBNB_LAYER_GPKG,
+    gpkg_path: str | None = None,
+    metadata_path: str = AIRBNB_RESULTS_METADATA_JSON,
 ) -> int:
+    metadata = load_search_run_metadata(metadata_path)
+    search_results_path = search_results_path or metadata.get("search_results_path") or AIRBNB_RESULTS_JSON
+    layer_name = resolve_airbnb_layer_name(metadata)
+    gpkg_path = gpkg_path or build_airbnb_gpkg_path(metadata, layer_name=layer_name)
+    subgroup_name = format_airbnb_subgroup_name(metadata)
+    target_group_path = AIRBNB_GROUP_PATH + (subgroup_name,)
+
     if not os.path.isfile(search_results_path):
         print(f"❌ Search results file not found: {search_results_path}")
         return 1
@@ -283,9 +357,6 @@ def update_airbnb_qgis_layer(
         f"{stats['duplicate_room_ids']} duplicates skipped, "
         f"{stats['skipped_count']} invalid rows skipped."
     )
-    if not rows:
-        print("❌ No valid Airbnb coordinates were found in search_results_all.json.")
-        return 1
 
     qgs = initialize_qgis_application()
     if qgs is None:
@@ -296,15 +367,22 @@ def update_airbnb_qgis_layer(
         if project is None:
             return 1
 
-        target_group = ensure_group_path(project)
-        print(f"🗂️ Using group path: {'/'.join(AIRBNB_GROUP_PATH)}")
+        target_group = ensure_group_path(project, target_group_path)
+        print(f"🗂️ Using group path: {'/'.join(target_group_path)}")
 
-        removed_count = remove_existing_layer_by_name(project, AIRBNB_LAYER_NAME)
+        removed_count = remove_existing_layers_from_group(project, target_group, gpkg_path, layer_name)
         if removed_count:
-            print(f"🧹 Removed {removed_count} existing '{AIRBNB_LAYER_NAME}' layer(s) from the project.")
+            print(f"🧹 Removed {removed_count} existing '{layer_name}' layer(s) from subgroup '{subgroup_name}'.")
+
+        if not rows:
+            if not project.write():
+                print(f"❌ Failed to save project: {project.error()}")
+                return 1
+            print(f"ℹ️ No valid Airbnb coordinates were found for '{layer_name}'. Existing layer was removed if present.")
+            return 0
 
         target_crs = project.crs() if project.crs().isValid() else None
-        layer = create_permanent_airbnb_layer(rows, gpkg_path, AIRBNB_LAYER_NAME, target_crs=target_crs)
+        layer = create_permanent_airbnb_layer(rows, gpkg_path, layer_name, target_crs=target_crs)
         if layer is None:
             return 1
 
@@ -315,14 +393,26 @@ def update_airbnb_qgis_layer(
             print(f"❌ Failed to save project: {project.error()}")
             return 1
 
-        print(f"✅ Added '{AIRBNB_LAYER_NAME}' to {'/'.join(AIRBNB_GROUP_PATH)} and saved the project.")
+        print(f"✅ Added '{layer_name}' to {'/'.join(target_group_path)} and saved the project.")
         return 0
     finally:
         qgs.exitQgis()
 
 
-def main() -> int:
-    return update_airbnb_qgis_layer()
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Update the Airbnb cabins layer in the QGIS project.")
+    parser.add_argument("--search-results", dest="search_results_path")
+    parser.add_argument("--metadata", dest="metadata_path", default=AIRBNB_RESULTS_METADATA_JSON)
+    parser.add_argument("--project", dest="project_path", default=paths.QGIS_PROJECT_FILE)
+    parser.add_argument("--gpkg", dest="gpkg_path")
+    args = parser.parse_args(argv)
+
+    return update_airbnb_qgis_layer(
+        search_results_path=args.search_results_path,
+        project_path=args.project_path,
+        gpkg_path=args.gpkg_path,
+        metadata_path=args.metadata_path,
+    )
 
 
 if __name__ == "__main__":

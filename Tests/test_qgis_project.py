@@ -11,6 +11,8 @@ from Tests import REPO_ROOT
 PROJECT_ARCHIVE = REPO_ROOT / "geosint.qgz"
 PROJECT_XML_NAME = "geosint.qgs"
 AIRBNB_LAYER_FILE = REPO_ROOT / "Qgis" / "airbnb-cabins.gpkg"
+INATUR_LAYER_FILE = REPO_ROOT / "Qgis" / "inatur-cabins.gpkg"
+INATUR_DIFFERENCE_LAYER_FILE = REPO_ROOT / "Qgis" / "inatur-cabins-not-available.gpkg"
 
 
 class QgisProjectTests(unittest.TestCase):
@@ -56,5 +58,41 @@ class QgisProjectTests(unittest.TestCase):
             if map_layer.findtext("layername")
         }
         self.assertIn("airbnb-cabins", map_layers)
-        self.assertIn("airbnb-cabins.gpkg", map_layers["airbnb-cabins"] or "")
-        self.assertTrue(AIRBNB_LAYER_FILE.exists(), f"Missing Airbnb layer GeoPackage: {AIRBNB_LAYER_FILE}")
+        self.assertIn("airbnb-cabins", map_layers["airbnb-cabins"] or "")
+        self.assertIn(".gpkg", map_layers["airbnb-cabins"] or "")
+        self.assertTrue(any((REPO_ROOT / "Qgis").glob("airbnb-cabins*.gpkg")), "Missing Airbnb layer GeoPackage")
+
+    def test_project_contains_inatur_cabins_layer(self) -> None:
+        with zipfile.ZipFile(PROJECT_ARCHIVE) as archive:
+            root = ET.fromstring(archive.read(PROJECT_XML_NAME))
+
+        layer_tree_names = {element.attrib.get("name") for element in root.iter("layer-tree-layer")}
+        self.assertIn("inatur-cabins", layer_tree_names)
+
+        map_layers = {
+            map_layer.findtext("layername"): map_layer.findtext("datasource")
+            for map_layer in root.iter("maplayer")
+            if map_layer.findtext("layername")
+        }
+        self.assertIn("inatur-cabins", map_layers)
+        self.assertIn("inatur-cabins.gpkg", map_layers["inatur-cabins"] or "")
+        self.assertTrue(INATUR_LAYER_FILE.exists(), f"Missing Inatur layer GeoPackage: {INATUR_LAYER_FILE}")
+
+    def test_project_contains_inatur_unavailable_layer(self) -> None:
+        with zipfile.ZipFile(PROJECT_ARCHIVE) as archive:
+            root = ET.fromstring(archive.read(PROJECT_XML_NAME))
+
+        layer_tree_names = {element.attrib.get("name") for element in root.iter("layer-tree-layer")}
+        self.assertIn("inatur-cabins-not-available", layer_tree_names)
+
+        map_layers = {
+            map_layer.findtext("layername"): map_layer.findtext("datasource")
+            for map_layer in root.iter("maplayer")
+            if map_layer.findtext("layername")
+        }
+        self.assertIn("inatur-cabins-not-available", map_layers)
+        self.assertIn("inatur-cabins-not-available.gpkg", map_layers["inatur-cabins-not-available"] or "")
+        self.assertTrue(
+            INATUR_DIFFERENCE_LAYER_FILE.exists(),
+            f"Missing Inatur unavailable layer GeoPackage: {INATUR_DIFFERENCE_LAYER_FILE}",
+        )

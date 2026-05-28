@@ -6,6 +6,48 @@ from Qgis import airbnb_cabins
 
 
 class AirbnbQgisLayerTests(unittest.TestCase):
+    def test_resolve_airbnb_layer_name_uses_metadata_override(self) -> None:
+        self.assertEqual(
+            airbnb_cabins.resolve_airbnb_layer_name({"layer_name": "all_entries"}),
+            "all_entries",
+        )
+
+    def test_format_airbnb_subgroup_name_uses_selected_area_label(self) -> None:
+        subgroup_name = airbnb_cabins.format_airbnb_subgroup_name(
+            {"selected_area": "rogaland", "selected_area_label": "Rogaland"}
+        )
+        self.assertEqual(subgroup_name, "Rogaland-airbnb")
+
+        grouped_subgroup_name = airbnb_cabins.format_airbnb_subgroup_name(
+            {
+                "selected_area": "osloAkershusVestfoldOstfold",
+                "selected_area_label": "Oslo/Akershus/Vestfold/Østfold",
+            }
+        )
+        self.assertEqual(grouped_subgroup_name, "Oslo-Akershus-Vestfold-Østfold-airbnb")
+
+    def test_build_airbnb_gpkg_path_uses_selected_area_key(self) -> None:
+        gpkg_path = airbnb_cabins.build_airbnb_gpkg_path({"selected_area": "rogaland"})
+        self.assertTrue(gpkg_path.endswith("Qgis\\airbnb-cabins-rogaland.gpkg"))
+
+    def test_build_airbnb_gpkg_path_uses_custom_layer_name_for_all_entries(self) -> None:
+        gpkg_path = airbnb_cabins.build_airbnb_gpkg_path(
+            {"selected_area": "rogaland", "layer_name": "all_entries"}
+        )
+        self.assertTrue(gpkg_path.endswith("Qgis\\all_entries-rogaland.gpkg"))
+
+    def test_build_airbnb_gpkg_path_uses_custom_layer_name_for_check_in_homes(self) -> None:
+        gpkg_path = airbnb_cabins.build_airbnb_gpkg_path(
+            {"selected_area": "rogaland", "layer_name": "check_in_homes"}
+        )
+        self.assertTrue(gpkg_path.endswith("Qgis\\check_in_homes-rogaland.gpkg"))
+
+    def test_build_airbnb_gpkg_path_uses_custom_layer_name_for_unavailable_check_in_homes(self) -> None:
+        gpkg_path = airbnb_cabins.build_airbnb_gpkg_path(
+            {"selected_area": "rogaland", "layer_name": "check_in_homes_not_available"}
+        )
+        self.assertTrue(gpkg_path.endswith("Qgis\\check_in_homes_not_available-rogaland.gpkg"))
+
     def test_extract_airbnb_feature_rows_deduplicates_room_ids_and_handles_longitud(self) -> None:
         rows, stats = airbnb_cabins.extract_airbnb_feature_rows(
             [

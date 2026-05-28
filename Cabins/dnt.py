@@ -18,10 +18,10 @@ Hyttene er åpne eller låst med DNTs standardnøkkel, og kan ha hyttevakt i ses
 
 Fra https://www.dnt.no/sok/?tab=cabins
     Ubetjent
-        353
+        369
 
     Selvbetjent
-        216
+        209
 
 SELECT * FROM turogfriluftsruter.friluftslivtilrettelegging
     "4"	"Benker/bord"

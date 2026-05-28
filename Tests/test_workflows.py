@@ -18,8 +18,20 @@ class WorkflowDefinitionTests(unittest.TestCase):
         self.assertEqual(run_tests_item.label, "Run tests")
         self.assertEqual(run_tests_item.target, "python -m unittest discover -s Tests")
 
+    def test_cabins_menu_exposes_inatur_entry(self) -> None:
+        inatur_item = next((item for item in main.CABINS_MENU.items if item.label == "Inatur"), None)
+
+        self.assertIsNotNone(inatur_item)
+        self.assertEqual(inatur_item.target, "Cabins\\inatur.py")
+
+    def test_cabins_menu_exposes_inatur_qgis_entry(self) -> None:
+        inatur_qgis_item = next((item for item in main.CABINS_MENU.items if item.label == "Inatur QGIS layer"), None)
+
+        self.assertIsNotNone(inatur_qgis_item)
+        self.assertEqual(inatur_qgis_item.target, "Qgis\\inatur_cabins.py")
+
     def test_menu_keys_are_unique_within_each_menu(self) -> None:
-        for menu in (main.MAIN_MENU, main.AIRCRAFT_MENU, main.WEATHER_MENU, main.SUN_MENU):
+        for menu in (main.MAIN_MENU, main.AIRCRAFT_MENU, main.WEATHER_MENU, main.SUN_MENU, main.CABINS_MENU):
             with self.subTest(menu=menu.title):
                 keys = [item.key for item in menu.items]
                 self.assertEqual(len(keys), len(set(keys)))
@@ -28,6 +40,8 @@ class WorkflowDefinitionTests(unittest.TestCase):
         wired_targets = {
             "aircraft": paths.AIRCRAFT_MAIN_SCRIPT,
             "weather": paths.WEATHER_SCRIPT,
+            "inatur": paths.CABINS_INATUR_SCRIPT,
+            "inatur qgis": paths.QGIS_INATUR_CABINS_SCRIPT,
             "radar conversion": paths.QGIS_CONVERTION_SCRIPT,
             "temporal props": paths.QGIS_ADD_TEMPORAL_PROPS_SCRIPT,
             "sunmask": paths.QGIS_SUNMASK_PARALLEL_SCRIPT,

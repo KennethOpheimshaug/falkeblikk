@@ -34,6 +34,8 @@ class PathTests(unittest.TestCase):
             "root launcher": REPO_ROOT / "main.py",
             "aircraft workflow": paths.AIRCRAFT_MAIN_SCRIPT,
             "weather workflow": paths.WEATHER_SCRIPT,
+            "inatur workflow": paths.CABINS_INATUR_SCRIPT,
+            "inatur qgis workflow": paths.QGIS_INATUR_CABINS_SCRIPT,
             "radar conversion": paths.QGIS_CONVERTION_SCRIPT,
             "temporal props": paths.QGIS_ADD_TEMPORAL_PROPS_SCRIPT,
             "sunmask workflow": paths.QGIS_SUNMASK_PARALLEL_SCRIPT,

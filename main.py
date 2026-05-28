@@ -683,7 +683,7 @@ MAIN_MENU = MenuDefinition(
         MenuItem("3", "Shadow analysis", "Run terrain shadow workflows for county batches and time series.", "Qgis\\sunmask_parallel.py", "GRASS + PyQGIS sunmask tooling"),
         MenuItem("4", "Webcams", "Generate the last-15-minutes webcam workflow and update QGIS layers.", "Qgis\\webcams_last15.py", "Windy + DATEX + Kamerakartet"),
         MenuItem("5", "Anagram solver", "Open the text-based anagram and synonym helper.", "Utils\\anagram.py", "Runs in the current Python environment"),
-        MenuItem("6", "Cabins", "Browse cabin data collection workflows.", "Cabins\\*.py", "Airbnb + DNT + Statskog"),
+        MenuItem("6", "Cabins", "Browse cabin data collection workflows.", "Cabins\\*.py", "Airbnb + DNT + Inatur + Statskog + QGIS layers"),
         MenuItem("7", "Run tests", "Execute the dedicated regression test suite.", "python -m unittest discover -s Tests", "Runs in the current Python environment"),
     ),
 )
@@ -722,8 +722,10 @@ CABINS_MENU = MenuDefinition(
     items=(
         MenuItem("1", "Airbnb", "Search Airbnb cabins and fetch listing calendars.", "Cabins\\airbnb.py", "Uses the shared date picker for calendar runs"),
         MenuItem("2", "DNT", "Fetch cabin data from DNT's cabin search API.", "Cabins\\dnt.py", "Runs in the current Python environment"),
-        MenuItem("3", "Statskog", "Open the placeholder entry point for Statskog cabins.", "Cabins\\statskog.py", "Minimal runnable stub"),
-        MenuItem("4", "Airbnb QGIS layer", "Add the current Airbnb search results as a QGIS project layer.", "Qgis\\airbnb_cabins.py", "Writes a persistent layer under Prod/Fritidsboliger"),
+        MenuItem("3", "Inatur", "Search Inatur cabin availability for a chosen date.", "Cabins\\inatur.py", "Uses the shared date picker at launch"),
+        MenuItem("4", "Statskog", "Open the placeholder entry point for Statskog cabins.", "Cabins\\statskog.py", "Minimal runnable stub"),
+        MenuItem("5", "Airbnb QGIS layer", "Add the current Airbnb search results as a QGIS project layer.", "Qgis\\airbnb_cabins.py", "Writes a persistent layer under Prod/Fritidsboliger"),
+        MenuItem("6", "Inatur QGIS layer", "Add all current Inatur cabin coordinates as a QGIS project layer.", "Qgis\\inatur_cabins.py", "Writes the inatur-cabins layer under Prod/Fritidsboliger"),
     ),
 )
 
@@ -789,12 +791,20 @@ def cabins_menu() -> None:
         elif choice == "2":
             launch_task("DNT", "Cabins\\dnt.py", lambda: run_python_script(paths.CABINS_DNT_SCRIPT))
         elif choice == "3":
-            launch_task("Statskog", "Cabins\\statskog.py", lambda: run_python_script(paths.CABINS_STATSKOG_SCRIPT))
+            launch_task("Inatur", "Cabins\\inatur.py", lambda: run_python_script(paths.CABINS_INATUR_SCRIPT))
         elif choice == "4":
+            launch_task("Statskog", "Cabins\\statskog.py", lambda: run_python_script(paths.CABINS_STATSKOG_SCRIPT))
+        elif choice == "5":
             launch_task(
                 "Airbnb QGIS layer",
                 "Qgis\\airbnb_cabins.py",
                 lambda: run_with_qgis_bat(paths.QGIS_AIRBNB_CABINS_SCRIPT),
+            )
+        elif choice == "6":
+            launch_task(
+                "Inatur QGIS layer",
+                "Qgis\\inatur_cabins.py",
+                lambda: run_with_qgis_bat(paths.QGIS_INATUR_CABINS_SCRIPT),
             )
 
 

@@ -8,6 +8,8 @@ import importlib.util
 import re
 import sys
 import requests
+import subprocess
+from functools import lru_cache
 from datetime import date, timedelta
 from collections import defaultdict
 import hashlib
@@ -28,6 +30,16 @@ if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
 from Utils.utils import prompt_for_date
+from Utils.utils import prompt_for_numeric_choice
+from Utils import paths
+
+try:
+    import msvcrt  # type: ignore
+    MSVCRT_AVAILABLE = True
+except ImportError:
+    msvcrt = None  # type: ignore
+    MSVCRT_AVAILABLE = False
+
 
 def _daterange(start: date, end: date):
     d = start
@@ -71,8 +83,29 @@ class AirbnbDetailsParseError(RuntimeError):
     """Raised when Airbnb details HTML no longer matches the parser shape."""
 
 
-AIRBNB_WINDOW_DAYS = 7
+AIRBNB_WINDOW_DAYS = 3
 AIRBNB_PICKER_FORMAT = "%d.%m.%Y"
+AIRBNB_DEFAULT_SEARCH_ZOOM = 5
+AIRBNB_SELECTED_AREA_SEARCH_ZOOM = 5
+AIRBNB_CHECK_IN_HOMES_LAYER_NAME = "check_in_homes"
+AIRBNB_ALL_ENTRIES_LAYER_NAME = "all_entries"
+AIRBNB_UNAVAILABLE_CHECK_IN_HOMES_LAYER_NAME = "check_in_homes_not_available"
+AIRBNB_AREA_CHOICES = (
+    ("vestland", "Vestland", ("Vestland",)),
+    ("rogaland", "Rogaland", ("Rogaland",)),
+    ("agder", "Agder", ("Agder",)),
+    ("telemark", "Telemark", ("Telemark",)),
+    ("buskerud", "Buskerud", ("Buskerud",)),
+    (
+        "osloAkershusVestfoldOstfold",
+        "Oslo/Akershus/Vestfold/Østfold",
+        ("Oslo", "Akershus", "Vestfold", "Østfold"),
+    ),
+    ("moreOgRomsdal", "Møre og Romsdal", ("Møre og Romsdal",)),
+    ("trondelag", "Trøndelag", ("Trøndelag",)),
+    ("innlandet", "Innlandet", ("Innlandet",)),
+)
+AIRBNB_AREA_BY_KEY = {key: {"label": label, "counties": counties} for key, label, counties in AIRBNB_AREA_CHOICES}
 
 
 def _env_worker_count(name: str, default: int) -> int:
@@ -165,6 +198,318 @@ def _prompt_for_airbnb_date_window() -> tuple[date, date] | None:
     return start_date, end_date
 
 
+def _normalize_area_name(value: str) -> str:
+    return " ".join(str(value or "").replace("_", " ").split()).casefold()
+
+
+def _airbnb_area_label(selected_area: str | None) -> str:
+    if not selected_area:
+        return "All areas"
+    return AIRBNB_AREA_BY_KEY.get(selected_area, {}).get("label", selected_area)
+
+
+def _resolve_airbnb_area_counties(selected_area: str) -> tuple[str, ...]:
+    area_definition = AIRBNB_AREA_BY_KEY.get(selected_area)
+    if area_definition is None:
+        raise ValueError(f"Unknown Airbnb area: {selected_area}")
+    return tuple(area_definition["counties"])
+
+
+def _clear_airbnb_menu_screen() -> None:
+    os.system("cls" if os.name == "nt" else "clear")
+
+
+def _display_airbnb_area_menu(options: list[str], selected_index: int, print_func=print) -> None:
+    _clear_airbnb_menu_screen()
+    print_func("Falke+Blikk Airbnb area selection")
+    print_func("=" * 50)
+    print_func("Choose an area of interest for performing cabin search on:")
+    print_func("")
+
+    for index, option in enumerate(options):
+        if index == selected_index:
+            print_func(f"  ► {option} ◄")
+        else:
+            print_func(f"    {option}")
+
+    print_func("")
+    print_func("Use ↑/↓ arrow keys to navigate, Enter to confirm, Esc to go back.")
+
+
+def _prompt_for_airbnb_area_with_arrows(print_func=print) -> str | None:
+    options = [label for _area_key, label, _counties in AIRBNB_AREA_CHOICES]
+    selected_index = 0
+
+    while True:
+        _display_airbnb_area_menu(options, selected_index, print_func=print_func)
+        key = msvcrt.getch()
+        if key in (b"\x00", b"\xe0"):
+            key = msvcrt.getch()
+            if key == b"H":
+                selected_index = (selected_index - 1) % len(options)
+            elif key == b"P":
+                selected_index = (selected_index + 1) % len(options)
+            continue
+
+        if key in (b"\r", b"\n"):
+            selected_area, label, _counties = AIRBNB_AREA_CHOICES[selected_index]
+            _clear_airbnb_menu_screen()
+            print_func(f"Using Airbnb area: {label}")
+            return selected_area
+
+        if key == b"\x1b":
+            print_func("Going back.")
+            return None
+
+
+def _prompt_for_airbnb_area(input_func=input, print_func=print) -> str | None:
+    if (
+        input_func is input
+        and print_func is print
+        and os.name == "nt"
+        and MSVCRT_AVAILABLE
+        and sys.stdin.isatty()
+    ):
+        return _prompt_for_airbnb_area_with_arrows(print_func=print_func)
+
+    print_func("Airbnb area picker")
+    for index, (_area_key, label, _counties) in enumerate(AIRBNB_AREA_CHOICES, start=1):
+        print_func(f"  {index}. {label}")
+
+    selected_index = prompt_for_numeric_choice(
+        "Area",
+        minimum=1,
+        maximum=len(AIRBNB_AREA_CHOICES),
+        default=1,
+        allow_back=True,
+        input_func=input_func,
+        print_func=print_func,
+    )
+    if selected_index is None:
+        print_func("Going back.")
+        return None
+
+    selected_area, label, _counties = AIRBNB_AREA_CHOICES[selected_index - 1]
+    print_func(f"Using Airbnb area: {label}")
+    return selected_area
+
+
+def _iter_geometry_positions(coordinates):
+    if not isinstance(coordinates, list) or not coordinates:
+        return
+
+    first_item = coordinates[0]
+    if isinstance(first_item, (int, float)) and len(coordinates) >= 2:
+        yield float(coordinates[0]), float(coordinates[1])
+        return
+
+    for part in coordinates:
+        yield from _iter_geometry_positions(part)
+
+
+def _geometry_bbox(geometry: dict) -> dict[str, float]:
+    positions = list(_iter_geometry_positions((geometry or {}).get("coordinates")))
+    if not positions:
+        raise ValueError("geometry did not contain any coordinates")
+
+    longitudes = [position[0] for position in positions]
+    latitudes = [position[1] for position in positions]
+    return {
+        "min_lon": min(longitudes),
+        "max_lon": max(longitudes),
+        "min_lat": min(latitudes),
+        "max_lat": max(latitudes),
+    }
+
+
+def _point_on_segment(px: float, py: float, x1: float, y1: float, x2: float, y2: float, *, epsilon: float = 1e-9) -> bool:
+    cross = (py - y1) * (x2 - x1) - (px - x1) * (y2 - y1)
+    if abs(cross) > epsilon:
+        return False
+
+    dot = (px - x1) * (px - x2) + (py - y1) * (py - y2)
+    return dot <= epsilon
+
+
+def _point_in_ring(px: float, py: float, ring: list) -> bool:
+    if not ring:
+        return False
+
+    inside = False
+    ring_length = len(ring)
+    for index in range(ring_length):
+        x1, y1 = ring[index]
+        x2, y2 = ring[(index + 1) % ring_length]
+
+        if _point_on_segment(px, py, x1, y1, x2, y2):
+            return True
+
+        intersects = ((y1 > py) != (y2 > py)) and (
+            px < (x2 - x1) * (py - y1) / ((y2 - y1) or 1e-12) + x1
+        )
+        if intersects:
+            inside = not inside
+    return inside
+
+
+def _polygon_contains_point(px: float, py: float, polygon_coordinates: list) -> bool:
+    if not polygon_coordinates:
+        return False
+
+    outer_ring = polygon_coordinates[0]
+    if not _point_in_ring(px, py, outer_ring):
+        return False
+
+    for hole_ring in polygon_coordinates[1:]:
+        if _point_in_ring(px, py, hole_ring):
+            return False
+
+    return True
+
+
+def _geometry_contains_point(geometry: dict, longitude: float, latitude: float) -> bool:
+    geometry_type = (geometry or {}).get("type")
+    coordinates = (geometry or {}).get("coordinates", [])
+
+    if geometry_type == "Polygon":
+        return _polygon_contains_point(longitude, latitude, coordinates)
+    if geometry_type == "MultiPolygon":
+        return any(_polygon_contains_point(longitude, latitude, polygon) for polygon in coordinates)
+    return False
+
+
+@lru_cache(maxsize=1)
+def _load_county_geometries() -> dict[str, dict]:
+    with open(paths.FYLKER_GEOJSON_FILE, "r", encoding="utf-8") as handle:
+        data = json.load(handle)
+
+    features = data.get("features") if isinstance(data, dict) else None
+    if not features:
+        raise ValueError(f"County GeoJSON is missing features: {paths.FYLKER_GEOJSON_FILE}")
+
+    county_geometries: dict[str, dict] = {}
+    for feature in features:
+        if not isinstance(feature, dict):
+            continue
+        properties = feature.get("properties") or {}
+        geometry = feature.get("geometry") or {}
+        county_name = (
+            properties.get("fylkesnavn")
+            or properties.get("Fylkesnavn")
+            or properties.get("navn")
+            or properties.get("NAME")
+        )
+        if not county_name or not geometry:
+            continue
+
+        county_geometries[_normalize_area_name(county_name)] = {
+            "name": str(county_name),
+            "geometry": geometry,
+            "bbox": _geometry_bbox(geometry),
+        }
+
+    return county_geometries
+
+
+@lru_cache(maxsize=None)
+def _build_selected_area_context(selected_area: str) -> dict:
+    selected_counties = _resolve_airbnb_area_counties(selected_area)
+    county_geometries = _load_county_geometries()
+
+    selected_geometries = []
+    bbox = None
+    for county_name in selected_counties:
+        county_entry = county_geometries.get(_normalize_area_name(county_name))
+        if county_entry is None:
+            raise ValueError(f"County '{county_name}' was not found in {paths.FYLKER_GEOJSON_FILE}")
+
+        selected_geometries.append(county_entry)
+        county_bbox = county_entry["bbox"]
+        if bbox is None:
+            bbox = dict(county_bbox)
+        else:
+            bbox["min_lon"] = min(bbox["min_lon"], county_bbox["min_lon"])
+            bbox["max_lon"] = max(bbox["max_lon"], county_bbox["max_lon"])
+            bbox["min_lat"] = min(bbox["min_lat"], county_bbox["min_lat"])
+            bbox["max_lat"] = max(bbox["max_lat"], county_bbox["max_lat"])
+
+    return {
+        "selected_area": selected_area,
+        "label": _airbnb_area_label(selected_area),
+        "counties": selected_counties,
+        "county_geometries": tuple(selected_geometries),
+        "bbox": bbox,
+    }
+
+
+def _bbox_contains_point(bbox: dict | None, latitude: float, longitude: float) -> bool:
+    if not bbox:
+        return True
+    return (
+        bbox["min_lat"] <= latitude <= bbox["max_lat"]
+        and bbox["min_lon"] <= longitude <= bbox["max_lon"]
+    )
+
+
+def _tile_overlaps_bbox(tile: dict, bbox: dict | None) -> bool:
+    if not bbox:
+        return True
+    return not (
+        tile["ne_long"] < bbox["min_lon"]
+        or tile["sw_long"] > bbox["max_lon"]
+        or tile["ne_lat"] < bbox["min_lat"]
+        or tile["sw_lat"] > bbox["max_lat"]
+    )
+
+
+def _candidate_matches_selected_area(item, area_context: dict | None) -> bool:
+    if area_context is None:
+        return True
+
+    latitude, longitude = extract_coords(item)
+    try:
+        latitude = float(latitude)
+        longitude = float(longitude)
+    except (TypeError, ValueError):
+        return False
+
+    if not _bbox_contains_point(area_context["bbox"], latitude, longitude):
+        return False
+
+    for county_geometry in area_context["county_geometries"]:
+        county_bbox = county_geometry["bbox"]
+        if not _bbox_contains_point(county_bbox, latitude, longitude):
+            continue
+        if _geometry_contains_point(county_geometry["geometry"], longitude, latitude):
+            return True
+    return False
+
+
+def _filter_candidates_to_selected_area(candidates: list, selected_area: str | None) -> list:
+    if not selected_area:
+        return list(candidates)
+
+    area_context = _build_selected_area_context(selected_area)
+    return [item for item in candidates if _candidate_matches_selected_area(item, area_context)]
+
+
+def _selected_base_tiles(selected_area: str | None) -> list[dict]:
+    if not selected_area:
+        return list(AIRBNB_TILES_16)
+
+    area_context = _build_selected_area_context(selected_area)
+    refined_tiles = []
+    for tile in AIRBNB_TILES_16:
+        if not _tile_overlaps_bbox(tile, area_context["bbox"]):
+            continue
+        refined_tiles.extend(
+            subtile
+            for subtile in subdivide_tile_grid(tile, steps_per_axis=4)
+            if _tile_overlaps_bbox(subtile, area_context["bbox"])
+        )
+    return refined_tiles
+
+
 def _iter_month_starts(start_date: date, end_date: date):
     current = date(start_date.year, start_date.month, 1)
     last = date(end_date.year, end_date.month, 1)
@@ -176,13 +521,22 @@ def _iter_month_starts(start_date: date, end_date: date):
             current = date(current.year, current.month + 1, 1)
 
 
-def _build_airbnb_search_config(start_date: date = None, end_date: date = None) -> dict:
+def _build_airbnb_search_config(
+    start_date: date = None,
+    end_date: date = None,
+    selected_area: str | None = None,
+    include_all_entries: bool = False,
+) -> dict:
     resolved_start, resolved_end = _resolve_date_window(start_date, end_date)
-    return {
+    config = {
         **AIRBNB_TILE_SEARCH_OPTIONS,
+        "zoom_value": AIRBNB_SELECTED_AREA_SEARCH_ZOOM if selected_area else AIRBNB_DEFAULT_SEARCH_ZOOM,
         "check_in": resolved_start.isoformat(),
         "check_out": resolved_end.isoformat(),
     }
+    if include_all_entries:
+        config["amenities"] = []
+    return config
 
 
 def _bounded_worker_count(configured_count: int, item_count: int) -> int:
@@ -988,7 +1342,7 @@ def filter_cabins(listings, cabin_keywords=None):
 
 AIRBNB_TILE_SEARCH_OPTIONS = {
     "currency": "NOK",
-    "zoom_value": 2,
+    "zoom_value": AIRBNB_DEFAULT_SEARCH_ZOOM,
     "price_min": 0,
     "price_max": 0,
     "place_type": "Entire home/apt",
@@ -1025,6 +1379,26 @@ def _cabins_dir() -> str:
 
 def _search_results_path() -> str:
     return os.path.join(_cabins_dir(), "search_results_all.json")
+
+
+def _search_results_metadata_path() -> str:
+    return os.path.join(_cabins_dir(), "search_results_all.meta.json")
+
+
+def _all_entries_search_results_path() -> str:
+    return os.path.join(_cabins_dir(), "search_results_all_entries.json")
+
+
+def _all_entries_metadata_path() -> str:
+    return os.path.join(_cabins_dir(), "search_results_all_entries.meta.json")
+
+
+def _unavailable_check_in_homes_search_results_path() -> str:
+    return os.path.join(_cabins_dir(), "search_results_check_in_homes_not_available.json")
+
+
+def _unavailable_check_in_homes_metadata_path() -> str:
+    return os.path.join(_cabins_dir(), "search_results_check_in_homes_not_available.meta.json")
 
 
 def _all_ids_path() -> str:
@@ -1070,6 +1444,37 @@ def subdivide_tile(tile):
     ]
 
 
+def subdivide_tile_grid(tile: dict, steps_per_axis: int = 4) -> list[dict]:
+    if steps_per_axis < 1:
+        raise ValueError("steps_per_axis must be at least 1")
+
+    ne_lat = tile["ne_lat"]
+    ne_long = tile["ne_long"]
+    sw_lat = tile["sw_lat"]
+    sw_long = tile["sw_long"]
+
+    lat_step = (ne_lat - sw_lat) / steps_per_axis
+    long_step = (ne_long - sw_long) / steps_per_axis
+    subtiles = []
+
+    for row_index in range(steps_per_axis):
+        row_ne_lat = ne_lat - (row_index * lat_step)
+        row_sw_lat = ne_lat - ((row_index + 1) * lat_step)
+        for col_index in range(steps_per_axis):
+            col_sw_long = sw_long + (col_index * long_step)
+            col_ne_long = sw_long + ((col_index + 1) * long_step)
+            subtiles.append(
+                {
+                    "ne_lat": row_ne_lat,
+                    "ne_long": col_ne_long,
+                    "sw_lat": row_sw_lat,
+                    "sw_long": col_sw_long,
+                }
+            )
+
+    return subtiles
+
+
 def _write_all_ids_module(room_ids: list[str]):
     output_path = _all_ids_path()
     with open(output_path, "w", encoding="utf-8") as f:
@@ -1082,7 +1487,235 @@ def _write_all_ids_module(room_ids: list[str]):
     return output_path
 
 
-def _load_room_ids_from_search_results(input_path: str = None) -> list[str]:
+def _atomic_write_json_file(path: str, data) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp_path = f"{path}.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, ensure_ascii=False, indent=2)
+    os.replace(tmp_path, path)
+
+
+def _build_simplified_search_results(candidates: list) -> list[dict]:
+    def _primaryline_bodies(obj):
+        bodies = []
+
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if isinstance(k, str) and k.lower() == "primaryline" and isinstance(v, list):
+                    for entry in v:
+                        if isinstance(entry, dict):
+                            body_text = entry.get("body")
+                            if body_text:
+                                bodies.append(body_text)
+                bodies.extend(_primaryline_bodies(v))
+        elif isinstance(obj, list):
+            for item in obj:
+                bodies.extend(_primaryline_bodies(item))
+
+        return bodies
+
+    simplified = []
+    for item in candidates:
+        payload = item.get("listing") if isinstance(item, dict) and isinstance(item.get("listing"), dict) else item
+        if not isinstance(payload, dict):
+            continue
+
+        room_id = _extract_listing_room_id(payload)
+        body_candidates = _primaryline_bodies(payload)
+        if body_candidates:
+            body = body_candidates
+        else:
+            body = payload.get("body") or payload.get("description") or payload.get("summary")
+
+        name = payload.get("name") or payload.get("listingName") or payload.get("public_title")
+        title = payload.get("title") or payload.get("public_title") or payload.get("name")
+        images = (
+            payload.get("images")
+            or payload.get("pictures")
+            or payload.get("picture_urls")
+            or payload.get("pictureUrl")
+            or payload.get("picture_url")
+        )
+
+        coords = payload.get("coordinates")
+        if not isinstance(coords, dict):
+            lat = payload.get("lat") or payload.get("latitude")
+            lng = payload.get("lng") or payload.get("longitude")
+            if lat is not None and lng is not None:
+                coords = {"latitude": lat, "longitude": lng}
+            else:
+                coords = None
+
+        simplified.append(
+            {
+                "room_id": room_id,
+                "body": body,
+                "name": name,
+                "title": title,
+                "images": images,
+                "coordinates": coords,
+            }
+        )
+    return simplified
+
+
+def _format_airbnb_result_subgroup_name(selected_area: str | None) -> str:
+    label = _airbnb_area_label(selected_area).replace("/", "-")
+    label = re.sub(r"\s+", " ", label).strip()
+    return f"{label}-airbnb"
+
+
+def _write_search_run_metadata(
+    *,
+    selected_area: str | None,
+    search_results_path: str,
+    room_ids: list[str],
+    simplified_count: int,
+    metadata_path: str | None = None,
+    all_ids_path: str | None = None,
+    layer_name: str = "airbnb-cabins",
+) -> dict:
+    metadata = {
+        "run_id": datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%S%fZ"),
+        "generated_at": datetime.datetime.now(datetime.UTC).isoformat(),
+        "selected_area": selected_area,
+        "selected_area_label": _airbnb_area_label(selected_area),
+        "selected_counties": list(_resolve_airbnb_area_counties(selected_area)) if selected_area else [],
+        "subgroup_name": _format_airbnb_result_subgroup_name(selected_area),
+        "search_results_path": search_results_path,
+        "all_ids_path": all_ids_path or "",
+        "room_id_count": len(room_ids),
+        "feature_count": simplified_count,
+        "layer_name": layer_name,
+    }
+    _atomic_write_json_file(metadata_path or _search_results_metadata_path(), metadata)
+    return metadata
+
+
+def _trigger_qgis_airbnb_layer_update(metadata_path: str) -> None:
+    bat_path = paths.QGIS_LTR_BAT
+    qgis_script = paths.QGIS_AIRBNB_CABINS_SCRIPT
+    if not os.path.isfile(bat_path):
+        print(f"WARNING: QGIS launcher not found; skipping Airbnb QGIS update: {bat_path}")
+        return
+    if not os.path.isfile(qgis_script):
+        print(f"WARNING: Airbnb QGIS updater not found; skipping project update: {qgis_script}")
+        return
+
+    command = f'"{bat_path}" "{qgis_script}" --metadata "{metadata_path}"'
+    try:
+        rc = subprocess.call(command, shell=True, cwd=REPO_ROOT)
+    except Exception as error:
+        print(f"WARNING: Failed to start Airbnb QGIS updater: {error}")
+        return
+
+    if rc != 0:
+        print(f"WARNING: Airbnb QGIS updater exited with code {rc}. Search results were still saved.")
+
+
+def _persist_search_outputs(
+    candidates: list,
+    room_ids: list[str],
+    selected_area: str | None,
+    *,
+    output_path: str | None = None,
+    metadata_path: str | None = None,
+    write_all_ids: bool = True,
+    layer_name: str = AIRBNB_CHECK_IN_HOMES_LAYER_NAME,
+) -> tuple[int, int]:
+    simplified = _build_simplified_search_results(candidates)
+
+    out_name = output_path or _search_results_path()
+    _atomic_write_json_file(out_name, simplified)
+
+    all_ids_path = _all_ids_path() if write_all_ids else ""
+    if write_all_ids:
+        _write_all_ids_module(room_ids)
+
+    _write_search_run_metadata(
+        selected_area=selected_area,
+        search_results_path=out_name,
+        room_ids=room_ids,
+        simplified_count=len(simplified),
+        metadata_path=metadata_path,
+        all_ids_path=all_ids_path,
+        layer_name=layer_name,
+    )
+    _trigger_qgis_airbnb_layer_update(metadata_path or _search_results_metadata_path())
+    return len(candidates), len(simplified)
+
+
+def _persist_unavailable_check_in_homes_layer(
+    candidates: list,
+    kept_room_ids: list[str],
+    selected_area: str | None,
+) -> tuple[int, int]:
+    kept_room_id_set = {str(room_id) for room_id in kept_room_ids}
+    unavailable_candidates = [
+        item for item in candidates if _extract_listing_room_id(item) in kept_room_id_set
+    ]
+    return _persist_search_outputs(
+        unavailable_candidates,
+        sorted(kept_room_id_set),
+        selected_area,
+        output_path=_unavailable_check_in_homes_search_results_path(),
+        metadata_path=_unavailable_check_in_homes_metadata_path(),
+        write_all_ids=False,
+        layer_name=AIRBNB_UNAVAILABLE_CHECK_IN_HOMES_LAYER_NAME,
+    )
+
+
+def _search_and_persist_airbnb_layers(
+    *,
+    start_date: date = None,
+    end_date: date = None,
+    selected_area: str | None = None,
+) -> dict:
+    filtered_candidates, filtered_room_ids = _search_all_tile_candidates(
+        start_date=start_date,
+        end_date=end_date,
+        selected_area=selected_area,
+    )
+    filtered_used_cached_ids = LAST_SEARCH_USED_CACHED_IDS
+
+    if filtered_candidates and not filtered_used_cached_ids:
+        _persist_search_outputs(
+            filtered_candidates,
+            filtered_room_ids,
+            selected_area,
+            layer_name=AIRBNB_CHECK_IN_HOMES_LAYER_NAME,
+        )
+
+    all_candidates, all_room_ids = _search_all_tile_candidates(
+        start_date=start_date,
+        end_date=end_date,
+        selected_area=selected_area,
+        include_all_entries=True,
+    )
+    all_entries_used_cached_ids = LAST_SEARCH_USED_CACHED_IDS
+
+    if all_candidates and not all_entries_used_cached_ids:
+        _persist_search_outputs(
+            all_candidates,
+            all_room_ids,
+            selected_area,
+            output_path=_all_entries_search_results_path(),
+            metadata_path=_all_entries_metadata_path(),
+            write_all_ids=False,
+            layer_name=AIRBNB_ALL_ENTRIES_LAYER_NAME,
+        )
+
+    return {
+        "filtered_candidates": filtered_candidates,
+        "filtered_room_ids": filtered_room_ids,
+        "filtered_used_cached_ids": filtered_used_cached_ids,
+        "all_candidates": all_candidates,
+        "all_room_ids": all_room_ids,
+        "all_entries_used_cached_ids": all_entries_used_cached_ids,
+    }
+
+
+def _load_room_ids_from_search_results(input_path: str = None, selected_area: str = None) -> list[str]:
     input_path = input_path or _search_results_path()
 
     try:
@@ -1104,6 +1737,8 @@ def _load_room_ids_from_search_results(input_path: str = None) -> list[str]:
     for item in data:
         if not isinstance(item, dict):
             continue
+        if selected_area and not _candidate_matches_selected_area(item, _build_selected_area_context(selected_area)):
+            continue
         room_id = item.get("room_id")
         if room_id is None:
             continue
@@ -1120,17 +1755,29 @@ def _search_all_tile_candidates(
     retry_delay_seconds: float = 1.5,
     start_date: date = None,
     end_date: date = None,
+    selected_area: str = None,
+    include_all_entries: bool = False,
 ):
     global LAST_SEARCH_USED_CACHED_IDS
     import threading
 
     LAST_SEARCH_USED_CACHED_IDS = False
-    search_config = _build_airbnb_search_config(start_date, end_date)
+    search_config = _build_airbnb_search_config(
+        start_date,
+        end_date,
+        selected_area=selected_area,
+        include_all_entries=include_all_entries,
+    )
+    area_context = _build_selected_area_context(selected_area) if selected_area else None
+    base_tiles = _selected_base_tiles(selected_area)
     all_candidates = []
     unique_room_ids = []
     seen_room_ids = set()
     request_semaphore = threading.BoundedSemaphore(
-        _bounded_worker_count(AIRBNB_SEARCH_REQUEST_CONCURRENCY, len(AIRBNB_TILES_16) * 4)
+        _bounded_worker_count(
+            AIRBNB_SEARCH_REQUEST_CONCURRENCY,
+            max(1, len(base_tiles) * 4),
+        )
     )
     rate_limit_lock = threading.Lock()
     next_search_request_time = 0.0
@@ -1178,7 +1825,7 @@ def _search_all_tile_candidates(
         _ensure_pyairbnb_search_request_timeouts()
         search_api_key = pyairbnb_api.get(search_config["proxy_url"])
     except Exception as error:
-        cached_room_ids, cached_source = _load_best_cached_room_ids()
+        cached_room_ids, cached_source = _load_best_cached_room_ids(selected_area=selected_area)
         if cached_room_ids:
                 LAST_SEARCH_USED_CACHED_IDS = True
                 print(
@@ -1188,10 +1835,26 @@ def _search_all_tile_candidates(
                 return [], cached_room_ids
         raise
 
-    print("Searching all tiles and their sub-tiles…")
-    for base_idx, base_tile in enumerate(AIRBNB_TILES_16, start=1):
-        print(f"  Processing base tile {base_idx} of {len(AIRBNB_TILES_16)}")
+    if not base_tiles:
+        print(f"No Airbnb tiles overlap the selected area: {_airbnb_area_label(selected_area)}")
+        return [], []
+
+    if selected_area:
+        print(
+            f"Using Airbnb search zoom {search_config['zoom_value']} for {_airbnb_area_label(selected_area)}"
+        )
+        if include_all_entries:
+            print("Using unfiltered Airbnb amenities for all_entries discovery")
+        print(f"Searching {_airbnb_area_label(selected_area)} tiles and their sub-tiles…")
+    else:
+        print("Searching all tiles and their sub-tiles…")
+    for base_idx, base_tile in enumerate(base_tiles, start=1):
+        print(f"  Processing base tile {base_idx} of {len(base_tiles)}")
         subtiles = subdivide_tile(base_tile)
+        if area_context is not None:
+            subtiles = [tile for tile in subtiles if _tile_overlaps_bbox(tile, area_context["bbox"])]
+        if not subtiles:
+            continue
 
         def _search_subtile(sub_idx: int, tile: dict):
             last_error = None
@@ -1260,6 +1923,11 @@ def _search_all_tile_candidates(
                 continue
 
             candidates_for_tile = result["candidates"]
+            if selected_area:
+                candidates_for_tile = [
+                    item for item in candidates_for_tile
+                    if _candidate_matches_selected_area(item, area_context)
+                ]
             print(
                 f"    Sub-tile {sub_idx}/{len(subtiles)} in base tile {base_idx}: "
                 f"{len(candidates_for_tile)} candidates (running total {len(all_candidates) + len(candidates_for_tile)})"
@@ -1332,12 +2000,20 @@ def _load_room_ids_from_calendar_dir() -> list[str]:
     return sorted(room_ids)
 
 
-def _load_best_cached_room_ids() -> tuple[list[str], str]:
-    sources = [
-        ("Cabins\\calendar", _load_room_ids_from_calendar_dir()),
-        ("Cabins\\all_ids.py", _load_cached_all_ids()),
-        ("Cabins\\search_results_all.json", _load_room_ids_from_search_results()),
-    ]
+def _load_best_cached_room_ids(selected_area: str = None) -> tuple[list[str], str]:
+    if selected_area:
+        sources = [
+            (
+                "Cabins\\search_results_all.json",
+                _load_room_ids_from_search_results(selected_area=selected_area),
+            ),
+        ]
+    else:
+        sources = [
+            ("Cabins\\calendar", _load_room_ids_from_calendar_dir()),
+            ("Cabins\\all_ids.py", _load_cached_all_ids()),
+            ("Cabins\\search_results_all.json", _load_room_ids_from_search_results()),
+        ]
 
     best_source = ""
     best_room_ids: list[str] = []
@@ -1412,6 +2088,46 @@ def _filter_calendar_data_to_date_range(calendar_data, start_date: date, end_dat
     return filtered_months
 
 
+def _iter_calendar_day_payloads(calendar_data):
+    if isinstance(calendar_data, dict):
+        nested_calendar = calendar_data.get("calendar")
+        if nested_calendar is not None:
+            for day_payload in _iter_calendar_day_payloads(nested_calendar):
+                yield day_payload
+            return
+
+        days = calendar_data.get("days")
+        if isinstance(days, list):
+            for day_payload in days:
+                if isinstance(day_payload, dict):
+                    yield day_payload
+        return
+
+    if isinstance(calendar_data, list):
+        for month_data in calendar_data:
+            for day_payload in _iter_calendar_day_payloads(month_data):
+                yield day_payload
+
+
+def _calendar_has_unavailable_day_in_range(calendar_data, start_date: date, end_date: date) -> bool:
+    start_date, end_date = _resolve_date_window(start_date, end_date)
+    for day_payload in _iter_calendar_day_payloads(calendar_data):
+        if not _calendar_date_in_range(day_payload, start_date, end_date):
+            continue
+        if day_payload.get("available") is False:
+            return True
+    return False
+
+
+def _saved_calendar_matches_unavailable_filter(path: str, start_date: date, end_date: date) -> bool:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            calendar_data = json.load(f)
+    except Exception:
+        return False
+    return _calendar_has_unavailable_day_in_range(calendar_data, start_date, end_date)
+
+
 def _clear_json_output_dir(output_dir: str):
     if not os.path.isdir(output_dir):
         return
@@ -1449,7 +2165,9 @@ def _save_calendars_for_room_ids(
     failure_details = {}
     saved_count = 0
     skipped_count = 0
+    filtered_available_count = 0
     max_to_test = len(room_ids)
+    kept_room_ids = []
 
     start_total = time.time()
     pending_jobs = []
@@ -1460,13 +2178,14 @@ def _save_calendars_for_room_ids(
         ordered_job_indices.append(idx)
 
         if resume and _has_saved_calendar(out_path):
-            skipped_count += 1
-            completed_results[idx] = {
-                "idx": idx,
-                "room_id": room_id,
-                "status": "skipped",
-            }
-            continue
+            if _saved_calendar_matches_unavailable_filter(out_path, start_date, end_date):
+                skipped_count += 1
+                completed_results[idx] = {
+                    "idx": idx,
+                    "room_id": room_id,
+                    "status": "skipped",
+                }
+                continue
 
         pending_jobs.append((idx, room_id, out_path))
 
@@ -1542,6 +2261,15 @@ def _save_calendars_for_room_ids(
                     raise ValueError("empty calendar payload")
 
                 calendar_data = _filter_calendar_data_to_date_range(calendar_data, start_date, end_date)
+                if not _calendar_has_unavailable_day_in_range(calendar_data, start_date, end_date):
+                    if os.path.exists(out_path):
+                        os.remove(out_path)
+                    return {
+                        "idx": job_idx,
+                        "room_id": room_id,
+                        "status": "filtered_available",
+                        "elapsed": time.time() - t0,
+                    }
 
                 payload_to_save = calendar_data
                 if include_listing_details:
@@ -1593,7 +2321,7 @@ def _save_calendars_for_room_ids(
     next_print_pointer = 0
 
     def _flush_ready_results() -> None:
-        nonlocal next_print_pointer, saved_count
+        nonlocal next_print_pointer, saved_count, filtered_available_count
         while (
             next_print_pointer < len(ordered_job_indices)
             and ordered_job_indices[next_print_pointer] in completed_results
@@ -1603,14 +2331,24 @@ def _save_calendars_for_room_ids(
             next_print_pointer += 1
 
             if ready_result["status"] == "skipped":
+                kept_room_ids.append(ready_result["room_id"])
                 print(f"  [{ready_idx}/{max_to_test}] room_id {ready_result['room_id']}: skipped existing calendar")
                 continue
 
             if ready_result["status"] == "saved":
                 saved_count += 1
+                kept_room_ids.append(ready_result["room_id"])
                 print(
                     f"  [{ready_idx}/{max_to_test}] room_id {ready_result['room_id']}: "
                     f"{ready_result['elapsed']:.2f}s (saved to {ready_result['out_path']})"
+                )
+                continue
+
+            if ready_result["status"] == "filtered_available":
+                filtered_available_count += 1
+                print(
+                    f"  [{ready_idx}/{max_to_test}] room_id {ready_result['room_id']}: "
+                    "skipped available calendar"
                 )
                 continue
 
@@ -1649,6 +2387,7 @@ def _save_calendars_for_room_ids(
         "discovered_room_ids": max_to_test,
         "saved": saved_count,
         "skipped_existing": skipped_count,
+        "filtered_available": filtered_available_count,
         "failed": len(failed_ids),
         "start_date": start_date.isoformat(),
         "end_date": end_date.isoformat(),
@@ -1659,162 +2398,82 @@ def _save_calendars_for_room_ids(
     total_elapsed = time.time() - start_total
     print(
         f"Total time for {max_to_test} get_calendar calls: {total_elapsed:.2f} seconds "
-        f"(saved={saved_count}, skipped={skipped_count}, failed={len(failed_ids)})"
+        f"(saved={saved_count}, skipped={skipped_count}, filtered_available={filtered_available_count}, failed={len(failed_ids)})"
     )
+    summary["kept_room_ids"] = kept_room_ids
+    return summary
 
 
 def get_all_listing_ids_from_tiles(
     write_all_ids: bool = True,
     start_date: date = None,
     end_date: date = None,
+    selected_area: str = None,
 ) -> list[str]:
-    _, room_ids = _search_all_tile_candidates(start_date=start_date, end_date=end_date)
+    candidates, room_ids = _search_all_tile_candidates(
+        start_date=start_date,
+        end_date=end_date,
+        selected_area=selected_area,
+    )
     if write_all_ids and room_ids and not LAST_SEARCH_USED_CACHED_IDS:
-        output_path = _write_all_ids_module(room_ids)
-        print(f"Wrote {len(room_ids)} room IDs to {output_path}")
+        _persist_search_outputs(candidates, room_ids, selected_area)
+        print(f"Wrote {len(room_ids)} room IDs to {_all_ids_path()}")
     return room_ids
 
 
-def test():
-    candidates, room_ids = _search_all_tile_candidates()
-
-    # Helper to recursively collect body texts from any "primaryLine" blocks
-    def _primaryline_bodies(obj):
-        bodies = []
-
-        if isinstance(obj, dict):
-            for k, v in obj.items():
-                if isinstance(k, str) and k.lower() == "primaryline" and isinstance(v, list):
-                    for entry in v:
-                        if isinstance(entry, dict):
-                            body_text = entry.get("body")
-                            if body_text:
-                                bodies.append(body_text)
-                # Recurse into nested structures
-                bodies.extend(_primaryline_bodies(v))
-        elif isinstance(obj, list):
-            for item in obj:
-                bodies.extend(_primaryline_bodies(item))
-
-        return bodies
-
-    # Build simplified objects with only the requested fields
-    simplified = []
-    for item in candidates:
-        payload = item.get("listing") if isinstance(item, dict) and isinstance(item.get("listing"), dict) else item
-        if not isinstance(payload, dict):
-            continue
-
-        room_id = _extract_listing_room_id(payload)
-
-        # Body: prefer bodies nested anywhere in "primaryLine" structures
-        body_candidates = _primaryline_bodies(payload)
-        if body_candidates:
-            body = body_candidates
-        else:
-            # Fallbacks if primaryLine-style structures are not present
-            body = (
-                payload.get("body")
-                or payload.get("description")
-                or payload.get("summary")
-            )
-
-        name = (
-            payload.get("name")
-            or payload.get("listingName")
-            or payload.get("public_title")
-        )
-
-        title = (
-            payload.get("title")
-            or payload.get("public_title")
-            or payload.get("name")
-        )
-
-        images = (
-            payload.get("images")
-            or payload.get("pictures")
-            or payload.get("picture_urls")
-            or payload.get("pictureUrl")
-            or payload.get("picture_url")
-        )
-
-        coords = payload.get("coordinates")
-        if not isinstance(coords, dict):
-            lat = payload.get("lat") or payload.get("latitude")
-            lng = payload.get("lng") or payload.get("longitude")
-            if lat is not None and lng is not None:
-                coords = {"latitude": lat, "longitude": lng}
-            else:
-                coords = None
-
-        simplified.append(
-            {
-                "room_id": room_id,
-                "body": body,
-                "name": name,
-                "title": title,
-                "images": images,
-                "coordinates": coords,
-            }
-        )
-
-    if not LAST_SEARCH_USED_CACHED_IDS:
-        out_name = _search_results_path()
-        with open(out_name, "w", encoding="utf-8") as f:
-            json.dump(simplified, f, ensure_ascii=False, indent=2)
-
-        if room_ids:
-            _write_all_ids_module(room_ids)
+def test(selected_area: str = None):
+    search_result_sets = _search_and_persist_airbnb_layers(selected_area=selected_area)
+    filtered_candidates = search_result_sets["filtered_candidates"]
+    filtered_room_ids = search_result_sets["filtered_room_ids"]
+    all_candidates = search_result_sets["all_candidates"]
+    all_room_ids = search_result_sets["all_room_ids"]
 
     print(
-        f"Total {len(candidates)} raw places from all tiles, "
-        f"saved {len(simplified)} simplified entries with selected fields and "
-        f"{len(room_ids)} unique room IDs",
+        f"Total {len(filtered_candidates)} filtered places and {len(all_candidates)} all entries "
+        f"from {_airbnb_area_label(selected_area)}, with "
+        f"{len(filtered_room_ids)} filtered room IDs and {len(all_room_ids)} all-entry room IDs",
     )
 
 
-def get_10_listings():
-    """Return up to 10 room IDs (as strings) from tile 1.3.
+def test_all_entries(selected_area: str = None, start_date: date = None, end_date: date = None):
+    candidates, room_ids = _search_all_tile_candidates(
+        start_date=start_date,
+        end_date=end_date,
+        selected_area=selected_area,
+        include_all_entries=True,
+    )
+    if not candidates:
+        print("No Airbnb entries with coordinates were discovered for all_entries.")
+        return
 
-    Uses the same search parameters and bounding box as test(), but only
-    extracts the room_id field and returns it as a list of strings.
-    """
-
-    # Tile 1.3 (SW) from tiles_16
-    tile_1_3 = AIRBNB_TILES_16[2]
-    search_config = _build_airbnb_search_config()
-
-    search_results = pyairbnb.search_all(
-        check_in=search_config["check_in"],
-        check_out=search_config["check_out"],
-        ne_lat=tile_1_3["ne_lat"],
-        ne_long=tile_1_3["ne_long"],
-        sw_lat=tile_1_3["sw_lat"],
-        sw_long=tile_1_3["sw_long"],
-        zoom_value=search_config["zoom_value"],
-        price_min=search_config["price_min"],
-        price_max=search_config["price_max"],
-        place_type=search_config["place_type"],
-        amenities=search_config["amenities"],
-        free_cancellation=search_config["free_cancellation"],
-        currency=search_config["currency"],
-        language=search_config["language"],
-        proxy_url=search_config["proxy_url"],
+    _, simplified_count = _persist_search_outputs(
+        candidates,
+        room_ids,
+        selected_area,
+        output_path=_all_entries_search_results_path(),
+        metadata_path=_all_entries_metadata_path(),
+        write_all_ids=False,
+        layer_name=AIRBNB_ALL_ENTRIES_LAYER_NAME,
+    )
+    print(
+        f"Total {len(candidates)} raw places from {_airbnb_area_label(selected_area)}, "
+        f"saved {simplified_count} entries to all_entries",
     )
 
-    candidates = _extract_candidates(search_results)
 
-    room_ids: list[str] = []
-    for item in candidates:
-        room_id = _extract_listing_room_id(item)
-        if room_id is not None:
-            room_ids.append(room_id)
+def get_10_listings(selected_area: str = None, start_date: date = None, end_date: date = None):
+    """Return up to 10 room IDs (as strings) from the selected Airbnb area."""
+    cached_room_ids = _load_room_ids_from_search_results(selected_area=selected_area)
+    if cached_room_ids:
+        return cached_room_ids[:10]
 
-        if len(room_ids) >= 10:
-            break
-
-    return room_ids
+    room_ids = get_all_listing_ids_from_tiles(
+        write_all_ids=False,
+        start_date=start_date,
+        end_date=end_date,
+        selected_area=selected_area,
+    )
+    return room_ids[:10]
 
 
 def get_calendar_for_listing(
@@ -1823,6 +2482,7 @@ def get_calendar_for_listing(
     room_ids: list[str] = None,
     start_date: date = None,
     end_date: date = None,
+    selected_area: str = None,
 ):
     """
     Fetch calendar data for every unique listing discovered in the configured
@@ -1830,8 +2490,15 @@ def get_calendar_for_listing(
     """
     start_date, end_date = _resolve_date_window(start_date, end_date)
 
+    candidates = None
     if room_ids is None:
-        room_ids = get_all_listing_ids_from_tiles(write_all_ids=True, start_date=start_date, end_date=end_date)
+        search_result_sets = _search_and_persist_airbnb_layers(
+            start_date=start_date,
+            end_date=end_date,
+            selected_area=selected_area,
+        )
+        candidates = search_result_sets["filtered_candidates"]
+        room_ids = search_result_sets["filtered_room_ids"]
     else:
         room_ids = [str(room_id) for room_id in room_ids]
 
@@ -1842,26 +2509,41 @@ def get_calendar_for_listing(
         print("No room IDs discovered from the configured tiles.")
         return
 
-    _save_calendars_for_room_ids(
+    summary = _save_calendars_for_room_ids(
         room_ids,
         _calendar_dir(),
         resume=resume,
         start_date=start_date,
         end_date=end_date,
     )
+    if candidates is not None:
+        _persist_unavailable_check_in_homes_layer(
+            candidates,
+            summary.get("kept_room_ids", []),
+            selected_area,
+        )
 
 
-def test_100_listing_calendar(start_date: date = None, end_date: date = None):
+def test_100_listing_calendar(start_date: date = None, end_date: date = None, selected_area: str = None):
     """
-    Fetch and save calendar data for a selected 7-day window plus full listing details for
+    Fetch and save calendar data for a selected 3-day window plus full listing details for
     the first 50 listing IDs, writing one JSON file per listing into
     Cabins\\test_listing_calendars.
     """
     start_date, end_date = _resolve_date_window(start_date, end_date)
 
-    room_ids = _load_cached_all_ids()
+    room_ids = []
+    if selected_area:
+        room_ids = _load_room_ids_from_search_results(selected_area=selected_area)
+    else:
+        room_ids = _load_cached_all_ids()
     if not room_ids:
-        room_ids = get_all_listing_ids_from_tiles(write_all_ids=True, start_date=start_date, end_date=end_date)
+        room_ids = get_all_listing_ids_from_tiles(
+            write_all_ids=True,
+            start_date=start_date,
+            end_date=end_date,
+            selected_area=selected_area,
+        )
 
     room_ids = room_ids[:50]
     if not room_ids:
@@ -1879,13 +2561,13 @@ def test_100_listing_calendar(start_date: date = None, end_date: date = None):
     )
 
 
-def get_details_for_listing():
+def get_details_for_listing(selected_area: str = None):
     # Use same currency/proxy for all detail calls
     currency = "NOK"
     proxy_url = ""
 
     # Get up to 10 room IDs from the search helper
-    room_ids = get_10_listings()
+    room_ids = get_10_listings(selected_area=selected_area)
     print(f"Fetching details for {len(room_ids)} listings…") 
 
     # --- Helpers to pull specific fields out of an arbitrary nested response ---
@@ -2162,38 +2844,63 @@ def get_failed_details():
     )
 
 
+def _prompt_for_airbnb_area_and_window() -> tuple[str, date, date] | None:
+    selected_area = _prompt_for_airbnb_area()
+    if selected_area is None:
+        return None
+
+    selected_window = _prompt_for_airbnb_date_window()
+    if selected_window is None:
+        return None
+
+    start_date, end_date = selected_window
+    return selected_area, start_date, end_date
+
+
 def main():
     mode = sys.argv[1].strip().lower() if len(sys.argv) > 1 else "details"
 
     if mode == "details":
-        get_details_for_listing()
+        selected_area = _prompt_for_airbnb_area()
+        if selected_area is None:
+            return
+        get_details_for_listing(selected_area=selected_area)
         return
     if mode == "failed-details":
         get_failed_details()
         return
     if mode == "calendar":
-        selected_window = _prompt_for_airbnb_date_window()
-        if selected_window is None:
+        selection = _prompt_for_airbnb_area_and_window()
+        if selection is None:
             return
-        start_date, end_date = selected_window
-        get_calendar_for_listing(start_date=start_date, end_date=end_date)
+        selected_area, start_date, end_date = selection
+        get_calendar_for_listing(start_date=start_date, end_date=end_date, selected_area=selected_area)
         return
     if mode in ("test-100-calendar", "test_100_listing_calendar"):
-        selected_window = _prompt_for_airbnb_date_window()
-        if selected_window is None:
+        selection = _prompt_for_airbnb_area_and_window()
+        if selection is None:
             return
-        start_date, end_date = selected_window
-        test_100_listing_calendar(start_date=start_date, end_date=end_date)
+        selected_area, start_date, end_date = selection
+        test_100_listing_calendar(start_date=start_date, end_date=end_date, selected_area=selected_area)
         return
     if mode == "search":
-        test()
+        selected_area = _prompt_for_airbnb_area()
+        if selected_area is None:
+            return
+        test(selected_area=selected_area)
+        return
+    if mode in ("test-all-entries", "test_all_entries"):
+        selected_area = _prompt_for_airbnb_area()
+        if selected_area is None:
+            return
+        test_all_entries(selected_area=selected_area)
         return
     if mode == "extract-ids":
         extract_all_ids()
         return
 
     raise SystemExit(
-        "Unknown mode. Use one of: details, failed-details, calendar, test-100-calendar, search, extract-ids"
+        "Unknown mode. Use one of: details, failed-details, calendar, test-100-calendar, search, test-all-entries, extract-ids"
     )
     
 
