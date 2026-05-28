@@ -21,6 +21,7 @@ This script processes DEM files to generate time series sunmask analysis:
 import os
 import sys
 import datetime
+import json
 import traceback
 import subprocess
 import threading
@@ -164,6 +165,14 @@ DEFAULT_CONFIG = {
     'use_date_picker': True,
     'use_time_interval_picker': True,
     'selected_time_interval_label': None,
+    'use_manifest_cache': True,
+    'integrate_into_qgis': True,
+    'add_raster_layers': True,
+    'add_vector_layers': True,
+    'add_difference_layers': True,
+    'add_fixed_layers': True,
+    'fix_diff_geometries': True,
+    'build_sunrise_layers': True,
     'max_workers': min(4, os.cpu_count() - 1 if os.cpu_count() and os.cpu_count() > 1 else 1),
     # Cabin layer path (used for Sunrise cabin intersections)
     'cabin_layer_path': r'C:/Users/Kenne/dev/oggeosint/Data/alle_fritidsboliger__matrikkelen.gpkg|layername=alle_fritidsboliger__matrikkelen',
@@ -1061,6 +1070,219 @@ def flatten_worker_results(worker_results):
         difference_results.extend(result.get('difference_results', []))
     return successful_outputs, difference_results
 
+
+def get_worker_manifest_path(output_dir):
+    """Return the per-DEM manifest path."""
+    return os.path.join(output_dir, "_run_manifest.json")
+
+
+def _normalize_manifest_path(path_value):
+    """Normalize a path for manifest comparisons."""
+    return os.path.normcase(os.path.normpath(path_value)) if path_value else None
+
+
+def build_worker_manifest_signature(dem_context, config, time_versions):
+    """Build the config signature used to validate cached worker outputs."""
+    return {
+        'dem_path': _normalize_manifest_path(dem_context.get('dem_path')),
+        'dem_stem': dem_context.get('dem_stem'),
+        'selected_area': dem_context.get('selected_area'),
+        'analysis_date': normalize_analysis_date(config.get('analysis_date')),
+        'timezone': config.get('timezone'),
+        'resolution': config.get('resolution'),
+        'interval_label': format_interval_group_label(config.get('selected_time_interval_label')),
+        'extra_times': sorted(config.get('extra_times') or []),
+        'time_versions': [
+            {
+                'time': version['time'],
+                'label': version['label'],
+                'expected_pattern': version['expected_pattern'],
+            }
+            for version in time_versions
+        ],
+    }
+
+
+def _manifest_file_exists(output_dir, relative_path):
+    """Check whether a manifest-referenced file exists."""
+    if not relative_path:
+        return False
+    return os.path.exists(os.path.join(output_dir, relative_path))
+
+
+def read_worker_manifest(output_dir):
+    """Read and parse the cached worker manifest."""
+    manifest_path = get_worker_manifest_path(output_dir)
+    if not os.path.exists(manifest_path):
+        return None
+    try:
+        with open(manifest_path, "r", encoding="utf-8") as handle:
+            return json.load(handle)
+    except Exception:
+        return None
+
+
+def manifest_matches(manifest, dem_context, config, time_versions, output_dir):
+    """Return True when a manifest matches the requested worker inputs and outputs."""
+    if not isinstance(manifest, dict):
+        return False
+
+    signature = manifest.get('signature')
+    if signature != build_worker_manifest_signature(dem_context, config, time_versions):
+        return False
+
+    successful_outputs = manifest.get('successful_outputs') or []
+    difference_results = manifest.get('difference_results') or []
+    expected_differences = max(0, len(time_versions) - 1)
+    if len(successful_outputs) != len(time_versions) or len(difference_results) != expected_differences:
+        return False
+
+    for output in successful_outputs:
+        if not _manifest_file_exists(output_dir, output.get('file')):
+            return False
+        vector_result = output.get('vector_result') or {}
+        if vector_result and not _manifest_file_exists(output_dir, vector_result.get('vector_file')):
+            return False
+
+    for diff in difference_results:
+        diff_result = diff.get('diff_result') or {}
+        if diff_result and not _manifest_file_exists(output_dir, diff_result.get('diff_file')):
+            return False
+
+    return True
+
+
+def _relativize_output_path(output_dir, path_value):
+    """Store manifest paths relative to the per-DEM output directory."""
+    if not path_value:
+        return None
+    return os.path.relpath(path_value, output_dir)
+
+
+def _absolutize_output_path(output_dir, path_value):
+    """Resolve a manifest relative path back to an absolute path."""
+    if not path_value:
+        return None
+    return os.path.join(output_dir, path_value)
+
+
+def build_worker_manifest(output_dir, dem_context, config, time_versions, successful_outputs, difference_results):
+    """Build the manifest payload for a completed worker run."""
+    return {
+        'signature': build_worker_manifest_signature(dem_context, config, time_versions),
+        'successful_outputs': [
+            {
+                'version': output['version'],
+                'file': _relativize_output_path(output_dir, output.get('file')),
+                'size_mb': output.get('size_mb'),
+                'vector_result': (
+                    {
+                        'vector_file': _relativize_output_path(
+                            output_dir,
+                            (output.get('vector_result') or {}).get('vector_file'),
+                        ),
+                        'size_mb': (output.get('vector_result') or {}).get('size_mb'),
+                    }
+                    if output.get('vector_result')
+                    else None
+                ),
+            }
+            for output in successful_outputs
+        ],
+        'difference_results': [
+            {
+                'from_time': diff.get('from_time'),
+                'to_time': diff.get('to_time'),
+                'from_label': diff.get('from_label'),
+                'to_label': diff.get('to_label'),
+                'diff_result': (
+                    {
+                        'diff_file': _relativize_output_path(
+                            output_dir,
+                            (diff.get('diff_result') or {}).get('diff_file'),
+                        ),
+                        'size_mb': (diff.get('diff_result') or {}).get('size_mb'),
+                    }
+                    if diff.get('diff_result')
+                    else None
+                ),
+            }
+            for diff in difference_results
+        ],
+    }
+
+
+def write_worker_manifest(output_dir, manifest):
+    """Write the manifest atomically after a complete worker run."""
+    manifest_path = get_worker_manifest_path(output_dir)
+    temp_manifest_path = f"{manifest_path}.tmp"
+    with open(temp_manifest_path, "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2, sort_keys=True)
+    os.replace(temp_manifest_path, manifest_path)
+
+
+def hydrate_worker_result_from_manifest(output_dir, dem_context, manifest):
+    """Rebuild worker outputs from a cached manifest without starting GRASS."""
+    successful_outputs = []
+    difference_results = []
+
+    for output in manifest.get('successful_outputs') or []:
+        vector_result = output.get('vector_result') or None
+        successful_outputs.append({
+            'selected_area': dem_context.get('selected_area'),
+            'county_group_name': dem_context.get('county_group_name'),
+            'dem_path': dem_context.get('dem_path'),
+            'dem_stem': dem_context.get('dem_stem'),
+            'version': output['version'],
+            'file': _absolutize_output_path(output_dir, output.get('file')),
+            'grass_layer': None,
+            'grass_layer_name': None,
+            'grass_layer_live': False,
+            'vector_result': (
+                {
+                    'vector_file': _absolutize_output_path(output_dir, vector_result.get('vector_file')),
+                    'grass_vector_layer': None,
+                    'grass_vector_layer_live': False,
+                    'size_mb': vector_result.get('size_mb'),
+                }
+                if vector_result
+                else None
+            ),
+            'size_mb': output.get('size_mb'),
+        })
+
+    for diff in manifest.get('difference_results') or []:
+        diff_result = diff.get('diff_result') or None
+        difference_results.append({
+            'selected_area': dem_context.get('selected_area'),
+            'county_group_name': dem_context.get('county_group_name'),
+            'dem_path': dem_context.get('dem_path'),
+            'dem_stem': dem_context.get('dem_stem'),
+            'from_time': diff.get('from_time'),
+            'to_time': diff.get('to_time'),
+            'from_label': diff.get('from_label'),
+            'to_label': diff.get('to_label'),
+            'diff_result': (
+                {
+                    'diff_file': _absolutize_output_path(output_dir, diff_result.get('diff_file')),
+                    'size_mb': diff_result.get('size_mb'),
+                }
+                if diff_result
+                else None
+            ),
+        })
+
+    return {
+        'dem_context': dem_context,
+        'output_dir': output_dir,
+        'successful_outputs': successful_outputs,
+        'difference_results': difference_results,
+        'missing_time_labels': [],
+        'skipped_differences': [],
+        'error': None,
+        'from_manifest': True,
+    }
+
 # =============================================================================
 # GRASS GIS OPERATIONS
 # =============================================================================
@@ -1205,6 +1427,8 @@ def export_sunmask_to_geotiff(grass_session, sunmask_layer_name, time_config, ou
                 
                 return {
                     'grass_layer': grass_layer,
+                    'grass_layer_name': sunmask_layer_name,
+                    'grass_layer_live': True,
                     'output_file': output_file,
                     'file_size_mb': file_size
                 }
@@ -1354,7 +1578,16 @@ def create_sunmask_vector_layer(vector_file, layer_name):
 # =============================================================================
 # =============================================================================
 
-def rasterize_sunmask_to_vector(grass_session, sunmask_file, output_dir, time_label, config):
+def rasterize_sunmask_to_vector(
+    grass_session,
+    sunmask_file,
+    output_dir,
+    time_label,
+    config,
+    *,
+    grass_raster_name=None,
+    grass_raster_live=False,
+):
     """
     Convert sunmask raster to vector polygons using GRASS GIS.
     
@@ -1373,47 +1606,68 @@ def rasterize_sunmask_to_vector(grass_session, sunmask_file, output_dir, time_la
         # Check if vector already exists
         vector_filename = build_time_series_vector_filename(config, time_label)
         vector_output_file = os.path.join(output_dir, vector_filename)
-        
+        temp_raster = None
+        vector_name = f"sunmask_vector_{time_label}"
+        source_raster_name = grass_raster_name
+
+        if not source_raster_name:
+            temp_raster = f"temp_sunmask_{uuid.uuid4().hex[:8]}"
+            import_success = import_raster_to_grass(grass_session, sunmask_file, temp_raster)
+            if not import_success:
+                return None
+            source_raster_name = temp_raster
+
         if os.path.exists(vector_output_file):
             file_size = os.path.getsize(vector_output_file) / (1024 * 1024)
+            if grass_raster_live and source_raster_name:
+                vector_success = convert_raster_to_vector(grass_session, source_raster_name, vector_name)
+                if not vector_success:
+                    if temp_raster:
+                        cleanup_grass_raster(grass_session, temp_raster)
+                    return None
+                if temp_raster:
+                    cleanup_grass_raster(grass_session, temp_raster)
+                print(f"   ✅ Vector exists on disk and was recreated in GRASS: {vector_filename} ({file_size:.2f} MB)")
+                return {
+                    'vector_file': vector_output_file,
+                    'grass_vector_layer': f"{vector_name}@{grass_session['mapset']}",
+                    'grass_vector_layer_live': True,
+                    'size_mb': file_size
+                }
+
+            if temp_raster:
+                cleanup_grass_raster(grass_session, temp_raster)
             print(f"   ✅ Vector exists: {vector_filename} ({file_size:.2f} MB)")
             return {
                 'vector_file': vector_output_file,
-                'grass_vector_layer': f"sunmask_vector_{time_label}@{grass_session['mapset']}",
+                'grass_vector_layer': None,
+                'grass_vector_layer_live': False,
                 'size_mb': file_size
             }
-        
-        # Create unique layer names
-        timestamp = int(datetime.datetime.now().timestamp())
-        temp_raster = f"temp_sunmask_{timestamp}"
-        temp_vector = f"sunmask_vector_{time_label}"
-        
-        # Import raster to GRASS
-        import_success = import_raster_to_grass(grass_session, sunmask_file, temp_raster)
-        if not import_success:
-            return None
-        
-        # Convert to vector
-        vector_success = convert_raster_to_vector(grass_session, temp_raster, temp_vector)
+
+        vector_success = convert_raster_to_vector(grass_session, source_raster_name, vector_name)
         if not vector_success:
+            if temp_raster:
+                cleanup_grass_raster(grass_session, temp_raster)
             return None
-        
-        # Export to GeoPackage
-        export_success = export_vector_to_geopackage(grass_session, temp_vector, vector_output_file)
+
+        export_success = export_vector_to_geopackage(grass_session, vector_name, vector_output_file)
         if not export_success:
+            if temp_raster:
+                cleanup_grass_raster(grass_session, temp_raster)
             return None
-        
-        # Cleanup temporary raster
-        cleanup_grass_raster(grass_session, temp_raster)
-        
-        # Verify output
+
+        if temp_raster:
+            cleanup_grass_raster(grass_session, temp_raster)
+
         if os.path.exists(vector_output_file):
             file_size = os.path.getsize(vector_output_file) / (1024 * 1024)
             print(f"   ✅ Vector created: {vector_filename} ({file_size:.2f} MB)")
             
             return {
                 'vector_file': vector_output_file,
-                'grass_vector_layer': f"{temp_vector}@{grass_session['mapset']}",
+                'grass_vector_layer': f"{vector_name}@{grass_session['mapset']}",
+                'grass_vector_layer_live': True,
                 'size_mb': file_size
             }
         else:
@@ -1538,7 +1792,7 @@ def cleanup_grass_raster(grass_session, raster_name):
     except Exception:
         pass
 
-def calculate_vector_difference(grass_session, vector_layer1, vector_layer2, time_label1, time_label2, output_dir, config):
+def calculate_vector_difference(grass_session, vector_result1, vector_result2, time_label1, time_label2, output_dir, config):
     """
     Calculate vector difference between consecutive sunmask layers with robust error handling.
     
@@ -1568,12 +1822,15 @@ def calculate_vector_difference(grass_session, vector_layer1, vector_layer2, tim
                 'size_mb': file_size
             }
         
+        vector_layer1 = (vector_result1 or {}).get('vector_file')
+        vector_layer2 = (vector_result2 or {}).get('vector_file')
+
         # Validate input files exist
-        if not os.path.exists(vector_layer1):
+        if not vector_layer1 or not os.path.exists(vector_layer1):
             print(f"   ❌ Vector layer 1 not found: {vector_layer1}")
             return None
-            
-        if not os.path.exists(vector_layer2):
+             
+        if not vector_layer2 or not os.path.exists(vector_layer2):
             print(f"   ❌ Vector layer 2 not found: {vector_layer2}")
             return None
         
@@ -1582,8 +1839,14 @@ def calculate_vector_difference(grass_session, vector_layer1, vector_layer2, tim
         
         # Use GRASS processing only here so worker threads never create QGIS objects.
         print(f"   🌱 Running GRASS processing...")
-        grass_result = perform_grass_difference(grass_session, vector_layer1, vector_layer2, 
-                                               time_label1, time_label2, diff_output_file)
+        grass_result = perform_grass_difference(
+            grass_session,
+            vector_result1,
+            vector_result2,
+            time_label1,
+            time_label2,
+            diff_output_file,
+        )
         if grass_result:
             print(f"   ✅ GRASS processing successful")
             return grass_result
@@ -1595,7 +1858,7 @@ def calculate_vector_difference(grass_session, vector_layer1, vector_layer2, tim
         print(f"   📋 Error details: {traceback.format_exc()}")
         return None
 
-def attempt_qgis_difference(vector_layer1, vector_layer2, output_file):
+def attempt_qgis_difference(vector_layer1, vector_layer2, output_file, config=None):
     """Attempt to use QGIS processing for vector difference."""
     if not verify_qgis_availability():
         return None
@@ -1624,7 +1887,8 @@ def attempt_qgis_difference(vector_layer1, vector_layer2, output_file):
         
         print(f"   🧮 Computing difference...")
         # Align QGIS grid snapping to our configured resolution (e.g., 50 m)
-        grid_size = DEFAULT_CONFIG.get('resolution')
+        resolved_config = config or DEFAULT_CONFIG
+        grid_size = resolved_config.get('resolution')
         if not isinstance(grid_size, (int, float)) or grid_size <= 0:
             grid_size = None
         if grid_size:
@@ -1676,7 +1940,7 @@ def validate_and_fix_geometries_memory(layer):
     except Exception:
         return layer
 
-def attempt_alternative_difference(layer1, layer2, output_file):
+def attempt_alternative_difference(layer1, layer2, output_file, config=None):
     """Alternative difference calculation using buffer method."""
     try:
         from qgis import processing
@@ -1710,7 +1974,8 @@ def attempt_alternative_difference(layer1, layer2, output_file):
         
         # Try difference again
         # Use same grid snapping as main path
-        grid_size = DEFAULT_CONFIG.get('resolution')
+        resolved_config = config or DEFAULT_CONFIG
+        grid_size = resolved_config.get('resolution')
         if not isinstance(grid_size, (int, float)) or grid_size <= 0:
             grid_size = None
         result = processing.run("native:difference", {
@@ -1734,34 +1999,61 @@ def attempt_alternative_difference(layer1, layer2, output_file):
         print(f"   ❌ Alternative method failed: {e}")
         return None
 
-def perform_grass_difference(grass_session, vector_layer1, vector_layer2, time_label1, time_label2, output_file):
+def ensure_vector_layer_in_grass(grass_session, vector_result, default_layer_name):
+    """Return a GRASS vector layer name, importing from disk only when needed."""
+    live_layer_name = (vector_result or {}).get('grass_vector_layer')
+    if live_layer_name and (vector_result or {}).get('grass_vector_layer_live'):
+        return str(live_layer_name).split('@')[0], []
+
+    imported_layer_name = f"{default_layer_name}_{uuid.uuid4().hex[:8]}"
+    vector_file = (vector_result or {}).get('vector_file')
+    if not vector_file or not import_vector_to_grass(grass_session, vector_file, imported_layer_name):
+        return None, []
+    return imported_layer_name, [imported_layer_name]
+
+
+def perform_grass_difference(grass_session, vector_result1, vector_result2, time_label1, time_label2, output_file):
     """Perform vector difference using GRASS GIS."""
     try:
         print(f"   📊 Using GRASS v.overlay")
         
-        # Create unique layer names
-        timestamp = int(datetime.datetime.now().timestamp())
-        temp_vector1 = f"temp_vec1_{timestamp}"
-        temp_vector2 = f"temp_vec2_{timestamp}"
-        temp_diff = f"diff_{time_label1}_{time_label2}"
-        
-        # Import vectors to GRASS
-        if not import_vector_to_grass(grass_session, vector_layer1, temp_vector1):
+        temp_diff = f"diff_{time_label1}_{time_label2}_{uuid.uuid4().hex[:8]}"
+        cleanup_vectors = []
+
+        vector_layer1, cleanup1 = ensure_vector_layer_in_grass(
+            grass_session,
+            vector_result1,
+            f"temp_vec1_{time_label1}",
+        )
+        if not vector_layer1:
             return None
-        
-        if not import_vector_to_grass(grass_session, vector_layer2, temp_vector2):
+
+        vector_layer2, cleanup2 = ensure_vector_layer_in_grass(
+            grass_session,
+            vector_result2,
+            f"temp_vec2_{time_label2}",
+        )
+        if not vector_layer2:
+            if cleanup1:
+                cleanup_grass_vectors(grass_session, cleanup1)
             return None
+
+        cleanup_vectors.extend(cleanup1)
+        cleanup_vectors.extend(cleanup2)
         
         # Calculate difference
-        if not calculate_grass_overlay(grass_session, temp_vector1, temp_vector2, temp_diff):
+        if not calculate_grass_overlay(grass_session, vector_layer1, vector_layer2, temp_diff):
+            if cleanup_vectors:
+                cleanup_grass_vectors(grass_session, cleanup_vectors)
             return None
         
         # Export result
         if not export_vector_to_geopackage(grass_session, temp_diff, output_file):
+            cleanup_grass_vectors(grass_session, cleanup_vectors + [temp_diff])
             return None
         
         # Cleanup
-        cleanup_grass_vectors(grass_session, [temp_vector1, temp_vector2])
+        cleanup_grass_vectors(grass_session, cleanup_vectors + [temp_diff])
         
         if os.path.exists(output_file):
             file_size = os.path.getsize(output_file) / (1024 * 1024)
@@ -2028,19 +2320,37 @@ def integrate_layers_into_qgis_project(successful_outputs, difference_results=No
         print("      📁 Fixed Geometry Layers")
         print("      📁 Sunrise cabins")
 
-        raster_count = add_raster_layers_to_group(project, raster_group, successful_outputs, config)
-        vector_count = add_vector_layers_to_group(project, vector_group, successful_outputs, config)
-        diff_count = add_difference_layers_to_group(project, diff_layer_group, difference_results, config)
+        raster_count = 0
+        vector_count = 0
+        diff_count = 0
+        if (config or {}).get('add_raster_layers', True):
+            raster_count = add_raster_layers_to_group(project, raster_group, successful_outputs, config)
+        if (config or {}).get('add_vector_layers', True):
+            vector_count = add_vector_layers_to_group(project, vector_group, successful_outputs, config)
+        if (config or {}).get('add_difference_layers', True):
+            diff_count = add_difference_layers_to_group(project, diff_layer_group, difference_results, config)
 
         fixed_count = 0
         sunrise_count = 0
         if difference_results:
             try:
-                if difference_results:
+                should_fix_geometries = (
+                    (config or {}).get('fix_diff_geometries', True)
+                    and (
+                        (config or {}).get('add_fixed_layers', True)
+                        or (config or {}).get('build_sunrise_layers', True)
+                    )
+                )
+                if difference_results and should_fix_geometries:
                     difference_results = fix_difference_geometries(difference_results)
-                    fixed_count = add_fixed_difference_layers_to_group(project, fixed_layer_group, difference_results, config)
+                    if (config or {}).get('add_fixed_layers', True):
+                        fixed_count = add_fixed_difference_layers_to_group(project, fixed_layer_group, difference_results, config)
                     cabin_path = (config or {}).get('cabin_layer_path', DEFAULT_CONFIG.get('cabin_layer_path'))
-                    if cabin_path and sunrise_group:
+                    if (
+                        (config or {}).get('build_sunrise_layers', True)
+                        and cabin_path
+                        and sunrise_group
+                    ):
                         sunrise_count = intersect_fixed_layers_with_cabins(
                             project,
                             sunrise_group,
@@ -2423,6 +2733,12 @@ def process_single_dem_time_series(dem_path_info, time_versions, output_root_dir
     worker_config['show_progress_bar'] = bool(worker_config.get('max_workers', 1) <= 1)
 
     print(f"\n🚀 Processing DEM {index}/{total}: {os.path.basename(dem_path)}")
+    if worker_config.get('use_manifest_cache'):
+        manifest = read_worker_manifest(output_dir)
+        if manifest_matches(manifest, dem_context, worker_config, time_versions, output_dir):
+            print(f"♻️ Reusing manifest cache for {dem_context['dem_stem']}")
+            return hydrate_worker_result_from_manifest(output_dir, dem_context, manifest)
+
     existing_files = check_existing_sunmask_files(output_dir, time_versions, dem_context)
     missing_count = len(time_versions) - len(existing_files)
 
@@ -2478,6 +2794,21 @@ def process_single_dem_time_series(dem_path_info, time_versions, output_root_dir
                     f"{time_versions[i]['expected_pattern']}-{time_versions[i + 1]['expected_pattern']}"
                 )
 
+        if (
+            worker_config.get('use_manifest_cache')
+            and len(successful_time_set) == len(time_versions)
+            and len(difference_results) == max(0, len(time_versions) - 1)
+        ):
+            manifest = build_worker_manifest(
+                output_dir,
+                dem_context,
+                worker_config,
+                time_versions,
+                successful_outputs,
+                difference_results,
+            )
+            write_worker_manifest(output_dir, manifest)
+
         return {
             'dem_context': dem_context,
             'output_dir': output_dir,
@@ -2507,6 +2838,34 @@ def process_single_dem_time_series(dem_path_info, time_versions, output_root_dir
         }
 
 
+def resolve_run_configuration(config):
+    """Resolve DEM targets and interactive selections before execution starts."""
+    target_selection = resolve_time_series_targets(config)
+    if not target_selection:
+        return None
+
+    resolved_config = config.copy()
+    resolved_config['selected_area'] = target_selection.get('selected_area')
+
+    selected_analysis_date = resolve_analysis_date(resolved_config)
+    if not selected_analysis_date:
+        return None
+    resolved_config['analysis_date'] = selected_analysis_date
+
+    selected_interval = resolve_selected_time_interval(resolved_config)
+    if not selected_interval:
+        return None
+    resolved_config['selected_time_interval_label'] = selected_interval['label']
+
+    return {
+        'config': resolved_config,
+        'target_selection': target_selection,
+        'selected_analysis_date': selected_analysis_date,
+        'selected_interval': selected_interval,
+        'time_versions': build_time_versions_for_interval(selected_interval),
+    }
+
+
 def process_sunmask_time_series(config=None):
     """
     Main processing function for sunmask time series analysis.
@@ -2530,11 +2889,13 @@ def process_sunmask_time_series(config=None):
     output_dir = os.path.join(config['output_base_dir'], "time_series_analysis")
     os.makedirs(output_dir, exist_ok=True)
 
-    target_selection = resolve_time_series_targets(config)
-    if not target_selection:
-        print(f"❌ DEM targets could not be resolved")
+    resolved_run = resolve_run_configuration(config)
+    if not resolved_run:
+        print(f"❌ Run parameters could not be resolved")
         return False
 
+    config = resolved_run['config']
+    target_selection = resolved_run['target_selection']
     config['selected_area'] = target_selection.get('selected_area')
     dem_file_paths = target_selection.get('dem_file_paths') or []
     missing_dem_files = target_selection.get('missing_dem_files') or []
@@ -2557,18 +2918,9 @@ def process_sunmask_time_series(config=None):
     if len(dem_file_paths) == 1:
         print(f"📊 File size: {os.path.getsize(dem_file_paths[0]) / (1024 * 1024):.2f} MB")
     
-    selected_analysis_date = resolve_analysis_date(config)
-    if not selected_analysis_date:
-        print("❌ Date selection was cancelled")
-        return False
-    config['analysis_date'] = selected_analysis_date
-
-    selected_interval = resolve_selected_time_interval(config)
-    if not selected_interval:
-        print("❌ Time interval selection was cancelled")
-        return False
-    config['selected_time_interval_label'] = selected_interval['label']
-    time_versions = build_time_versions_for_interval(selected_interval)
+    selected_analysis_date = resolved_run['selected_analysis_date']
+    selected_interval = resolved_run['selected_interval']
+    time_versions = resolved_run['time_versions']
     
     print(f"📅 Selected date: {selected_analysis_date}")
     print(f"⏰ Selected interval: {selected_interval['label']}")
@@ -2607,8 +2959,10 @@ def process_sunmask_time_series(config=None):
         successful_outputs.sort(key=lambda item: (item.get('county_group_name') or '', item.get('dem_stem') or '', item['version']['time']))
         difference_results.sort(key=lambda item: (item.get('county_group_name') or '', item.get('dem_stem') or '', item['from_time']))
 
-        print(f"\n🗺️ Integrating layers into QGIS project...")
-        integration_success = integrate_layers_into_qgis_project(successful_outputs, difference_results, config)
+        integration_success = False
+        if config.get('integrate_into_qgis', True):
+            print(f"\n🗺️ Integrating layers into QGIS project...")
+            integration_success = integrate_layers_into_qgis_project(successful_outputs, difference_results, config)
 
         print_processing_summary(
             successful_outputs,
@@ -2705,7 +3059,13 @@ def process_existing_sunmask_file(grass_session, existing_info, version, output_
     
     # Vectorize
     vector_result = rasterize_sunmask_to_vector(
-        grass_session, existing_info['file_path'], output_dir, version['expected_pattern'], dem_context
+        grass_session,
+        existing_info['file_path'],
+        output_dir,
+        version['expected_pattern'],
+        dem_context,
+        grass_raster_name=grass_layer_name,
+        grass_raster_live=True,
     )
     
     return {
@@ -2716,6 +3076,8 @@ def process_existing_sunmask_file(grass_session, existing_info, version, output_
         'version': version,
         'file': existing_info['file_path'],
         'grass_layer': imported_layer,
+        'grass_layer_name': grass_layer_name,
+        'grass_layer_live': True,
         'vector_result': vector_result,
         'size_mb': file_size
     }
@@ -2745,7 +3107,13 @@ def generate_new_sunmask(grass_session, grass_dem_layer, version, current_idx, t
     
     # Vectorize
     vector_result = rasterize_sunmask_to_vector(
-        grass_session, sunmask_result['output_file'], output_dir, version['expected_pattern'], dem_context
+        grass_session,
+        sunmask_result['output_file'],
+        output_dir,
+        version['expected_pattern'],
+        dem_context,
+        grass_raster_name=sunmask_result.get('grass_layer_name'),
+        grass_raster_live=sunmask_result.get('grass_layer_live', False),
     )
     
     return {
@@ -2756,6 +3124,8 @@ def generate_new_sunmask(grass_session, grass_dem_layer, version, current_idx, t
         'version': version,
         'file': sunmask_result['output_file'],
         'grass_layer': sunmask_result['grass_layer'],
+        'grass_layer_name': sunmask_result.get('grass_layer_name'),
+        'grass_layer_live': sunmask_result.get('grass_layer_live', False),
         'vector_result': vector_result,
         'size_mb': sunmask_result['file_size_mb']
     }
@@ -2782,8 +3152,8 @@ def compute_consecutive_differences(grass_session, successful_outputs, output_di
             # Calculate difference
             diff_result = calculate_vector_difference(
                 grass_session,
-                current_output['vector_result']['vector_file'],
-                next_output['vector_result']['vector_file'],
+                current_output['vector_result'],
+                next_output['vector_result'],
                 current_label,
                 next_label,
                 output_dir,
@@ -2923,7 +3293,8 @@ def main():
     
     # Setup environment
     setup_python_path()
-    initialize_qgis_environment()
+    if DEFAULT_CONFIG.get('integrate_into_qgis', True):
+        initialize_qgis_environment()
     
     # Record start time
     start_time = datetime.datetime.now()

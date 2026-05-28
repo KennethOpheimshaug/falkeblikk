@@ -55,3 +55,4 @@ fullflightdata_example.json
 /Cabins/calendar
 /Cabins/test_listing_calendars
 /Data/alle_fritidsboliger__matrikkelen.gpkg
+*.gpkg
