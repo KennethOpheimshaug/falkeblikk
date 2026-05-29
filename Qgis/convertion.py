@@ -137,6 +137,7 @@ def download_last_3h_radar_images(timestamps: List[str]) -> List[str]:
             try:
                 # Append time parameter to the base URL (expects ISO8601 UTC Z)
                 dl_url = f"{RADAR_API_URL}&time={ts}"
+                print(f"   URL: {dl_url}")
                 # Small delay to avoid rate limiting (HTTP 429)
                 time.sleep(SLEEP_BETWEEN_DOWNLOADS_SECONDS)
                 urllib.request.urlretrieve(dl_url, out_path)
@@ -155,6 +156,7 @@ def download_last_3h_radar_images(timestamps: List[str]) -> List[str]:
 def download_radar_image() -> Optional[str]:
     """Download radar image to SRC and optionally run overlay; returns PNG path."""
     print("📥 Downloading radar image …")
+    print(f"   URL: {RADAR_API_URL}")
     try:
         _ensure_dir(FOLDER)
         urllib.request.urlretrieve(RADAR_API_URL, SRC)
