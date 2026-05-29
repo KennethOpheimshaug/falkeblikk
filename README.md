@@ -28,7 +28,7 @@ Besynderlige Løsninger for Integrering og Kreasjoner til Kart
 
 ## Overview
 
-FALKE+BLIKK targets Windows (OSGeo4W or standalone QGIS). GRASS is used via the QGIS-bundled GRASS 8.4. Everything is wired through `main.py`, an interactive CLI menu.
+FALKE+BLIKK targets Windows (OSGeo4W or standalone QGIS). GRASS is used via the QGIS-bundled GRASS 8.4. Everything is wired through `main.py`, an interactive CLI menu where the Cabins section opens dedicated Airbnb, DNT, Inatur, and Statskog submenus.
 
 Primary capabilities:
 
@@ -57,7 +57,7 @@ Primary capabilities:
 | `airbnb.py` | Searches Airbnb cabins and fetches listing calendars |
 | `dnt.py` | Verifies DNT cabin coordinates; derives booking availability from `hyttebestilling.dnt.no` |
 | `inatur.py` | Searches Inatur cabin availability for a chosen date |
-| `statskog.py` | Scrapes 247 Statskog cabin locations from `statskog.no` (EPSG:25833) |
+| `statskog.py` | Scrapes 247 Statskog entries from `statskog.no` (EPSG:25833) and checks availability via Inatur dates plus Statskog `Driftstatus` |
 
 ### Qgis/
 
@@ -68,7 +68,7 @@ Primary capabilities:
 | `airbnb_cabins.py` | Writes `airbnb-cabins.gpkg` | `Prod/Fritidsboliger` |
 | `dnt_cabins.py` | Writes `dnt_cabins.gpkg` + `unavailable_dnt.gpkg` | `Prod/Fritidsboliger` |
 | `inatur_cabins.py` | Writes `inatur-cabins.gpkg` + `inatur-cabins-not-available.gpkg` | `Prod/Fritidsboliger` |
-| `statskog_cabins.py` | Writes `statskog_cabins.gpkg` (247 features, EPSG:25832) | `Prod/Fritidsboliger` |
+| `statskog_cabins.py` | Writes `statskog_cabins.gpkg` (247 features, EPSG:25832) plus `unavailable_statskog_cabins.gpkg` for date-unavailable or non-`Tilgjengelig` rows | `Prod/Fritidsboliger` |
 | `sunmaskV2.py` | GRASS r.sunmask batch processing; exports to `sunmaskRes/` | `Sunmask Layers` |
 | `sunmask_parallel.py` | Parallel county sunrise/sunset sunmask runs | `Prod/` |
 | `sunmask_time_series_processor.py` | Time-series shadow interval generation | `Prod/` |
@@ -170,9 +170,9 @@ All cabin QGIS updater scripts write persistent GeoPackage files and register la
 | Airbnb | `Cabins/airbnb.py` | `Qgis/airbnb_cabins.py` | `airbnb-cabins.gpkg` | varies |
 | DNT | `Cabins/dnt.py` | `Qgis/dnt_cabins.py` | `dnt_cabins.gpkg`, `unavailable_dnt.gpkg` | varies |
 | Inatur | `Cabins/inatur.py` | `Qgis/inatur_cabins.py` | `inatur-cabins.gpkg`, `inatur-cabins-not-available.gpkg` | varies |
-| Statskog | `Cabins/statskog.py` | `Qgis/statskog_cabins.py` | `statskog_cabins.gpkg` | 247 |
+| Statskog | `Cabins/statskog.py` | `Qgis/statskog_cabins.py` | `statskog_cabins.gpkg`, `unavailable_statskog_cabins.gpkg` | 247 |
 
-Statskog data is scraped from the embedded `<cabins-component>` map payload on `statskog.no`. Source coordinates are EPSG:25833 (UTM33N); the QGIS updater reprojects to the project CRS (EPSG:25832, UTM32N).
+Statskog data is scraped from the embedded `<cabins-component>` map payload on `statskog.no`. Source coordinates are EPSG:25833 (UTM33N); the QGIS updater reprojects to the project CRS (EPSG:25832, UTM32N). Availability handling runs as one 247-row pass across 124 Inatur-booked cabins (date-based API), 118 direct Statskog `vis-*` pages (structured `Driftstatus` + detail scraping), and 5 åremål lease rows that are extracted but skipped from day-by-day availability checks.
 
 ---
 

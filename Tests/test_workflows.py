@@ -12,32 +12,88 @@ import main
 
 class WorkflowDefinitionTests(unittest.TestCase):
     def test_home_menu_exposes_run_tests_entry(self) -> None:
-        run_tests_item = next((item for item in main.MAIN_MENU.items if item.key == "7"), None)
+        run_tests_item = next((item for item in main.MAIN_MENU.items if item.label == "Run tests"), None)
 
         self.assertIsNotNone(run_tests_item)
         self.assertEqual(run_tests_item.label, "Run tests")
         self.assertEqual(run_tests_item.target, "python -m unittest discover -s Tests")
 
-    def test_cabins_menu_exposes_inatur_entry(self) -> None:
+    def test_home_menu_does_not_expose_statskog_entry(self) -> None:
+        statskog_item = next((item for item in main.MAIN_MENU.items if item.label == "Statskog"), None)
+
+        self.assertIsNone(statskog_item)
+
+    def test_cabins_menu_exposes_inatur_submenu_entry(self) -> None:
         inatur_item = next((item for item in main.CABINS_MENU.items if item.label == "Inatur"), None)
 
         self.assertIsNotNone(inatur_item)
-        self.assertEqual(inatur_item.target, "Cabins\\inatur.py")
+        self.assertEqual(inatur_item.target, "Inatur submenu")
 
-    def test_cabins_menu_exposes_inatur_qgis_entry(self) -> None:
-        inatur_qgis_item = next((item for item in main.CABINS_MENU.items if item.label == "Inatur QGIS layer"), None)
+    def test_cabins_menu_exposes_airbnb_submenu_entry(self) -> None:
+        airbnb_item = next((item for item in main.CABINS_MENU.items if item.label == "Airbnb"), None)
 
-        self.assertIsNotNone(inatur_qgis_item)
-        self.assertEqual(inatur_qgis_item.target, "Qgis\\inatur_cabins.py")
+        self.assertIsNotNone(airbnb_item)
+        self.assertEqual(airbnb_item.target, "Airbnb submenu")
 
-    def test_cabins_menu_exposes_dnt_qgis_entry(self) -> None:
-        dnt_qgis_item = next((item for item in main.CABINS_MENU.items if item.label == "DNT QGIS layer"), None)
+    def test_cabins_menu_exposes_dnt_submenu_entry(self) -> None:
+        dnt_item = next((item for item in main.CABINS_MENU.items if item.label == "DNT"), None)
 
-        self.assertIsNotNone(dnt_qgis_item)
-        self.assertEqual(dnt_qgis_item.target, "Qgis\\dnt_cabins.py")
+        self.assertIsNotNone(dnt_item)
+        self.assertEqual(dnt_item.target, "DNT submenu")
+
+    def test_cabins_menu_exposes_statskog_submenu_entry(self) -> None:
+        statskog_item = next((item for item in main.CABINS_MENU.items if item.label == "Statskog"), None)
+        self.assertIsNotNone(statskog_item)
+        self.assertEqual(statskog_item.target, "Statskog submenu")
+
+    def test_statskog_menu_exposes_both_statskog_scripts(self) -> None:
+        extractor_item = next((item for item in main.STATSKOG_MENU.items if item.label == "Statskog extractor"), None)
+        qgis_item = next((item for item in main.STATSKOG_MENU.items if item.label == "Statskog QGIS layer"), None)
+
+        self.assertIsNotNone(extractor_item)
+        self.assertEqual(extractor_item.target, "Cabins\\statskog.py")
+        self.assertIsNotNone(qgis_item)
+        self.assertEqual(qgis_item.target, "Qgis\\statskog_cabins.py")
+
+    def test_airbnb_menu_exposes_both_airbnb_scripts(self) -> None:
+        extractor_item = next((item for item in main.AIRBNB_CABINS_MENU.items if item.label == "Airbnb extractor"), None)
+        qgis_item = next((item for item in main.AIRBNB_CABINS_MENU.items if item.label == "Airbnb QGIS layer"), None)
+
+        self.assertIsNotNone(extractor_item)
+        self.assertEqual(extractor_item.target, "Cabins\\airbnb.py calendar")
+        self.assertIsNotNone(qgis_item)
+        self.assertEqual(qgis_item.target, "Qgis\\airbnb_cabins.py")
+
+    def test_inatur_menu_exposes_both_inatur_scripts(self) -> None:
+        extractor_item = next((item for item in main.INATUR_MENU.items if item.label == "Inatur extractor"), None)
+        qgis_item = next((item for item in main.INATUR_MENU.items if item.label == "Inatur QGIS layer"), None)
+
+        self.assertIsNotNone(extractor_item)
+        self.assertEqual(extractor_item.target, "Cabins\\inatur.py")
+        self.assertIsNotNone(qgis_item)
+        self.assertEqual(qgis_item.target, "Qgis\\inatur_cabins.py")
+
+    def test_dnt_menu_exposes_both_dnt_scripts(self) -> None:
+        extractor_item = next((item for item in main.DNT_MENU.items if item.label == "DNT extractor"), None)
+        qgis_item = next((item for item in main.DNT_MENU.items if item.label == "DNT QGIS layer"), None)
+
+        self.assertIsNotNone(extractor_item)
+        self.assertEqual(extractor_item.target, "Cabins\\dnt.py")
+        self.assertIsNotNone(qgis_item)
+        self.assertEqual(qgis_item.target, "Qgis\\dnt_cabins.py")
 
     def test_menu_keys_are_unique_within_each_menu(self) -> None:
-        for menu in (main.MAIN_MENU, main.AIRCRAFT_MENU, main.WEATHER_MENU, main.SUN_MENU, main.CABINS_MENU):
+        for menu in (
+            main.MAIN_MENU,
+            main.AIRCRAFT_MENU,
+            main.WEATHER_MENU,
+            main.SUN_MENU,
+            main.CABINS_MENU,
+            main.AIRBNB_CABINS_MENU,
+            main.INATUR_MENU,
+            main.DNT_MENU,
+            main.STATSKOG_MENU,
+        ):
             with self.subTest(menu=menu.title):
                 keys = [item.key for item in menu.items]
                 self.assertEqual(len(keys), len(set(keys)))
@@ -46,9 +102,13 @@ class WorkflowDefinitionTests(unittest.TestCase):
         wired_targets = {
             "aircraft": paths.AIRCRAFT_MAIN_SCRIPT,
             "weather": paths.WEATHER_SCRIPT,
+            "airbnb": paths.CABINS_AIRBNB_SCRIPT,
             "inatur": paths.CABINS_INATUR_SCRIPT,
+            "statskog": paths.CABINS_STATSKOG_SCRIPT,
+            "airbnb qgis": paths.QGIS_AIRBNB_CABINS_SCRIPT,
             "dnt qgis": paths.QGIS_DNT_CABINS_SCRIPT,
             "inatur qgis": paths.QGIS_INATUR_CABINS_SCRIPT,
+            "statskog qgis": paths.QGIS_STATSKOG_CABINS_SCRIPT,
             "radar conversion": paths.QGIS_CONVERTION_SCRIPT,
             "temporal props": paths.QGIS_ADD_TEMPORAL_PROPS_SCRIPT,
             "sunmask": paths.QGIS_SUNMASK_PARALLEL_SCRIPT,
@@ -113,3 +173,92 @@ class TestSuiteRunnerTests(unittest.TestCase):
             [main.sys.executable, "-m", "unittest", "discover", "-s", "Tests"],
             cwd=str(REPO_ROOT),
         )
+
+
+class MenuDispatchTests(unittest.TestCase):
+    def test_cabins_menu_opens_airbnb_submenu(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["1", None]),
+            patch.object(main, "airbnb_cabins_menu") as mocked_airbnb_menu,
+        ):
+            main.cabins_menu()
+
+        mocked_airbnb_menu.assert_called_once_with()
+
+    def test_cabins_menu_opens_inatur_submenu(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["3", None]),
+            patch.object(main, "inatur_menu") as mocked_inatur_menu,
+        ):
+            main.cabins_menu()
+
+        mocked_inatur_menu.assert_called_once_with()
+
+    def test_cabins_menu_opens_dnt_submenu(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["2", None]),
+            patch.object(main, "dnt_menu") as mocked_dnt_menu,
+        ):
+            main.cabins_menu()
+
+        mocked_dnt_menu.assert_called_once_with()
+
+    def test_airbnb_cabins_menu_launches_extractor(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["1", None]),
+            patch.object(main, "launch_task") as mocked_launch,
+        ):
+            main.airbnb_cabins_menu()
+
+        self.assertEqual(mocked_launch.call_count, 1)
+        self.assertEqual(mocked_launch.call_args.args[:2], ("Airbnb extractor", "Cabins\\airbnb.py calendar"))
+
+    def test_airbnb_cabins_menu_launches_qgis_layer(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["2", None]),
+            patch.object(main, "launch_task") as mocked_launch,
+        ):
+            main.airbnb_cabins_menu()
+
+        self.assertEqual(mocked_launch.call_count, 1)
+        self.assertEqual(mocked_launch.call_args.args[:2], ("Airbnb QGIS layer", "Qgis\\airbnb_cabins.py"))
+
+    def test_inatur_menu_launches_extractor(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["1", None]),
+            patch.object(main, "launch_task") as mocked_launch,
+        ):
+            main.inatur_menu()
+
+        self.assertEqual(mocked_launch.call_count, 1)
+        self.assertEqual(mocked_launch.call_args.args[:2], ("Inatur extractor", "Cabins\\inatur.py"))
+
+    def test_inatur_menu_launches_qgis_layer(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["2", None]),
+            patch.object(main, "launch_task") as mocked_launch,
+        ):
+            main.inatur_menu()
+
+        self.assertEqual(mocked_launch.call_count, 1)
+        self.assertEqual(mocked_launch.call_args.args[:2], ("Inatur QGIS layer", "Qgis\\inatur_cabins.py"))
+
+    def test_dnt_menu_launches_extractor(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["1", None]),
+            patch.object(main, "launch_task") as mocked_launch,
+        ):
+            main.dnt_menu()
+
+        self.assertEqual(mocked_launch.call_count, 1)
+        self.assertEqual(mocked_launch.call_args.args[:2], ("DNT extractor", "Cabins\\dnt.py"))
+
+    def test_dnt_menu_launches_qgis_layer(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["2", None]),
+            patch.object(main, "launch_task") as mocked_launch,
+        ):
+            main.dnt_menu()
+
+        self.assertEqual(mocked_launch.call_count, 1)
+        self.assertEqual(mocked_launch.call_args.args[:2], ("DNT QGIS layer", "Qgis\\dnt_cabins.py"))

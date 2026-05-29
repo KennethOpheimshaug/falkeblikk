@@ -720,14 +720,46 @@ CABINS_MENU = MenuDefinition(
     title="Cabins",
     subtitle="Cabin discovery workflows",
     items=(
-        MenuItem("1", "Airbnb", "Search Airbnb cabins and fetch listing calendars.", "Cabins\\airbnb.py", "Uses the shared date picker for calendar runs"),
-        MenuItem("2", "DNT", "Fetch verified DNT cabins and their booking availability signals.", "Cabins\\dnt.py", "Writes DNT cabin JSON and can build unavailable JSON"),
-        MenuItem("3", "Inatur", "Search Inatur cabin availability for a chosen date.", "Cabins\\inatur.py", "Uses the shared date picker at launch"),
-        MenuItem("4", "Statskog", "Extract Statskog cabin locations from statskog.no.", "Cabins\\statskog.py", "Scrapes 247 cabin features from the embedded map payload"),
-        MenuItem("5", "Airbnb QGIS layer", "Add the current Airbnb search results as a QGIS project layer.", "Qgis\\airbnb_cabins.py", "Writes a persistent layer under Prod/Fritidsboliger"),
-        MenuItem("6", "Inatur QGIS layer", "Add all current Inatur cabin coordinates as a QGIS project layer.", "Qgis\\inatur_cabins.py", "Writes the inatur-cabins layer under Prod/Fritidsboliger"),
-        MenuItem("7", "DNT QGIS layer", "Add the DNT cabins and unavailable DNT cabins as QGIS project layers.", "Qgis\\dnt_cabins.py", "Writes dnt_cabins and unavailable_dnt under Prod/Fritidsboliger"),
-        MenuItem("8", "Statskog QGIS layer", "Add the Statskog cabin locations as a QGIS project layer.", "Qgis\\statskog_cabins.py", "Writes statskog_cabins under Prod/Fritidsboliger"),
+        MenuItem("1", "Airbnb", "Open the dedicated Airbnb extractor and QGIS workflow submenu.", "Airbnb submenu", "Shows the Airbnb extractor and Airbnb QGIS layer"),
+        MenuItem("2", "DNT", "Open the dedicated DNT extractor and QGIS workflow submenu.", "DNT submenu", "Shows the DNT extractor and DNT QGIS layer"),
+        MenuItem("3", "Inatur", "Open the dedicated Inatur extractor and QGIS workflow submenu.", "Inatur submenu", "Shows the Inatur extractor and Inatur QGIS layer"),
+        MenuItem("4", "Statskog", "Open the dedicated Statskog extractor and QGIS workflow submenu.", "Statskog submenu", "Shows the Statskog extractor and Statskog QGIS layer"),
+    ),
+)
+
+AIRBNB_CABINS_MENU = MenuDefinition(
+    title="Airbnb",
+    subtitle="Airbnb extraction and QGIS workflows",
+    items=(
+        MenuItem("1", "Airbnb extractor", "Search Airbnb cabins and fetch listing calendars.", "Cabins\\airbnb.py calendar", "Uses the shared date picker for calendar runs"),
+        MenuItem("2", "Airbnb QGIS layer", "Add the current Airbnb search results as a QGIS project layer.", "Qgis\\airbnb_cabins.py", "Writes a persistent layer under Prod/Fritidsboliger"),
+    ),
+)
+
+INATUR_MENU = MenuDefinition(
+    title="Inatur",
+    subtitle="Inatur extraction and QGIS workflows",
+    items=(
+        MenuItem("1", "Inatur extractor", "Search Inatur cabin availability for a chosen date.", "Cabins\\inatur.py", "Uses the shared date picker at launch"),
+        MenuItem("2", "Inatur QGIS layer", "Add all current Inatur cabin coordinates as a QGIS project layer.", "Qgis\\inatur_cabins.py", "Writes the inatur-cabins layer under Prod/Fritidsboliger"),
+    ),
+)
+
+DNT_MENU = MenuDefinition(
+    title="DNT",
+    subtitle="DNT extraction and QGIS workflows",
+    items=(
+        MenuItem("1", "DNT extractor", "Fetch verified DNT cabins and their booking availability signals.", "Cabins\\dnt.py", "Writes DNT cabin JSON and can build unavailable JSON"),
+        MenuItem("2", "DNT QGIS layer", "Add the DNT cabins and unavailable DNT cabins as QGIS project layers.", "Qgis\\dnt_cabins.py", "Writes dnt_cabins and unavailable_dnt under Prod/Fritidsboliger"),
+    ),
+)
+
+STATSKOG_MENU = MenuDefinition(
+    title="Statskog",
+    subtitle="Statskog extraction and QGIS workflows",
+    items=(
+        MenuItem("1", "Statskog extractor", "Extract Statskog cabin locations and availability from statskog.no.", "Cabins\\statskog.py", "Scrapes 247 cabin features and checks direct/inatur availability"),
+        MenuItem("2", "Statskog QGIS layer", "Add Statskog cabins and unavailable Statskog cabins as QGIS project layers.", "Qgis\\statskog_cabins.py", "Writes statskog_cabins and unavailable_statskog_cabins under Prod/Fritidsboliger"),
     ),
 )
 
@@ -785,36 +817,72 @@ def cabins_menu() -> None:
         if choice is None:
             return
         if choice == "1":
+            airbnb_cabins_menu()
+        elif choice == "2":
+            dnt_menu()
+        elif choice == "3":
+            inatur_menu()
+        elif choice == "4":
+            statskog_menu()
+
+
+def airbnb_cabins_menu() -> None:
+    while True:
+        choice = select_menu_item(AIRBNB_CABINS_MENU)
+        if choice is None:
+            return
+        if choice == "1":
             launch_task(
-                "Airbnb",
+                "Airbnb extractor",
                 "Cabins\\airbnb.py calendar",
                 lambda: run_python_script(paths.CABINS_AIRBNB_SCRIPT, "calendar"),
             )
         elif choice == "2":
-            launch_task("DNT", "Cabins\\dnt.py", lambda: run_python_script(paths.CABINS_DNT_SCRIPT))
-        elif choice == "3":
-            launch_task("Inatur", "Cabins\\inatur.py", lambda: run_python_script(paths.CABINS_INATUR_SCRIPT))
-        elif choice == "4":
-            launch_task("Statskog", "Cabins\\statskog.py", lambda: run_python_script(paths.CABINS_STATSKOG_SCRIPT))
-        elif choice == "5":
             launch_task(
                 "Airbnb QGIS layer",
                 "Qgis\\airbnb_cabins.py",
                 lambda: run_with_qgis_bat(paths.QGIS_AIRBNB_CABINS_SCRIPT),
             )
-        elif choice == "6":
+
+
+def inatur_menu() -> None:
+    while True:
+        choice = select_menu_item(INATUR_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            launch_task("Inatur extractor", "Cabins\\inatur.py", lambda: run_python_script(paths.CABINS_INATUR_SCRIPT))
+        elif choice == "2":
             launch_task(
                 "Inatur QGIS layer",
                 "Qgis\\inatur_cabins.py",
                 lambda: run_with_qgis_bat(paths.QGIS_INATUR_CABINS_SCRIPT),
             )
-        elif choice == "7":
+
+
+def dnt_menu() -> None:
+    while True:
+        choice = select_menu_item(DNT_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            launch_task("DNT extractor", "Cabins\\dnt.py", lambda: run_python_script(paths.CABINS_DNT_SCRIPT))
+        elif choice == "2":
             launch_task(
                 "DNT QGIS layer",
                 "Qgis\\dnt_cabins.py",
                 lambda: run_with_qgis_bat(paths.QGIS_DNT_CABINS_SCRIPT),
             )
-        elif choice == "8":
+
+
+def statskog_menu() -> None:
+    while True:
+        choice = select_menu_item(STATSKOG_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            launch_task("Statskog extractor", "Cabins\\statskog.py", lambda: run_python_script(paths.CABINS_STATSKOG_SCRIPT))
+        elif choice == "2":
             launch_task(
                 "Statskog QGIS layer",
                 "Qgis\\statskog_cabins.py",
