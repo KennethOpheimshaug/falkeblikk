@@ -15,6 +15,7 @@ DNT_LAYER_FILE = REPO_ROOT / "Qgis" / "dnt_cabins.gpkg"
 UNAVAILABLE_DNT_LAYER_FILE = REPO_ROOT / "Qgis" / "unavailable_dnt.gpkg"
 INATUR_LAYER_FILE = REPO_ROOT / "Qgis" / "inatur-cabins.gpkg"
 INATUR_DIFFERENCE_LAYER_FILE = REPO_ROOT / "Qgis" / "inatur-cabins-not-available.gpkg"
+STATSKOG_LAYER_FILE = REPO_ROOT / "Qgis" / "statskog_cabins.gpkg"
 
 
 class QgisProjectTests(unittest.TestCase):
@@ -133,3 +134,19 @@ class QgisProjectTests(unittest.TestCase):
             INATUR_DIFFERENCE_LAYER_FILE.exists(),
             f"Missing Inatur unavailable layer GeoPackage: {INATUR_DIFFERENCE_LAYER_FILE}",
         )
+
+    def test_project_contains_statskog_cabins_layer(self) -> None:
+        with zipfile.ZipFile(PROJECT_ARCHIVE) as archive:
+            root = ET.fromstring(archive.read(PROJECT_XML_NAME))
+
+        layer_tree_names = {element.attrib.get("name") for element in root.iter("layer-tree-layer")}
+        self.assertIn("statskog_cabins", layer_tree_names)
+
+        map_layers = {
+            map_layer.findtext("layername"): map_layer.findtext("datasource")
+            for map_layer in root.iter("maplayer")
+            if map_layer.findtext("layername")
+        }
+        self.assertIn("statskog_cabins", map_layers)
+        self.assertIn("statskog_cabins.gpkg", map_layers["statskog_cabins"] or "")
+        self.assertTrue(STATSKOG_LAYER_FILE.exists(), f"Missing Statskog layer GeoPackage: {STATSKOG_LAYER_FILE}")
