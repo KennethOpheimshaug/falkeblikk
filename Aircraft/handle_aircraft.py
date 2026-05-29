@@ -1,6 +1,9 @@
 import time
 from typing import Dict, List, Optional, Tuple
-from FlightRadar24 import FlightRadar24API
+try:
+    from .fr_api_compat import FlightRadar24API
+except ImportError:
+    from fr_api_compat import FlightRadar24API
 import os, sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from Utils import utils, paths
@@ -444,4 +447,3 @@ def main() -> None:
 
 if __name__ == "__main__":
 	main()
-

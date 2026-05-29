@@ -1,4 +1,7 @@
-from FlightRadar24 import FlightRadar24API
+try:
+    from .fr_api_compat import FlightRadar24API
+except ImportError:
+    from fr_api_compat import FlightRadar24API
 from datetime import datetime, timedelta, timezone
 from dateutil import tz
 from prettytable import PrettyTable
@@ -114,17 +117,7 @@ def handle_flight_detail_error(flight, error):
     datetime_utc = datetime.fromtimestamp(flight.time)
     local_time = datetime_utc.astimezone(tz.tzlocal()).strftime('%H:%M:%S %d %B')
     print(f'Error occurred while getting flight details: {error}. Flight {flight}')
-    flight_info = {
-        'flight_id': flight.id,
-        'aircraft_code': flight.aircraft_code,
-        'coordinates': f'POINT({flight.longitude} {flight.latitude})',
-        'heading': flight.heading,
-        'altitude': flight.altitude,
-        'groundspeed': flight.ground_speed,
-        'registration': flight.registration,
-        'timestamp': flight.time,
-        'formatted_time': local_time,
-    }
+    flight_info = create_flight_info(flight, 'Unknown Model', local_time, 'N/A')
     detail_errors.append(flight_info)
     return flight_info
 
