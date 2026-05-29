@@ -721,11 +721,13 @@ CABINS_MENU = MenuDefinition(
     subtitle="Cabin discovery workflows",
     items=(
         MenuItem("1", "Airbnb", "Search Airbnb cabins and fetch listing calendars.", "Cabins\\airbnb.py", "Uses the shared date picker for calendar runs"),
-        MenuItem("2", "DNT", "Fetch cabin data from DNT's cabin search API.", "Cabins\\dnt.py", "Runs in the current Python environment"),
+        MenuItem("2", "DNT", "Fetch verified DNT cabins and their booking availability signals.", "Cabins\\dnt.py", "Writes DNT cabin JSON and can build unavailable JSON"),
         MenuItem("3", "Inatur", "Search Inatur cabin availability for a chosen date.", "Cabins\\inatur.py", "Uses the shared date picker at launch"),
-        MenuItem("4", "Statskog", "Open the placeholder entry point for Statskog cabins.", "Cabins\\statskog.py", "Minimal runnable stub"),
+        MenuItem("4", "Statskog", "Extract Statskog cabin locations from statskog.no.", "Cabins\\statskog.py", "Scrapes 247 cabin features from the embedded map payload"),
         MenuItem("5", "Airbnb QGIS layer", "Add the current Airbnb search results as a QGIS project layer.", "Qgis\\airbnb_cabins.py", "Writes a persistent layer under Prod/Fritidsboliger"),
         MenuItem("6", "Inatur QGIS layer", "Add all current Inatur cabin coordinates as a QGIS project layer.", "Qgis\\inatur_cabins.py", "Writes the inatur-cabins layer under Prod/Fritidsboliger"),
+        MenuItem("7", "DNT QGIS layer", "Add the DNT cabins and unavailable DNT cabins as QGIS project layers.", "Qgis\\dnt_cabins.py", "Writes dnt_cabins and unavailable_dnt under Prod/Fritidsboliger"),
+        MenuItem("8", "Statskog QGIS layer", "Add the Statskog cabin locations as a QGIS project layer.", "Qgis\\statskog_cabins.py", "Writes statskog_cabins under Prod/Fritidsboliger"),
     ),
 )
 
@@ -805,6 +807,18 @@ def cabins_menu() -> None:
                 "Inatur QGIS layer",
                 "Qgis\\inatur_cabins.py",
                 lambda: run_with_qgis_bat(paths.QGIS_INATUR_CABINS_SCRIPT),
+            )
+        elif choice == "7":
+            launch_task(
+                "DNT QGIS layer",
+                "Qgis\\dnt_cabins.py",
+                lambda: run_with_qgis_bat(paths.QGIS_DNT_CABINS_SCRIPT),
+            )
+        elif choice == "8":
+            launch_task(
+                "Statskog QGIS layer",
+                "Qgis\\statskog_cabins.py",
+                lambda: run_with_qgis_bat(paths.QGIS_STATSKOG_CABINS_SCRIPT),
             )
 
 

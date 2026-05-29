@@ -11,6 +11,8 @@ from Tests import REPO_ROOT
 PROJECT_ARCHIVE = REPO_ROOT / "geosint.qgz"
 PROJECT_XML_NAME = "geosint.qgs"
 AIRBNB_LAYER_FILE = REPO_ROOT / "Qgis" / "airbnb-cabins.gpkg"
+DNT_LAYER_FILE = REPO_ROOT / "Qgis" / "dnt_cabins.gpkg"
+UNAVAILABLE_DNT_LAYER_FILE = REPO_ROOT / "Qgis" / "unavailable_dnt.gpkg"
 INATUR_LAYER_FILE = REPO_ROOT / "Qgis" / "inatur-cabins.gpkg"
 INATUR_DIFFERENCE_LAYER_FILE = REPO_ROOT / "Qgis" / "inatur-cabins-not-available.gpkg"
 
@@ -61,6 +63,41 @@ class QgisProjectTests(unittest.TestCase):
         self.assertIn("airbnb-cabins", map_layers["airbnb-cabins"] or "")
         self.assertIn(".gpkg", map_layers["airbnb-cabins"] or "")
         self.assertTrue(any((REPO_ROOT / "Qgis").glob("airbnb-cabins*.gpkg")), "Missing Airbnb layer GeoPackage")
+
+    def test_project_contains_dnt_cabins_layer(self) -> None:
+        with zipfile.ZipFile(PROJECT_ARCHIVE) as archive:
+            root = ET.fromstring(archive.read(PROJECT_XML_NAME))
+
+        layer_tree_names = {element.attrib.get("name") for element in root.iter("layer-tree-layer")}
+        self.assertIn("dnt_cabins", layer_tree_names)
+
+        map_layers = {
+            map_layer.findtext("layername"): map_layer.findtext("datasource")
+            for map_layer in root.iter("maplayer")
+            if map_layer.findtext("layername")
+        }
+        self.assertIn("dnt_cabins", map_layers)
+        self.assertIn("dnt_cabins.gpkg", map_layers["dnt_cabins"] or "")
+        self.assertTrue(DNT_LAYER_FILE.exists(), f"Missing DNT layer GeoPackage: {DNT_LAYER_FILE}")
+
+    def test_project_contains_unavailable_dnt_layer(self) -> None:
+        with zipfile.ZipFile(PROJECT_ARCHIVE) as archive:
+            root = ET.fromstring(archive.read(PROJECT_XML_NAME))
+
+        layer_tree_names = {element.attrib.get("name") for element in root.iter("layer-tree-layer")}
+        self.assertIn("unavailable_dnt", layer_tree_names)
+
+        map_layers = {
+            map_layer.findtext("layername"): map_layer.findtext("datasource")
+            for map_layer in root.iter("maplayer")
+            if map_layer.findtext("layername")
+        }
+        self.assertIn("unavailable_dnt", map_layers)
+        self.assertIn("unavailable_dnt.gpkg", map_layers["unavailable_dnt"] or "")
+        self.assertTrue(
+            UNAVAILABLE_DNT_LAYER_FILE.exists(),
+            f"Missing unavailable DNT layer GeoPackage: {UNAVAILABLE_DNT_LAYER_FILE}",
+        )
 
     def test_project_contains_inatur_cabins_layer(self) -> None:
         with zipfile.ZipFile(PROJECT_ARCHIVE) as archive:

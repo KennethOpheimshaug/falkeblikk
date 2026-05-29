@@ -30,6 +30,12 @@ class WorkflowDefinitionTests(unittest.TestCase):
         self.assertIsNotNone(inatur_qgis_item)
         self.assertEqual(inatur_qgis_item.target, "Qgis\\inatur_cabins.py")
 
+    def test_cabins_menu_exposes_dnt_qgis_entry(self) -> None:
+        dnt_qgis_item = next((item for item in main.CABINS_MENU.items if item.label == "DNT QGIS layer"), None)
+
+        self.assertIsNotNone(dnt_qgis_item)
+        self.assertEqual(dnt_qgis_item.target, "Qgis\\dnt_cabins.py")
+
     def test_menu_keys_are_unique_within_each_menu(self) -> None:
         for menu in (main.MAIN_MENU, main.AIRCRAFT_MENU, main.WEATHER_MENU, main.SUN_MENU, main.CABINS_MENU):
             with self.subTest(menu=menu.title):
@@ -41,6 +47,7 @@ class WorkflowDefinitionTests(unittest.TestCase):
             "aircraft": paths.AIRCRAFT_MAIN_SCRIPT,
             "weather": paths.WEATHER_SCRIPT,
             "inatur": paths.CABINS_INATUR_SCRIPT,
+            "dnt qgis": paths.QGIS_DNT_CABINS_SCRIPT,
             "inatur qgis": paths.QGIS_INATUR_CABINS_SCRIPT,
             "radar conversion": paths.QGIS_CONVERTION_SCRIPT,
             "temporal props": paths.QGIS_ADD_TEMPORAL_PROPS_SCRIPT,

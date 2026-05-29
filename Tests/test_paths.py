@@ -35,6 +35,7 @@ class PathTests(unittest.TestCase):
             "aircraft workflow": paths.AIRCRAFT_MAIN_SCRIPT,
             "weather workflow": paths.WEATHER_SCRIPT,
             "inatur workflow": paths.CABINS_INATUR_SCRIPT,
+            "dnt qgis workflow": paths.QGIS_DNT_CABINS_SCRIPT,
             "inatur qgis workflow": paths.QGIS_INATUR_CABINS_SCRIPT,
             "radar conversion": paths.QGIS_CONVERTION_SCRIPT,
             "temporal props": paths.QGIS_ADD_TEMPORAL_PROPS_SCRIPT,
