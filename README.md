@@ -32,7 +32,7 @@ FALKE+BLIKK targets Windows (OSGeo4W or standalone QGIS). GRASS is used via the 
 
 Primary capabilities:
 
-- **Weather**: Hourly precipitation and sunshine to PostGIS (Frost API)
+- **Weather**: Hourly precipitation/sunshine to PostGIS plus Netatmo-south-of-Trondheim precipitation export and QGIS layer creation
 - **Webcams**: Download Windy/Vegvesen/Kamerakartet previews, build GPKG, add as raster image markers
 - **Radar**: Add georeferenced `.tif` overlays into a QGIS project with temporal ranges
 - **Terrain shadow**: Batch r.sunmask for DTM10 UTM32 DEMs with duplicate prevention
@@ -48,6 +48,7 @@ Primary capabilities:
 | Script | Description |
 |---|---|
 | `weather.py` | Precipitation/sunshine ingestion from Frost API to PostGIS |
+| `netatmo_precipitation.py` | Uses the county picker, queries `getpublicdata` once for the selected county-area bbox, hydrates with `getmeasure`, and merges `getstationsdata` when available |
 | `overlay.py` | Color extraction helper for PNG radar images |
 
 ### Cabins/
@@ -64,6 +65,7 @@ Primary capabilities:
 | Script | Output | QGIS group |
 |---|---|---|
 | `add_temporal_props.py` | Adds radar `.tif` overlays with temporal ranges | configurable |
+| `netatmo_precipitation.py` | Writes `netatmo_precipitation.gpkg` from `netatmo_results.json` with `precipitation_mm`, coordinates, and Netatmo provenance fields | `Prod/Weather` |
 | `webcams_last15.py` | Downloads webcam images, builds per-county GPKG layers | `Prod/Webcams last 15` |
 | `airbnb_cabins.py` | Writes `airbnb-cabins.gpkg` | `Prod/Fritidsboliger` |
 | `dnt_cabins.py` | Writes `dnt_cabins.gpkg` + `unavailable_dnt.gpkg` | `Prod/Fritidsboliger` |
@@ -102,6 +104,13 @@ Environment and config:
   ```env
   WINDY_KEY=your_windy_api_key
   FROST_API_KEY=your_met_api_key
+  NETATMO_ACCESS_TOKEN=your_netatmo_token  # optional
+  NETATMO_CLIENT_ID=your_netatmo_client_id
+  NETATMO_CLIENT_SECRET=your_netatmo_client_secret
+  NETATMO_REFRESH_TOKEN=your_netatmo_refresh_token  # optional
+  NETATMO_AUTHORIZATION_CODE=one_time_auth_code  # optional
+  NETATMO_REDIRECT_URI=http://127.0.0.1:8765/netatmo/callback
+  NETATMO_SCOPE=read_station
   ```
 - `database.ini` (repo root, optional):
   ```ini
@@ -135,6 +144,43 @@ python .\main.py
 
 # Weather ingestion -> PostGIS
 python .\Weather\weather.py
+
+# Netatmo precipitation export -> netatmo_results.json
+python .\Weather\netatmo_precipitation.py
+
+# Or pick the area non-interactively
+python .\Weather\netatmo_precipitation.py --area trondelag
+
+# One-time Netatmo OAuth setup (opens browser, captures callback, stores tokens in .env)
+python .\Weather\netatmo_precipitation.py --authorize
+
+# The exporter then uses the stored refresh/access tokens automatically.
+# Register http://127.0.0.1:8765/netatmo/callback in the Netatmo app settings first.
+
+# Workflow:
+# - the county picker selects the target area
+# - getpublicdata discovers public rain stations within the selected county-area bbox
+# - getmeasure hydrates the latest precipitation/timestamp per module
+# - getstationsdata adds owned/favorite stations into the same export when available
+#
+# Netatmo rate-limit tuning (optional .env overrides):
+# - NETATMO_PUBLIC_REQUEST_MAX_ATTEMPTS defaults to 3
+# - NETATMO_PUBLIC_REQUEST_RETRY_BACKOFF_SECONDS defaults to 2
+# - NETATMO_PUBLIC_REQUEST_MAX_RETRY_DELAY_SECONDS defaults to 15
+# - NETATMO_PUBLIC_RATE_LIMIT_BLOCK_SECONDS defaults to 900
+# - NETATMO_PUBLIC_CANDIDATE_CACHE_SECONDS defaults to 86400
+#
+# If Netatmo returns repeated 429 responses, the exporter retries the single county-bbox
+# discovery request, records a Netatmo rate-limit block when that request still fails,
+# and reuses cached Netatmo public station discovery on later runs when available.
+# A recent Netatmo 429 is also persisted in `.netatmo_publicdata_state.json`,
+# so repeated reruns skip the Netatmo API pass entirely until that block window expires.
+# Successful public discovery is cached in `.netatmo_public_candidates_cache.json`
+# by selected area; cached entries store station inventory only,
+# not stale inline precipitation values from `getpublicdata`.
+
+# Netatmo precipitation layer -> geosint.qgz
+python-qgis.bat .\Qgis\netatmo_precipitation.py
 
 # Radar overlays -> add to QGIS project
 python-qgis.bat .\Qgis\add_temporal_props.py

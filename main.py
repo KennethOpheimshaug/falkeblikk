@@ -704,6 +704,16 @@ WEATHER_MENU = MenuDefinition(
         MenuItem("1", "Precipitation", "Run the weather ingestion workflow.", "Weather\\weather.py", "Collects Frost observations"),
         MenuItem("2", "Radar conversion", "Download and convert the latest radar imagery.", "Qgis\\convertion.py", "Creates fresh GeoTIFF radar outputs"),
         MenuItem("3", "Add temporal properties", "Attach temporal metadata to radar layers in QGIS.", "Qgis\\add_temporal_props.py", "Updates raster layers inside the project"),
+        MenuItem("4", "Netatmo", "Open the dedicated Netatmo extractor and QGIS workflow submenu.", "Netatmo submenu", "County-based precipitation extraction and QGIS integration"),
+    ),
+)
+
+NETATMO_MENU = MenuDefinition(
+    title="Netatmo",
+    subtitle="Netatmo precipitation extraction and QGIS workflows",
+    items=(
+        MenuItem("1", "Netatmo extractor", "Pick a county area, fetch Netatmo precipitation data.", "Weather\\netatmo_precipitation.py", "Uses county-picker for regional selection"),
+        MenuItem("2", "Netatmo QGIS layer", "Add the current Netatmo precipitation export as a QGIS point layer.", "Qgis\\netatmo_precipitation.py", "Writes a persistent layer under Prod/Weather"),
     ),
 )
 
@@ -778,6 +788,27 @@ def weather_menu() -> None:
                 "Add temporal properties",
                 "Qgis\\add_temporal_props.py",
                 lambda: run_with_qgis_bat(paths.QGIS_ADD_TEMPORAL_PROPS_SCRIPT),
+            )
+        elif choice == "4":
+            netatmo_menu()
+
+
+def netatmo_menu() -> None:
+    while True:
+        choice = select_menu_item(NETATMO_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            launch_task(
+                "Netatmo extractor",
+                "Weather\\netatmo_precipitation.py",
+                lambda: run_python_script(paths.WEATHER_NETATMO_PRECIPITATION_SCRIPT),
+            )
+        elif choice == "2":
+            launch_task(
+                "Netatmo QGIS layer",
+                "Qgis\\netatmo_precipitation.py",
+                lambda: run_with_qgis_bat(paths.QGIS_NETATMO_PRECIPITATION_SCRIPT),
             )
 
 

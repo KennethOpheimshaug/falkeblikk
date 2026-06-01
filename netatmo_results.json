@@ -1,0 +1,2180 @@
+[
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:04:b3:9c",
+    "module_id": "05:00:00:03:64:c4",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.003,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.159592564472,
+      "lon": 8.02995533446045
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:12:9c:0e",
+    "module_id": "05:00:00:02:2e:0e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.011,
+    "rain_1h": 0.011,
+    "rain_today": 0.026,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.928683249567,
+      "lon": 5.00914335250855
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:12:a1:a6",
+    "module_id": "05:00:00:01:6f:e2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.006,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.1920547485352,
+      "lon": 7.62194347381592
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:12:c0:5c",
+    "module_id": "05:00:00:01:44:e0",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.073,
+    "rain_1h": 0.073,
+    "rain_today": 0.061,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.378975,
+      "lon": 5.8170257
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:1b:15:b4",
+    "module_id": "05:00:00:0c:b9:5c",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.152,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.8043452,
+      "lon": 4.99473409999996
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:1b:29:e8",
+    "module_id": "05:00:00:02:4d:e2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.008,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.0992688160959,
+      "lon": 7.48328617167449
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:1e:07:28",
+    "module_id": "05:00:00:09:c8:ba",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.04,
+    "rain_1h": 0.04,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 62.0132117,
+      "lon": 5.10499200000004
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:1e:23:24",
+    "module_id": "05:00:00:0a:f1:8a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.021,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.28625,
+      "lon": 5.026802
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:1f:67:8a",
+    "module_id": "05:00:00:02:7c:9a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.964238,
+      "lon": 5.950821
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:20:f5:34",
+    "module_id": "05:00:00:0a:bb:b4",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.02,
+    "rain_1h": 0.02,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.2401812888978,
+      "lon": 5.8291107416153
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:27:aa:5a",
+    "module_id": "05:00:00:02:f5:86",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.09,
+    "rain_1h": 0.09,
+    "rain_today": 0.079,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.165308,
+      "lon": 5.941857
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:2a:fc:0c",
+    "module_id": "05:00:00:04:58:9e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.002,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.3300373039781,
+      "lon": 7.85832245819128
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:2c:a1:60",
+    "module_id": "05:00:00:04:4f:92",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.02,
+    "rain_1h": 0.02,
+    "rain_today": 0.016,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.686177,
+      "lon": 6.72831
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:2c:c7:82",
+    "module_id": "05:00:00:06:7e:fa",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.079,
+    "rain_1h": 0.079,
+    "rain_today": 0.055,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.233892,
+      "lon": 5.580997
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:2c:ed:70",
+    "module_id": "05:00:00:03:c8:66",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.01,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.1057255411345,
+      "lon": 7.44790346989614
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:2e:9b:40",
+    "module_id": "05:00:00:07:d0:00",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.002,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.6351164323391,
+      "lon": 7.2661866992712
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:2e:c5:da",
+    "module_id": "05:00:00:05:a6:bc",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.034,
+    "rain_1h": 0.034,
+    "rain_today": 0.049,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.098671,
+      "lon": 6.532532
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:2e:dc:6a",
+    "module_id": "05:00:00:04:bc:8a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.048,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.798373682645,
+      "lon": 4.9925297498703
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:2e:e0:e4",
+    "module_id": "05:00:00:04:7e:f8",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": 0.051,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.632309,
+      "lon": 6.306204
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:32:ad:bc",
+    "module_id": "05:00:00:08:ff:a4",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.034,
+    "rain_1h": 0.034,
+    "rain_today": 0.036,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.7936126127363,
+      "lon": 6.57732367515564
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:32:af:3a",
+    "module_id": "05:00:00:04:9e:a2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.0,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.1942024230957,
+      "lon": 6.52354621887207
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:32:ee:9e",
+    "module_id": "05:00:00:04:a1:8e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.009,
+    "rain_1h": 0.009,
+    "rain_today": 0.056,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.60337,
+      "lon": 5.0288725
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:32:fa:60",
+    "module_id": "05:00:00:04:b2:02",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.0,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.5881016,
+      "lon": 5.02955850000001
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:33:2c:04",
+    "module_id": "05:00:00:05:03:1e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.051,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.6278501,
+      "lon": 5.4158874
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:33:3d:18",
+    "module_id": "05:00:00:04:94:e6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.045,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.8877983093262,
+      "lon": 5.46793270111084
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:36:c7:c8",
+    "module_id": "05:00:00:05:44:02",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.001,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.4950453,
+      "lon": 7.5901528
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:36:c8:94",
+    "module_id": "05:00:00:0b:2a:fe",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.013,
+    "rain_1h": 0.013,
+    "rain_today": 0.005,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.379243,
+      "lon": 7.288854
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:37:19:7e",
+    "module_id": "05:00:00:04:ab:e6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.011,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.1861092142937,
+      "lon": 6.81954976997531
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:37:29:be",
+    "module_id": "05:00:00:09:db:e6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": 0.028,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.982321,
+      "lon": 5.068931
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:39:f7:f4",
+    "module_id": "05:00:00:05:36:f4",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.172,
+    "rain_1h": 0.172,
+    "rain_today": 0.074,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.591824,
+      "lon": 7.038566
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:3a:06:9e",
+    "module_id": "05:00:00:05:75:36",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.0,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.236337,
+      "lon": 7.033275
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:3a:07:ae",
+    "module_id": "05:00:00:05:c9:f6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.065,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.6558179,
+      "lon": 5.8026683
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:3a:15:ce",
+    "module_id": "05:00:00:05:80:62",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.051,
+    "rain_1h": 0.051,
+    "rain_today": 0.049,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.453292,
+      "lon": 5.816571
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:3a:30:26",
+    "module_id": "05:00:00:08:bd:4e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.009,
+    "rain_1h": 0.009,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.5615535453277,
+      "lon": 6.47170138131878
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:3b:e5:1e",
+    "module_id": "05:00:00:09:67:c2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.688847,
+      "lon": 5.924756
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:3d:08:a2",
+    "module_id": "05:00:00:05:84:22",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.005,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.521169,
+      "lon": 6.586451
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:3f:0d:3e",
+    "module_id": "05:00:00:08:9e:82",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.055,
+    "rain_1h": 0.055,
+    "rain_today": 0.033,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.5890159606934,
+      "lon": 5.02877712249756
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:3f:58:80",
+    "module_id": "05:00:00:05:d2:ca",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": 0.038,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.242572,
+      "lon": 5.480942
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:3f:65:38",
+    "module_id": "05:00:00:0c:27:84",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.002,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.4272681,
+      "lon": 7.4465382
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:52:e2:ce",
+    "module_id": "05:00:00:07:32:84",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.002,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.2761001586914,
+      "lon": 8.02417659759521
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:53:58:f4",
+    "module_id": "05:00:00:08:42:fe",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.0,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.4778,
+      "lon": 7.040407
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:58:7c:74",
+    "module_id": "05:00:00:0b:21:34",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.016,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.186189,
+      "lon": 6.709298
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:58:ac:12",
+    "module_id": "05:00:00:08:03:26",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.011,
+    "rain_1h": 0.011,
+    "rain_today": 0.046,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.004748,
+      "lon": 6.367196
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:59:03:e2",
+    "module_id": "05:00:00:09:62:6e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.01,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.508572,
+      "lon": 6.272589
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:5e:fb:2c",
+    "module_id": "05:00:00:06:86:5e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.004,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.234863,
+      "lon": 7.0622134
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:5f:27:3c",
+    "module_id": "05:00:00:07:36:a2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.031,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.079861,
+      "lon": 5.168342
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:63:fc:18",
+    "module_id": "05:00:00:07:16:84",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.929617,
+      "lon": 5.490109
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:63:ff:2a",
+    "module_id": "05:00:00:07:0c:c6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.06,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.637786,
+      "lon": 5.964099
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:6b:67:ec",
+    "module_id": "05:00:00:09:e8:ea",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.072,
+    "rain_1h": 0.072,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.583647,
+      "lon": 5.497585
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:73:a5:12",
+    "module_id": "05:00:00:07:dc:60",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.061,
+    "rain_1h": 0.061,
+    "rain_today": 0.063,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.36586,
+      "lon": 5.5921383
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:73:cd:2c",
+    "module_id": "05:00:00:08:8b:30",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.02,
+    "rain_1h": 0.02,
+    "rain_today": 0.029,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.327482736983,
+      "lon": 4.95919644700685
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:73:ec:d2",
+    "module_id": "05:00:00:08:01:1e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.0,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.988299,
+      "lon": 4.592833
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:73:f1:84",
+    "module_id": "05:00:00:09:18:8c",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.028,
+    "rain_1h": 0.028,
+    "rain_today": 0.039,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.42201,
+      "lon": 5.0711627
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:74:67:1a",
+    "module_id": "05:00:00:09:6a:00",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.009,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.639079,
+      "lon": 5.032553
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:74:6a:98",
+    "module_id": "05:00:00:0c:77:94",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.061,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.602016,
+      "lon": 5.409182
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:7a:ff:aa",
+    "module_id": "05:00:00:09:64:d8",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": 0.007,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.233895,
+      "lon": 7.065168
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:7b:04:b6",
+    "module_id": "05:00:00:0b:ab:d2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.011,
+    "rain_1h": 0.011,
+    "rain_today": 0.041,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.623561,
+      "lon": 6.385216
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:7f:de:fa",
+    "module_id": "05:00:00:0b:1f:c0",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.039,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.865514,
+      "lon": 5.983259
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:80:19:a6",
+    "module_id": "05:00:00:09:5c:c4",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.767548,
+      "lon": 6.1694727
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:83:92:74",
+    "module_id": "05:00:00:09:51:d2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.02,
+    "rain_1h": 0.02,
+    "rain_today": 0.032,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.8011229588874,
+      "lon": 6.64363915578633
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:83:95:88",
+    "module_id": "05:00:00:08:e1:94",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.011,
+    "rain_1h": 0.011,
+    "rain_today": 0.049,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.777625,
+      "lon": 4.733868
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:83:9d:7c",
+    "module_id": "05:00:00:09:af:ca",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.032,
+    "rain_1h": 0.032,
+    "rain_today": 0.049,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.334306,
+      "lon": 5.930187
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:83:d0:86",
+    "module_id": "05:00:00:09:1e:62",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.034,
+    "rain_1h": 0.034,
+    "rain_today": 0.031,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.1555564104335,
+      "lon": 6.6267728805542
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:83:ed:2e",
+    "module_id": "05:00:00:09:98:c2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.116062,
+      "lon": 6.2709093
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:84:0b:20",
+    "module_id": "05:00:00:0b:b4:28",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.03,
+    "rain_1h": 0.03,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.353692,
+      "lon": 4.969106
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:84:0b:24",
+    "module_id": "05:00:00:08:8a:e6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": 0.004,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.4233927,
+      "lon": 7.4430985
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:84:24:68",
+    "module_id": "05:00:00:09:20:ca",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": 0.027,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.326553,
+      "lon": 5.030502
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:84:2e:ca",
+    "module_id": "05:00:00:0c:31:66",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.052,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.641367,
+      "lon": 5.029728
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:84:3f:42",
+    "module_id": "05:00:00:0b:5d:da",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.011,
+    "rain_1h": 0.011,
+    "rain_today": 0.042,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.006617,
+      "lon": 6.368461
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:84:41:14",
+    "module_id": "05:00:00:09:43:98",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.035,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.0277372210456,
+      "lon": 5.46142496459652
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:84:75:76",
+    "module_id": "05:00:00:0c:35:50",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.004,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.58331,
+      "lon": 7.293896
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:90:bf:70",
+    "module_id": "05:00:00:09:db:92",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.04,
+    "rain_1h": 0.04,
+    "rain_today": 0.034,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.202357,
+      "lon": 6.522002
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:90:da:56",
+    "module_id": "05:00:00:09:75:84",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.033,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.421499,
+      "lon": 4.985225
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:90:db:66",
+    "module_id": "05:00:00:0b:06:92",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.009,
+    "rain_1h": 0.009,
+    "rain_today": 0.031,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.7860777,
+      "lon": 6.4533393
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:90:ef:9a",
+    "module_id": "05:00:00:0a:44:aa",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.02,
+    "rain_1h": 0.02,
+    "rain_today": 0.027,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.793253,
+      "lon": 6.56561
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:96:bc:54",
+    "module_id": "05:00:00:0a:4a:78",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.011,
+    "rain_1h": 0.011,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.613904,
+      "lon": 5.392381
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:96:de:16",
+    "module_id": "05:00:00:09:bb:1a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.011,
+    "rain_1h": 0.011,
+    "rain_today": 0.027,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.415473,
+      "lon": 7.125884
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:96:ea:40",
+    "module_id": "05:00:00:09:e2:90",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.018,
+    "rain_1h": 0.018,
+    "rain_today": 0.018,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.333252,
+      "lon": 6.284718
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:a9:5e:64",
+    "module_id": "05:00:00:0b:e1:ec",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.055,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.789428,
+      "lon": 4.842
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:a9:bb:fc",
+    "module_id": "05:00:00:0c:49:6e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.0,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.459073,
+      "lon": 7.076267
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:a9:c0:96",
+    "module_id": "05:00:00:0b:5e:2a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": 0.034,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.381714,
+      "lon": 5.039053
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:a9:e0:ae",
+    "module_id": "05:00:00:0c:03:52",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.079,
+    "rain_1h": 0.079,
+    "rain_today": 0.069,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.169698,
+      "lon": 5.963585
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:a9:e2:e4",
+    "module_id": "05:00:00:0c:21:ce",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.034,
+    "rain_1h": 0.034,
+    "rain_today": 0.021,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.825484,
+      "lon": 5.108476
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:ab:c9:9c",
+    "module_id": "05:00:00:0c:4e:d2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.041,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.78884,
+      "lon": 4.843244
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:ab:d5:9e",
+    "module_id": "05:00:00:0b:28:28",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": 0.001,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.209587,
+      "lon": 7.531028
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:af:84:72",
+    "module_id": "05:00:00:0b:53:f6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.037,
+    "rain_1h": 0.037,
+    "rain_today": 0.039,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.8090019226074,
+      "lon": 6.65926504135132
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:af:8f:7c",
+    "module_id": "05:00:00:0b:2b:68",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.004,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.24217,
+      "lon": 7.651356
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:af:8f:ba",
+    "module_id": "05:00:00:0c:d9:e4",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.079,
+    "rain_1h": 0.079,
+    "rain_today": 0.036,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.5995788574219,
+      "lon": 5.01465940475464
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:af:92:b4",
+    "module_id": "05:00:00:0c:4d:1a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.02,
+    "rain_1h": 0.02,
+    "rain_today": 0.047,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.165091,
+      "lon": 5.412382
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:af:99:c8",
+    "module_id": "05:00:00:0b:3b:c2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.028,
+    "rain_1h": 0.028,
+    "rain_today": 0.016,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.1440238952637,
+      "lon": 6.77237319946289
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:af:9b:72",
+    "module_id": "05:00:00:0b:fb:8a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.027,
+    "rain_1h": 0.027,
+    "rain_today": 0.006,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.379099,
+      "lon": 7.290107
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:af:9c:64",
+    "module_id": "05:00:00:0b:6f:f2",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": 0.029,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.9860649108887,
+      "lon": 5.18400239944458
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:af:9e:44",
+    "module_id": "05:00:00:09:db:5e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.123,
+    "rain_1h": 0.123,
+    "rain_today": 0.034,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.4644584655762,
+      "lon": 7.07050657272339
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:af:a1:6e",
+    "module_id": "05:00:00:0b:52:30",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.019,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.8519172668457,
+      "lon": 7.11003923416138
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b4:e3:38",
+    "module_id": "05:00:00:0b:ed:c6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.037,
+    "rain_1h": 0.037,
+    "rain_today": 0.015,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.1847190856934,
+      "lon": 6.7958779335022
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b4:f4:68",
+    "module_id": "05:00:00:0b:1f:08",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.001,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.6605875686603,
+      "lon": 7.27838223810937
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b5:11:3c",
+    "module_id": "05:00:00:09:db:bc",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.025,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.021743,
+      "lon": 5.458231
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b5:14:8c",
+    "module_id": "05:00:00:0b:a3:6a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.003,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.702188,
+      "lon": 6.817375
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b5:1b:36",
+    "module_id": "05:00:00:0b:e0:ac",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.061,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.6026306152344,
+      "lon": 4.8016185760498
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b5:28:16",
+    "module_id": "05:00:00:0b:fa:5c",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.02,
+    "rain_1h": 0.02,
+    "rain_today": 0.033,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.3277359008789,
+      "lon": 5.03132343292236
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b5:2a:0a",
+    "module_id": "05:00:00:0b:cc:0e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.02,
+    "rain_1h": 0.02,
+    "rain_today": 0.047,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.046541,
+      "lon": 5.805784
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b8:e7:b2",
+    "module_id": "05:00:00:0c:69:e0",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.056,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.6342926025391,
+      "lon": 6.26437664031982
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:02:e8",
+    "module_id": "05:00:00:0b:fd:3e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.003,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.8125311891703,
+      "lon": 7.12458948190123
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:06:7c",
+    "module_id": "05:00:00:0c:0d:fe",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.001889,
+      "lon": 5.203148
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:06:8e",
+    "module_id": "05:00:00:0c:2f:f6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.034,
+    "rain_1h": 0.034,
+    "rain_today": 0.012,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.083261,
+      "lon": 7.509476
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:0b:50",
+    "module_id": "05:00:00:0c:30:98",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.011,
+    "rain_1h": 0.011,
+    "rain_today": 0.024,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.790624,
+      "lon": 6.674243
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:11:2e",
+    "module_id": "05:00:00:0c:21:8a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": null,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 59.5452995300293,
+      "lon": 5.35250186920174
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:25:b4",
+    "module_id": "05:00:00:0c:02:70",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.009,
+    "rain_1h": 0.009,
+    "rain_today": 0.063,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.5921058654785,
+      "lon": 5.82224178314209
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:2d:84",
+    "module_id": "05:00:00:0b:f1:8c",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.034,
+    "rain_1h": 0.034,
+    "rain_today": 0.037,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.4536514282227,
+      "lon": 5.81478595733643
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:31:72",
+    "module_id": "05:00:00:0b:e8:6e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.034,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.9570846557617,
+      "lon": 5.41795635223389
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:34:8a",
+    "module_id": "05:00:00:0c:03:a6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.056,
+    "rain_1h": 0.056,
+    "rain_today": 0.052,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.334614,
+      "lon": 5.938106
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:4c:a2",
+    "module_id": "05:00:00:0c:33:34",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.0,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.571913,
+      "lon": 5.817326
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:b9:59:f4",
+    "module_id": "05:00:00:0c:31:dc",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.056,
+    "rain_1h": 0.056,
+    "rain_today": 0.048,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.464728,
+      "lon": 5.554677
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:bc:a5:c2",
+    "module_id": "05:00:00:0c:97:4e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.01,
+    "rain_1h": 0.01,
+    "rain_today": 0.068,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.64065,
+      "lon": 4.796338
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:bc:a5:f8",
+    "module_id": "05:00:00:0c:5e:9a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.018,
+    "rain_1h": 0.018,
+    "rain_today": 0.029,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.168186,
+      "lon": 6.640709
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:bc:f0:fc",
+    "module_id": "05:00:00:0b:ef:d6",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.043,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.7924156188965,
+      "lon": 4.84694576263428
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:c2:3e:5a",
+    "module_id": "05:00:00:0c:87:58",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.0,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.094091,
+      "lon": 4.896872
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:c3:96:dc",
+    "module_id": "05:00:00:0d:04:7e",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.013,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.857377,
+      "lon": 7.108896
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:c3:97:b4",
+    "module_id": "05:00:00:0c:a7:8a",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.119,
+    "rain_1h": 0.119,
+    "rain_today": 0.069,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.3768997192383,
+      "lon": 5.65509414672852
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:c3:b8:be",
+    "module_id": "05:00:00:0c:a9:12",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.0,
+    "rain_1h": 0.0,
+    "rain_today": 0.002,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 61.089383,
+      "lon": 8.001693
+    }
+  },
+  {
+    "source": "netatmo",
+    "station_scope": "public",
+    "discovery_endpoint": "getpublicdata",
+    "measurement_endpoint": "getmeasure",
+    "station_id": "70:ee:50:c3:e1:cc",
+    "module_id": "05:00:00:0d:10:06",
+    "station_name": "",
+    "module_name": "",
+    "precipitation_mm": 0.022,
+    "rain_1h": 0.022,
+    "rain_today": 0.015,
+    "timestamp": "2026-06-01T05:00:00Z",
+    "coordinates": {
+      "lat": 60.689478,
+      "lon": 6.726833
+    }
+  }
+]
