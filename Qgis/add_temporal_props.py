@@ -4,7 +4,7 @@ QGIS Radar Overlay Handler - Following PyQGIS Best Practices
 This script adds radar-overlay images to QGIS as raster layers with temporal properties.
 Must be run with QGIS Python environment following PyQGIS standalone script guidelines.
 
-Uses the available images in Weather/log/radar/been
+Uses the available images in Weather/log/radar/radar_last_3_hours
 Adds the images to QGIS project as raster with temporal properties.
 
 
@@ -14,7 +14,7 @@ Usage: C:\OSGeo4W\bin\python-qgis-ltr.bat add_temporal_props.py
 import os
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from Utils.gis_tools import (
@@ -24,20 +24,24 @@ from Utils.gis_tools import (
     load_raster_layer,
     add_layer_to_project
 )
-from Utils.paths import BEEN, QGIS_PROJECT_FILE
+from Utils.paths import QGIS_PROJECT_FILE, RADAR_LAST_3_HOURS_DIR
+
+
+RADAR_GROUP_PATH = "Prod/Weather/Radar/Radar-last-3-hours"
 
 def parse_timestamp_from_filename(filename):
     """Parse timestamp from filename following PyQGIS naming conventions."""
     try:
-        # Regular expression to extract timestamps (format: MMDD_HHMM.tif)
-        timestamp_pattern = re.compile(r'(\d{4}_\d{4})\.tif')
+        # Regular expression to extract timestamps (formats: MMDD_HHMM.tif, MMDD_HHMM_01.tif)
+        timestamp_pattern = re.compile(r'(?P<day_month>\d{4})_(?P<hour_minute>\d{4})(?:_\d+)?\.tif$')
         
         match = timestamp_pattern.search(filename)
         if not match:
             return None
         
-        timestamp_str = match.group(1)
-        day_month, hour_minute = timestamp_str.split("_")
+        timestamp_str = os.path.splitext(filename)[0]
+        day_month = match.group("day_month")
+        hour_minute = match.group("hour_minute")
         
         # Parse components (MMDD_HHMM format)
         month = int(day_month[:2])
@@ -65,71 +69,31 @@ def create_temporal_range(timestamp_info):
     """Create temporal range following PyQGIS temporal handling best practices."""
     try:
         # Import PyQGIS temporal modules after initialization
-        from PyQt5.QtCore import QDateTime, Qt
+        from qgis.PyQt.QtCore import QDate, QDateTime, QTime
         from qgis.core import QgsDateTimeRange
-        
-        # Add 2 hours to correct timezone offset following PyQGIS temporal guidelines
-        corrected_hour = timestamp_info['hour'] + 2
-        corrected_day = timestamp_info['day']
-        corrected_month = timestamp_info['month']
-        corrected_year = timestamp_info['year']
-        
-        # Handle hour overflow following PyQGIS date/time handling best practices
-        if corrected_hour >= 24:
-            corrected_hour -= 24
-            corrected_day += 1
-            
-            # Handle day overflow following PyQGIS temporal calculations
-            days_in_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-            
-            # Check for leap year following PyQGIS date handling patterns
-            if corrected_year % 4 == 0 and (corrected_year % 100 != 0 or corrected_year % 400 == 0):
-                days_in_month[1] = 29
-            
-            if corrected_day > days_in_month[corrected_month - 1]:
-                corrected_day = 1
-                corrected_month += 1
-                
-                # Handle month overflow following PyQGIS temporal management
-                if corrected_month > 12:
-                    corrected_month = 1
-                    corrected_year += 1
-        
-        # Create datetime objects with corrected time following PyQGIS temporal guidelines
-        start_time_str = f"{corrected_year}-{corrected_month:02d}-{corrected_day:02d}T{corrected_hour:02d}:{timestamp_info['minute']:02d}:00"
-        
-        # Calculate end time (5 minutes later) following PyQGIS temporal range handling
-        end_minute = timestamp_info['minute'] + 5
-        end_hour = corrected_hour
-        end_day = corrected_day
-        end_month = corrected_month
-        end_year = corrected_year
-        
-        # Handle minute overflow following PyQGIS time calculations
-        if end_minute >= 60:
-            end_minute -= 60
-            end_hour += 1
-            
-            # Handle hour overflow for end time
-            if end_hour >= 24:
-                end_hour -= 24
-                end_day += 1
-                
-                # Handle day overflow for end time
-                if end_day > days_in_month[end_month - 1]:
-                    end_day = 1
-                    end_month += 1
-                    
-                    # Handle month overflow for end time
-                    if end_month > 12:
-                        end_month = 1
-                        end_year += 1
-        
-        end_time_str = f"{end_year}-{end_month:02d}-{end_day:02d}T{end_hour:02d}:{end_minute:02d}:00"
-        
-        # Create QDateTime objects following PyQGIS temporal object creation
-        start_time = QDateTime.fromString(start_time_str, Qt.ISODate)
-        end_time = QDateTime.fromString(end_time_str, Qt.ISODate)
+
+        base_dt = datetime(
+            timestamp_info['year'],
+            timestamp_info['month'],
+            timestamp_info['day'],
+            timestamp_info['hour'],
+            timestamp_info['minute'],
+        )
+        start_dt = base_dt + timedelta(hours=2)
+        end_dt = start_dt + timedelta(minutes=5)
+
+        start_time_str = start_dt.strftime("%Y-%m-%dT%H:%M:%S")
+        end_time_str = end_dt.strftime("%Y-%m-%dT%H:%M:%S")
+
+        # Create QDateTime objects without relying on Qt5/Qt6-specific enum names.
+        start_time = QDateTime(
+            QDate(start_dt.year, start_dt.month, start_dt.day),
+            QTime(start_dt.hour, start_dt.minute, start_dt.second),
+        )
+        end_time = QDateTime(
+            QDate(end_dt.year, end_dt.month, end_dt.day),
+            QTime(end_dt.hour, end_dt.minute, end_dt.second),
+        )
         
         if not start_time.isValid() or not end_time.isValid():
             print(f"❌ Invalid temporal range: {start_time_str} to {end_time_str}")
@@ -142,7 +106,7 @@ def create_temporal_range(timestamp_info):
             print(f"❌ Empty temporal range created")
             return None
         
-        print(f"⏰ Time corrected (+2 hours): {start_time_str} to {end_time_str}")
+        print(f"⏰ Time range (+2 hours): {start_time_str} to {end_time_str}")
         
         return temporal_range
         
@@ -189,6 +153,102 @@ def configure_layer_temporal_properties(raster_layer, temporal_range):
         print(f"❌ Error configuring temporal properties: {e}")
         return False
 
+
+def _layer_source_path(layer) -> str:
+    source = layer.source() if hasattr(layer, "source") else ""
+    return os.path.abspath((source or "").split("|", 1)[0]) if source else ""
+
+
+def remove_existing_group_layers_for_source(project, group, raster_path):
+    removed_count = 0
+    normalized_raster_path = os.path.abspath(raster_path)
+
+    for child in list(group.children()):
+        layer = child.layer() if hasattr(child, "layer") else None
+        if not layer:
+            continue
+        if _layer_source_path(layer) != normalized_raster_path:
+            continue
+        project.removeMapLayer(layer.id())
+        removed_count += 1
+
+    if removed_count:
+        print(f"🗑️ Removed {removed_count} existing layer(s) for {os.path.basename(raster_path)}")
+
+    return removed_count
+
+
+def clear_group_layers(project, group):
+    removed_count = 0
+
+    for child in list(group.children()):
+        layer = child.layer() if hasattr(child, "layer") else None
+        if layer is not None:
+            project.removeMapLayer(layer.id())
+            removed_count += 1
+            continue
+
+        if hasattr(child, "children"):
+            removed_count += clear_group_layers(project, child)
+
+    if removed_count:
+        group_name = group.name() if hasattr(group, "name") else "group"
+        print(f"🧹 Cleared {removed_count} existing layer(s) from {group_name}")
+
+    return removed_count
+
+
+def process_raster_file_paths(file_paths, project, group):
+    """Process specific raster file paths following PyQGIS batch processing best practices."""
+    try:
+        tif_file_paths = sorted(
+            os.path.abspath(file_path)
+            for file_path in file_paths
+            if str(file_path).lower().endswith(".tif")
+        )
+
+        print(f"Found {len(tif_file_paths)} .tif files")
+
+        processed_count = 0
+
+        for file_path in tif_file_paths:
+            filename = os.path.basename(file_path)
+            print(f"\n🔄 Processing: {filename}")
+
+            # Parse timestamp following PyQGIS naming conventions
+            timestamp_info = parse_timestamp_from_filename(filename)
+            if not timestamp_info:
+                print(f"⚠️  Skipping {filename}: No valid timestamp found")
+                continue
+
+            # Create temporal range following PyQGIS temporal handling
+            temporal_range = create_temporal_range(timestamp_info)
+            if not temporal_range:
+                print(f"⚠️  Skipping {filename}: Could not create temporal range")
+                continue
+
+            # Load raster layer following PyQGIS raster loading
+            layer_name = f"Radar {timestamp_info['timestamp_str']}"
+            remove_existing_group_layers_for_source(project, group, file_path)
+            raster_layer = load_raster_layer(file_path, layer_name)
+            if not raster_layer:
+                continue
+
+            # Configure temporal properties following PyQGIS temporal configuration
+            if not configure_layer_temporal_properties(raster_layer, temporal_range):
+                continue
+
+            # Add layer to project following PyQGIS layer management
+            if add_layer_to_project(project, raster_layer, group):
+                processed_count += 1
+
+        print(f"\n✅ Successfully processed {processed_count} out of {len(tif_file_paths)} files")
+        return processed_count
+
+    except Exception as e:
+        print(f"❌ Error processing raster files: {e}")
+        return 0
+
 def process_raster_files(raster_directory, project, group):
     """Process all raster files following PyQGIS batch processing best practices."""
     try:
@@ -197,50 +257,37 @@ def process_raster_files(raster_directory, project, group):
             return 0
         
         print(f"\n📂 Processing raster files from: {raster_directory}")
-        
-        files = os.listdir(raster_directory)
-        tif_files = [f for f in files if f.endswith('.tif')]
-        
-        print(f"Found {len(tif_files)} .tif files")
-        
-        processed_count = 0
-        
-        for filename in tif_files:
-            print(f"\n🔄 Processing: {filename}")
-            
-            # Parse timestamp following PyQGIS naming conventions
-            timestamp_info = parse_timestamp_from_filename(filename)
-            if not timestamp_info:
-                print(f"⚠️  Skipping {filename}: No valid timestamp found")
-                continue
-            
-            # Create temporal range following PyQGIS temporal handling
-            temporal_range = create_temporal_range(timestamp_info)
-            if not temporal_range:
-                print(f"⚠️  Skipping {filename}: Could not create temporal range")
-                continue
-            
-            # Load raster layer following PyQGIS raster loading
-            file_path = os.path.join(raster_directory, filename)
-            layer_name = f"Radar {timestamp_info['timestamp_str']}"
-            raster_layer = load_raster_layer(file_path, layer_name)
-            if not raster_layer:
-                continue
-            
-            # Configure temporal properties following PyQGIS temporal configuration
-            if not configure_layer_temporal_properties(raster_layer, temporal_range):
-                continue
-            
-            # Add layer to project following PyQGIS layer management
-            if add_layer_to_project(project, raster_layer, group):
-                processed_count += 1
-        
-        print(f"\n✅ Successfully processed {processed_count} out of {len(tif_files)} files")
-        return processed_count
+
+        tif_file_paths = [
+            os.path.join(raster_directory, filename)
+            for filename in os.listdir(raster_directory)
+            if filename.endswith(".tif")
+        ]
+        return process_raster_file_paths(tif_file_paths, project, group)
         
     except Exception as e:
         print(f"❌ Error processing raster files: {e}")
         return 0
+
+
+def add_temporal_rasters_to_project(project, group_name, raster_directory=None, file_paths=None, clear_existing_group=False):
+    """Add temporal raster layers to a project group using either a directory or explicit file paths."""
+    group = setup_layer_group(project, group_name)
+    if group is None:
+        print("❌ Cannot proceed without valid group")
+        return 0
+
+    if clear_existing_group:
+        clear_group_layers(project, group)
+
+    if file_paths is not None:
+        return process_raster_file_paths(file_paths, project, group)
+
+    if raster_directory is None:
+        print("❌ No raster source provided")
+        return 0
+
+    return process_raster_files(raster_directory, project, group)
 
 def main():
     """Main function following PyQGIS standalone script pattern."""
@@ -261,8 +308,8 @@ def main():
         
         # Configuration paths
         project_path = QGIS_PROJECT_FILE
-        raster_directory = BEEN
-        group_name = "MET API TEST"
+        raster_directory = RADAR_LAST_3_HOURS_DIR
+        group_name = RADAR_GROUP_PATH
         
         # Load project following PyQGIS project management
         project = load_project(project_path)
@@ -270,14 +317,13 @@ def main():
             print("❌ Cannot proceed without valid project")
             sys.exit(1)
         
-        # Set up layer group following PyQGIS layer tree management
-        group = setup_layer_group(project, group_name)
-        if not group:
-            print("❌ Cannot proceed without valid group")
-            sys.exit(1)
-        
         # Process raster files following PyQGIS batch processing
-        processed_count = process_raster_files(raster_directory, project, group)
+        processed_count = add_temporal_rasters_to_project(
+            project,
+            group_name,
+            raster_directory=raster_directory,
+            clear_existing_group=True,
+        )
         
         # Save project following PyQGIS project persistence
         try:

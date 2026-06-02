@@ -10,6 +10,9 @@ class _FakeGroup:
         self._name = name
         self._children: list[_FakeGroup] = []
 
+    def __bool__(self) -> bool:
+        return False
+
     def name(self) -> str:
         return self._name
 

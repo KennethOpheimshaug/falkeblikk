@@ -63,7 +63,7 @@ def setup_layer_group(project, group_name):
         if len(group_segments) == 1:
             resolved_group_name = group_segments[0]
             existing_group = root.findGroup(resolved_group_name)
-            if existing_group:
+            if existing_group is not None:
                 print(f"✅ Found existing group: {resolved_group_name}")
                 return existing_group
 
