@@ -82,14 +82,14 @@ class WorkflowDefinitionTests(unittest.TestCase):
         self.assertIsNotNone(qgis_item)
         self.assertEqual(qgis_item.target, "Qgis\\dnt_cabins.py")
 
-    def test_weather_menu_exposes_netatmo_precipitation_export(self) -> None:
-        exporter_item = next((item for item in main.WEATHER_MENU.items if item.label == "Netatmo precipitation export"), None)
+    def test_netatmo_menu_exposes_precipitation_export(self) -> None:
+        exporter_item = next((item for item in main.NETATMO_MENU.items if item.label == "Netatmo extractor"), None)
 
         self.assertIsNotNone(exporter_item)
         self.assertEqual(exporter_item.target, "Weather\\netatmo_precipitation.py")
 
-    def test_weather_menu_exposes_netatmo_qgis_layer(self) -> None:
-        qgis_item = next((item for item in main.WEATHER_MENU.items if item.label == "Netatmo QGIS layer"), None)
+    def test_netatmo_menu_exposes_qgis_layer(self) -> None:
+        qgis_item = next((item for item in main.NETATMO_MENU.items if item.label == "Netatmo QGIS layer"), None)
 
         self.assertIsNotNone(qgis_item)
         self.assertEqual(qgis_item.target, "Qgis\\netatmo_precipitation.py")
@@ -99,6 +99,7 @@ class WorkflowDefinitionTests(unittest.TestCase):
             main.MAIN_MENU,
             main.AIRCRAFT_MENU,
             main.WEATHER_MENU,
+            main.NETATMO_MENU,
             main.SUN_MENU,
             main.CABINS_MENU,
             main.AIRBNB_CABINS_MENU,
@@ -277,25 +278,34 @@ class MenuDispatchTests(unittest.TestCase):
         self.assertEqual(mocked_launch.call_count, 1)
         self.assertEqual(mocked_launch.call_args.args[:2], ("DNT QGIS layer", "Qgis\\dnt_cabins.py"))
 
-    def test_weather_menu_launches_netatmo_precipitation_export(self) -> None:
+    def test_weather_menu_opens_netatmo_submenu(self) -> None:
         with (
             patch.object(main, "select_menu_item", side_effect=["4", None]),
-            patch.object(main, "launch_task") as mocked_launch,
+            patch.object(main, "netatmo_menu") as mocked_netatmo_menu,
         ):
             main.weather_menu()
+
+        mocked_netatmo_menu.assert_called_once_with()
+
+    def test_netatmo_menu_launches_precipitation_export(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["1", None]),
+            patch.object(main, "launch_task") as mocked_launch,
+        ):
+            main.netatmo_menu()
 
         self.assertEqual(mocked_launch.call_count, 1)
         self.assertEqual(
             mocked_launch.call_args.args[:2],
-            ("Netatmo precipitation export", "Weather\\netatmo_precipitation.py"),
+            ("Netatmo extractor", "Weather\\netatmo_precipitation.py"),
         )
 
-    def test_weather_menu_launches_netatmo_qgis_layer(self) -> None:
+    def test_netatmo_menu_launches_qgis_layer(self) -> None:
         with (
-            patch.object(main, "select_menu_item", side_effect=["5", None]),
+            patch.object(main, "select_menu_item", side_effect=["2", None]),
             patch.object(main, "launch_task") as mocked_launch,
         ):
-            main.weather_menu()
+            main.netatmo_menu()
 
         self.assertEqual(mocked_launch.call_count, 1)
         self.assertEqual(

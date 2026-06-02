@@ -4,19 +4,20 @@ import argparse
 import json
 import os
 import sys
+from datetime import datetime
 from typing import Any
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from Utils import paths
 from Utils.gis_tools import initialize_qgis_application, load_project
-from Qgis.airbnb_cabins import ensure_group_path, remove_existing_layers_from_group
+from Qgis.airbnb_cabins import ensure_group_path
 
 
 NETATMO_LAYER_NAME = "netatmo_precipitation"
-NETATMO_GROUP_PATH = ("Prod", "Weather")
+NETATMO_GROUP_PATH = ("Prod", "Weather", "Netatmo")
 NETATMO_RESULTS_JSON = paths.repo_path("netatmo_results.json")
-NETATMO_LAYER_GPKG = paths.repo_path("Qgis", f"{NETATMO_LAYER_NAME}.gpkg")
+NETATMO_LAYER_OUTPUT_DIR = paths.repo_path("Qgis", "netatmo_layers")
 
 
 def _as_text(value: Any) -> str:
@@ -30,6 +31,68 @@ def _to_float(value: Any) -> float | None:
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def _sanitize_layer_component(value: str, fallback: str) -> str:
+    sanitized = "".join(ch.lower() if ch.isalnum() else "-" for ch in value.strip())
+    sanitized = "-".join(part for part in sanitized.split("-") if part)
+    return sanitized or fallback
+
+
+def _metadata_path_for_results(results_path: str) -> str:
+    if results_path.lower().endswith(".json"):
+        return f"{results_path[:-5]}.meta.json"
+    return f"{results_path}.meta.json"
+
+
+def _load_export_metadata(results_path: str) -> dict[str, Any]:
+    metadata_path = _metadata_path_for_results(results_path)
+    if not os.path.exists(metadata_path):
+        return {}
+    try:
+        with open(metadata_path, "r", encoding="utf-8") as handle:
+            metadata = json.load(handle)
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return metadata if isinstance(metadata, dict) else {}
+
+
+def _layer_name_from_metadata(results_path: str) -> str:
+    metadata = _load_export_metadata(results_path)
+    county_value = _as_text(metadata.get("selected_area") or metadata.get("selected_area_label") or "unknown")
+    county = _sanitize_layer_component(county_value, "unknown")
+
+    exported_at = _as_text(metadata.get("exported_at"))
+    timestamp = None
+    if exported_at:
+        try:
+            timestamp = datetime.fromisoformat(exported_at.replace("Z", "+00:00"))
+        except ValueError:
+            timestamp = None
+    if timestamp is None:
+        timestamp = datetime.now()
+    date_hour_minute = timestamp.strftime("%Y%m%d_%H%M")
+    return f"{county}-{date_hour_minute}"
+
+
+def _resolve_output_dir(output_path: str) -> str:
+    if output_path.lower().endswith(".gpkg"):
+        return os.path.dirname(output_path) or "."
+    return output_path
+
+
+def _next_available_gpkg_path(output_dir: str, layer_name: str) -> str:
+    os.makedirs(output_dir, exist_ok=True)
+    candidate = os.path.join(output_dir, f"{layer_name}.gpkg")
+    if not os.path.exists(candidate):
+        return candidate
+
+    suffix = 2
+    while True:
+        candidate = os.path.join(output_dir, f"{layer_name}-{suffix}.gpkg")
+        if not os.path.exists(candidate):
+            return candidate
+        suffix += 1
 
 
 def extract_netatmo_feature_rows(records: Any) -> tuple[list[dict[str, Any]], dict[str, int]]:
@@ -127,8 +190,6 @@ def create_permanent_netatmo_layer(rows: list[dict[str, Any]], gpkg_path: str, l
             return None
 
         os.makedirs(os.path.dirname(gpkg_path), exist_ok=True)
-        if os.path.exists(gpkg_path):
-            os.remove(gpkg_path)
 
         source_crs = QgsCoordinateReferenceSystem("EPSG:4326")
         layer_crs = target_crs if target_crs and target_crs.isValid() else source_crs
@@ -238,7 +299,7 @@ def update_netatmo_qgis_layer(
     *,
     project_path: str = paths.QGIS_PROJECT_FILE,
     results_path: str = NETATMO_RESULTS_JSON,
-    gpkg_path: str = NETATMO_LAYER_GPKG,
+    gpkg_path: str = NETATMO_LAYER_OUTPUT_DIR,
 ) -> int:
     qgs = initialize_qgis_application()
     if qgs is None:
@@ -259,19 +320,19 @@ def update_netatmo_qgis_layer(
         target_group = ensure_group_path(project, NETATMO_GROUP_PATH)
         print(f"🗂️ Using group path: {'/'.join(NETATMO_GROUP_PATH)}")
         target_crs = project.crs() if project.crs().isValid() else None
-
-        removed_count = remove_existing_layers_from_group(project, target_group, gpkg_path, NETATMO_LAYER_NAME)
-        if removed_count:
-            print(f"🧹 Removed {removed_count} existing '{NETATMO_LAYER_NAME}' layer(s).")
+        layer_name = _layer_name_from_metadata(results_path)
+        output_dir = _resolve_output_dir(gpkg_path)
+        output_gpkg_path = _next_available_gpkg_path(output_dir, layer_name)
 
         if not rows:
-            print("ℹ️ No valid Netatmo rows found. Existing layer was removed if present.")
+            print("ℹ️ No valid Netatmo rows found. Existing layers and data were left untouched.")
         else:
-            layer = create_permanent_netatmo_layer(rows, gpkg_path, NETATMO_LAYER_NAME, target_crs=target_crs)
+            layer = create_permanent_netatmo_layer(rows, output_gpkg_path, layer_name, target_crs=target_crs)
             if layer is None:
                 return 1
             project.addMapLayer(layer, False)
             target_group.addLayer(layer)
+            print(f"✅ Created Netatmo layer '{layer_name}' from {output_gpkg_path}")
 
         if not project.write():
             print(f"❌ Failed to save project: {project.error()}")
@@ -287,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Create or update the Netatmo precipitation layer in the QGIS project.")
     parser.add_argument("--project", dest="project_path", default=paths.QGIS_PROJECT_FILE)
     parser.add_argument("--results", dest="results_path", default=NETATMO_RESULTS_JSON)
-    parser.add_argument("--gpkg", dest="gpkg_path", default=NETATMO_LAYER_GPKG)
+    parser.add_argument("--gpkg", dest="gpkg_path", default=NETATMO_LAYER_OUTPUT_DIR)
     args = parser.parse_args(argv)
 
     return update_netatmo_qgis_layer(

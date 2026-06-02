@@ -25,6 +25,7 @@ from Utils import county_picker
 
 ENV_PATH = REPO_ROOT / ".env"
 OUTPUT_PATH = REPO_ROOT / "netatmo_results.json"
+OUTPUT_META_PATH = REPO_ROOT / "netatmo_results.meta.json"
 NETATMO_PUBLICDATA_STATE_PATH = REPO_ROOT / ".netatmo_publicdata_state.json"
 NETATMO_PUBLIC_CANDIDATE_CACHE_PATH = REPO_ROOT / ".netatmo_public_candidates_cache.json"
 
@@ -1136,6 +1137,20 @@ def main(argv: list[str] | None = None) -> int:
         status = 1
 
     OUTPUT_PATH.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUTPUT_META_PATH.write_text(
+        json.dumps(
+            {
+                "selected_area": selected_area,
+                "selected_area_label": county_picker.area_label(selected_area),
+                "exported_at": _format_utc_datetime(datetime.now(UTC)),
+                "results_path": str(OUTPUT_PATH),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     print(f"Saved {len(records)} records to {OUTPUT_PATH}")
     return status
 
