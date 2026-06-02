@@ -36,7 +36,7 @@ class _FallbackFlight:
         return f"<({self.aircraft_code}) {self.registration} - Altitude: {self.altitude} - Ground Speed: {self.ground_speed} - Heading: {self.heading}>"
 
 
-class _FallbackFlightRadar24API:
+class FlightRadar24API:
     _FEED_URL = "https://data-cloud.flightradar24.com/zones/fcgi/feed.js"
 
     def __init__(self, timeout: int = 30, **_: object) -> None:
@@ -136,7 +136,7 @@ def _load_flightradar24_api():
 
         return api_class
     except ImportError:
-        return _FallbackFlightRadar24API
+        return FlightRadar24API
 
 
 FlightRadar24API = _load_flightradar24_api()
