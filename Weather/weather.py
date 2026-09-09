@@ -5,7 +5,10 @@ import time
 import psycopg2
 import json
 from psycopg2 import connect
-from datetime import datetime, timedelta, UTC, timezone
+from datetime import date, datetime, timedelta, UTC, timezone
+import xml.etree.ElementTree as ET
+import zipfile
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 """
 Henter ut nedbør- og solskinnsdata for 600 værstasjoner som er sør for Trondheim. 
@@ -65,12 +68,12 @@ sys.path.append(parent_dir)
 
 from Utils import paths, utils
 from database.config import load_config
-from dotenv import load_dotenv; load_dotenv()  # load .env in one line
+from dotenv import load_dotenv; load_dotenv(paths.repo_path(".env"))
 
 # API credentials (minimal)
 CLIENT_ID = os.getenv("FROST_API_KEY")  # expects key in .env or environment
 if not CLIENT_ID:
-    print("⚠️  Missing CLIENT_ID in environment/.env")
+    print("⚠️  Missing FROST_API_KEY in environment/.env")
 
 # Load weather station data
 precipitation_bases = utils.load_json(paths.PRECIPITATION_BASES_FILE)["data"]
@@ -79,8 +82,14 @@ temperature_bases = utils.load_json(paths.TEMPERATURE_BASES_FILE)["data"]
 
 station_ids = []
 stations = []
-# Fixed local timezone offset (+01:00) per user request
-OSLO_TZ = timezone(timedelta(hours=1))
+
+DEFAULT_WEATHER_YEAR = utils.DEFAULT_PICKER_YEAR
+
+try:
+    OSLO_TZ = ZoneInfo("Europe/Oslo")
+except ZoneInfoNotFoundError:
+    # Keep the workflow usable even if the local tz database is unavailable.
+    OSLO_TZ = timezone(timedelta(hours=1))
 # station_coordinates = []
 
 def get_stations():
@@ -102,6 +111,145 @@ def get_stations():
 
 baseID_list , stations = get_stations()
 
+
+def format_weather_date(day: int, month: int, year: int = DEFAULT_WEATHER_YEAR) -> str:
+    """Validate and format a weather date as DD.MM.YYYY."""
+    return utils.format_picker_date(day, month, year)
+
+
+def get_default_weather_picker_date(current_date: date | None = None) -> date:
+    """Return the default 2026 weather date, seeded from today's local month/day."""
+    today = current_date or datetime.now(OSLO_TZ).date()
+    return utils.get_default_picker_date(today, year=DEFAULT_WEATHER_YEAR)
+
+
+DEFAULT_WEATHER_PICKER_DATE = get_default_weather_picker_date()
+DEFAULT_WEATHER_MONTH = DEFAULT_WEATHER_PICKER_DATE.month
+DEFAULT_WEATHER_DAY = DEFAULT_WEATHER_PICKER_DATE.day
+DEFAULT_WEATHER_DATE = DEFAULT_WEATHER_PICKER_DATE.strftime("%d.%m.%Y")
+PRECIPITATION_SOURCE_SRID = 4326
+PRECIPITATION_TARGET_AUTHID = "EPSG:25832"
+PRECIPITATION_TARGET_SRID = int(PRECIPITATION_TARGET_AUTHID.split(":", maxsplit=1)[1])
+
+
+def load_project_crs_authid(project_path: str = paths.QGIS_PROJECT_FILE) -> str:
+    """Read the QGIS project CRS auth id from the archived project file."""
+    with zipfile.ZipFile(project_path) as archive:
+        project_xml_name = next(name for name in archive.namelist() if name.endswith(".qgs"))
+        root = ET.fromstring(archive.read(project_xml_name))
+    project_authid = root.findtext("./projectCrs/spatialrefsys/authid", default="").strip()
+    if project_authid:
+        return project_authid
+
+    for authid in root.findall(".//srs/spatialrefsys/authid"):
+        resolved_authid = (authid.text or "").strip()
+        if resolved_authid:
+            return resolved_authid
+
+    return ""
+
+
+def ensure_precipitation_crs_matches_project(
+    project_authid: str | None = None,
+    precipitation_authid: str = PRECIPITATION_TARGET_AUTHID,
+) -> str:
+    """Ensure precipitation storage uses the same CRS as the QGIS project."""
+    resolved_project_authid = project_authid or load_project_crs_authid()
+    if resolved_project_authid != precipitation_authid:
+        raise RuntimeError(
+            f"Precipitation CRS {precipitation_authid} does not match project CRS {resolved_project_authid}."
+        )
+    return resolved_project_authid
+
+
+def build_rain_table_sql(target_srid: int = PRECIPITATION_TARGET_SRID) -> str:
+    """Return the rain observations table definition in the project CRS."""
+    return f"""
+    CREATE TABLE IF NOT EXISTS rain_observations (
+        id SERIAL PRIMARY KEY,
+        source_id TEXT NOT NULL,
+        coordinates GEOMETRY(Point, {target_srid}) NOT NULL,
+        value DOUBLE PRECISION NOT NULL,
+        unit TEXT NOT NULL,
+        reference_time TIMESTAMP NOT NULL,
+        time_resolution TEXT,
+        time_offset TEXT,
+        quality_code INT
+    );
+    """
+
+
+def build_rain_insert_sql(target_srid: int = PRECIPITATION_TARGET_SRID) -> str:
+    """Return the rain observation insert statement transformed into the project CRS."""
+    return f"""
+    INSERT INTO rain_observations (
+        source_id, coordinates, value, unit, reference_time, time_resolution, time_offset, quality_code
+    ) VALUES (
+        %s,
+        ST_Transform(ST_SetSRID(ST_GeomFromText(%s), {PRECIPITATION_SOURCE_SRID}), {target_srid}),
+        %s, %s, %s, %s, %s, %s
+    );
+    """
+
+
+clear_cli_screen = utils.clear_cli_screen
+
+
+prompt_for_numeric_choice = utils.prompt_for_numeric_choice
+
+
+def move_weather_date(selected_date: date, direction: str) -> date:
+    """Move the selected date within 2026 using arrow-key style directions."""
+    return utils.move_picker_date(selected_date, direction, year=DEFAULT_WEATHER_YEAR)
+
+
+def build_weather_date_picker_lines(selected_date: date) -> list[str]:
+    """Build a simple month calendar with the selected day highlighted."""
+    return utils.build_date_picker_lines(
+        selected_date,
+        year=DEFAULT_WEATHER_YEAR,
+        title="Weather date picker",
+    )
+
+
+def render_weather_date_picker(selected_date: date, print_func=print) -> None:
+    """Render the interactive weather date picker."""
+    utils.render_date_picker(
+        selected_date,
+        print_func=print_func,
+        year=DEFAULT_WEATHER_YEAR,
+        title="Weather date picker",
+    )
+
+
+read_weather_datepicker_key = utils.read_datepicker_key
+
+
+def prompt_for_weather_date_fallback(input_func=input, print_func=print) -> str | None:
+    """Fallback prompt for environments where arrow-key navigation is unavailable."""
+    return utils.prompt_for_date_fallback(
+        input_func=input_func,
+        print_func=print_func,
+        year=DEFAULT_WEATHER_YEAR,
+        title="Weather date picker",
+        result_label="Using weather date",
+        default_date=get_default_weather_picker_date(),
+    )
+
+
+def prompt_for_weather_date(input_func=input, print_func=print, key_reader=None, clear_func=None) -> str | None:
+    """Prompt the user to choose a 2026 date with arrow keys when possible."""
+    return utils.prompt_for_date(
+        input_func=input_func,
+        print_func=print_func,
+        key_reader=key_reader,
+        clear_func=clear_func,
+        year=DEFAULT_WEATHER_YEAR,
+        title="Weather date picker",
+        result_label="Using weather date",
+        default_date=get_default_weather_picker_date(),
+    )
+
 def sun_bases() -> int:
     """Print and return total count of sunshine bases (no per-base detail)."""
     total = len(sunshine_bases)
@@ -115,19 +263,8 @@ def create_table_with_date():
     config = load_config()
     config['sslmode'] = 'disable'  # Ensure SSL doesn't block the connection
 
-    create_table_sql = f"""
-    CREATE TABLE IF NOT EXISTS rain_observations (
-        id SERIAL PRIMARY KEY,
-        source_id TEXT NOT NULL,
-        coordinates GEOMETRY(Point, 4326) NOT NULL,
-        value DOUBLE PRECISION NOT NULL,
-        unit TEXT NOT NULL,
-        reference_time TIMESTAMP NOT NULL,
-        time_resolution TEXT,
-        time_offset TEXT,
-        quality_code INT
-    );
-    """
+    ensure_precipitation_crs_matches_project()
+    create_table_sql = build_rain_table_sql()
     create_sunshine_table_sql = f"""
     CREATE TABLE IF NOT EXISTS sunshine_last_24 (
         id SERIAL PRIMARY KEY,
@@ -155,12 +292,9 @@ def save_rain_observations_to_db(observations):
     """Save rain observations to the database"""
     config = load_config()
     config['sslmode'] = 'disable'  # Ensure SSL doesn't block the connection
-
-    insert_sql = f"""
-    INSERT INTO rain_observations (
-        source_id, coordinates, value, unit, reference_time, time_resolution, time_offset, quality_code
-    ) VALUES (%s, ST_SetSRID(ST_GeomFromText(%s), 4326), %s, %s, %s, %s, %s, %s);
-    """
+ 
+    ensure_precipitation_crs_matches_project()
+    insert_sql = build_rain_insert_sql()
     try:
         with psycopg2.connect(**config) as conn:
             with conn.cursor() as cur:
@@ -212,7 +346,7 @@ def save_sunshine_observations_to_db(observations):
     except (Exception, psycopg2.DatabaseError) as error:
         print(f"❌ Database error while inserting sunshine data: {error}")
 
-def get_rain_observations(batch, date_str: str = "01.01.2026"):
+def get_rain_observations(batch, date_str: str = DEFAULT_WEATHER_DATE):
     """Fetch hourly rain observations for a given day for a batch of stations.
 
     Uses an interval referencetime covering the entire day so that the returned
@@ -222,16 +356,16 @@ def get_rain_observations(batch, date_str: str = "01.01.2026"):
     """
     endpoint = 'https://frost.met.no/observations/v0.jsonld'
 
-    # Build UTC interval for the requested date (hardcoded default: 27.08.2025)
+    # Build the full requested local-day interval for Frost.
     try:
-        # Interpret provided date as local day in OSLO_TZ (+02:00)
+        # Interpret the provided date as a local Oslo day.
         day = datetime.strptime(date_str, "%d.%m.%Y").replace(tzinfo=OSLO_TZ)
     except ValueError:
         # If date is wrong, nothing to do
         return
     start_time = day.replace(hour=0, minute=0, second=0, microsecond=0)
     end_time = start_time + timedelta(days=1)
-    # Use explicit +02:00 offset in interval
+    # Use the resolved local Oslo offset in the interval.
     reference_interval = f"{start_time.isoformat()}/{end_time.isoformat()}"
 
     # Station metadata lookup for coordinates
@@ -289,13 +423,13 @@ def get_rain_observations(batch, date_str: str = "01.01.2026"):
                 val = observation.get('value')
                 if val is None or float(val) <= 0:
                     continue
-                # Convert returned referenceTime (likely UTC/Z) to local (+02:00) naive datetime for DB
+                # Convert returned referenceTime (likely UTC/Z) to local Oslo naive datetime for DB.
                 ref_iso = entry.get('referenceTime')
                 local_ref_dt = None
                 if ref_iso:
                     try:
                         parsed = datetime.fromisoformat(ref_iso.replace('Z', '+00:00'))
-                        # Shift to +02:00 and drop tzinfo for TIMESTAMP column
+                        # Shift to local Oslo time and drop tzinfo for TIMESTAMP column.
                         local_ref_dt = (parsed.astimezone(OSLO_TZ)).replace(tzinfo=None)
                     except Exception:
                         # Fallback: try naive parse or default to start_time
@@ -330,21 +464,21 @@ def batch_sources(sources, batch_size=50):
         yield sources[i:i + batch_size]
 
 
-def get_precipitation_last_day(date_str: str = "27.08.2025", batch_size: int = 50) -> list[str]:
+def get_precipitation_last_day(date_str: str = DEFAULT_WEATHER_DATE, batch_size: int = 50) -> list[str]:
     """Return a list of station IDs that registered precipitation on the given date.
 
     - Queries Frost API with elements=sum(precipitation_amount P1D) for all precipitation stations
     - Returns a list like ["SN47230", "SN23670", ...] for stations with value > 0 on that date
 
     Args:
-        date_str: Date in format DD.MM.YYYY (e.g., "27.08.2025").
+        date_str: Date in format DD.MM.YYYY (e.g., "01.01.2026").
         batch_size: Number of sources per API call.
 
     Returns:
         List[str]: Station IDs with precipitation > 0 for the specified date. Empty list on error/no data.
     """
     try:
-        # Local day with +02:00
+        # Treat the requested date as a local Oslo day.
         day = datetime.strptime(date_str, "%d.%m.%Y").replace(tzinfo=OSLO_TZ)
     except ValueError:
         # Invalid date format -> no results
@@ -352,7 +486,7 @@ def get_precipitation_last_day(date_str: str = "27.08.2025", batch_size: int = 5
 
     start_time = day.replace(hour=0, minute=0, second=0, microsecond=0)
     end_time = start_time + timedelta(days=1)
-    # Include +02:00 offset explicitly
+    # Include the resolved local Oslo offset explicitly.
     reference_interval = f"{start_time.isoformat()}/{end_time.isoformat()}"
 
     endpoint = 'https://frost.met.no/observations/v0.jsonld'
@@ -398,24 +532,22 @@ def get_precipitation_last_day(date_str: str = "27.08.2025", batch_size: int = 5
     return [sid for sid in baseID_list if sid in stations_with_precip]
 
 
-def fetch_sunshine_duration_last_24h(batch_size: int = 50):
-    """Fetch sunshine duration for a specific date (hardcoded: 27.08.2025) for all sunshine bases and print a summary table.
+def fetch_sunshine_duration_last_24h(date_str: str = DEFAULT_WEATHER_DATE, batch_size: int = 50):
+    """Fetch sunshine duration for a specific date for all sunshine bases and print a summary table.
 
     Strategy:
         1) Primary request uses elements=sum(duration_of_sunshine PT1H) letting the element expression define aggregation.
         2) On 400 errors for a batch, fallback to raw element duration_of_sunshine with explicit timeresolutions=PT1H then sum client-side.
 
     Notes:
-        - Uses timezone aware datetimes with fixed local offset (+02:00).
+        - Uses timezone-aware Oslo datetimes.
         - Prints debug info when a batch fails to aid troubleshooting.
     """
     endpoint = 'https://frost.met.no/observations/v0.jsonld'
-    # Hardcoded date: build full-day interval in local time (+02:00)
-    date_str = "27.08.2025"
     day = datetime.strptime(date_str, "%d.%m.%Y").replace(tzinfo=OSLO_TZ)
     start_time = day.replace(hour=0, minute=0, second=0, microsecond=0)
     end_time = start_time + timedelta(days=1)
-    # Frost accepts ISO8601 intervals with offsets; using fixed +02:00
+    # Frost accepts ISO8601 intervals with local offsets.
     reference_interval = f"{start_time.isoformat()}/{end_time.isoformat()}"
 
     # Collect source IDs from sunshine bases
@@ -457,16 +589,14 @@ def fetch_sunshine_duration_last_24h(batch_size: int = 50):
             except requests.exceptions.RequestException as e:
                 return None, (e, None, label, params)
 
-        mode_used = 'primary'
         js, err = run(primary_params, 'primary')
         if err:
             # Log and fallback
-            exc, body, label, params_dbg = err
+            exc, body, _label, params_dbg = err
             print(f"Primary request failed for batch {batch[0]}..{batch[-1]}: {exc} | params={params_dbg} | body={body}")
-            mode_used = 'fallback'
             js, err = run(fallback_params, 'fallback')
             if err:
-                exc2, body2, label2, params_dbg2 = err
+                exc2, body2, _label2, params_dbg2 = err
                 print(f"Fallback request failed for batch {batch[0]}..{batch[-1]}: {exc2} | params={params_dbg2} | body={body2}")
                 return
 
@@ -559,7 +689,7 @@ def fetch_sunshine_duration_last_24h(batch_size: int = 50):
     # def fmt_row(cells):
     #     return '| ' + ' | '.join(cells[i].ljust(col_widths[i]) for i in range(len(cells))) + ' |'
 
-    # # print(f"Sunshine duration for {date_str} (local +02:00 interval {reference_interval})")
+    # # print(f"Sunshine duration for {date_str} (local Oslo interval {reference_interval})")
     # print(sep)
     # print(fmt_row(headers))
     # print(sep)
@@ -568,7 +698,7 @@ def fetch_sunshine_duration_last_24h(batch_size: int = 50):
     # print(sep)
     # print(f"Stations with data: {len(rows)} / {len(sunshine_ids)}")
 
-def print_hourly_precip_for_one_station(date_str: str = "27.08.2025") -> None:
+def print_hourly_precip_for_one_station(date_str: str = DEFAULT_WEATHER_DATE) -> None:
     """Print all hourly precipitation entries for the first station that had precipitation.
 
     Picks the first station from get_precipitation_last_day(date_str) and prints each
@@ -633,7 +763,7 @@ def print_hourly_precip_for_one_station(date_str: str = "27.08.2025") -> None:
         print(f"No hourly data for {station_id} on {date_str}.")
         return
 
-    print(f"Hourly precipitation for station {station_id} on {date_str} (local +02:00)")
+    print(f"Hourly precipitation for station {station_id} on {date_str} (local Oslo time)")
     if coord:
         print(f"Coordinates: ({coord[0]}, {coord[1]})")
     print("Time, Value, Unit, Quality, TimeResolution, TimeOffset")
@@ -657,8 +787,12 @@ def print_hourly_precip_for_one_station(date_str: str = "27.08.2025") -> None:
 
     print(f"Total hourly records: {rows}")
 
-def main():
-    """Main entry point: call sun_bases then fetch sunshine stats."""
+def main(date_str: str | None = None):
+    """Run the interactive weather workflow for a selected 2026 date."""
+    selected_date = date_str or prompt_for_weather_date()
+    if not selected_date:
+        print("Weather workflow cancelled.")
+        return
     create_table_with_date()
 
     # Iterate over batches and fetch observations
@@ -667,19 +801,18 @@ def main():
     #     time.sleep(0.1)  # Optional: Add a delay to avoid overwhelming the API
         
     # sun_bases()
-    fetch_sunshine_duration_last_24h()
+    fetch_sunshine_duration_last_24h(selected_date)
     
-    # Report precipitation for a specific date
-    ids = get_precipitation_last_day("01.01.2026")
+    ids = get_precipitation_last_day(selected_date)
     # print(f"Weatherstations that has registered percipitation 24.08: {len(ids)}: {ids}")
     for batch in batch_sources(ids, batch_size=50):
-        get_rain_observations(batch)
+        get_rain_observations(batch, selected_date)
         time.sleep(0.1)
 
     # Print detailed hourly precipitation for a single station
     # print_hourly_precip_for_one_station("27.08.2025")
         
-    print("Done fetching weather data.")
+    print(f"Done fetching weather data for {selected_date}.")
 
 if __name__ == "__main__":
     main()

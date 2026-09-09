@@ -25,6 +25,7 @@ Notes:
 
 import urllib.request
 import os
+import re
 import sys
 import shutil
 import time
@@ -34,7 +35,7 @@ from typing import Optional, Tuple, List
 # Ensure project modules are importable when running this as a script.
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from Utils.gis_tools import initialize_qgis_application
+from Utils.gis_tools import initialize_qgis_application, load_project, setup_layer_group
 from Utils.paths import (
         SRC,
         FOLDER,
@@ -42,7 +43,12 @@ from Utils.paths import (
         POINTS,
         TRANS,
         FINAL_TIFF,
+        QGIS_PROJECT_FILE,
         RADAR_LAST_3_HOURS_DIR,
+)
+from Qgis.add_temporal_props import (
+    add_temporal_rasters_to_project,
+    parse_timestamp_from_filename,
 )
 
 try:
@@ -137,6 +143,7 @@ def download_last_3h_radar_images(timestamps: List[str]) -> List[str]:
             try:
                 # Append time parameter to the base URL (expects ISO8601 UTC Z)
                 dl_url = f"{RADAR_API_URL}&time={ts}"
+                print(f"   URL: {dl_url}")
                 # Small delay to avoid rate limiting (HTTP 429)
                 time.sleep(SLEEP_BETWEEN_DOWNLOADS_SECONDS)
                 urllib.request.urlretrieve(dl_url, out_path)
@@ -152,9 +159,131 @@ def download_last_3h_radar_images(timestamps: List[str]) -> List[str]:
         print(f"❌ Error during last-3-hours download: {e}")
         return saved
 
+
+def _parse_utc_timestamp(timestamp: str) -> datetime:
+    return datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
+def build_last_3_hours_group_name(timestamps: List[str], final_tif_paths: Optional[List[str]] = None) -> str:
+    """Build the Prod/Weather subgroup name for the current last-3-hours radar window."""
+    if final_tif_paths and timestamps:
+        actual_slot_labels = {
+            f"{info['month']:02d}{info['day']:02d}_{info['hour']:02d}{info['minute']:02d}"
+            for info in (
+                parse_timestamp_from_filename(os.path.basename(file_path))
+                for file_path in final_tif_paths
+            )
+            if info
+        }
+        matched_local_times = [
+            local_time
+            for local_time in (
+                _parse_utc_timestamp(timestamp).astimezone()
+                for timestamp in timestamps
+            )
+            if local_time.strftime("%m%d_%H%M") in actual_slot_labels
+        ]
+        if matched_local_times:
+            from_time = matched_local_times[-1]
+            to_time = matched_local_times[0]
+            return f"radar_last_3_hours{from_time:%H-%M}-{to_time:%H-%M}"
+
+    if final_tif_paths:
+        valid_infos = sorted(
+            (
+                info
+                for info in (
+                    parse_timestamp_from_filename(os.path.basename(file_path))
+                    for file_path in final_tif_paths
+                )
+                if info
+            ),
+            key=lambda info: (info["month"], info["day"], info["hour"], info["minute"]),
+        )
+        if valid_infos:
+            from_info = valid_infos[0]
+            to_info = valid_infos[-1]
+            return (
+                f"radar_last_3_hours"
+                f"{from_info['hour']:02d}-{from_info['minute']:02d}-"
+                f"{to_info['hour']:02d}-{to_info['minute']:02d}"
+            )
+
+    if not timestamps:
+        return "radar_last_3_hours"
+
+    local_times = sorted(_parse_utc_timestamp(timestamp).astimezone() for timestamp in timestamps)
+    from_time = local_times[0]
+    to_time = local_times[-1]
+    return f"radar_last_3_hours{from_time:%H-%M}-{to_time:%H-%M}"
+
+
+def _find_direct_child_group(parent_group, group_name: str):
+    if parent_group is None or not hasattr(parent_group, "children"):
+        return None
+
+    try:
+        children = list(parent_group.children())
+    except TypeError:
+        return None
+
+    for child in children:
+        child_name = child.name() if hasattr(child, "name") else None
+        if child_name == group_name:
+            return child
+
+    return None
+
+
+def _build_unique_last_3_hours_group_path(project, base_group_name: str) -> str:
+    parent_group = setup_layer_group(project, "Prod/Weather")
+    if parent_group is None:
+        return f"Prod/Weather/{base_group_name}"
+
+    candidate_name = base_group_name
+    suffix = 2
+    while _find_direct_child_group(parent_group, candidate_name) is not None:
+        candidate_name = f"{base_group_name}_{suffix:02d}"
+        suffix += 1
+
+    return f"Prod/Weather/{candidate_name}"
+
+
+def add_last_3_hours_temporal_layers(final_tif_paths: List[str], timestamps: List[str], project_path: str = QGIS_PROJECT_FILE) -> int:
+    """Add the current last-3-hours TIFFs into a run-specific Prod/Weather group."""
+    if not final_tif_paths:
+        print("ℹ️ No final last-3-hours TIFFs available for QGIS layer update")
+        return 0
+
+    base_group_name = build_last_3_hours_group_name(timestamps, final_tif_paths=final_tif_paths)
+
+    project = load_project(project_path)
+    if not project:
+        print("❌ Cannot load QGIS project for last-3-hours temporal layers")
+        return 0
+
+    group_path = _build_unique_last_3_hours_group_path(project, base_group_name)
+
+    processed_count = add_temporal_rasters_to_project(
+        project,
+        group_path,
+        file_paths=final_tif_paths,
+        clear_existing_group=False,
+    )
+    if processed_count == 0:
+        return 0
+
+    if not project.write():
+        print(f"❌ Error saving project after updating {group_path}")
+        return 0
+
+    print(f"✅ Project saved successfully with {processed_count} radar layer(s) in {group_path}")
+    return processed_count
+
 def download_radar_image() -> Optional[str]:
     """Download radar image to SRC and optionally run overlay; returns PNG path."""
     print("📥 Downloading radar image …")
+    print(f"   URL: {RADAR_API_URL}")
     try:
         _ensure_dir(FOLDER)
         urllib.request.urlretrieve(RADAR_API_URL, SRC)
@@ -305,7 +434,7 @@ def apply_gcps(src_png: str, out_tif: Optional[str] = None) -> bool:
         print(f"❌ Error applying GCPs: {e}")
         return False
 
-def process_last_3h_images(file_paths: List[str]) -> None:
+def process_last_3h_images(file_paths: List[str]) -> List[str]:
     """For each downloaded PNG: apply overlay, convert/apply GCPs, and reproject.
 
     Outputs per file inside RADAR_LAST_3_HOURS_DIR:
@@ -314,9 +443,10 @@ def process_last_3h_images(file_paths: List[str]) -> None:
             - MMDD_HHMM.tif (final reprojected, local time + local date)
     """
     if not file_paths:
-        return
+        return []
     out_dir = RADAR_LAST_3_HOURS_DIR
     _ensure_dir(out_dir)
+    generated_tifs: List[str] = []
 
     for src_png in file_paths:
         try:
@@ -333,17 +463,19 @@ def process_last_3h_images(file_paths: List[str]) -> None:
                 final_name = f"{final_stem}.tif"
             except Exception:
                 # Fallback to original base if parsing fails
+                final_stem = base
                 final_name = f"{base}.tif"
 
             final_tif = os.path.join(out_dir, final_name)
-            if os.path.exists(final_tif):
-                # Avoid overwriting existing outputs (e.g., reruns or collisions)
-                stem, ext = os.path.splitext(final_name)
-                for i in range(1, 100):
-                    candidate = os.path.join(out_dir, f"{stem}_{i:02d}{ext}")
-                    if not os.path.exists(candidate):
-                        final_tif = candidate
-                        break
+            slot_pattern = re.compile(rf"^{re.escape(final_stem)}(?:_\d+)?\.tif$", re.IGNORECASE)
+            for existing_name in os.listdir(out_dir):
+                if not slot_pattern.match(existing_name):
+                    continue
+                existing_path = os.path.join(out_dir, existing_name)
+                try:
+                    os.remove(existing_path)
+                except OSError as remove_err:
+                    print(f"ℹ️ Could not remove existing slot output {existing_path}: {remove_err}")
 
             # OVERLAY per image (use overlay.extract_colors_from_image for single file)
             if overlay is not None:
@@ -370,10 +502,12 @@ def process_last_3h_images(file_paths: List[str]) -> None:
             # Reproject to EPSG:25832 into final tif
             if reproject(input_file=trans_tif, out_tif=final_tif):
                 print(f"🎯 Final reprojected: {final_tif}")
+                generated_tifs.append(final_tif)
             else:
                 print(f"❌ Reprojection failed for {src_png}")
         except Exception as e:
             print(f"ℹ️ Error processing {src_png}: {e}")
+    return generated_tifs
 
 def cleanup_radar_intermediates() -> None:
     """Remove intermediates (_trans, _clean) and raw downloaded PNGs from radar_last_3_hours."""
@@ -523,9 +657,15 @@ def main():
 
         # Process last 3h files (overlay → tif/gcps → reproject) into radar_last_3_hours
         if last_3h_files:
-            process_last_3h_images(last_3h_files)
+            last_3h_tifs = process_last_3h_images(last_3h_files)
             # Remove intermediates (_clean, _trans) after final outputs are produced
             cleanup_radar_intermediates()
+            if last_3h_tifs:
+                added_count = add_last_3_hours_temporal_layers(last_3h_tifs, times)
+                if added_count == 0:
+                    raise RuntimeError("failed to add last-3-hours temporal layers to project")
+            else:
+                print("ℹ️ No last-3-hours TIFFs were produced; skipping QGIS temporal layer update")
 
         # 1) Download (and overlay if available)
         downloaded_file = download_radar_image()
