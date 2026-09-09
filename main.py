@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import io
 import os
 import shutil
 import subprocess
@@ -9,8 +8,10 @@ import textwrap
 from dataclasses import dataclass
 from typing import Callable, Sequence
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
-sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
+# Reconfigure rather than rewrap: a new TextIOWrapper is block-buffered, so the
+# menu would sit unflushed while getch() blocks and the screen would stay blank.
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
 
 from Themes import DEFAULT_THEME_ID, THEMES, get_theme
 from Utils import paths
@@ -456,6 +457,8 @@ def read_menu_input(
     active_tab: str = TAB_WORKFLOWS,
 ) -> str:
     accepted_keys = valid_keys if valid_keys is not None else {item.key.lower() for item in menu.items}
+    # getch() bypasses stdin, so nothing else will drain the buffer while it blocks.
+    sys.stdout.flush()
     if os.name == "nt":
         try:
             import msvcrt
