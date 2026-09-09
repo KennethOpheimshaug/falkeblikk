@@ -43,6 +43,8 @@ KAMERAKARTET_CSV_FALLBACK = os.path.join(BASE_DIR, "kamerakartet", "kamerakartet
 QGIS_DIR = os.path.join(BASE_DIR, "Qgis")
 QGIS_PREVIEW_CSV = os.path.join(QGIS_DIR, "preview.csv")
 
+# QGIS LTR launcher (OSGeo4W)
+QGIS_LTR_BAT = r"C:\OSGeo4W\bin\qgis-ltr.bat"
 
 # Radar directory
 SRC = os.path.join(WEATHER_DIR, "log", "radar", "current", "radar_image.png")

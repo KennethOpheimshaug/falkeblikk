@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import os
 import shutil
 import subprocess
@@ -7,6 +8,9 @@ import sys
 import textwrap
 from dataclasses import dataclass
 from typing import Callable, Sequence
+
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
 from Themes import DEFAULT_THEME_ID, THEMES, get_theme
 from Utils import paths
