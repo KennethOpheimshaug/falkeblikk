@@ -2,10 +2,22 @@ import smtplib
 import os
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from dotenv import load_dotenv
+from pathlib import Path
 
-# Load environment variables from .env file
-load_dotenv()
+# Load environment variables from env file
+_env_file = Path(__file__).resolve().parents[1] / ".env"
+try:
+    from dotenv import load_dotenv
+    load_dotenv(_env_file)
+except ImportError:
+    # Fallback: parse the env file manually without python-dotenv
+    if _env_file.exists():
+        with open(_env_file) as _f:
+            for _line in _f:
+                _line = _line.strip()
+                if _line and not _line.startswith('#') and '=' in _line:
+                    _key, _, _val = _line.partition('=')
+                    os.environ.setdefault(_key.strip(), _val.strip())
 
 def send_email(to_email, subject, body, 
                from_email=None, 

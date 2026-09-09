@@ -216,7 +216,7 @@ def get_script_directory():
         script_dir = os.path.dirname(os.path.abspath(__file__))
     else:
         # Use explicit path to the Qgis folder
-        script_dir = r"c:\Users\KennethOpheimshaug\Dev\geosint\Qgis"
+        script_dir = r"c:\Users\Kenne\Dev\geosint\Qgis"
     
     print(f"🔍 Script directory detected as: {script_dir}")
     return script_dir
@@ -1095,7 +1095,7 @@ def main():
     # print("\n📄 Rebuilding master CSV from freshly downloaded images ...")
     # Include any external_sorted_dirs if present so those images are included too
     csv_path = create_webcam_csv(external_sorted_dirs if external_sorted_dirs else None)
-    # csv_path = create_webcam_csv(r"C:\Users\KennethOpheimshaug\Dev\geosint\kamerakartet\vegvesen_images") 
+    # csv_path = create_webcam_csv(r"C:\Users\Kenne\Dev\falkeblikk\kamerakartet\vegvesen_images") 
     if not csv_path:
         print("❌ Failed to create CSV after downloads – aborting QGIS integration")
         return
@@ -1108,7 +1108,7 @@ def main():
             return
 
         # Configuration
-        project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
+        project_path = r"C:\Users\Kenne\Dev\falkeblikk\geosint.qgz"
         main_group_name = "Webcams last 15"
 
         # Load project

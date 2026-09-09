@@ -84,7 +84,8 @@ def get_single_key() -> str:
 
 def run_with_qgis_bat(script_path: str) -> int:
 	"""Run a Python script using OSGeo4W's python-qgis-ltr.bat."""
-	bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
+	# bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
+	bat_path = r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\python-qgis-ltr.bat"
 	script_abs = os.path.abspath(script_path)
 	if not os.path.isfile(script_abs):
 		print(f"Script not found: {script_abs}")
@@ -223,7 +224,8 @@ def sun_analysis_menu() -> None:
 
 def launch_sun_analysis() -> int:
 	"""Run Qgis/sunmaskV2.py using OSGeo4W python-qgis-ltr.bat as requested."""
-	bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
+	# bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
+	bat_path = r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\python-qgis-ltr.bat"
 	script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "Qgis", "sunmask_parallel.py"))
 
 	if not os.path.isfile(script_path):

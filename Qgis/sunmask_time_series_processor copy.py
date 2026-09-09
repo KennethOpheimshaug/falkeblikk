@@ -38,9 +38,9 @@ import time
 # Default configuration
 DEFAULT_CONFIG = {
     'dem_filename': '6503_2_10m_z32.tif',
-    'dem_directory': r'C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32',
-    'output_base_dir': r'C:\Users\KennethOpheimshaug\Dev\geosint\Qgis\sunmaskRes',
-    'project_file': r'C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz',
+    'dem_directory': r'C:\Users\Kenne\Downloads\DTM10 UTM32',
+    'output_base_dir': r'C:\Users\Kenne\Dev\falkeblikk\Qgis\sunmaskRes',
+    'project_file': r'C:\Users\Kenne\Dev\falkeblikk\geosint.qgz',
     'grass_executable': r'C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat',
     'analysis_date': '2024-05-07',
     'timezone': 2,
@@ -1616,7 +1616,7 @@ def main_fix_geometries():
 
 def fix_specific_file():
     """Fix the specific problematic file mentioned in the error."""
-    problem_file = r'C:/Users/KennethOpheimshaug/Dev/geosint/Qgis/sunmaskRes/time_series_analysis/diff_0535-0540.gpkg'
+    problem_file = r'C:/Users/Kenne/Dev/geosint/Qgis/sunmaskRes/time_series_analysis/diff_0535-0540.gpkg'
     
     print("🔧 Specific problematic file")
     print("=" * 50)

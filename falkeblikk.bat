@@ -1,2 +1,2 @@
 @echo off
-python "C:\Users\KennethOpheimshaug\Dev\geosint\main.py" %*
+python "C:\Users\Kenne\Dev\falkeblikk\main.py" %*

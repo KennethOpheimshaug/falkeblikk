@@ -227,7 +227,7 @@ def get_script_directory():
     else:
         # Fallback when __file__ is not available (e.g., when running through QGIS)
         # Use explicit path to the Qgis folder
-        script_dir = r"c:\Users\KennethOpheimshaug\Dev\geosint\Qgis"
+        script_dir = r"c:\Users\Kenne\Dev\geosint\Qgis"
     
     print(f"🔍 Script directory detected as: {script_dir}")
     return script_dir
@@ -533,7 +533,7 @@ def setup_raster_marker_symbology(layer):
         required_properties = {
             2: {  # ANGLE property - using for dynamic image path
                 'name': 'ANGLE',
-                'expression': "'C:/Users/KennethOpheimshaug/Dev/geosint/Qgis/preview_folder/' || \"filename\"",
+                'expression': "'C:/Users/Kenne/Dev/geosint/Qgis/preview_folder/' || \"filename\"",
                 'description': 'Dynamic image path expression'
             },
             9: {  # SIZE_SCALE property 
@@ -682,7 +682,7 @@ def main():
             return
         
         # Configuration
-        project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
+        project_path = r"C:\Users\Kenne\Dev\falkeblikk\geosint.qgz"
         group_name = "Windy Webcams"
         layer_name = "webcams"
         
