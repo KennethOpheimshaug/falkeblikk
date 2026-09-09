@@ -524,7 +524,7 @@ def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
             QgsVectorLayer, QgsField, QgsFeature, QgsPointXY, QgsGeometry,
             QgsVectorFileWriter
         )
-        from PyQt5.QtCore import QVariant
+        from qgis.PyQt.QtCore import QVariant
         import csv, re
 
         output_dir = os.path.dirname(csv_path)
