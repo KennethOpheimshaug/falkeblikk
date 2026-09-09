@@ -1,19 +1,59 @@
 import os
 
-# Define base directory
-BASE_DIR = r"C:\Users\Kenne\dev\falkeblikk"
+
+def repo_path(*parts: str) -> str:
+    return os.path.join(BASE_DIR, *parts)
+
+
+def _first_existing_path(*candidates: str) -> str:
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate):
+            return candidate
+    return candidates[0] if candidates else ""
+
+
+# Define base directory (repo root), overrideable for external runtime setups.
+BASE_DIR = os.path.abspath(os.getenv("FALKEBLIKK_BASE_DIR", os.path.join(os.path.dirname(__file__), os.pardir)))
+
+# Shared launch paths
+QGIS_LTR_BAT = os.getenv(
+    "QGIS_LTR_BAT",
+    _first_existing_path(
+        r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\python-qgis.bat",
+        r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\python-qgis-ltr.bat",
+    ),
+)
+
+# Main launcher script targets
+AIRCRAFT_MAIN_SCRIPT = repo_path("Aircraft", "main.py")
+WEATHER_SCRIPT = repo_path("Weather", "weather.py")
+WEATHER_NETATMO_PRECIPITATION_SCRIPT = repo_path("Weather", "netatmo_precipitation.py")
+CABINS_AIRBNB_SCRIPT = repo_path("Cabins", "airbnb.py")
+CABINS_DNT_SCRIPT = repo_path("Cabins", "dnt.py")
+CABINS_INATUR_SCRIPT = repo_path("Cabins", "inatur.py")
+CABINS_STATSKOG_SCRIPT = repo_path("Cabins", "statskog.py")
+QGIS_CONVERTION_SCRIPT = repo_path("Qgis", "convertion.py")
+QGIS_ADD_TEMPORAL_PROPS_SCRIPT = repo_path("Qgis", "add_temporal_props.py")
+QGIS_NETATMO_PRECIPITATION_SCRIPT = repo_path("Qgis", "netatmo_precipitation.py")
+QGIS_AIRBNB_CABINS_SCRIPT = repo_path("Qgis", "airbnb_cabins.py")
+QGIS_DNT_CABINS_SCRIPT = repo_path("Qgis", "dnt_cabins.py")
+QGIS_INATUR_CABINS_SCRIPT = repo_path("Qgis", "inatur_cabins.py")
+QGIS_STATSKOG_CABINS_SCRIPT = repo_path("Qgis", "statskog_cabins.py")
+QGIS_SUNMASK_PARALLEL_SCRIPT = repo_path("Qgis", "sunmask_parallel.py")
+QGIS_SUNMASK_TIME_SERIES_SCRIPT = repo_path("Qgis", "sunmask_time_series_processor.py")
+QGIS_WEBCAMS_LAST15_SCRIPT = repo_path("Qgis", "webcams_last15.py")
 
 # Data files
-LUFTFARTOYREGISTER_FILE = os.path.join(BASE_DIR, "Data", "luftfartoyregister.json")
-AIRCRAFT_CODES_FILE = os.path.join(BASE_DIR, "Data", "aircraft_codes.json")
-MIKROFLYREGISTER_FILE = os.path.join(BASE_DIR, "Data", "new_mikroflyregister.json")
-AIRCRAFT_CODES_PATH = os.path.join(BASE_DIR, "Data", "aircraft_codes.json")
+LUFTFARTOYREGISTER_FILE = repo_path("Data", "luftfartoyregister.json")
+AIRCRAFT_CODES_FILE = repo_path("Data", "aircraft_codes.json")
+MIKROFLYREGISTER_FILE = repo_path("Data", "new_mikroflyregister.json")
+AIRCRAFT_CODES_PATH = repo_path("Data", "aircraft_codes.json")
 
 # Links
-LINKS_FILE = os.path.join(BASE_DIR, "links.txt")
+LINKS_FILE = repo_path("links.txt")
 
 # Log files
-LOGS_DIR = os.path.join(BASE_DIR, "logs")
+LOGS_DIR = repo_path("logs")
 FLIGHTS_FILE = os.path.join(LOGS_DIR, "flights.txt")
 NORWEGIAN_FLIGHTS = os.path.join(LOGS_DIR, "norwegian_flights.txt")
 MICROFLIGHTS_FILE = os.path.join(LOGS_DIR, "microflights.txt")
@@ -30,21 +70,22 @@ LOG_FILE = os.path.join(LOGS_DIR, "collectICAO.txt")
 TRACKING_FILE = os.path.join(LOGS_DIR, "tracking.txt")
 
 # Weather files
-WEATHER_DIR = os.path.join(BASE_DIR, "Weather")
+WEATHER_DIR = repo_path("Weather")
 PRECIPITATION_BASES_FILE = os.path.join(WEATHER_DIR, "precipitationBases.json")
 SUNSHINE_BASES_FILE = os.path.join(WEATHER_DIR, "sunshineBases.json")
 TEMPERATURE_BASES_FILE = os.path.join(WEATHER_DIR, "temperatureBases.json")
 
 # Kamerakartet CSV (primary at repo root; fallback inside folder)
-KAMERAKARTET_CSV = os.path.join(BASE_DIR, "kamerakartet.csv")
-KAMERAKARTET_CSV_FALLBACK = os.path.join(BASE_DIR, "kamerakartet", "kamerakartet.csv")
+KAMERAKARTET_CSV = repo_path("kamerakartet.csv")
+KAMERAKARTET_CSV_FALLBACK = repo_path("kamerakartet", "kamerakartet.csv")
 
 # QGIS preview CSV
-QGIS_DIR = os.path.join(BASE_DIR, "Qgis")
+QGIS_DIR = repo_path("Qgis")
+QGIS_PROJECT_FILE = repo_path("geosint.qgz")
 QGIS_PREVIEW_CSV = os.path.join(QGIS_DIR, "preview.csv")
-
-# QGIS LTR launcher (OSGeo4W)
-QGIS_LTR_BAT = r"C:\OSGeo4W\bin\qgis-ltr.bat"
+QGIS_FILTERED_WEBCAMS_DIR = os.path.join(QGIS_DIR, "Filtered webcams")
+QGIS_WEBCAMS15_DIR = os.path.join(QGIS_DIR, "webcams15")
+QGIS_SUNMASK_RESULTS_DIR = os.path.join(QGIS_DIR, "sunmaskRes")
 
 # Radar directory
 SRC = os.path.join(WEATHER_DIR, "log", "radar", "current", "radar_image.png")
@@ -55,3 +96,5 @@ TRANS = os.path.join(WEATHER_DIR, "log", "radar", "current", "georeferencertest_
 FINAL_TIFF = os.path.join(WEATHER_DIR, "log", "radar", "current", "radar_current.tif")
 RADAR_LAST_3_HOURS_DIR = os.path.join(WEATHER_DIR, "log", "radar", "radar_last_3_hours")
 
+# Shared data files
+FYLKER_GEOJSON_FILE = repo_path("Data", "fylker.geojson")
