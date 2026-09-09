@@ -517,7 +517,7 @@ def find_numbered_suffix_images(root_dir: str, *, suffixes: Optional[List[int]] 
             report["examples"].append(str(f))  # type: ignore
     return report
 
-def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
+def create_permanent_layer_from_csv(csv_path, layer_name="webcams", output_dir=None):
     """Create a permanent GeoPackage layer from CSV data."""
     try:
         from qgis.core import (
@@ -527,7 +527,7 @@ def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
         from qgis.PyQt.QtCore import QVariant
         import csv, re
 
-        output_dir = os.path.dirname(csv_path)
+        output_dir = output_dir or os.path.dirname(csv_path)
         file_slug = re.sub(r"[^0-9A-Za-z_\-]+", "_", layer_name.replace(" ", "_")) or "layer"
         gpkg_path = os.path.join(output_dir, f"{file_slug}.gpkg")
 
@@ -1238,13 +1238,13 @@ def main():
                     return child
             return parent_group.addGroup(name)
 
-        # Remove any old per-county layers (pattern 'webcams for <County>')
-        existing = list(project.mapLayers().values())
-        for lyr in existing:
-            lname = lyr.name()
-            if lname.startswith('webcams for '):
-                print(f"🗑️ Removing old layer: {lname}")
-                project.removeMapLayer(lyr.id())
+        # Each run lands in its own HHMM group so earlier runs stay intact.
+        run_stamp = datetime.now().strftime('%H%M')
+        run_group = get_or_create_subgroup(main_group, run_stamp)
+        # GPKGs must live outside webcams15/, which is wiped at the start of every run.
+        run_gpkg_dir = os.path.join(get_script_directory(), 'webcams15_runs', run_stamp)
+        os.makedirs(run_gpkg_dir, exist_ok=True)
+        print(f"🕒 Run group: Prod/{main_group_name}/{run_stamp}")
 
         # # Also remove any obsolete source subgroups (filtered_cams, kamerakartet, vegvesen, jpg, unknown)
         # try:
@@ -1277,7 +1277,7 @@ def main():
         for county, source_map in sorted(county_source_rows.items()):
             if not source_map:
                 continue
-            county_group = get_or_create_subgroup(main_group, county)
+            county_group = get_or_create_subgroup(run_group, county)
 
             for source, rows_list in sorted(source_map.items()):
                 if not rows_list:
@@ -1294,7 +1294,7 @@ def main():
                     print(f"⚠️ Skipping county/source {county}/{source} (could not write CSV: {e})")
                     continue
 
-                layer = create_permanent_layer_from_csv(county_source_csv, layer_name)
+                layer = create_permanent_layer_from_csv(county_source_csv, layer_name, output_dir=run_gpkg_dir)
                 if not layer:
                     print(f"⚠️ Skipping county/source {county}/{source} (layer creation failed)")
                     continue
@@ -1329,7 +1329,7 @@ def main():
 
         print("\n" + "=" * 60)
         print("🎉 Per-county & source integration completed!")
-        print(f"📍 Main Group: {main_group_name}")
+        print(f"📍 Main Group: {main_group_name}/{run_stamp}")
         print(f"🗂️ County groups: {len(county_source_rows)}")
         print(f"📊 Layers added (flattened): {created_layers}")
 
