@@ -109,9 +109,13 @@ except ImportError:
     COLORAMA_AVAILABLE = False
     
 # Import email functionality from Utils
-# try:
-utils_path = os.path.join(os.path.dirname(__file__), '..', 'Utils')
-sys.path.append(utils_path)
+repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if repo_root not in sys.path:
+    sys.path.insert(0, repo_root)
+utils_path = os.path.join(repo_root, 'Utils')
+if utils_path not in sys.path:
+    sys.path.append(utils_path)
+from Utils import paths
     
     # Import the modules
 try:
@@ -605,7 +609,6 @@ def grass_setUp(dem_file_path, location_name=None, resolution=100):
         try:
             grass_python_path = subprocess.check_output(
                 [GRASS_EXECUTABLE, "--config", "python_path"], 
-                [r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat", "--config", "python_path"], 
                 text=True,
                 timeout=30,
                 env=grass_env
@@ -654,7 +657,6 @@ def grass_setUp(dem_file_path, location_name=None, resolution=100):
             
             create_location_cmd = [
                 GRASS_EXECUTABLE,
-                r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
                 "-c", dem_file_path,
                 "-e", location_path
             ]
@@ -768,7 +770,6 @@ def grass_setUp(dem_file_path, location_name=None, resolution=100):
         print("🔨 Creating GRASS mapset...")
         create_mapset_cmd = [
             GRASS_EXECUTABLE,
-            r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
             permanent_path,
             "--exec", "g.mapset",
             "-c", mapset
@@ -848,7 +849,6 @@ def grass_setUp(dem_file_path, location_name=None, resolution=100):
         print(f"🗺️ Setting GRASS region to DEM extent with {resolution}m resolution...")
         region_cmd = [
             GRASS_EXECUTABLE,
-            r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
             os.path.join(gisdb, location_name, mapset),
             "--exec", "g.region",
             f"w={west}",
@@ -918,7 +918,6 @@ def verify_grass_region_vs_dem(grass_session, dem_file_path):
         print("\n📍 Current GRASS region:")
         region_cmd = [
             grass_exec,
-            r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "g.region", "-p"
         ]
@@ -1073,7 +1072,6 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
         # Import DEM to GRASS using r.in.gdal with --exec pattern
         grass_cmd = [
             grass_exec,
-            r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "r.in.gdal",
             f"input={dem_file_path}",
@@ -1098,7 +1096,6 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
             resolution = grass_session.get('resolution', 100)  # Default to 100m if not specified
             region_raster_cmd = [
                 grass_exec,
-                r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "g.region",
                 f"raster={output_name}",
@@ -1118,7 +1115,6 @@ def import_dem_to_grass(dem_file_path, grass_session, output_name=None):
             # Verify the imported raster
             info_cmd = [
                 grass_exec,
-                r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "r.info",
                 f"map={output_name}"
@@ -1189,7 +1185,6 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
         resolution = grass_session.get('resolution', 100)  # Default to 100m if not specified
         region_cmd = [
             grass_exec,
-            r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "g.region",
             f"raster={elevation_layer}",
@@ -1209,7 +1204,6 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
         # Run r.sunmask with specified date and time
         sunmask_cmd = [
             grass_exec,
-            r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
             os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
             "--exec", "r.sunmask",
             f"elevation={elevation_layer}",
@@ -1254,7 +1248,6 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
             # Verify the output raster
             info_cmd = [
                 grass_exec,
-                r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "r.info",
                 f"map={output_name}"
@@ -1288,7 +1281,6 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
             # Use r.mapcalc to scale values: shadows=255 (black), sunlight=0 (white)
             mapcalc_cmd = [
                 grass_exec,
-                r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "r.mapcalc",
                 f"expression={scaled_output_name} = if({output_name} == 0, 0, 255)",
@@ -1299,7 +1291,6 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
             # Export the scaled version using r.out.gdal
             export_cmd = [
                 grass_exec,
-                r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
                 os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                 "--exec", "r.out.gdal",
                 f"input={scaled_output_name}",
@@ -1329,7 +1320,6 @@ def sunmask(grass_session, dem_layer_name, output_name=None, file_info=None, cus
                 # Try to export the original unscaled version as fallback
                 fallback_cmd = [
                     grass_exec,
-                    r"C:\Users\Kenne\AppData\Local\Programs\OSGeo4W\bin\grass84.bat",
                     os.path.join(grass_session['gisdb'], grass_session['location'], grass_session['mapset']),
                     "--exec", "r.out.gdal",
                     f"input={output_name}",
@@ -1864,7 +1854,7 @@ if __name__ == "__main__":
                 print("✅ QGIS environment initialized successfully")
                 
                 # Configuration paths
-                project_path = r"C:\Users\Kenne\Dev\falkeblikk\geosint.qgz"
+                project_path = paths.QGIS_PROJECT_FILE
                 group_name = "Sunmask Layers"
                 
                 # Verify project file exists
@@ -1885,7 +1875,7 @@ if __name__ == "__main__":
                         
                         # Set up layer group for sunmask layers
                         group = setup_layer_group(project, group_name)
-                        if not group:
+                        if group is None:  # empty QgsLayerTreeGroup is falsy
                             print("❌ Cannot create layer group")
                         else:
                             print(f"✅ Layer group '{group_name}' created/found")

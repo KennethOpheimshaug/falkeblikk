@@ -26,6 +26,7 @@ QGIS_LTR_BAT = os.getenv(
 
 # Main launcher script targets
 AIRCRAFT_MAIN_SCRIPT = repo_path("Aircraft", "main.py")
+AIRCRAFT_SNAPSHOT_SCRIPT = repo_path("Aircraft", "handle_aircraft.py")
 WEATHER_SCRIPT = repo_path("Weather", "weather.py")
 WEATHER_NETATMO_PRECIPITATION_SCRIPT = repo_path("Weather", "netatmo_precipitation.py")
 CABINS_AIRBNB_SCRIPT = repo_path("Cabins", "airbnb.py")
@@ -81,7 +82,8 @@ KAMERAKARTET_CSV_FALLBACK = repo_path("kamerakartet", "kamerakartet.csv")
 
 # QGIS preview CSV
 QGIS_DIR = repo_path("Qgis")
-QGIS_PROJECT_FILE = repo_path("geosint.qgz")
+# The live QGIS project lives outside this repo, so it cannot derive from BASE_DIR.
+QGIS_PROJECT_FILE = os.getenv("GEOSINT_PROJECT_FILE", r"C:\Users\Kenne\dev\oggeosint\geosint.qgz")
 QGIS_PREVIEW_CSV = os.path.join(QGIS_DIR, "preview.csv")
 QGIS_FILTERED_WEBCAMS_DIR = os.path.join(QGIS_DIR, "Filtered webcams")
 QGIS_WEBCAMS15_DIR = os.path.join(QGIS_DIR, "webcams15")

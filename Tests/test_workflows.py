@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -111,13 +112,54 @@ class WorkflowDefinitionTests(unittest.TestCase):
                 keys = [item.key for item in menu.items]
                 self.assertEqual(len(keys), len(set(keys)))
 
+    def test_sun_menu_exposes_both_sunmask_scripts(self) -> None:
+        county_item = next((item for item in main.SUN_MENU.items if item.label == "County sunrise and sunset"), None)
+        series_item = next((item for item in main.SUN_MENU.items if item.label == "Time series processor"), None)
+
+        self.assertIsNotNone(county_item)
+        self.assertEqual(county_item.target, "Qgis\\sunmask_parallel.py")
+        self.assertIsNotNone(series_item)
+        self.assertEqual(series_item.target, "Qgis\\sunmask_time_series_processor.py")
+
+    def test_home_menu_exposes_webcams_entry(self) -> None:
+        webcams_item = next((item for item in main.MAIN_MENU.items if item.label == "Webcams"), None)
+
+        self.assertIsNotNone(webcams_item)
+        self.assertEqual(webcams_item.target, "Qgis\\webcams_last15.py")
+
+    def test_aircraft_menu_exposes_both_aircraft_entries(self) -> None:
+        surveillance_item = next(
+            (item for item in main.AIRCRAFT_MENU.items if item.label == "Aircraft surveillance"), None
+        )
+        snapshot_item = next((item for item in main.AIRCRAFT_MENU.items if item.label == "Snap aircrafts"), None)
+
+        self.assertIsNotNone(surveillance_item)
+        self.assertEqual(surveillance_item.target, "Aircraft\\main.py")
+        self.assertIsNotNone(snapshot_item)
+        self.assertEqual(snapshot_item.target, "Aircraft\\handle_aircraft.py --snap")
+
+    def test_weather_menu_exposes_the_radar_entries(self) -> None:
+        expected_targets = {
+            "Precipitation": "Weather\\weather.py",
+            "Radar conversion": "Qgis\\convertion.py",
+            "Add temporal properties": "Qgis\\add_temporal_props.py",
+        }
+
+        for label, target in expected_targets.items():
+            with self.subTest(label=label):
+                item = next((item for item in main.WEATHER_MENU.items if item.label == label), None)
+                self.assertIsNotNone(item)
+                self.assertEqual(item.target, target)
+
     def test_wired_workflow_scripts_exist(self) -> None:
         wired_targets = {
             "aircraft": paths.AIRCRAFT_MAIN_SCRIPT,
+            "aircraft snapshot": paths.AIRCRAFT_SNAPSHOT_SCRIPT,
             "weather": paths.WEATHER_SCRIPT,
             "weather netatmo precipitation": paths.WEATHER_NETATMO_PRECIPITATION_SCRIPT,
             "weather netatmo qgis": paths.QGIS_NETATMO_PRECIPITATION_SCRIPT,
             "airbnb": paths.CABINS_AIRBNB_SCRIPT,
+            "dnt": paths.CABINS_DNT_SCRIPT,
             "inatur": paths.CABINS_INATUR_SCRIPT,
             "statskog": paths.CABINS_STATSKOG_SCRIPT,
             "airbnb qgis": paths.QGIS_AIRBNB_CABINS_SCRIPT,
@@ -174,6 +216,100 @@ class QgisLauncherTests(unittest.TestCase):
         self.assertIn(f'"{script_path.resolve()}"', command)
         self.assertEqual(mocked_call.call_args.kwargs["shell"], True)
         self.assertEqual(Path(mocked_call.call_args.kwargs["cwd"]), REPO_ROOT)
+
+    def test_run_with_qgis_bat_puts_the_repo_root_on_pythonpath(self) -> None:
+        # Scripts under Qgis/ are launched as files, so sys.path[0] is Qgis/. Without an
+        # explicit PYTHONPATH they can only import first-party packages by accident.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            launcher_path = Path(temp_dir) / "python-qgis-ltr.bat"
+            script_path = Path(temp_dir) / "workflow.py"
+            launcher_path.write_text("@echo off\n", encoding="utf-8")
+            script_path.write_text("print('workflow')\n", encoding="utf-8")
+
+            with (
+                patch.object(main.paths, "QGIS_LTR_BAT", str(launcher_path)),
+                patch.object(main.subprocess, "call", return_value=0) as mocked_call,
+            ):
+                main.run_with_qgis_bat(str(script_path))
+
+        pythonpath = mocked_call.call_args.kwargs["env"]["PYTHONPATH"]
+        self.assertEqual(Path(pythonpath.split(os.pathsep)[0]), REPO_ROOT)
+
+
+class AircraftLauncherTests(unittest.TestCase):
+    def test_run_aircraft_surveillance_defaults_to_the_current_interpreter(self) -> None:
+        with (
+            patch.dict(os.environ, {}, clear=False),
+            patch.object(main.subprocess, "run") as mocked_run,
+        ):
+            os.environ.pop("FALKEBLIKK_PYTHON", None)
+            mocked_run.return_value.returncode = 0
+
+            result = main.run_aircraft_surveillance()
+
+        self.assertEqual(result, 0)
+        cmd = mocked_run.call_args.args[0]
+        self.assertEqual(cmd[0], main.sys.executable)
+        self.assertEqual(Path(cmd[2]), Path(paths.AIRCRAFT_MAIN_SCRIPT))
+        self.assertEqual(Path(mocked_run.call_args.kwargs["cwd"]), REPO_ROOT)
+
+    def test_run_aircraft_surveillance_honours_falkeblikk_python(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            interpreter = Path(temp_dir) / "python.exe"
+            interpreter.write_text("", encoding="utf-8")
+
+            with (
+                patch.dict(os.environ, {"FALKEBLIKK_PYTHON": str(interpreter)}, clear=False),
+                patch.object(main.subprocess, "run") as mocked_run,
+            ):
+                mocked_run.return_value.returncode = 0
+                main.run_aircraft_surveillance()
+
+        self.assertEqual(mocked_run.call_args.args[0][0], str(interpreter))
+
+    def test_run_aircraft_surveillance_falls_back_when_override_is_missing(self) -> None:
+        missing = str(REPO_ROOT / "no-such-python.exe")
+
+        with (
+            patch.dict(os.environ, {"FALKEBLIKK_PYTHON": missing}, clear=False),
+            patch.object(main.subprocess, "run") as mocked_run,
+        ):
+            mocked_run.return_value.returncode = 0
+            main.run_aircraft_surveillance()
+
+        self.assertEqual(mocked_run.call_args.args[0][0], main.sys.executable)
+
+    def test_run_aircraft_snapshot_passes_the_snap_flag(self) -> None:
+        with (
+            patch.dict(os.environ, {}, clear=False),
+            patch.object(main.subprocess, "run") as mocked_run,
+        ):
+            os.environ.pop("FALKEBLIKK_PYTHON", None)
+            mocked_run.return_value.returncode = 0
+
+            result = main.run_aircraft_snapshot()
+
+        self.assertEqual(result, 0)
+        cmd = mocked_run.call_args.args[0]
+        self.assertEqual(cmd[0], main.sys.executable)
+        self.assertEqual(Path(cmd[2]), Path(paths.AIRCRAFT_SNAPSHOT_SCRIPT))
+        self.assertEqual(cmd[3], "--snap")
+
+    def test_run_aircraft_snapshot_honours_falkeblikk_python(self) -> None:
+        # The snapshot needs the same third-party stack as the tracker, so it must not
+        # silently inherit whichever interpreter started the CLI.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            interpreter = Path(temp_dir) / "python.exe"
+            interpreter.write_text("", encoding="utf-8")
+
+            with (
+                patch.dict(os.environ, {"FALKEBLIKK_PYTHON": str(interpreter)}, clear=False),
+                patch.object(main.subprocess, "run") as mocked_run,
+            ):
+                mocked_run.return_value.returncode = 0
+                main.run_aircraft_snapshot()
+
+        self.assertEqual(mocked_run.call_args.args[0][0], str(interpreter))
 
 
 class TestSuiteRunnerTests(unittest.TestCase):
@@ -311,4 +447,59 @@ class MenuDispatchTests(unittest.TestCase):
         self.assertEqual(
             mocked_launch.call_args.args[:2],
             ("Netatmo QGIS layer", "Qgis\\netatmo_precipitation.py"),
+        )
+
+    def test_sun_analysis_menu_launches_county_workflow(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["1", None]),
+            patch.object(main, "launch_task") as mocked_launch,
+        ):
+            main.sun_analysis_menu()
+
+        self.assertEqual(mocked_launch.call_count, 1)
+        self.assertEqual(
+            mocked_launch.call_args.args[:2],
+            ("County sunrise and sunset", "Qgis\sunmask_parallel.py"),
+        )
+
+    def test_sun_analysis_menu_launches_time_series_workflow(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["2", None]),
+            patch.object(main, "launch_task") as mocked_launch,
+        ):
+            main.sun_analysis_menu()
+
+        self.assertEqual(mocked_launch.call_count, 1)
+        self.assertEqual(
+            mocked_launch.call_args.args[:2],
+            ("Time series processor", "Qgis\sunmask_time_series_processor.py"),
+        )
+
+    def test_sun_analysis_menu_uses_the_shared_menu_renderer(self) -> None:
+        with patch.object(main, "select_menu_item", side_effect=[None]) as mocked_select:
+            main.sun_analysis_menu()
+
+        mocked_select.assert_called_once_with(main.SUN_MENU)
+
+    def test_home_menu_opens_the_sun_analysis_submenu(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["3", SystemExit(0)]),
+            patch.object(main, "sun_analysis_menu") as mocked_sun_menu,
+        ):
+            with self.assertRaises(SystemExit):
+                main.menu()
+
+        mocked_sun_menu.assert_called_once_with()
+
+    def test_home_menu_launches_the_webcams_workflow(self) -> None:
+        with (
+            patch.object(main, "select_menu_item", side_effect=["4", SystemExit(0)]),
+            patch.object(main, "launch_task") as mocked_launch,
+        ):
+            with self.assertRaises(SystemExit):
+                main.menu()
+
+        self.assertEqual(
+            mocked_launch.call_args.args[:2],
+            ("Webcams extractor", "Qgis\webcams_last15.py"),
         )

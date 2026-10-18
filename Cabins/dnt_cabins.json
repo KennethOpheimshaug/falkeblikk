@@ -205,8 +205,8 @@
   },
   {
     "cabin_id": "10131",
-    "name": "Skjellbreidhytta",
-    "service_level": "SELF-SERVICE",
+    "name": "Skjellbreidhytta (stengt)",
+    "service_level": "CLOSED",
     "booking_url": "https://hyttebestilling.dnt.no/hytte/10131",
     "ut_url": "https://ut.no/hytte/10131",
     "coordinates": {
@@ -705,6 +705,18 @@
       "longitude": 9.97647312354347,
       "latitude": 60.3386101540798,
       "elevation": 741.0
+    }
+  },
+  {
+    "cabin_id": "10266",
+    "name": "Baugebua",
+    "service_level": "EMERGENCY SHELTER",
+    "booking_url": "https://hyttebestilling.dnt.no/hytte/10266",
+    "ut_url": "https://ut.no/hytte/10266",
+    "coordinates": {
+      "longitude": 17.131517,
+      "latitude": 68.050801,
+      "elevation": 780.0
     }
   },
   {
@@ -1290,9 +1302,9 @@
     "booking_url": "https://hyttebestilling.dnt.no/hytte/10447",
     "ut_url": "https://ut.no/hytte/10447",
     "coordinates": {
-      "longitude": 8.54019,
-      "latitude": 62.406614,
-      "elevation": 869.0
+      "longitude": 8.540233,
+      "latitude": 62.406168,
+      "elevation": 862.0
     }
   },
   {
@@ -2646,9 +2658,9 @@
     "booking_url": "https://hyttebestilling.dnt.no/hytte/10717",
     "ut_url": "https://ut.no/hytte/10717",
     "coordinates": {
-      "longitude": 7.5363133633699,
-      "latitude": 61.5734344679404,
-      "elevation": 847.0
+      "longitude": 7.538205,
+      "latitude": 61.573339,
+      "elevation": 841.0
     }
   },
   {
@@ -3042,9 +3054,9 @@
     "booking_url": "https://hyttebestilling.dnt.no/hytte/10774",
     "ut_url": "https://ut.no/hytte/10774",
     "coordinates": {
-      "longitude": 10.41253,
-      "latitude": 60.03264,
-      "elevation": 291.0
+      "longitude": 10.413067,
+      "latitude": 60.032202,
+      "elevation": 298.0
     }
   },
   {
@@ -3756,6 +3768,18 @@
     }
   },
   {
+    "cabin_id": "10934",
+    "name": "Vetledalseter",
+    "service_level": "SELF-SERVICE",
+    "booking_url": "https://hyttebestilling.dnt.no/hytte/10934",
+    "ut_url": "https://ut.no/hytte/10934",
+    "coordinates": {
+      "longitude": 7.1864088474534,
+      "latitude": 61.8454010975339,
+      "elevation": 522.0
+    }
+  },
+  {
     "cabin_id": "10935",
     "name": "Gjegnabu",
     "service_level": "NO-SERVICE",
@@ -3849,6 +3873,18 @@
       "longitude": 13.0026730394709,
       "latitude": 67.9275066738268,
       "elevation": 400.0
+    }
+  },
+  {
+    "cabin_id": "10950",
+    "name": "Storsteinshytta",
+    "service_level": "NO-SERVICE",
+    "booking_url": "https://hyttebestilling.dnt.no/hytte/10950",
+    "ut_url": "https://ut.no/hytte/10950",
+    "coordinates": {
+      "longitude": 17.963377,
+      "latitude": 68.199036,
+      "elevation": 990.0
     }
   },
   {
@@ -5605,7 +5641,7 @@
   },
   {
     "cabin_id": "101364",
-    "name": "Grønnkollen",
+    "name": "Grønnkollhytta",
     "service_level": "NO-SERVICE",
     "booking_url": "https://hyttebestilling.dnt.no/hytte/101364",
     "ut_url": "https://ut.no/hytte/101364",
@@ -6774,9 +6810,9 @@
     "booking_url": "https://hyttebestilling.dnt.no/hytte/101317724",
     "ut_url": "https://ut.no/hytte/101317724",
     "coordinates": {
-      "longitude": 5.754724,
-      "latitude": 59.85775,
-      "elevation": 10.0
+      "longitude": 12.458606,
+      "latitude": 65.92274,
+      "elevation": 13.0
     }
   },
   {
@@ -6830,7 +6866,7 @@
   {
     "cabin_id": "101317753",
     "name": "Karibu",
-    "service_level": "NO-SERVICE",
+    "service_level": "CLOSED",
     "booking_url": "https://hyttebestilling.dnt.no/hytte/101317753",
     "ut_url": "https://ut.no/hytte/101317753",
     "coordinates": {
@@ -6885,6 +6921,42 @@
       "longitude": 6.673471,
       "latitude": 58.28238,
       "elevation": 16.0
+    }
+  },
+  {
+    "cabin_id": "101317776",
+    "name": "Ørnebu",
+    "service_level": "NO-SERVICE",
+    "booking_url": "https://hyttebestilling.dnt.no/hytte/101317776",
+    "ut_url": "https://ut.no/hytte/101317776",
+    "coordinates": {
+      "longitude": 7.084407,
+      "latitude": 62.754564,
+      "elevation": 226.0
+    }
+  },
+  {
+    "cabin_id": "101317782",
+    "name": "Bjørkebu",
+    "service_level": "SELF-SERVICE",
+    "booking_url": "https://hyttebestilling.dnt.no/hytte/101317782",
+    "ut_url": "https://ut.no/hytte/101317782",
+    "coordinates": {
+      "longitude": 10.07607,
+      "latitude": 61.088389,
+      "elevation": 899.0
+    }
+  },
+  {
+    "cabin_id": "101317785",
+    "name": "Ambjørnstø - Lindesnes Kystlag",
+    "service_level": "NO-SERVICE",
+    "booking_url": "https://hyttebestilling.dnt.no/hytte/101317785",
+    "ut_url": "https://ut.no/hytte/101317785",
+    "coordinates": {
+      "longitude": 7.153598,
+      "latitude": 58.041504,
+      "elevation": 4.0
     }
   }
 ]

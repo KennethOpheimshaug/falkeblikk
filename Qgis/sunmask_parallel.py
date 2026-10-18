@@ -44,12 +44,16 @@ from sunmaskV2 import (
     cleanup_on_error,
     cleanup_grass_location,
 )
-utils_path = os.path.join(os.path.dirname(__file__), '..', 'Utils')
-sys.path.append(utils_path)
-import utils
-from gis_tools import initialize_qgis_application, load_project, setup_layer_group
-from email_sender import send_email
-from paths import QGIS_PROJECT_FILE, QGIS_SUNMASK_RESULTS_DIR
+repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if repo_root not in sys.path:
+    sys.path.insert(0, repo_root)
+utils_path = os.path.join(repo_root, 'Utils')
+if utils_path not in sys.path:
+    sys.path.append(utils_path)
+from Utils import utils
+from Utils.gis_tools import initialize_qgis_application, load_project, setup_layer_group
+from Utils.email_sender import send_email
+from Utils.paths import QGIS_PROJECT_FILE, QGIS_SUNMASK_RESULTS_DIR
 
 
 DEFAULT_DEM_DIRECTORY = r"C:\Users\Kenne\Downloads\DTM10 UTM32"
@@ -633,7 +637,7 @@ def add_named_sunmask_layer_to_project(raster_file, layer_name, group_name=DEFAU
             return False
 
         group = setup_layer_group(project, group_name)
-        if not group:
+        if group is None:  # empty QgsLayerTreeGroup is falsy
             print(f"❌ Cannot create or find QGIS group: {group_name}")
             return False
 
@@ -864,7 +868,7 @@ def main():
         print(f" - {result['output_file']}")
 
     # Step 4: Load all generated sunmasks into QGIS project
-    if successful_results and os.path.exists(r"C:\Users\Kenne\Dev\oggeosint\Qgis\sunmaskRes"):
+    if successful_results and os.path.exists(DEFAULT_SUNMASK_OUTPUT_DIR):
         print(f"\n{'='*80}")
         print("📋 Step 4: Loading all sunmasks into QGIS project...")
         print(f"{'='*80}")
@@ -877,12 +881,12 @@ def main():
             if not qgs:
                 print("❌ Cannot initialize QGIS environment")
                 print("💡 QGIS functionality skipped - sunmask files are available at:")
-                print(f"   C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes")
+                print(f"   {DEFAULT_SUNMASK_OUTPUT_DIR}")
             else:
                 print("✅ QGIS environment initialized successfully")
                 
                 # Configuration paths
-                project_path = r"C:\Users\Kenne\Dev\oggeosint\geosint.qgz"
+                project_path = DEFAULT_QGIS_PROJECT_PATH
                 group_name = "Sunmask Layers"
                 
                 # Verify project file exists
@@ -890,20 +894,20 @@ def main():
                     print(f"❌ QGIS project file not found: {project_path}")
                     print("💡 Make sure the geosint.qgz project file exists")
                     print("💡 Sunmask files are available at:")
-                    print(f"   C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes")
+                    print(f"   {DEFAULT_SUNMASK_OUTPUT_DIR}")
                 else:
                     # Load the QGIS project
                     project = load_project(project_path)
                     if not project:
                         print("❌ Cannot load QGIS project")
                         print("💡 Sunmask files are available at:")
-                        print(f"   C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes")
+                        print(f"   {DEFAULT_SUNMASK_OUTPUT_DIR}")
                     else:
                         print(f"✅ QGIS project loaded successfully")
                         
                         # Set up layer group for sunmask layers
                         group = setup_layer_group(project, group_name)
-                        if not group:
+                        if group is None:  # empty QgsLayerTreeGroup is falsy
                             print("❌ Cannot create layer group")
                         else:
                             print(f"✅ Layer group '{group_name}' created/found")
@@ -990,7 +994,7 @@ def main():
             print(f"❌ Error during QGIS integration: {e}")
             print("💡 Sunmask calculations completed successfully, but QGIS integration failed")
             print("   You can manually load the sunmask files into QGIS:")
-            print(f"   C:\\Users\\Kenne\\Dev\\oggeosint\\Qgis\\sunmaskRes")
+            print(f"   {DEFAULT_SUNMASK_OUTPUT_DIR}")
             
         finally:
             # Clean up QGIS resources
@@ -1003,7 +1007,7 @@ def main():
     
     else:
         print(f"\n💡 No successful sunmask calculations to add to QGIS project")
-        if not os.path.exists(r"C:\Users\Kenne\Dev\oggeosint\Qgis\sunmaskRes"):
+        if not os.path.exists(DEFAULT_SUNMASK_OUTPUT_DIR):
             print("   Also, sunmask output directory doesn't exist")
 
     # Send success notification email after all processing and QGIS integration is complete

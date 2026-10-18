@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from dateutil import tz
 from prettytable import PrettyTable
 from progress.spinner import Spinner
+import contextlib
 import time
 import sys
 import os
@@ -14,6 +15,18 @@ import psycopg2
 from requests.exceptions import ReadTimeout, ConnectionError
 import backoff
 from typing import Dict, List, Optional, Tuple, Any
+
+# The FlightRadarAPI SDK talks over curl_cffi, so its timeouts are curl_cffi exceptions,
+# not requests ones. Retry on both or the backoff decorator below never fires.
+try:
+    from curl_cffi.requests.exceptions import (
+        ConnectionError as CurlConnectionError,
+        Timeout as CurlTimeout,
+    )
+
+    TRANSIENT_ERRORS: Tuple[type, ...] = (ReadTimeout, ConnectionError, CurlTimeout, CurlConnectionError)
+except ImportError:
+    TRANSIENT_ERRORS = (ReadTimeout, ConnectionError)
 
 # Ensure the project root and its Utils folder are importable when running from Aircraft/
 CURRENT_DIR = os.path.dirname(__file__)
@@ -54,12 +67,12 @@ luftambulanse_fartøy = [
 fr_api = FlightRadar24API(timeout=30)  # Increased timeout to 30 seconds
 norway_bounds = fr_api.get_bounds({'tl_y': 63.520434, 'tl_x': 4.589385, 'br_y': 58.08, 'br_x': 12.66})
 
-@backoff.on_exception(backoff.expo, (ReadTimeout, ConnectionError), max_tries=3)
+@backoff.on_exception(backoff.expo, TRANSIENT_ERRORS, max_tries=3)
 def get_flights_with_retry(api, bounds):
     """Get flights with retry logic for timeouts and connection errors."""
     try:
         return api.get_flights(bounds=bounds)
-    except (ReadTimeout, ConnectionError) as e:
+    except TRANSIENT_ERRORS as e:
         print(f"API call failed: {e}. Retrying...")
         raise  # Re-raise to trigger backoff
 
@@ -105,9 +118,80 @@ def classify_engine(flight, icao_index: Dict[str, Dict[str, str]]) -> str:
 
 # real_flights = [flight for flight in flights if flight.aircraft_code != 'GRND' and flight.on_ground != 1 and flight.altitude != 0 and not is_glider(flight)]
 
+# FlightRadar24's per-flight detail endpoint is rate limited far more aggressively than
+# the zone feed. Asking for ~60 flights back to back earns HTTP 429 on nearly all of them,
+# which is why every flight used to come back as 'Unknown Model' with no trail. Throttle
+# the calls, cache them briefly (the tracking loop re-runs every second), and give up for
+# a cooldown window once the API starts refusing, so a run degrades instead of stalling.
+DETAIL_MIN_INTERVAL = float(os.getenv("FALKEBLIKK_FR24_DETAIL_INTERVAL", "0.6"))
+DETAIL_CACHE_TTL = 60.0
+DETAIL_COOLDOWN = 60.0
+DETAIL_MAX_TRIES = 3
+
+_detail_lock = threading.Lock()
+_detail_cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
+_detail_last_call = 0.0
+_detail_cooldown_until = 0.0
+
+
+def _is_rate_limited(error) -> bool:
+    status = getattr(getattr(error, "response", None), "status_code", None)
+    return status == 429 or "429" in str(error)
+
+
+def fetch_flight_details(flight) -> Dict[str, Any]:
+    """Return FR24 detail payload for ``flight``, or {} when the API will not serve it.
+
+    Never raises: callers treat {} as "details unavailable" and fall back to feed data.
+    """
+    global _detail_last_call, _detail_cooldown_until
+
+    flight_id = getattr(flight, "id", None)
+    now = time.monotonic()
+
+    with _detail_lock:
+        cached = _detail_cache.get(flight_id) if flight_id else None
+        if cached and now - cached[0] < DETAIL_CACHE_TTL:
+            return cached[1]
+        if now < _detail_cooldown_until:
+            return {}
+
+    for attempt in range(DETAIL_MAX_TRIES):
+        with _detail_lock:
+            wait = DETAIL_MIN_INTERVAL - (time.monotonic() - _detail_last_call)
+            if wait > 0:
+                time.sleep(wait)
+            _detail_last_call = time.monotonic()
+
+        try:
+            details = fr_api.get_flight_details(flight) or {}
+        except Exception as error:
+            if not _is_rate_limited(error):
+                raise
+            if attempt < DETAIL_MAX_TRIES - 1:
+                time.sleep(2 ** (attempt + 1))
+                continue
+            with _detail_lock:
+                _detail_cooldown_until = time.monotonic() + DETAIL_COOLDOWN
+            print(
+                f"FlightRadar24 detail endpoint is rate limiting; "
+                f"skipping details for {DETAIL_COOLDOWN:.0f}s."
+            )
+            return {}
+
+        if not isinstance(details, dict):
+            return {}
+        if flight_id:
+            with _detail_lock:
+                _detail_cache[flight_id] = (time.monotonic(), details)
+        return details
+
+    return {}
+
+
 def get_flight_details(flight):
     try:
-        details = fr_api.get_flight_details(flight)
+        details = fetch_flight_details(flight)
     except Exception as e:
         return handle_flight_detail_error(flight, e)
 
@@ -212,11 +296,11 @@ def retrieve_flight_info():
         # Get all flight IDs from the database within the last 10 minutes (inclusive of 10 minutes ago)
         config = load_config()
         config['sslmode'] = 'disable'
-        with psycopg2.connect(**config) as conn:
+        with contextlib.closing(psycopg2.connect(**config)) as conn, conn:
             with conn.cursor() as cursor:
                 cursor.execute("""
-                    SELECT flight_id, coordinates 
-                    FROM trackingv2 
+                    SELECT flight_id, coordinates
+                    FROM trackingv2
                     WHERE timestamp BETWEEN %s AND %s
                 """, (ten_minutes_ago, current_time))
                 db_flight_data = cursor.fetchall()
@@ -234,7 +318,7 @@ def retrieve_flight_info():
             print(f"📋 Flights in the database but not in live flights ({len(missing_flights)}): {missing_flights}")
 
             # Save missing flights to the missing_flights table
-            with psycopg2.connect(**config) as conn:
+            with contextlib.closing(psycopg2.connect(**config)) as conn, conn:
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         CREATE TABLE IF NOT EXISTS missing_flights (
@@ -289,10 +373,20 @@ def snap_flight_info(prompt):
 
     def insert_snapshot_row(conn, name: str, data: Dict[str, Any], engine: str) -> None:
         with conn.cursor() as cursor:
+            # The table name only has minute resolution, so two runs in the same minute
+            # reuse it. Upsert instead of failing on the primary key, the way
+            # Aircraft/handle_aircraft.py:snap_aircrafts already does.
             cursor.execute(f'''
-                INSERT INTO {name} 
+                INSERT INTO {name}
                 (flight_id, coordinates, current_coordinates, aircraft_type, heading, timestamp, path_last_10)
                 VALUES (%s, ST_GeogFromText(%s), ST_GeogFromText(%s), %s, %s, %s, ST_GeogFromText(%s))
+                ON CONFLICT (flight_id) DO UPDATE SET
+                    coordinates = EXCLUDED.coordinates,
+                    current_coordinates = EXCLUDED.current_coordinates,
+                    aircraft_type = EXCLUDED.aircraft_type,
+                    heading = EXCLUDED.heading,
+                    timestamp = EXCLUDED.timestamp,
+                    path_last_10 = EXCLUDED.path_last_10
             ''', (
                 data['flight_id'],
                 data['coordinates'],
@@ -304,13 +398,19 @@ def snap_flight_info(prompt):
             ))
         conn.commit()
 
+    snapshot_conn = None
     try:
         config = load_config()
         config['sslmode'] = 'disable'
-        with psycopg2.connect(**config) as conn:
-            ensure_snapshot_table(conn, table_name)
-            print(f"Created new table: {table_name}")
+        # One connection for the whole snapshot. Opening one per flight leaked a backend
+        # per row, because psycopg2's connection context manager only ends the
+        # transaction -- it never closes the socket.
+        snapshot_conn = psycopg2.connect(**config)
+        ensure_snapshot_table(snapshot_conn, table_name)
+        print(f"Created new table: {table_name}")
     except psycopg2.Error as db_error:
+        if snapshot_conn is not None:
+            snapshot_conn.close()
         print(f"Database error while creating table: {db_error}")
         return []
 
@@ -321,66 +421,70 @@ def snap_flight_info(prompt):
     global summary
 
     sanity_counter = 0
-    for flight in get_live_flights():
-        sanity_counter += 1
+    try:
+        for flight in get_live_flights():
+            sanity_counter += 1
 
-        if getattr(flight, 'aircraft_code', None) == 'GRND':
-            ground_units.append(flight)
-            continue
-        if getattr(flight, 'on_ground', 1) == 1 or getattr(flight, 'altitude', 0) == 0:
-            non_flights.append(flight)
-            continue
-        if is_glider(flight):
-            gliders.append(flight)
-            continue
-
-        flight_data = get_flight_details(flight)
-        
-
-        
-        # Get the current date and time
-        current_datetime = datetime.now()
-        formatted_datetime = current_datetime.strftime('%d%m%H%M')
-        flight_data['qgis_timestamp'] = formatted_datetime
-
-        if flight_data:
-            # Kan legge til is_helicopter for flight.registration
-            engine_type = icao_data.get(flight.aircraft_code, {}).get('engine')
-            engine_categories = {
-                'helikopter': helicopters,
-                'jet': jets,
-                'propeller': propellers,
-            }
-
-            if aircraft_type == 'all' or engine_type == aircraft_type:
-                if engine_type in engine_categories:
-                    already_added = any(f['flight_id'] == flight_data['flight_id'] for f in engine_categories[engine_type])
-                    if not already_added and getattr(flight, 'on_ground', 1) == 0 and getattr(flight, 'altitude', 0) > 0:
-                        flight_info_list.append(flight_data)
-                        try:
-                            with psycopg2.connect(**config) as conn:
-                                insert_snapshot_row(conn, table_name, flight_data, engine_type)
-                        except psycopg2.Error as db_error:
-                            print(f"Database error while inserting data: {db_error}")
-                    engine_categories[engine_type].append(flight_data)
-                else:
-                    ufos.append(flight_data)
-                    print(f"Unknown engine type '{engine_type}' found: {flight}")
-                    if collectICAO.add_aircraft_code(flight_data['aircraft_code'], flight_data.get('model', 'N/A'), icao_data):
-                        collectICAO.save_aircraft_codes(icao_data)
-                    continue
-
-            elif aircraft_type != engine_type:
+            if getattr(flight, 'aircraft_code', None) == 'GRND':
+                ground_units.append(flight)
+                continue
+            if getattr(flight, 'on_ground', 1) == 1 or getattr(flight, 'altitude', 0) == 0:
+                non_flights.append(flight)
+                continue
+            if is_glider(flight):
+                gliders.append(flight)
                 continue
 
+            flight_data = get_flight_details(flight)
+        
+
+        
+            # Get the current date and time
+            current_datetime = datetime.now()
+            formatted_datetime = current_datetime.strftime('%d%m%H%M')
+            flight_data['qgis_timestamp'] = formatted_datetime
+
+            if flight_data:
+                # Kan legge til is_helicopter for flight.registration
+                engine_type = icao_data.get(flight.aircraft_code, {}).get('engine')
+                engine_categories = {
+                    'helikopter': helicopters,
+                    'jet': jets,
+                    'propeller': propellers,
+                }
+
+                if aircraft_type == 'all' or engine_type == aircraft_type:
+                    if engine_type in engine_categories:
+                        already_added = any(f['flight_id'] == flight_data['flight_id'] for f in engine_categories[engine_type])
+                        if not already_added and getattr(flight, 'on_ground', 1) == 0 and getattr(flight, 'altitude', 0) > 0:
+                            flight_info_list.append(flight_data)
+                            try:
+                                insert_snapshot_row(snapshot_conn, table_name, flight_data, engine_type)
+                            except psycopg2.Error as db_error:
+                                snapshot_conn.rollback()
+                                print(f"Database error while inserting data: {db_error}")
+                        engine_categories[engine_type].append(flight_data)
+                    else:
+                        ufos.append(flight_data)
+                        print(f"Unknown engine type '{engine_type}' found: {flight}")
+                        if collectICAO.add_aircraft_code(flight_data['aircraft_code'], flight_data.get('model', 'N/A'), icao_data):
+                            collectICAO.save_aircraft_codes(icao_data)
+                        continue
+
+                elif aircraft_type != engine_type:
+                    continue
+
+                else:
+                    ufos.append(flight_data)
+                    print("UFO found: ", flight)
+                    if collectICAO.add_aircraft_code(flight_data['aircraft_code'], flight_data.get('model', 'N/A'), icao_data):
+                        collectICAO.save_aircraft_codes(icao_data)
             else:
-                ufos.append(flight_data)
-                print("UFO found: ", flight)
-                if collectICAO.add_aircraft_code(flight_data['aircraft_code'], flight_data.get('model', 'N/A'), icao_data):
-                    collectICAO.save_aircraft_codes(icao_data)
-        else:
-            print(f'Incomplete flight data for flight: {flight}')
-            detail_errors.append(flight)
+                print(f'Incomplete flight data for flight: {flight}')
+                detail_errors.append(flight)
+
+    finally:
+        snapshot_conn.close()
 
     summary += f"User input: {aircraft_type}\n"
     summary += f"Aircraft counts: {sanity_counter}\n"
@@ -435,7 +539,7 @@ def collect_aircraft_coordinates():
             if engine_type == 'ufo':
                 # Safely fetch and parse flight details, tolerating missing fields
                 try:
-                    flight_details = fr_api.get_flight_details(flight)
+                    flight_details = fetch_flight_details(flight)
                 except Exception as e:
                     print(f"Failed to fetch details for {getattr(flight, 'id', 'unknown')}: {e}")
                     flight_details = {}
@@ -527,7 +631,9 @@ def save_tracking_data_to_db(tracking_data: Dict[str, List[str]]) -> None:
     try:
         config = load_config()
         config['sslmode'] = 'disable'
-        with psycopg2.connect(**config) as conn:
+        # closing() is what actually returns the backend; this runs once a second, so
+        # the plain context manager leaked a connection per iteration.
+        with contextlib.closing(psycopg2.connect(**config)) as conn, conn:
             with conn.cursor() as cursor:
                 # Clear the tracking table at the start of each iteration
                 cursor.execute("TRUNCATE TABLE tracking")
@@ -602,8 +708,22 @@ def continuous_save_to_db() -> None:
         # keep cadence similar to previous inner loop
         time.sleep(1)
 
-thread_db = threading.Thread(target=continuous_save_to_db)
-thread_db.start()
+thread_db: threading.Thread | None = None
+
+
+def start_continuous_save_to_db() -> threading.Thread:
+    """Start (once) the background loop that saves tracking data to PostGIS.
+
+    Deliberately not started at import time: ``database.insert`` imports this module,
+    so an import-time thread would begin polling FlightRadar24 and writing to the
+    database for anyone who merely imports it.
+    """
+    global thread_db
+    if thread_db is not None and thread_db.is_alive():
+        return thread_db
+    thread_db = threading.Thread(target=continuous_save_to_db, daemon=True)
+    thread_db.start()
+    return thread_db
 
 def generate_summary_and_write_files():
     summary = "########## FLIGHT SUMMARY ##########\n"

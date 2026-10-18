@@ -1,3 +1,4 @@
+import contextlib
 import time
 from typing import Dict, List, Optional, Tuple
 try:
@@ -292,7 +293,9 @@ def snap_aircrafts():
 	try:
 		config = load_config()
 		config['sslmode'] = 'disable'
-		with psycopg2.connect(**config) as conn, conn.cursor() as cursor:
+		# closing() is required as well: psycopg2's connection context manager only ends
+		# the transaction, so the CLI would leak a backend per snapshot.
+		with contextlib.closing(psycopg2.connect(**config)) as conn, conn, conn.cursor() as cursor:
 			# Ensure table exists
 			cursor.execute(f'''
 				CREATE TABLE IF NOT EXISTS {table_name} (
@@ -446,4 +449,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-	main()
+	# `--snap` runs a single snapshot and exits; the CLI uses it so the workflow can be
+	# launched under FALKEBLIKK_PYTHON instead of whichever interpreter started main.py.
+	if "--snap" in sys.argv[1:]:
+		snap_aircrafts()
+	else:
+		main()

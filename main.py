@@ -14,7 +14,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
 
 from Themes import DEFAULT_THEME_ID, THEMES, get_theme
-from Utils import paths
+from Utils import paths, utils
 
 # Should serve as startingpoint for FALKE+BLIKK
 #
@@ -172,18 +172,6 @@ def build_panel(title: str, lines: Sequence[str], width: int) -> list[str]:
     ]
     bottom = f"└{'─' * inner_width}┘"
     return [top, *body, bottom]
-
-
-def combine_columns(left: Sequence[str], right: Sequence[str], gap: int = 2) -> list[str]:
-    left_width = max(len(line) for line in left)
-    right_width = max(len(line) for line in right)
-    rows = max(len(left), len(right))
-    combined: list[str] = []
-    for index in range(rows):
-        left_line = left[index] if index < len(left) else " " * left_width
-        right_line = right[index] if index < len(right) else " " * right_width
-        combined.append(f"{left_line.ljust(left_width)}{' ' * gap}{right_line.ljust(right_width)}")
-    return combined
 
 
 def style_panel_line(
@@ -568,6 +556,23 @@ def show_result(title: str, message: str, *, tone: str = "info") -> None:
         )
 
 
+def repo_root() -> str:
+    return os.path.abspath(os.path.dirname(__file__))
+
+
+def environment_with_repo_on_pythonpath() -> dict[str, str]:
+    """Copy the environment with the repo root prepended to PYTHONPATH.
+
+    Scripts under Qgis/ are launched as files, so sys.path[0] is Qgis/ rather than
+    the repo root; without this they can only import first-party packages by
+    accident of the launcher leaving cwd on the path.
+    """
+    env = os.environ.copy()
+    existing_pythonpath = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = repo_root() if not existing_pythonpath else os.pathsep.join((repo_root(), existing_pythonpath))
+    return env
+
+
 def run_with_qgis_bat(script_path: str) -> int:
     """Run a Python script using the configured OSGeo4W QGIS Python launcher."""
     bat_path = paths.QGIS_LTR_BAT
@@ -581,40 +586,65 @@ def run_with_qgis_bat(script_path: str) -> int:
         return 1
     command = f'"{bat_path}" "{script_abs}"'
     try:
-        return subprocess.call(command, shell=True, cwd=os.path.abspath(os.path.dirname(__file__)))
+        return subprocess.call(
+            command,
+            shell=True,
+            cwd=repo_root(),
+            env=environment_with_repo_on_pythonpath(),
+        )
     except Exception as error:
         print(f"Failed to start script via QGIS: {error}")
         return 1
 
 
-def run_aircraft_surveillance() -> int:
-    """Run Aircraft/main.py with the requested Python 3.13 interpreter."""
-    preferred_python = r"C:\Users\KennethOpheimshaug\AppData\Local\Programs\Python\Python313\python.exe"
-    script_path = os.path.abspath(paths.AIRCRAFT_MAIN_SCRIPT)
+def aircraft_python() -> str:
+    """Interpreter for the Aircraft workflows.
 
-    if not os.path.isfile(script_path):
-        print(f"Aircraft surveillance script not found: {script_path}")
+    They need the flightradar24/progress/prettytable stack, which neither the QGIS
+    Python nor a bare .venv carries. FALKEBLIKK_PYTHON points at an interpreter that
+    has it; without the override we fall back to whichever Python started the CLI.
+    """
+    preferred_python = os.getenv("FALKEBLIKK_PYTHON", "")
+    if preferred_python and not os.path.isfile(preferred_python):
+        print(f"FALKEBLIKK_PYTHON is set but not found: {preferred_python}")
+        print("Using the current interpreter instead.")
+        return sys.executable
+    return preferred_python or sys.executable
+
+
+def run_aircraft_script(label: str, script_path: str, *script_args: str) -> int:
+    """Run one of the Aircraft entry points under aircraft_python()."""
+    script_abs = os.path.abspath(script_path)
+
+    if not os.path.isfile(script_abs):
+        print(f"{label} script not found: {script_abs}")
         return 1
 
-    python_exe = preferred_python if os.path.isfile(preferred_python) else sys.executable
-    if python_exe != preferred_python:
-        print("Preferred Python 3.13 not found; using current interpreter instead.")
-
-    cmd = [python_exe, "-u", script_path]
+    cmd = [aircraft_python(), "-u", script_abs, *script_args]
     try:
-        cwd = os.path.abspath(os.path.dirname(__file__))
-        return subprocess.run(cmd, cwd=cwd).returncode
+        return subprocess.run(
+            cmd,
+            cwd=repo_root(),
+            env=environment_with_repo_on_pythonpath(),
+        ).returncode
     except Exception as error:
-        print(f"Failed to run Aircraft surveillance: {error}")
+        print(f"Failed to run {label}: {error}")
         return 1
+
+
+def run_aircraft_surveillance() -> int:
+    return run_aircraft_script("Aircraft surveillance", paths.AIRCRAFT_MAIN_SCRIPT)
+
+
+def run_aircraft_snapshot() -> int:
+    return run_aircraft_script("Aircraft snapshot", paths.AIRCRAFT_SNAPSHOT_SCRIPT, "--snap")
 
 
 def run_test_suite() -> int:
     """Run the dedicated regression suite from the repository root."""
     cmd = [sys.executable, "-m", "unittest", "discover", "-s", "Tests"]
     try:
-        cwd = os.path.abspath(os.path.dirname(__file__))
-        return subprocess.run(cmd, cwd=cwd).returncode
+        return subprocess.run(cmd, cwd=repo_root()).returncode
     except Exception as error:
         print(f"Failed to run test suite: {error}")
         return 1
@@ -629,11 +659,11 @@ def run_python_script(script_path: str, *script_args: str) -> int:
 
     cmd = [sys.executable, "-u", script_abs, *script_args]
     try:
-        cwd = os.path.abspath(os.path.dirname(__file__))
-        env = os.environ.copy()
-        existing_pythonpath = env.get("PYTHONPATH", "")
-        env["PYTHONPATH"] = cwd if not existing_pythonpath else os.pathsep.join((cwd, existing_pythonpath))
-        return subprocess.run(cmd, cwd=cwd, env=env).returncode
+        return subprocess.run(
+            cmd,
+            cwd=repo_root(),
+            env=environment_with_repo_on_pythonpath(),
+        ).returncode
     except Exception as error:
         print(f"Failed to run Python script: {error}")
         return 1
@@ -651,18 +681,14 @@ def launch_task(label: str, target: str, runner: Callable[[], int]) -> None:
 
 
 def launch_aircraft_snapshot() -> None:
-    clear_screen()
-    print(chip("launch", "accent"), paint("Aircraft snapshot", fg=THEME_TEXT, bold=True))
-    print(paint("target  Aircraft\\handle_aircraft.py:snap_aircrafts", fg=THEME_MUTED))
-    print()
-    try:
-        from Aircraft.handle_aircraft import snap_aircrafts
-
-        snap_aircrafts()
-        show_result("Run completed", "Aircraft snapshot completed successfully.", tone="success")
-    except Exception as error:
-        show_result("Run failed", f"Failed to snap aircraft: {error}", tone="error")
-    wait_key()
+    # Runs as a subprocess rather than an in-process import: the snapshot needs the same
+    # dateutil/psycopg2/flightradar stack as the surveillance workflow, so it has to obey
+    # FALKEBLIKK_PYTHON too instead of inheriting whichever interpreter started the CLI.
+    launch_task(
+        "Aircraft snapshot",
+        "Aircraft\\handle_aircraft.py --snap",
+        run_aircraft_snapshot,
+    )
 
 
 def launch_anagram() -> None:
@@ -700,7 +726,7 @@ AIRCRAFT_MENU = MenuDefinition(
     subtitle="Flight tracking tools",
     items=(
         MenuItem("1", "Aircraft surveillance", "Launch the live aircraft tracking workflow.", "Aircraft\\main.py", "Uses the preferred Python 3.13 interpreter when available"),
-        MenuItem("2", "Snap aircrafts", "Save the current aircraft state to the database.", "Aircraft\\handle_aircraft.py:snap_aircrafts", "Fast snapshot without opening the tracker UI"),
+        MenuItem("2", "Snap aircrafts", "Save the current aircraft state to the database.", "Aircraft\\handle_aircraft.py --snap", "Fast snapshot without opening the tracker UI"),
     ),
 )
 
@@ -831,74 +857,101 @@ def aircraft_menu() -> None:
 
 
 def sun_analysis_menu() -> None:
-	"""Show Sun analysis sub-menu and launch selected tasks via QGIS Python."""
-	while True:
-		clear_screen()
-		print_header(center_vert=True)
-		print("\n\n\nSun analysis menu (press key):")
-		print("  1) County sunrise and sunset (sunmask_parallel.py)")
-		print("  2) Time series processor (sunmask_time_series_processor.py)")
-		print("")
-		print("----------------------------------------")
-		print("  b) Back    |    q) Quit")
-		key = get_single_key()
-		if key == "1":
-			print("\nLaunching County sunrise and sunset (sunmask_parallel.py) …\n")
-			rc = run_with_qgis_bat(os.path.join(os.path.dirname(__file__), "Qgis", "sunmask_parallel.py"))
-			print(f"\nCounty sunrise and sunset exited with code {rc}.")
-			wait_key()
-		elif key == "2":
-			print("\nLaunching Time series processor (sunmask_time_series_processor.py) …\n")
-			rc = run_with_qgis_bat(os.path.join(os.path.dirname(__file__), "Qgis", "sunmask_time_series_processor.py"))
-			print(f"\nTime series processor exited with code {rc}.")
-			wait_key()
-		elif key == "b":
-			return
-		elif key == "q":
-			sys.exit(0)
+    while True:
+        choice = select_menu_item(SUN_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            launch_task(
+                "County sunrise and sunset",
+                "Qgis\\sunmask_parallel.py",
+                lambda: run_with_qgis_bat(paths.QGIS_SUNMASK_PARALLEL_SCRIPT),
+            )
+        elif choice == "2":
+            launch_task(
+                "Time series processor",
+                "Qgis\\sunmask_time_series_processor.py",
+                lambda: run_with_qgis_bat(paths.QGIS_SUNMASK_TIME_SERIES_SCRIPT),
+            )
 
 
-def launch_sun_analysis() -> int:
-	"""Run Qgis/sunmaskV2.py using OSGeo4W python-qgis-ltr.bat as requested."""
-	bat_path = r"C:\OSGeo4W\bin\python-qgis-ltr.bat"
-	script_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "Qgis", "sunmask_parallel.py"))
-
-	if not os.path.isfile(script_path):
-		print(f"Sun analysis script not found: {script_path}")
-		return 1
-	if not os.path.isfile(bat_path):
-		print(f"Required launcher not found: {bat_path}")
-		print("Install OSGeo4W or adjust the path in main.py -> launch_sun_analysis().")
-		return 1
-
-	print("\nLaunching Sun analysis (QGIS Python) …\n")
-	# On Windows, .bat files run reliably via shell=True with a command string
-	command = f'"{bat_path}" "{script_path}"'
-	try:
-		return subprocess.call(command, shell=True, cwd=os.path.abspath(os.path.dirname(__file__)))
-	except Exception as e:
-		print(f"Failed to start sun analysis: {e}")
-		return 1
+def cabins_menu() -> None:
+    while True:
+        choice = select_menu_item(CABINS_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            airbnb_cabins_menu()
+        elif choice == "2":
+            dnt_menu()
+        elif choice == "3":
+            inatur_menu()
+        elif choice == "4":
+            statskog_menu()
 
 
-def booster_menu() -> None:
-	"""Display placeholder Booster options until the feature is implemented."""
-	while True:
-		clear_screen()
-		print_header(center_vert=True)
-		print("\n\n\nBooster menu (press key):")
-		print("  1) Booster prototype (coming soon)")
-		print("")
-		print("----------------------------------------")
-		print("  b) Back    |    q) Quit")
-		key = get_single_key()
-		if key == "1":
-			print("\nBooster features are under construction. Stay tuned!\n")
-			wait_key()
-		elif key == "b":
-			return
-		elif key == "q":
-			sys.exit(0)
+def airbnb_cabins_menu() -> None:
+    while True:
+        choice = select_menu_item(AIRBNB_CABINS_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            launch_task(
+                "Airbnb extractor",
+                "Cabins\\airbnb.py calendar",
+                lambda: run_python_script(paths.CABINS_AIRBNB_SCRIPT, "calendar"),
+            )
+        elif choice == "2":
+            launch_task(
+                "Airbnb QGIS layer",
+                "Qgis\\airbnb_cabins.py",
+                lambda: run_with_qgis_bat(paths.QGIS_AIRBNB_CABINS_SCRIPT),
+            )
+
+
+def inatur_menu() -> None:
+    while True:
+        choice = select_menu_item(INATUR_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            launch_task("Inatur extractor", "Cabins\\inatur.py", lambda: run_python_script(paths.CABINS_INATUR_SCRIPT))
+        elif choice == "2":
+            launch_task(
+                "Inatur QGIS layer",
+                "Qgis\\inatur_cabins.py",
+                lambda: run_with_qgis_bat(paths.QGIS_INATUR_CABINS_SCRIPT),
+            )
+
+
+def dnt_menu() -> None:
+    while True:
+        choice = select_menu_item(DNT_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            launch_task("DNT extractor", "Cabins\\dnt.py", lambda: run_python_script(paths.CABINS_DNT_SCRIPT))
+        elif choice == "2":
+            launch_task(
+                "DNT QGIS layer",
+                "Qgis\\dnt_cabins.py",
+                lambda: run_with_qgis_bat(paths.QGIS_DNT_CABINS_SCRIPT),
+            )
+
+
+def statskog_menu() -> None:
+    while True:
+        choice = select_menu_item(STATSKOG_MENU)
+        if choice is None:
+            return
+        if choice == "1":
+            launch_task("Statskog extractor", "Cabins\\statskog.py", lambda: run_python_script(paths.CABINS_STATSKOG_SCRIPT))
+        elif choice == "2":
+            launch_task(
+                "Statskog QGIS layer",
+                "Qgis\\statskog_cabins.py",
+                lambda: run_with_qgis_bat(paths.QGIS_STATSKOG_CABINS_SCRIPT),
+            )
 
 
 def menu() -> None:
@@ -926,6 +979,8 @@ def menu() -> None:
 
 def main() -> None:
     enable_ansi_on_windows()
+    # In-process workflows (the aircraft snapshot among them) log non-cp1252 characters.
+    utils.enable_utf8_console()
     try:
         menu()
     except KeyboardInterrupt:

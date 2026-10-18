@@ -1,10 +1,20 @@
+import contextlib
+
 import psycopg2
 import json
 from database.config import load_config
+from database.create_tables import create_tables
 from Aircraft.script import helicopters, jets, propellers
 
 def insert_or_update_many_flights():
     """Insert or update multiple flights into the jets, propellers, and helicopters tables"""
+
+    # jets/propellers/helicopters are only ever created by create_tables(); a database
+    # that has never had it run reports "relation ... does not exist" for every row.
+    try:
+        create_tables()
+    except Exception as error:
+        print(f"Could not ensure flight tables exist: {error}")
 
     flight_sql = """
     INSERT INTO {table}(flight_id, coordinates, aircraft_code, model, heading, altitude, groundspeed, registration, timestamp, formatted_time) 
@@ -24,8 +34,10 @@ def insert_or_update_many_flights():
     config = load_config()
     config['sslmode'] = 'disable'
     try:
-        with psycopg2.connect(**config) as conn:
-            with conn.cursor() as cur:              
+        # psycopg2's connection context manager ends the transaction but does NOT close
+        # the socket, so wrap it in closing() to avoid leaking a backend per call.
+        with contextlib.closing(psycopg2.connect(**config)) as conn, conn:
+            with conn.cursor() as cur:
                 # Insert jets
                 for flight in jets:
                     process_flight(cur, flight, flight_sql.format(table='jets'))
@@ -44,14 +56,18 @@ def insert_or_update_many_flights():
         print("SOMETHING CRASHED!", error)
 
 def process_flight(cur, flight, flight_sql):
+    # Each row gets its own savepoint: without one, the first failing INSERT aborts the
+    # whole transaction and every later row fails with "current transaction is aborted",
+    # hiding the real error and losing rows that would have inserted fine.
+    cur.execute("SAVEPOINT flight_row")
     try:
-        # for key in ['closest_five', 'closest_ten', 'closest_fifteen', 'closest_twenty']:
-        #     if flight[key] == 'N/A':
-        #         flight[key] = None
         cur.execute(flight_sql, flight)
     except Exception as e:
+        cur.execute("ROLLBACK TO SAVEPOINT flight_row")
         print(f"Error processing flight {flight['flight_id']}: {e}")
         print(flight)
+    else:
+        cur.execute("RELEASE SAVEPOINT flight_row")
 
 if __name__ == '__main__':
     insert_or_update_many_flights()

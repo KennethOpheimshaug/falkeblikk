@@ -30,6 +30,9 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from Utils import paths
+
 # =============================================================================
 # CONFIGURATION AND CONSTANTS
 # =============================================================================
@@ -151,8 +154,8 @@ def _get_grass_executable(grass_session=None):
 DEFAULT_CONFIG = {
     'dem_filename': '6605_3_10m_z32.tif', 
     'dem_directory': r'C:\Users\Kenne\Downloads\DTM10 UTM32',
-    'output_base_dir': r'C:\Users\Kenne\Dev\oggeosint\Qgis\sunmaskRes',
-    'project_file': r'C:\Users\Kenne\Dev\oggeosint\geosint.qgz',
+    'output_base_dir': paths.QGIS_SUNMASK_RESULTS_DIR,
+    'project_file': paths.QGIS_PROJECT_FILE,
     'grass_executable': _resolve_grass_executable() or r'C:\PROGRA~1\QGIS34~1.6\bin\grass84.bat',
     'analysis_date': '2024-05-07',
     'timezone': 2,

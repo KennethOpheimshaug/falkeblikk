@@ -83,6 +83,16 @@ def _validate_raster(path: str) -> Tuple[bool, str]:
         return False, f"validation error: {e}"
 
 
+def _raster_crs_authid(path: str) -> str:
+    """Return a raster's CRS auth id, or "" when it carries no georeferencing."""
+    try:
+        from qgis.core import QgsRasterLayer
+        layer = QgsRasterLayer(path, "_crs_check")
+        return layer.crs().authid() if layer.isValid() else ""
+    except Exception:
+        return ""
+
+
 def _ensure_processing() -> bool:
     """Attempt to enable QGIS processing and native algorithms."""
     try:
@@ -344,18 +354,49 @@ def convert_png_to_tif(src_png: str, out_tif: Optional[str] = None) -> bool:
             except Exception as e:
                 print(f"ℹ️ Processing translate failed: {e}")
 
-        # Fallback: use QgsRasterFileWriter
+        # Fallback 1: GDAL directly. `processing` is not importable from the
+        # standalone QGIS Python, so in practice this is the path that runs.
+        # An ungeoreferenced PNG makes GDAL log "no affine transformation and no
+        # GCPs" at error level, but the translate itself still succeeds.
         try:
-            from qgis.core import QgsRasterLayer, QgsRasterFileWriter
+            from osgeo import gdal
+            dataset = gdal.Translate(
+                target_tif,
+                src_png,
+                format="GTiff",
+                creationOptions=GDAL_CREATE_OPTS_LIST,
+            )
+            dataset = None
+            ok, info = _validate_raster(target_tif)
+            if ok:
+                print(f"✅ Converted with GDAL ({info})")
+                return True
+            print("ℹ️ GDAL output invalid; falling back to the QGIS raster writer")
+            if os.path.exists(target_tif):
+                os.remove(target_tif)
+        except Exception as e:
+            print(f"ℹ️ GDAL translate failed: {e}")
+
+        # Fallback 2: QgsRasterFileWriter. writeRaster() takes a QgsRasterPipe —
+        # handing it the provider raises "arguments did not match any overloaded call".
+        try:
+            from qgis.core import QgsRasterLayer, QgsRasterFileWriter, QgsRasterPipe
             layer = QgsRasterLayer(src_png, "src_png")
             if not layer.isValid() or layer.bandCount() == 0:
                 print("❌ PNG could not be loaded as raster")
                 return False
+            provider = layer.dataProvider()
+            pipe = QgsRasterPipe()
+            # clone(), because the pipe takes ownership of the interface it is given.
+            if not pipe.set(provider.clone()):
+                print("❌ Could not build a raster pipe for the PNG")
+                return False
             writer = QgsRasterFileWriter(target_tif)
             writer.setOutputFormat("GTiff")
             writer.setCreateOptions(GDAL_CREATE_OPTS_LIST)
-            prov = layer.dataProvider()
-            err = writer.writeRaster(prov, prov.xSize(), prov.ySize(), prov.extent(), prov.crs())
+            err = writer.writeRaster(
+                pipe, provider.xSize(), provider.ySize(), provider.extent(), provider.crs()
+            )
             if err == QgsRasterFileWriter.NoError and os.path.exists(target_tif):
                 ok, info = _validate_raster(target_tif)
                 if ok:
@@ -379,7 +420,10 @@ def apply_gcps(src_png: str, out_tif: Optional[str] = None) -> bool:
     print("📍 Applying Ground Control Points …")
     try:
         if not os.path.exists(POINTS):
-            print(f"ℹ️ No POINTS file present ({POINTS}); skipping GCPs")
+            print(f"⚠️ No GCP file at {POINTS}")
+            print("   Without it the radar raster cannot be georeferenced — the run will")
+            print("   still produce a TIFF, but it will have no CRS and will not line up")
+            print("   on the map. Restore the QGIS georeferencer .points file to fix this.")
             return False
 
         from osgeo import gdal
@@ -555,6 +599,12 @@ def reproject(input_file: Optional[str] = None, out_tif: Optional[str] = None) -
         if not ok:
             print(f"❌ Input invalid: {info}")
             return False
+        if not _raster_crs_authid(input_file):
+            # The fallback below copies the input verbatim, so an unreferenced input
+            # yields an unreferenced "reprojected" file. Say so instead of claiming success.
+            print(f"⚠️ {os.path.basename(input_file)} has no CRS; it cannot be reprojected")
+            print(f"   to {TARGET_CRS}. Apply GCPs from {POINTS} first, or the output will")
+            print("   carry no georeferencing.")
         target_final = out_tif or FINAL_TIFF
         if os.path.exists(target_final):
             os.remove(target_final)
@@ -581,12 +631,36 @@ def reproject(input_file: Optional[str] = None, out_tif: Optional[str] = None) -
             except Exception as e:
                 print(f"ℹ️ Processing warp failed: {e}")
 
-        # Fallback: just copy input as final (better than nothing)
+        # Fallback 1: GDAL warp. `processing` is not importable from the standalone
+        # QGIS Python, so this is the path that actually runs. It also consumes the
+        # GCPs that apply_gcps() attached — a plain copy leaves them unapplied, so the
+        # raster keeps an identity geotransform and lands nowhere near Norway.
+        try:
+            from osgeo import gdal
+            warped = gdal.Warp(
+                target_final,
+                input_file,
+                dstSRS=TARGET_CRS,
+                resampleAlg="near",
+                creationOptions=GDAL_CREATE_OPTS_LIST,
+            )
+            warped = None
+            ok2, info2 = _validate_raster(target_final)
+            if ok2:
+                print(f"✅ Reprojected with GDAL ({info2})")
+                return True
+            print("ℹ️ GDAL warp output invalid; removing")
+            if os.path.exists(target_final):
+                os.remove(target_final)
+        except Exception as e:
+            print(f"ℹ️ GDAL warp failed: {e}")
+
+        # Fallback 2: just copy input as final (better than nothing)
         try:
             shutil.copy2(input_file, target_final)
             ok3, info3 = _validate_raster(target_final)
             if ok3:
-                print(f"✅ Copied input as final ({info3})")
+                print(f"⚠️ Copied input as final without reprojecting ({info3})")
                 return True
             print("❌ Fallback copy invalid")
             return False

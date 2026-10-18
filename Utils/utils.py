@@ -12,8 +12,33 @@ def load_json(file_path):
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
+def enable_utf8_console() -> None:
+    """Force stdout/stderr to UTF-8 so emoji in log lines cannot kill a worker thread.
+
+    The Windows console defaults to cp1252, where printing an emoji raises
+    UnicodeEncodeError. That used to take down the background tracking thread in
+    Aircraft/script.py, because the exception fired again inside its own error handler.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+
+def _ensure_parent_dir(file_path) -> None:
+    """Create the containing directory so a missing logs/ folder is not fatal."""
+    parent = os.path.dirname(os.path.abspath(file_path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+
+
 def write_to_file(file_path, data, title):
-    with open(file_path, 'w') as file:
+    _ensure_parent_dir(file_path)
+    with open(file_path, 'w', encoding='utf-8') as file:
         file.write(f"{title}:\n")
         for item in data:
             file.write(str(item) + "\n")
@@ -21,12 +46,14 @@ def write_to_file(file_path, data, title):
             file.write("\n")
 
 def append_to_file(file_path, data):
-    with open(file_path, 'a') as file:  # Open in append mode
+    _ensure_parent_dir(file_path)
+    with open(file_path, 'a', encoding='utf-8') as file:  # Open in append mode
         for item in data:
             file.write(str(item) + "\n")
 
 def write_to_summary(file_path, data):
-    with open(file_path, 'w') as file:
+    _ensure_parent_dir(file_path)
+    with open(file_path, 'w', encoding='utf-8') as file:
         if isinstance(data, str):
             file.write(data)
         else:

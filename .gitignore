@@ -8,6 +8,7 @@ todo.md
 database.ini
 connect.py
 config.py
+!database/config.py
 pyenc.cfg
 pyvenv.cfg
 requirements.txt

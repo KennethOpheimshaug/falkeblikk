@@ -1,9 +1,11 @@
-import psycopg2
-from config import load_config
 import os
 import sys
 
-sys.path.append(os.path.join(os.path.dirname(__file__), 'Utils'))
+import psycopg2
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from database.config import load_config
 from Utils import paths, utils
 
 json_file_path = os.path.join(os.path.dirname(__file__), 'bases.json')
