@@ -1,5 +1,14 @@
 import os
 
+
+def _find_child_group(parent_group, group_name):
+    for child in parent_group.children():
+        child_name = child.name() if hasattr(child, "name") else None
+        if child_name == group_name:
+            return child
+    return None
+
+
 def load_project(project_path):
     """Load QGIS project following PyQGIS project management best practices."""
     try:
@@ -40,16 +49,44 @@ def setup_layer_group(project, group_name):
     try:
         # Get the root of the layer tree following PyQGIS layer management
         root = project.layerTreeRoot()
-        
-        # Check if group exists, create if not following PyQGIS group handling
-        met_api_group = root.findGroup(group_name)
-        if not met_api_group:
-            met_api_group = root.addGroup(group_name)
-            print(f"✅ Created new group: {group_name}")
+
+        if isinstance(group_name, (list, tuple)):
+            group_segments = [str(segment).strip() for segment in group_name if str(segment).strip()]
         else:
-            print(f"✅ Found existing group: {group_name}")
-        
-        return met_api_group
+            group_segments = [segment.strip() for segment in str(group_name).split("/") if segment.strip()]
+
+        if not group_segments:
+            print("❌ Layer group path is empty")
+            return None
+
+        # Preserve existing behavior for single top-level groups.
+        if len(group_segments) == 1:
+            resolved_group_name = group_segments[0]
+            existing_group = root.findGroup(resolved_group_name)
+            if existing_group is not None:
+                print(f"✅ Found existing group: {resolved_group_name}")
+                return existing_group
+
+            new_group = root.addGroup(resolved_group_name)
+            print(f"✅ Created new group: {resolved_group_name}")
+            return new_group
+
+        current_group = root
+        created_any = False
+        for group_segment in group_segments:
+            child_group = _find_child_group(current_group, group_segment)
+            if child_group is None:
+                child_group = current_group.addGroup(group_segment)
+                created_any = True
+            current_group = child_group
+
+        group_path = "/".join(group_segments)
+        if created_any:
+            print(f"✅ Created group path: {group_path}")
+        else:
+            print(f"✅ Found existing group path: {group_path}")
+
+        return current_group
         
     except Exception as e:
         print(f"❌ Error managing group: {e}")

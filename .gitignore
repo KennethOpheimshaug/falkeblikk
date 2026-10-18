@@ -1,50 +1,78 @@
-# Need to add comments here
-database.ini
+# Local planning and repo-specific files
+todo.md
+/.github
+
+# Local environment and machine-specific configuration
 .env
+.venv
+database.ini
 connect.py
 config.py
-__pycache__
-.venv
-bin
-/database/__pycache__
+!database/config.py
 pyenc.cfg
+pyvenv.cfg
 requirements.txt
+bin
 /lib
 /lib64
-pyvenv.cfg
-output.txt
-links.txt
-/logs
+
+# Python caches
+__pycache__
+/database/__pycache__
+/kamerakartet/__pycache__
+
+# Editor settings
 .vscode
+/.idea
+
+# Logs and runtime outputs
+links.txt
+output.txt
 observations.csv
+/logs
 /Weather/log
-geosint.qgz
+
+# Search results and generated exports
+anagram_synonyms_results.txt
+fullflightdata_example.json
+preview.csv
+rutenavn.txt
 search_results.txt
 search_results_coordinates.txt
-/thumbnails
-/Qgis/preview_folder
-/Qgis/preview.csv
-webcams.gpkg
-preview.csv
-anagram_synonyms_results.txt
-rutenavn.txt
 /Nedlastet
-/Qgis/sunmaskRes
-/.github
-fullflightdata_example.json
+/Cabins/dnt_cabins.meta.json
+/Cabins/unavailable_dnt.json
+/Cabins/unavailable_dnt.meta.json
+
+# QGIS projects and generated map outputs
+geosint.qgz
+webcams.gpkg
+/Qgis/combined.csv
 /Qgis/Filtered webcams
+/Qgis/preview.csv
+/Qgis/preview_folder
+/Qgis/sunmaskRes
 /Qgis/webcams15
+/thumbnails
+
+# Generated images and downloaded media
 /images
-todo.md
-/kamerakartet/images
-/kamerakartet/logs
-/kamerakartet/kamerakartet_images
-/kamerakartet/vegvesen_images
-/kamerakartet/jpg_images
-/kamerakartet/div_images
-/kamerakartet/nedbørsbilder_datex
 /DATEX/datex_images
 /DATEX/perciputation_images
-/kamerakartet/__pycache__
-/.idea
+/kamerakartet/div_images
+/kamerakartet/images
+/kamerakartet/jpg_images
+/kamerakartet/kamerakartet_images
+/kamerakartet/logs
+/kamerakartet/nedbørsbilder_datex
+/kamerakartet/vegvesen_images
+
+# Generated source data and geodata
 /Cabins/calendar
+/Cabins/test_listing_calendars
+/DATEX/*.xml
+/Data/alle_fritidsboliger__matrikkelen.gpkg
+/Data/Basisdata_0000_Norge_25833_Stedsnavn_GML.gml
+/Data/Stedsvnavn.gml
+/kamerakartet/unique_coordinates.csv
+*.gpkg

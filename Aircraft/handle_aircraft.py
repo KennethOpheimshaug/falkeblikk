@@ -1,6 +1,10 @@
+import contextlib
 import time
 from typing import Dict, List, Optional, Tuple
-from FlightRadar24 import FlightRadar24API
+try:
+    from .fr_api_compat import FlightRadar24API
+except ImportError:
+    from fr_api_compat import FlightRadar24API
 import os, sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from Utils import utils, paths
@@ -83,11 +87,6 @@ def _point_in_multipolygon(x: float, y: float, multipolygon: List[List[List[List
 			return True
 	return False
 
-# Lambda functions
-is_micro_registred = lambda flight: flight.registration in mikro_registreringsmerker or flight.registration.startswith('LN-Y')
-is_helicopter = lambda flight: flight.registration.startswith('LN-O')
-is_glider = lambda flight: flight.registration.startswith('LN-G') or flight.aircraft_code == 'GLID'
-is_norwegian_registred = lambda flight: flight.registration in norske_registreringsmerker
 luftambulanse_registreringsmerker = {fartøy['Registreringsmerke'] for fartøy in luftambulanse_fartøy}
 
 def check_type(flight) -> Dict[str, bool | str]:
@@ -96,37 +95,12 @@ def check_type(flight) -> Dict[str, bool | str]:
 
 	Returns dict with boolean flags and a 'classification' string.
 	"""
-	# accept either FR24 Flight object or our dict
-	get = (lambda key: (flight.get(key) if isinstance(flight, dict) else getattr(flight, key, None)))
-
-	registration = get('registration') or ''
-	registration = str(registration) if registration is not None else ''
-	aircraft_code = get('aircraft_code') or ''
-
-	is_micro = (registration in mikro_registreringsmerker) or registration.startswith('LN-Y')
-	is_heli = registration.startswith('LN-O')
-	is_glid = registration.startswith('LN-G') or aircraft_code == 'GLID'
-	is_no_reg = registration in norske_registreringsmerker
-	is_amb = registration in luftambulanse_registreringsmerker
-
-	# choose a primary classification label
-	classification = (
-		'luftambulanse' if is_amb else
-		'helicopter' if is_heli else
-		'glider' if is_glid else
-		'microflight' if is_micro else
-		'norwegian' if is_no_reg else
-		'unknown'
+	return utils.classify_flight(
+		flight,
+		mikro_registreringsmerker=set(mikro_registreringsmerker),
+		norske_registreringsmerker=set(norske_registreringsmerker),
+		luftambulanse_registreringsmerker=luftambulanse_registreringsmerker,
 	)
-
-	return {
-		'is_micro_registred': is_micro,
-		'is_helicopter': is_heli,
-		'is_glider': is_glid,
-		'is_norwegian_registred': is_no_reg,
-		'is_luftambulanse': is_amb,
-		'classification': classification,
-	}
 
 
 def get_aircrafts() -> List[Dict]:
@@ -152,7 +126,7 @@ def get_aircrafts() -> List[Dict]:
 		if getattr(flight, 'aircraft_code', None) != 'GRND'
 		and getattr(flight, 'on_ground', 0) != 1
 		and getattr(flight, 'altitude', 0) != 0
-		and not is_glider(flight)
+		and not utils.is_glider_flight(flight)
 	]
 
 	for flight in filtered_flights:
@@ -319,7 +293,9 @@ def snap_aircrafts():
 	try:
 		config = load_config()
 		config['sslmode'] = 'disable'
-		with psycopg2.connect(**config) as conn, conn.cursor() as cursor:
+		# closing() is required as well: psycopg2's connection context manager only ends
+		# the transaction, so the CLI would leak a backend per snapshot.
+		with contextlib.closing(psycopg2.connect(**config)) as conn, conn, conn.cursor() as cursor:
 			# Ensure table exists
 			cursor.execute(f'''
 				CREATE TABLE IF NOT EXISTS {table_name} (
@@ -473,5 +449,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-	main()
-
+	# `--snap` runs a single snapshot and exits; the CLI uses it so the workflow can be
+	# launched under FALKEBLIKK_PYTHON instead of whichever interpreter started main.py.
+	if "--snap" in sys.argv[1:]:
+		snap_aircrafts()
+	else:
+		main()

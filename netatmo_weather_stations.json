@@ -1,0 +1,4147 @@
+{
+  "extracted_at": "2026-05-30T07:31:10.813448Z",
+  "region": "Norway south of Trondheim (lat < 63.43)",
+  "station_count": 414,
+  "stations": [
+    {
+      "station_name": "70:ee:50:3c:f8:e2",
+      "latitude": 63.4227053025784,
+      "longitude": 28.544821915813,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3c:f8:e2",
+      "timezone": "Europe/Helsinki",
+      "altitude": 165
+    },
+    {
+      "station_name": "70:ee:50:2c:e8:4c",
+      "latitude": 63.3927490479436,
+      "longitude": 11.3884379794641,
+      "rain_1h": 0.7070000000000001,
+      "rain_today": 6.666,
+      "device_id": "70:ee:50:2c:e8:4c",
+      "timezone": "Europe/Oslo",
+      "altitude": 425
+    },
+    {
+      "station_name": "70:ee:50:3c:1b:48",
+      "latitude": 63.360622,
+      "longitude": 25.626554,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3c:1b:48",
+      "timezone": "Europe/Helsinki",
+      "altitude": 144
+    },
+    {
+      "station_name": "70:ee:50:2c:b0:5e",
+      "latitude": 63.3348338711723,
+      "longitude": 29.7927703857422,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2c:b0:5e",
+      "timezone": "Europe/Helsinki",
+      "altitude": 96
+    },
+    {
+      "station_name": "70:ee:50:58:a7:98",
+      "latitude": 63.2781114121082,
+      "longitude": 12.1195976691606,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:a7:98",
+      "timezone": "Europe/Stockholm",
+      "altitude": 613
+    },
+    {
+      "station_name": "70:ee:50:a5:9f:98",
+      "latitude": 63.270188,
+      "longitude": 10.006859,
+      "rain_1h": 0,
+      "rain_today": 0.505,
+      "device_id": "70:ee:50:a5:9f:98",
+      "timezone": "Europe/Oslo",
+      "altitude": 147
+    },
+    {
+      "station_name": "70:ee:50:2e:b1:f6",
+      "latitude": 63.2692325298063,
+      "longitude": 13.961717178484,
+      "rain_1h": 0,
+      "rain_today": 5.353000000000001,
+      "device_id": "70:ee:50:2e:b1:f6",
+      "timezone": "Europe/Stockholm",
+      "altitude": 305
+    },
+    {
+      "station_name": "70:ee:50:2c:ec:de",
+      "latitude": 63.2668,
+      "longitude": 8.5225,
+      "rain_1h": 0.101,
+      "rain_today": 1.01,
+      "device_id": "70:ee:50:2c:ec:de",
+      "timezone": "Europe/Oslo",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:7f:8c:34",
+      "latitude": 63.2665782875657,
+      "longitude": 10.1845260180911,
+      "rain_1h": 0,
+      "rain_today": 2.8280000000000003,
+      "device_id": "70:ee:50:7f:8c:34",
+      "timezone": "Europe/Oslo",
+      "altitude": 194
+    },
+    {
+      "station_name": "70:ee:50:84:19:a6",
+      "latitude": 63.258472,
+      "longitude": 9.845651,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:19:a6",
+      "timezone": "Europe/Oslo",
+      "altitude": 132
+    },
+    {
+      "station_name": "70:ee:50:33:47:a0",
+      "latitude": 63.256664,
+      "longitude": 8.342855,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:33:47:a0",
+      "timezone": "Europe/Oslo",
+      "altitude": 13
+    },
+    {
+      "station_name": "70:ee:50:a4:81:8a",
+      "latitude": 63.254563,
+      "longitude": 8.33097,
+      "rain_1h": 0,
+      "rain_today": 0.7070000000000001,
+      "device_id": "70:ee:50:a4:81:8a",
+      "timezone": "Europe/Oslo",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:63:fc:24",
+      "latitude": 63.252961,
+      "longitude": 14.412709,
+      "rain_1h": 0,
+      "rain_today": 4.545,
+      "device_id": "70:ee:50:63:fc:24",
+      "timezone": "Europe/Stockholm",
+      "altitude": 348
+    },
+    {
+      "station_name": "70:ee:50:22:ec:b8",
+      "latitude": 63.247365,
+      "longitude": 23.625245,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:22:ec:b8",
+      "timezone": "Europe/Helsinki",
+      "altitude": 92
+    },
+    {
+      "station_name": "70:ee:50:b4:e5:62",
+      "latitude": 63.2472114562988,
+      "longitude": 21.1210765838623,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b4:e5:62",
+      "timezone": "Europe/Helsinki",
+      "altitude": 0
+    },
+    {
+      "station_name": "70:ee:50:27:13:7c",
+      "latitude": 63.243341,
+      "longitude": 18.659986,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:27:13:7c",
+      "timezone": "Europe/Stockholm",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:af:a1:7a",
+      "latitude": 63.242929,
+      "longitude": 14.397786,
+      "rain_1h": 0,
+      "rain_today": 3.737,
+      "device_id": "70:ee:50:af:a1:7a",
+      "timezone": "Europe/Stockholm",
+      "altitude": 294
+    },
+    {
+      "station_name": "70:ee:50:7a:b2:74",
+      "latitude": 63.228222,
+      "longitude": 23.740451,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7a:b2:74",
+      "timezone": "Europe/Helsinki",
+      "altitude": 88
+    },
+    {
+      "station_name": "70:ee:50:58:e6:64",
+      "latitude": 63.226969,
+      "longitude": 8.247827,
+      "rain_1h": 0,
+      "rain_today": 0.6060000000000001,
+      "device_id": "70:ee:50:58:e6:64",
+      "timezone": "Europe/Oslo",
+      "altitude": 25
+    },
+    {
+      "station_name": "70:ee:50:64:34:ae",
+      "latitude": 63.2239380898033,
+      "longitude": 8.51989209651947,
+      "rain_1h": 0,
+      "rain_today": 0.6060000000000001,
+      "device_id": "70:ee:50:64:34:ae",
+      "timezone": "Europe/Oslo",
+      "altitude": 36
+    },
+    {
+      "station_name": "70:ee:50:58:9d:38",
+      "latitude": 63.2171754194785,
+      "longitude": 13.0653057699225,
+      "rain_1h": 0,
+      "rain_today": 4.848000000000001,
+      "device_id": "70:ee:50:58:9d:38",
+      "timezone": "Europe/Stockholm",
+      "altitude": 561
+    },
+    {
+      "station_name": "70:ee:50:7b:12:72",
+      "latitude": 63.214317,
+      "longitude": 22.534872,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7b:12:72",
+      "timezone": "Europe/Helsinki",
+      "altitude": 42
+    },
+    {
+      "station_name": "70:ee:50:83:e8:24",
+      "latitude": 63.211776,
+      "longitude": 13.041407,
+      "rain_1h": 0,
+      "rain_today": 3.636,
+      "device_id": "70:ee:50:83:e8:24",
+      "timezone": "Europe/Stockholm",
+      "altitude": 544
+    },
+    {
+      "station_name": "70:ee:50:64:41:f4",
+      "latitude": 63.211089,
+      "longitude": 18.333813,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:64:41:f4",
+      "timezone": "Europe/Berlin",
+      "altitude": 124
+    },
+    {
+      "station_name": "70:ee:50:29:5d:c8",
+      "latitude": 63.208779,
+      "longitude": 14.57593,
+      "rain_1h": 1.5150000000000001,
+      "rain_today": 1.5150000000000001,
+      "device_id": "70:ee:50:29:5d:c8",
+      "timezone": "Europe/Stockholm",
+      "altitude": 308
+    },
+    {
+      "station_name": "70:ee:50:58:b3:d0",
+      "latitude": 63.201822,
+      "longitude": 17.116418,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:b3:d0",
+      "timezone": "Europe/Stockholm",
+      "altitude": 51
+    },
+    {
+      "station_name": "70:ee:50:1c:6b:22",
+      "latitude": 63.2014798,
+      "longitude": 18.5276393,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1c:6b:22",
+      "timezone": "Europe/Stockholm",
+      "altitude": 23
+    },
+    {
+      "station_name": "70:ee:50:65:0f:a0",
+      "latitude": 63.200656,
+      "longitude": 15.666894,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:65:0f:a0",
+      "timezone": "Europe/Stockholm",
+      "altitude": 223
+    },
+    {
+      "station_name": "70:ee:50:17:8d:96",
+      "latitude": 63.200445,
+      "longitude": 8.564221,
+      "rain_1h": 0,
+      "rain_today": 0.202,
+      "device_id": "70:ee:50:17:8d:96",
+      "timezone": "Europe/Oslo",
+      "altitude": 35
+    },
+    {
+      "station_name": "70:ee:50:58:c9:60",
+      "latitude": 63.1954360519253,
+      "longitude": 21.3171833753586,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:c9:60",
+      "timezone": "Europe/Helsinki",
+      "altitude": 5
+    },
+    {
+      "station_name": "70:ee:50:2b:05:cc",
+      "latitude": 63.1951772434058,
+      "longitude": 21.3014639152851,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2b:05:cc",
+      "timezone": "Europe/Helsinki",
+      "altitude": 9
+    },
+    {
+      "station_name": "70:ee:50:b5:03:9a",
+      "latitude": 63.193972,
+      "longitude": 17.027729,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b5:03:9a",
+      "timezone": "Europe/Stockholm",
+      "altitude": 89
+    },
+    {
+      "station_name": "70:ee:50:83:cd:34",
+      "latitude": 63.189542,
+      "longitude": 15.564722,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:83:cd:34",
+      "timezone": "Europe/Stockholm",
+      "altitude": 259
+    },
+    {
+      "station_name": "70:ee:50:bc:a5:be",
+      "latitude": 63.1872634887695,
+      "longitude": 15.5378789901733,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:bc:a5:be",
+      "timezone": "Europe/Stockholm",
+      "altitude": 217
+    },
+    {
+      "station_name": "70:ee:50:83:dd:82",
+      "latitude": 63.186954,
+      "longitude": 17.06404,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:83:dd:82",
+      "timezone": "Europe/Stockholm",
+      "altitude": 83
+    },
+    {
+      "station_name": "70:ee:50:c3:ad:b8",
+      "latitude": 63.185438,
+      "longitude": 30.007933,
+      "rain_1h": 0,
+      "rain_today": 0.404,
+      "device_id": "70:ee:50:c3:ad:b8",
+      "timezone": "Europe/Helsinki",
+      "altitude": 122
+    },
+    {
+      "station_name": "70:ee:50:3d:1e:64",
+      "latitude": 63.181982,
+      "longitude": 27.034085,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3d:1e:64",
+      "timezone": "Europe/Helsinki",
+      "altitude": 123
+    },
+    {
+      "station_name": "70:ee:50:a9:ee:88",
+      "latitude": 63.164193,
+      "longitude": 16.988955,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:ee:88",
+      "timezone": "Europe/Stockholm",
+      "altitude": 140
+    },
+    {
+      "station_name": "70:ee:50:32:d7:5e",
+      "latitude": 63.1521675881205,
+      "longitude": 14.2419666051865,
+      "rain_1h": 0,
+      "rain_today": 4.141,
+      "device_id": "70:ee:50:32:d7:5e",
+      "timezone": "Europe/Stockholm",
+      "altitude": 300
+    },
+    {
+      "station_name": "70:ee:50:a4:78:1e",
+      "latitude": 63.1478974,
+      "longitude": 14.3583925,
+      "rain_1h": 0,
+      "rain_today": 4.444,
+      "device_id": "70:ee:50:a4:78:1e",
+      "timezone": "Europe/Stockholm",
+      "altitude": 312
+    },
+    {
+      "station_name": "70:ee:50:58:cd:84",
+      "latitude": 63.121361,
+      "longitude": 15.740924,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:cd:84",
+      "timezone": "Europe/Stockholm",
+      "altitude": 308
+    },
+    {
+      "station_name": "70:ee:50:04:f4:fc",
+      "latitude": 63.0570411682129,
+      "longitude": 17.0119934082031,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:04:f4:fc",
+      "timezone": "Europe/Stockholm",
+      "altitude": 182
+    },
+    {
+      "station_name": "70:ee:50:65:55:9c",
+      "latitude": 63.015043,
+      "longitude": 16.083967,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:65:55:9c",
+      "timezone": "Europe/Stockholm",
+      "altitude": 300
+    },
+    {
+      "station_name": "70:ee:50:1f:4f:c8",
+      "latitude": 62.980196,
+      "longitude": 23.996632,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1f:4f:c8",
+      "timezone": "Europe/Helsinki",
+      "altitude": 120
+    },
+    {
+      "station_name": "70:ee:50:9c:f5:fa",
+      "latitude": 62.979851,
+      "longitude": 27.149071,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:9c:f5:fa",
+      "timezone": "Europe/Helsinki",
+      "altitude": 182
+    },
+    {
+      "station_name": "70:ee:50:6b:99:c6",
+      "latitude": 62.91484,
+      "longitude": 18.33084,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:6b:99:c6",
+      "timezone": "Europe/Stockholm",
+      "altitude": 33
+    },
+    {
+      "station_name": "70:ee:50:3b:e6:d0",
+      "latitude": 62.9101250821324,
+      "longitude": 18.308727661316,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3b:e6:d0",
+      "timezone": "Europe/Stockholm",
+      "altitude": 16
+    },
+    {
+      "station_name": "70:ee:50:83:a0:10",
+      "latitude": 62.88103,
+      "longitude": 24.836348,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:83:a0:10",
+      "timezone": "Europe/Helsinki",
+      "altitude": 171
+    },
+    {
+      "station_name": "70:ee:50:32:eb:5e",
+      "latitude": 62.8699,
+      "longitude": 24.809,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:32:eb:5e",
+      "timezone": "Europe/Helsinki",
+      "altitude": 153
+    },
+    {
+      "station_name": "70:ee:50:36:8e:72",
+      "latitude": 62.86556,
+      "longitude": 18.39556,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:36:8e:72",
+      "timezone": "Europe/Stockholm",
+      "altitude": 2
+    },
+    {
+      "station_name": "70:ee:50:a9:dc:bc",
+      "latitude": 62.8625297546387,
+      "longitude": 12.7663202285767,
+      "rain_1h": 0,
+      "rain_today": 1.616,
+      "device_id": "70:ee:50:a9:dc:bc",
+      "timezone": "Europe/Stockholm",
+      "altitude": 668
+    },
+    {
+      "station_name": "70:ee:50:84:4c:74",
+      "latitude": 62.844265,
+      "longitude": 21.414286,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:4c:74",
+      "timezone": "Europe/Helsinki",
+      "altitude": 7
+    },
+    {
+      "station_name": "70:ee:50:3e:fb:a6",
+      "latitude": 62.7951550850023,
+      "longitude": 25.9140706957476,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3e:fb:a6",
+      "timezone": "Europe/Helsinki",
+      "altitude": 104
+    },
+    {
+      "station_name": "70:ee:50:20:e7:c0",
+      "latitude": 62.7862014770508,
+      "longitude": 22.7884998321533,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:20:e7:c0",
+      "timezone": "Europe/Helsinki",
+      "altitude": 57
+    },
+    {
+      "station_name": "70:ee:50:29:15:02",
+      "latitude": 62.776441,
+      "longitude": 22.766766,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:29:15:02",
+      "timezone": "Europe/Helsinki",
+      "altitude": 82
+    },
+    {
+      "station_name": "70:ee:50:20:e1:22",
+      "latitude": 62.756798,
+      "longitude": 22.839891,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:20:e1:22",
+      "timezone": "Europe/Helsinki",
+      "altitude": 78
+    },
+    {
+      "station_name": "70:ee:50:5e:d9:34",
+      "latitude": 62.7423680021728,
+      "longitude": 9.88632978620619,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:5e:d9:34",
+      "timezone": "Europe/Oslo",
+      "altitude": 761
+    },
+    {
+      "station_name": "70:ee:50:96:d4:ec",
+      "latitude": 62.7402305603027,
+      "longitude": 8.5091495513916,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:96:d4:ec",
+      "timezone": "Europe/Oslo",
+      "altitude": 26
+    },
+    {
+      "station_name": "70:ee:50:84:86:32",
+      "latitude": 62.7393620015656,
+      "longitude": 8.51410446465703,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:86:32",
+      "timezone": "Europe/Oslo",
+      "altitude": 37
+    },
+    {
+      "station_name": "70:ee:50:65:4c:2a",
+      "latitude": 62.726073,
+      "longitude": 29.058367,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:65:4c:2a",
+      "timezone": "Europe/Helsinki",
+      "altitude": null
+    },
+    {
+      "station_name": "70:ee:50:1b:35:40",
+      "latitude": 62.723765,
+      "longitude": 11.329858,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1b:35:40",
+      "timezone": "Europe/Berlin",
+      "altitude": 667
+    },
+    {
+      "station_name": "70:ee:50:1f:38:6c",
+      "latitude": 62.722198,
+      "longitude": 28.793708,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1f:38:6c",
+      "timezone": "Europe/Helsinki",
+      "altitude": 138
+    },
+    {
+      "station_name": "70:ee:50:16:06:e6",
+      "latitude": 62.7161094,
+      "longitude": 15.6033652000001,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:16:06:e6",
+      "timezone": "Europe/Stockholm",
+      "altitude": 393
+    },
+    {
+      "station_name": "70:ee:50:20:94:c8",
+      "latitude": 62.6893455,
+      "longitude": 9.8856916,
+      "rain_1h": 0,
+      "rain_today": 0.808,
+      "device_id": "70:ee:50:20:94:c8",
+      "timezone": "Europe/Oslo",
+      "altitude": 828
+    },
+    {
+      "station_name": "70:ee:50:3a:1f:52",
+      "latitude": 62.684405,
+      "longitude": 29.444324,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3a:1f:52",
+      "timezone": "Europe/Helsinki",
+      "altitude": 76
+    },
+    {
+      "station_name": "70:ee:50:29:6f:84",
+      "latitude": 62.673819,
+      "longitude": 8.521284,
+      "rain_1h": 0,
+      "rain_today": 0.30300000000000005,
+      "device_id": "70:ee:50:29:6f:84",
+      "timezone": "Europe/Oslo",
+      "altitude": 32
+    },
+    {
+      "station_name": "70:ee:50:63:fe:48",
+      "latitude": 62.6712263754367,
+      "longitude": 12.8829917173963,
+      "rain_1h": 0,
+      "rain_today": 6.969,
+      "device_id": "70:ee:50:63:fe:48",
+      "timezone": "Europe/Stockholm",
+      "altitude": 743
+    },
+    {
+      "station_name": "70:ee:50:b5:00:8a",
+      "latitude": 62.6655578613281,
+      "longitude": 12.8511781692505,
+      "rain_1h": 0,
+      "rain_today": 3.636,
+      "device_id": "70:ee:50:b5:00:8a",
+      "timezone": "Europe/Stockholm",
+      "altitude": 708
+    },
+    {
+      "station_name": "70:ee:50:a4:53:82",
+      "latitude": 62.6633077,
+      "longitude": 9.86816340000013,
+      "rain_1h": 0.101,
+      "rain_today": 0.30300000000000005,
+      "device_id": "70:ee:50:a4:53:82",
+      "timezone": "Europe/Oslo",
+      "altitude": 648
+    },
+    {
+      "station_name": "70:ee:50:28:95:c4",
+      "latitude": 62.651761,
+      "longitude": 6.219123,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:28:95:c4",
+      "timezone": "Europe/Oslo",
+      "altitude": 11
+    },
+    {
+      "station_name": "70:ee:50:36:b7:84",
+      "latitude": 62.6476974487305,
+      "longitude": 14.3627595901489,
+      "rain_1h": 0.404,
+      "rain_today": 3.333,
+      "device_id": "70:ee:50:36:b7:84",
+      "timezone": "Europe/Stockholm",
+      "altitude": 397
+    },
+    {
+      "station_name": "70:ee:50:1e:14:28",
+      "latitude": 62.639527,
+      "longitude": 29.739781,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1e:14:28",
+      "timezone": "Europe/Helsinki",
+      "altitude": 77
+    },
+    {
+      "station_name": "70:ee:50:3a:06:da",
+      "latitude": 62.6346661540269,
+      "longitude": 29.6598047000001,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3a:06:da",
+      "timezone": "Europe/Helsinki",
+      "altitude": 85
+    },
+    {
+      "station_name": "70:ee:50:83:83:be",
+      "latitude": 62.632683,
+      "longitude": 7.0659895,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:83:83:be",
+      "timezone": "Europe/Berlin",
+      "altitude": 38
+    },
+    {
+      "station_name": "70:ee:50:a9:cf:42",
+      "latitude": 62.6324729919434,
+      "longitude": 7.04799556732178,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:cf:42",
+      "timezone": "Europe/Oslo",
+      "altitude": 93
+    },
+    {
+      "station_name": "70:ee:50:2c:bc:7e",
+      "latitude": 62.6302410699115,
+      "longitude": 6.2568589575194,
+      "rain_1h": 0,
+      "rain_today": 0.30300000000000005,
+      "device_id": "70:ee:50:2c:bc:7e",
+      "timezone": "Europe/Oslo",
+      "altitude": 6
+    },
+    {
+      "station_name": "70:ee:50:3b:e4:7c",
+      "latitude": 62.6161155700684,
+      "longitude": 21.1710643768311,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3b:e4:7c",
+      "timezone": "Europe/Helsinki",
+      "altitude": 2
+    },
+    {
+      "station_name": "70:ee:50:2e:fe:1e",
+      "latitude": 62.6156540848813,
+      "longitude": 7.08570957183838,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2e:fe:1e",
+      "timezone": "Europe/Oslo",
+      "altitude": 37
+    },
+    {
+      "station_name": "70:ee:50:19:30:ac",
+      "latitude": 62.6143595,
+      "longitude": 27.1519299,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:19:30:ac",
+      "timezone": "Europe/Helsinki",
+      "altitude": null
+    },
+    {
+      "station_name": "70:ee:50:33:36:78",
+      "latitude": 62.611982,
+      "longitude": 21.482863,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:33:36:78",
+      "timezone": "Europe/Helsinki",
+      "altitude": 5
+    },
+    {
+      "station_name": "70:ee:50:19:9c:8a",
+      "latitude": 62.6086406337678,
+      "longitude": 11.3406810699474,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:19:9c:8a",
+      "timezone": "Europe/Oslo",
+      "altitude": 641
+    },
+    {
+      "station_name": "70:ee:50:3a:40:ba",
+      "latitude": 62.604351,
+      "longitude": 25.707356,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3a:40:ba",
+      "timezone": "Europe/Helsinki",
+      "altitude": 111
+    },
+    {
+      "station_name": "70:ee:50:2d:09:14",
+      "latitude": 62.6037902,
+      "longitude": 25.7046605,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2d:09:14",
+      "timezone": "Europe/Helsinki",
+      "altitude": 103
+    },
+    {
+      "station_name": "70:ee:50:01:c9:18",
+      "latitude": 62.591548,
+      "longitude": 29.788594,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:01:c9:18",
+      "timezone": "Europe/Helsinki",
+      "altitude": 103
+    },
+    {
+      "station_name": "70:ee:50:58:a1:bc",
+      "latitude": 62.584022,
+      "longitude": 11.374429,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:a1:bc",
+      "timezone": "Europe/Oslo",
+      "altitude": 695
+    },
+    {
+      "station_name": "70:ee:50:53:1b:0a",
+      "latitude": 62.5819135425209,
+      "longitude": 6.10300743295566,
+      "rain_1h": 0,
+      "rain_today": 0.30300000000000005,
+      "device_id": "70:ee:50:53:1b:0a",
+      "timezone": "Europe/Oslo",
+      "altitude": 19
+    },
+    {
+      "station_name": "70:ee:50:bc:ff:be",
+      "latitude": 62.5816078186035,
+      "longitude": 17.0853748321533,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:bc:ff:be",
+      "timezone": "Europe/Stockholm",
+      "altitude": 79
+    },
+    {
+      "station_name": "70:ee:50:c2:81:5c",
+      "latitude": 62.556329,
+      "longitude": 11.277922,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:c2:81:5c",
+      "timezone": "Europe/Oslo",
+      "altitude": 680
+    },
+    {
+      "station_name": "70:ee:50:73:e4:82",
+      "latitude": 62.552773,
+      "longitude": 29.195284,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:73:e4:82",
+      "timezone": "Europe/Helsinki",
+      "altitude": 88
+    },
+    {
+      "station_name": "70:ee:50:c5:45:f8",
+      "latitude": 62.5274314880371,
+      "longitude": 15.9096403121948,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:c5:45:f8",
+      "timezone": "Europe/Stockholm",
+      "altitude": 96
+    },
+    {
+      "station_name": "70:ee:50:3a:17:58",
+      "latitude": 62.4979582698855,
+      "longitude": 16.1090130541886,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3a:17:58",
+      "timezone": "Europe/Stockholm",
+      "altitude": 86
+    },
+    {
+      "station_name": "70:ee:50:2a:d6:1c",
+      "latitude": 62.4939874,
+      "longitude": 22.7811109,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2a:d6:1c",
+      "timezone": "Europe/Helsinki",
+      "altitude": 96
+    },
+    {
+      "station_name": "70:ee:50:1f:4f:de",
+      "latitude": 62.4899995,
+      "longitude": 21.1348816,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1f:4f:de",
+      "timezone": "Europe/Helsinki",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:b9:20:de",
+      "latitude": 62.4896965026855,
+      "longitude": 21.1127529144287,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:20:de",
+      "timezone": "Europe/Helsinki",
+      "altitude": 18
+    },
+    {
+      "station_name": "70:ee:50:27:90:ba",
+      "latitude": 62.479738,
+      "longitude": 28.572435,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:27:90:ba",
+      "timezone": "Europe/Helsinki",
+      "altitude": 78
+    },
+    {
+      "station_name": "70:ee:50:53:3f:9a",
+      "latitude": 62.476997,
+      "longitude": 8.559253,
+      "rain_1h": 0,
+      "rain_today": 2.4240000000000004,
+      "device_id": "70:ee:50:53:3f:9a",
+      "timezone": "Europe/Oslo",
+      "altitude": 863
+    },
+    {
+      "station_name": "70:ee:50:7a:f5:3c",
+      "latitude": 62.465457,
+      "longitude": 23.100142,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7a:f5:3c",
+      "timezone": "Europe/Helsinki",
+      "altitude": 124
+    },
+    {
+      "station_name": "70:ee:50:7f:9d:6a",
+      "latitude": 62.4598116,
+      "longitude": 25.4181228,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7f:9d:6a",
+      "timezone": "Europe/Helsinki",
+      "altitude": 164
+    },
+    {
+      "station_name": "70:ee:50:1c:73:82",
+      "latitude": 62.407073553283,
+      "longitude": 25.34147039895,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1c:73:82",
+      "timezone": "Europe/Helsinki",
+      "altitude": 239
+    },
+    {
+      "station_name": "70:ee:50:1a:f8:38",
+      "latitude": 62.3226082,
+      "longitude": 29.6258357,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1a:f8:38",
+      "timezone": "Europe/Helsinki",
+      "altitude": 89
+    },
+    {
+      "station_name": "70:ee:50:53:50:c8",
+      "latitude": 62.312873840332,
+      "longitude": 7.05271816253662,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:53:50:c8",
+      "timezone": "Europe/Oslo",
+      "altitude": 178
+    },
+    {
+      "station_name": "70:ee:50:58:f6:24",
+      "latitude": 62.2976270148493,
+      "longitude": 22.7234440287192,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:f6:24",
+      "timezone": "Europe/Helsinki",
+      "altitude": 153
+    },
+    {
+      "station_name": "70:ee:50:28:88:bc",
+      "latitude": 62.2642778278043,
+      "longitude": 11.3909241510777,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:28:88:bc",
+      "timezone": "Europe/Oslo",
+      "altitude": 754
+    },
+    {
+      "station_name": "70:ee:50:b9:1b:e8",
+      "latitude": 62.2414932250977,
+      "longitude": 27.0786323547363,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:1b:e8",
+      "timezone": "Europe/Helsinki",
+      "altitude": 98
+    },
+    {
+      "station_name": "70:ee:50:5f:14:3c",
+      "latitude": 62.22323,
+      "longitude": 7.143379,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:5f:14:3c",
+      "timezone": "Europe/Oslo",
+      "altitude": 273
+    },
+    {
+      "station_name": "70:ee:50:b5:46:54",
+      "latitude": 62.216489,
+      "longitude": 5.642945,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:b5:46:54",
+      "timezone": "Europe/Oslo",
+      "altitude": 37
+    },
+    {
+      "station_name": "70:ee:50:74:74:68",
+      "latitude": 62.2072662780763,
+      "longitude": 11.4659245685933,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:74:74:68",
+      "timezone": "Europe/Oslo",
+      "altitude": 776
+    },
+    {
+      "station_name": "70:ee:50:2a:f9:5a",
+      "latitude": 62.1998512216117,
+      "longitude": 8.52343589499015,
+      "rain_1h": 0,
+      "rain_today": 0.30300000000000005,
+      "device_id": "70:ee:50:2a:f9:5a",
+      "timezone": "Europe/Oslo",
+      "altitude": 699
+    },
+    {
+      "station_name": "70:ee:50:90:98:48",
+      "latitude": 62.198074,
+      "longitude": 7.15643,
+      "rain_1h": 0,
+      "rain_today": 0.404,
+      "device_id": "70:ee:50:90:98:48",
+      "timezone": "Europe/Oslo",
+      "altitude": 462
+    },
+    {
+      "station_name": "70:ee:50:ab:c3:c0",
+      "latitude": 62.1535927,
+      "longitude": 13.0810669,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:ab:c3:c0",
+      "timezone": "Europe/Stockholm",
+      "altitude": 858
+    },
+    {
+      "station_name": "70:ee:50:bd:28:ea",
+      "latitude": 62.129553,
+      "longitude": 13.26934,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:bd:28:ea",
+      "timezone": "Europe/Stockholm",
+      "altitude": 769
+    },
+    {
+      "station_name": "70:ee:50:3a:16:dc",
+      "latitude": 62.128469,
+      "longitude": 13.286865,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3a:16:dc",
+      "timezone": "Europe/Stockholm",
+      "altitude": 810
+    },
+    {
+      "station_name": "70:ee:50:00:f8:72",
+      "latitude": 62.1281218860297,
+      "longitude": 24.0751723603167,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:00:f8:72",
+      "timezone": "Europe/Helsinki",
+      "altitude": 99
+    },
+    {
+      "station_name": "70:ee:50:12:be:12",
+      "latitude": 62.127354,
+      "longitude": 24.1938,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:12:be:12",
+      "timezone": "Europe/Helsinki",
+      "altitude": 127
+    },
+    {
+      "station_name": "70:ee:50:83:ce:6c",
+      "latitude": 62.123247,
+      "longitude": 8.828541,
+      "rain_1h": 0,
+      "rain_today": 0.30300000000000005,
+      "device_id": "70:ee:50:83:ce:6c",
+      "timezone": "Europe/Oslo",
+      "altitude": 682
+    },
+    {
+      "station_name": "70:ee:50:2f:1b:42",
+      "latitude": 62.1223482678439,
+      "longitude": 25.6546967952759,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2f:1b:42",
+      "timezone": "Europe/Helsinki",
+      "altitude": 104
+    },
+    {
+      "station_name": "70:ee:50:58:d5:d2",
+      "latitude": 62.120003,
+      "longitude": 9.963757,
+      "rain_1h": 1.4140000000000001,
+      "rain_today": 1.4140000000000001,
+      "device_id": "70:ee:50:58:d5:d2",
+      "timezone": "Europe/Oslo",
+      "altitude": 863
+    },
+    {
+      "station_name": "70:ee:50:83:e5:80",
+      "latitude": 62.113707,
+      "longitude": 9.977116,
+      "rain_1h": 0.7070000000000001,
+      "rain_today": 0.7070000000000001,
+      "device_id": "70:ee:50:83:e5:80",
+      "timezone": "Europe/Oslo",
+      "altitude": 863
+    },
+    {
+      "station_name": "70:ee:50:74:57:94",
+      "latitude": 62.089375,
+      "longitude": 5.718086,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:57:94",
+      "timezone": "Europe/Oslo",
+      "altitude": 34
+    },
+    {
+      "station_name": "70:ee:50:3a:42:84",
+      "latitude": 62.07472,
+      "longitude": 9.972166,
+      "rain_1h": 1.111,
+      "rain_today": 4.646,
+      "device_id": "70:ee:50:3a:42:84",
+      "timezone": "Europe/Oslo",
+      "altitude": 792
+    },
+    {
+      "station_name": "70:ee:50:2c:b0:24",
+      "latitude": 62.0717506408691,
+      "longitude": 17.001049041748,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2c:b0:24",
+      "timezone": "Europe/Stockholm",
+      "altitude": 140
+    },
+    {
+      "station_name": "70:ee:50:14:6f:32",
+      "latitude": 62.06917,
+      "longitude": 16.553475,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:14:6f:32",
+      "timezone": "Europe/Stockholm",
+      "altitude": 276
+    },
+    {
+      "station_name": "70:ee:50:3a:06:e2",
+      "latitude": 62.06154,
+      "longitude": 5.711296,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:3a:06:e2",
+      "timezone": "Europe/Oslo",
+      "altitude": 25
+    },
+    {
+      "station_name": "70:ee:50:b4:f6:de",
+      "latitude": 62.052495,
+      "longitude": 27.197943,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b4:f6:de",
+      "timezone": "Europe/Helsinki",
+      "altitude": 114
+    },
+    {
+      "station_name": "70:ee:50:bc:a1:fa",
+      "latitude": 62.0323143005371,
+      "longitude": 14.3510503768921,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:bc:a1:fa",
+      "timezone": "Europe/Stockholm",
+      "altitude": 354
+    },
+    {
+      "station_name": "70:ee:50:a9:5f:1a",
+      "latitude": 62.0254364013672,
+      "longitude": 24.2296142578125,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:5f:1a",
+      "timezone": "Europe/Helsinki",
+      "altitude": 95
+    },
+    {
+      "station_name": "70:ee:50:28:99:20",
+      "latitude": 62.0181929766861,
+      "longitude": 14.1979827571273,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:28:99:20",
+      "timezone": "Europe/Stockholm",
+      "altitude": 400
+    },
+    {
+      "station_name": "70:ee:50:2b:66:c8",
+      "latitude": 62.0147164551104,
+      "longitude": 14.195018855095,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2b:66:c8",
+      "timezone": "Europe/Stockholm",
+      "altitude": 420
+    },
+    {
+      "station_name": "70:ee:50:1e:07:28",
+      "latitude": 62.0132117,
+      "longitude": 5.10499200000004,
+      "rain_1h": 0,
+      "rain_today": 0.7070000000000001,
+      "device_id": "70:ee:50:1e:07:28",
+      "timezone": "Europe/Oslo",
+      "altitude": 31
+    },
+    {
+      "station_name": "70:ee:50:03:b8:aa",
+      "latitude": 62.008297,
+      "longitude": 28.73063,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:03:b8:aa",
+      "timezone": "Europe/Helsinki",
+      "altitude": 129
+    },
+    {
+      "station_name": "70:ee:50:b5:45:b2",
+      "latitude": 62.0036802,
+      "longitude": 21.3233246,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b5:45:b2",
+      "timezone": "Europe/Helsinki",
+      "altitude": 8
+    },
+    {
+      "station_name": "70:ee:50:6b:5b:70",
+      "latitude": 62.001083,
+      "longitude": 5.0780764,
+      "rain_1h": 0,
+      "rain_today": 1.01,
+      "device_id": "70:ee:50:6b:5b:70",
+      "timezone": "Europe/Berlin",
+      "altitude": 33
+    },
+    {
+      "station_name": "70:ee:50:33:36:2a",
+      "latitude": 61.990778,
+      "longitude": 26.924173,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:33:36:2a",
+      "timezone": "Europe/Helsinki",
+      "altitude": 101
+    },
+    {
+      "station_name": "70:ee:50:90:e9:4e",
+      "latitude": 61.9878616333008,
+      "longitude": 17.0256156921387,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:90:e9:4e",
+      "timezone": "Europe/Berlin",
+      "altitude": 64
+    },
+    {
+      "station_name": "70:ee:50:c3:ca:7e",
+      "latitude": 61.9870414733887,
+      "longitude": 5.14305925369263,
+      "rain_1h": 0,
+      "rain_today": 0.404,
+      "device_id": "70:ee:50:c3:ca:7e",
+      "timezone": "Europe/Oslo",
+      "altitude": 42
+    },
+    {
+      "station_name": "70:ee:50:af:a3:6a",
+      "latitude": 61.977763,
+      "longitude": 17.048528,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:af:a3:6a",
+      "timezone": "Europe/Stockholm",
+      "altitude": 73
+    },
+    {
+      "station_name": "70:ee:50:53:1b:b2",
+      "latitude": 61.925672,
+      "longitude": 29.797007,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:53:1b:b2",
+      "timezone": "Europe/Helsinki",
+      "altitude": 72
+    },
+    {
+      "station_name": "70:ee:50:3f:05:e8",
+      "latitude": 61.88733,
+      "longitude": 29.98373,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3f:05:e8",
+      "timezone": "Europe/Helsinki",
+      "altitude": 123
+    },
+    {
+      "station_name": "70:ee:50:b8:e9:9c",
+      "latitude": 61.8645095825195,
+      "longitude": 8.47693157196045,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b8:e9:9c",
+      "timezone": "Europe/Oslo",
+      "altitude": 401
+    },
+    {
+      "station_name": "70:ee:50:a4:3e:a0",
+      "latitude": 61.8203926086426,
+      "longitude": 8.50864315032959,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a4:3e:a0",
+      "timezone": "Europe/Oslo",
+      "altitude": 454
+    },
+    {
+      "station_name": "70:ee:50:58:c2:5e",
+      "latitude": 61.816276,
+      "longitude": 8.493256,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:c2:5e",
+      "timezone": "Europe/Oslo",
+      "altitude": 476
+    },
+    {
+      "station_name": "70:ee:50:52:fc:30",
+      "latitude": 61.7896941,
+      "longitude": 11.578285,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:52:fc:30",
+      "timezone": "Europe/Oslo",
+      "altitude": 693
+    },
+    {
+      "station_name": "70:ee:50:39:fc:92",
+      "latitude": 61.7671508789062,
+      "longitude": 4.878249168396,
+      "rain_1h": 0,
+      "rain_today": 2.02,
+      "device_id": "70:ee:50:39:fc:92",
+      "timezone": "Europe/Oslo",
+      "altitude": 7
+    },
+    {
+      "station_name": "70:ee:50:af:96:08",
+      "latitude": 61.766624,
+      "longitude": 4.868381,
+      "rain_1h": 0,
+      "rain_today": 1.5150000000000001,
+      "device_id": "70:ee:50:af:96:08",
+      "timezone": "Europe/Oslo",
+      "altitude": 32
+    },
+    {
+      "station_name": "70:ee:50:9d:01:78",
+      "latitude": 61.749905,
+      "longitude": 16.892172,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:9d:01:78",
+      "timezone": "Europe/Berlin",
+      "altitude": 51
+    },
+    {
+      "station_name": "70:ee:50:1b:35:90",
+      "latitude": 61.743708,
+      "longitude": 15.156979,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1b:35:90",
+      "timezone": "Europe/Stockholm",
+      "altitude": 430
+    },
+    {
+      "station_name": "70:ee:50:64:49:4c",
+      "latitude": 61.735416,
+      "longitude": 29.688267,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:64:49:4c",
+      "timezone": "Europe/Helsinki",
+      "altitude": 74
+    },
+    {
+      "station_name": "70:ee:50:84:70:30",
+      "latitude": 61.6993320433005,
+      "longitude": 11.3046473264694,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:70:30",
+      "timezone": "Europe/Oslo",
+      "altitude": 765
+    },
+    {
+      "station_name": "70:ee:50:16:23:4c",
+      "latitude": 61.6498864920528,
+      "longitude": 12.7758414135133,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:16:23:4c",
+      "timezone": "Europe/Stockholm",
+      "altitude": 551
+    },
+    {
+      "station_name": "70:ee:50:28:a5:34",
+      "latitude": 61.6054168025119,
+      "longitude": 14.8226165771484,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:28:a5:34",
+      "timezone": "Europe/Stockholm",
+      "altitude": 419
+    },
+    {
+      "station_name": "70:ee:50:bc:a8:ae",
+      "latitude": 61.584224,
+      "longitude": 26.891362,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:bc:a8:ae",
+      "timezone": "Europe/Helsinki",
+      "altitude": 104
+    },
+    {
+      "station_name": "70:ee:50:bc:bb:0c",
+      "latitude": 61.561379,
+      "longitude": 4.814511,
+      "rain_1h": 0,
+      "rain_today": 1.616,
+      "device_id": "70:ee:50:bc:bb:0c",
+      "timezone": "Europe/Oslo",
+      "altitude": 19
+    },
+    {
+      "station_name": "70:ee:50:7f:e4:92",
+      "latitude": 61.547495,
+      "longitude": 28.309936,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7f:e4:92",
+      "timezone": "Europe/Helsinki",
+      "altitude": 104
+    },
+    {
+      "station_name": "70:ee:50:96:c6:06",
+      "latitude": 61.540954,
+      "longitude": 25.502913,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:96:c6:06",
+      "timezone": "Europe/Helsinki",
+      "altitude": 84
+    },
+    {
+      "station_name": "70:ee:50:58:8c:9a",
+      "latitude": 61.521504,
+      "longitude": 9.962276,
+      "rain_1h": 0.30300000000000005,
+      "rain_today": 0.30300000000000005,
+      "device_id": "70:ee:50:58:8c:9a",
+      "timezone": "Europe/Oslo",
+      "altitude": 561
+    },
+    {
+      "station_name": "70:ee:50:73:d3:72",
+      "latitude": 61.504849,
+      "longitude": 23.052451,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:73:d3:72",
+      "timezone": "Europe/Helsinki",
+      "altitude": 95
+    },
+    {
+      "station_name": "70:ee:50:5f:50:5a",
+      "latitude": 61.4951858066533,
+      "longitude": 15.7029360265005,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:5f:50:5a",
+      "timezone": "Europe/Stockholm",
+      "altitude": 247
+    },
+    {
+      "station_name": "70:ee:50:84:05:9a",
+      "latitude": 61.49485,
+      "longitude": 15.700789,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:05:9a",
+      "timezone": "Europe/Stockholm",
+      "altitude": 238
+    },
+    {
+      "station_name": "70:ee:50:3f:08:44",
+      "latitude": 61.4912378,
+      "longitude": 21.7080529,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3f:08:44",
+      "timezone": "Europe/Helsinki",
+      "altitude": 8
+    },
+    {
+      "station_name": "70:ee:50:a9:64:12",
+      "latitude": 61.4875305358601,
+      "longitude": 23.0722157612945,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:64:12",
+      "timezone": "Europe/Helsinki",
+      "altitude": 105
+    },
+    {
+      "station_name": "70:ee:50:28:ef:de",
+      "latitude": 61.478391,
+      "longitude": 21.712748,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:28:ef:de",
+      "timezone": "Europe/Helsinki",
+      "altitude": 13
+    },
+    {
+      "station_name": "70:ee:50:53:58:f4",
+      "latitude": 61.4778,
+      "longitude": 7.040407,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:53:58:f4",
+      "timezone": "Europe/Oslo",
+      "altitude": 180
+    },
+    {
+      "station_name": "70:ee:50:52:ce:ac",
+      "latitude": 61.47654,
+      "longitude": 23.923062,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:52:ce:ac",
+      "timezone": "Europe/Helsinki",
+      "altitude": 106
+    },
+    {
+      "station_name": "70:ee:50:03:63:a6",
+      "latitude": 61.463744,
+      "longitude": 23.9114698,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:03:63:a6",
+      "timezone": "Europe/Helsinki",
+      "altitude": 133
+    },
+    {
+      "station_name": "70:ee:50:b9:3e:b6",
+      "latitude": 61.46114,
+      "longitude": 11.325744,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:3e:b6",
+      "timezone": "Europe/Oslo",
+      "altitude": 350
+    },
+    {
+      "station_name": "70:ee:50:74:74:92",
+      "latitude": 61.46094,
+      "longitude": 9.884544,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:74:92",
+      "timezone": "Europe/Oslo",
+      "altitude": 966
+    },
+    {
+      "station_name": "70:ee:50:58:af:3a",
+      "latitude": 61.458766,
+      "longitude": 9.87173,
+      "rain_1h": 1.5150000000000001,
+      "rain_today": 1.5150000000000001,
+      "device_id": "70:ee:50:58:af:3a",
+      "timezone": "Europe/Oslo",
+      "altitude": 971
+    },
+    {
+      "station_name": "70:ee:50:33:39:0a",
+      "latitude": 61.457924,
+      "longitude": 23.9103378,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:33:39:0a",
+      "timezone": "Europe/Helsinki",
+      "altitude": 131
+    },
+    {
+      "station_name": "70:ee:50:27:9a:16",
+      "latitude": 61.4529069998956,
+      "longitude": 5.65093000000007,
+      "rain_1h": 0,
+      "rain_today": 3.939,
+      "device_id": "70:ee:50:27:9a:16",
+      "timezone": "Europe/Oslo",
+      "altitude": 293
+    },
+    {
+      "station_name": "70:ee:50:58:f4:66",
+      "latitude": 61.448753,
+      "longitude": 28.534985,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:f4:66",
+      "timezone": "Europe/Helsinki",
+      "altitude": 81
+    },
+    {
+      "station_name": "70:ee:50:1f:6d:86",
+      "latitude": 61.4420501,
+      "longitude": 27.1106629999999,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1f:6d:86",
+      "timezone": "Europe/Helsinki",
+      "altitude": 95
+    },
+    {
+      "station_name": "70:ee:50:3e:ff:f6",
+      "latitude": 61.4227646922746,
+      "longitude": 25.8276414871762,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3e:ff:f6",
+      "timezone": "Europe/Helsinki",
+      "altitude": null
+    },
+    {
+      "station_name": "70:ee:50:b4:e6:0c",
+      "latitude": 61.4184036254883,
+      "longitude": 17.1537036895752,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b4:e6:0c",
+      "timezone": "Europe/Stockholm",
+      "altitude": 16
+    },
+    {
+      "station_name": "70:ee:50:64:44:00",
+      "latitude": 61.409587,
+      "longitude": 25.413198,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:64:44:00",
+      "timezone": "Europe/Helsinki",
+      "altitude": 121
+    },
+    {
+      "station_name": "70:ee:50:a9:99:92",
+      "latitude": 61.3862533569336,
+      "longitude": 12.6934633255005,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:99:92",
+      "timezone": "Europe/Oslo",
+      "altitude": 440
+    },
+    {
+      "station_name": "70:ee:50:3f:59:40",
+      "latitude": 61.38429,
+      "longitude": 12.683016,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3f:59:40",
+      "timezone": "Europe/Oslo",
+      "altitude": 447
+    },
+    {
+      "station_name": "70:ee:50:36:b2:32",
+      "latitude": 61.3813972473145,
+      "longitude": 21.6146545410156,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:36:b2:32",
+      "timezone": "Europe/Helsinki",
+      "altitude": 15
+    },
+    {
+      "station_name": "70:ee:50:32:d9:7a",
+      "latitude": 61.38103551895,
+      "longitude": 5.6672467657072,
+      "rain_1h": 0,
+      "rain_today": 2.4240000000000004,
+      "device_id": "70:ee:50:32:d9:7a",
+      "timezone": "Europe/Oslo",
+      "altitude": 59
+    },
+    {
+      "station_name": "70:ee:50:36:c8:94",
+      "latitude": 61.379243,
+      "longitude": 7.288854,
+      "rain_1h": 0,
+      "rain_today": 3.434,
+      "device_id": "70:ee:50:36:c8:94",
+      "timezone": "Europe/Oslo",
+      "altitude": 218
+    },
+    {
+      "station_name": "70:ee:50:af:9b:72",
+      "latitude": 61.379099,
+      "longitude": 7.290107,
+      "rain_1h": 0,
+      "rain_today": 3.838,
+      "device_id": "70:ee:50:af:9b:72",
+      "timezone": "Europe/Oslo",
+      "altitude": 204
+    },
+    {
+      "station_name": "70:ee:50:c3:97:b4",
+      "latitude": 61.3768997192383,
+      "longitude": 5.65509414672852,
+      "rain_1h": 0,
+      "rain_today": 3.838,
+      "device_id": "70:ee:50:c3:97:b4",
+      "timezone": "Europe/Oslo",
+      "altitude": 14
+    },
+    {
+      "station_name": "70:ee:50:b9:46:42",
+      "latitude": 61.375889,
+      "longitude": 23.097254,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:46:42",
+      "timezone": "Europe/Helsinki",
+      "altitude": 54
+    },
+    {
+      "station_name": "70:ee:50:a1:fe:a8",
+      "latitude": 61.3672828674316,
+      "longitude": 15.5059480667114,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a1:fe:a8",
+      "timezone": "Europe/Stockholm",
+      "altitude": 205
+    },
+    {
+      "station_name": "70:ee:50:27:45:da",
+      "latitude": 61.364563,
+      "longitude": 27.205545,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:27:45:da",
+      "timezone": "Europe/Helsinki",
+      "altitude": 97
+    },
+    {
+      "station_name": "70:ee:50:6b:72:46",
+      "latitude": 61.3630901,
+      "longitude": 17.1154313,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:6b:72:46",
+      "timezone": "Europe/Stockholm",
+      "altitude": 4
+    },
+    {
+      "station_name": "70:ee:50:a4:6e:60",
+      "latitude": 61.361256,
+      "longitude": 28.620758,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a4:6e:60",
+      "timezone": "Europe/Helsinki",
+      "altitude": 111
+    },
+    {
+      "station_name": "70:ee:50:a9:e0:42",
+      "latitude": 61.064948,
+      "longitude": 5.686705,
+      "rain_1h": 0,
+      "rain_today": 2.4240000000000004,
+      "device_id": "70:ee:50:a9:e0:42",
+      "timezone": "Europe/Oslo",
+      "altitude": 40
+    },
+    {
+      "station_name": "70:ee:50:1c:40:fe",
+      "latitude": 61.060577,
+      "longitude": 5.65456560000007,
+      "rain_1h": 0,
+      "rain_today": 3.535,
+      "device_id": "70:ee:50:1c:40:fe",
+      "timezone": "Europe/Oslo",
+      "altitude": 19
+    },
+    {
+      "station_name": "70:ee:50:2e:a0:46",
+      "latitude": 61.050202,
+      "longitude": 28.218615,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2e:a0:46",
+      "timezone": "Europe/Helsinki",
+      "altitude": 83
+    },
+    {
+      "station_name": "70:ee:50:12:c7:44",
+      "latitude": 61.0462684631348,
+      "longitude": 22.6211318969727,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:12:c7:44",
+      "timezone": "Europe/Helsinki",
+      "altitude": 76
+    },
+    {
+      "station_name": "70:ee:50:28:b2:c4",
+      "latitude": 61.0409925096212,
+      "longitude": 28.1677955390114,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:28:b2:c4",
+      "timezone": "Europe/Helsinki",
+      "altitude": 94
+    },
+    {
+      "station_name": "70:ee:50:2e:fb:fc",
+      "latitude": 61.018187,
+      "longitude": 25.345626,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2e:fb:fc",
+      "timezone": "Europe/Helsinki",
+      "altitude": 158
+    },
+    {
+      "station_name": "70:ee:50:53:39:72",
+      "latitude": 60.999578225182,
+      "longitude": 21.3119637966156,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:53:39:72",
+      "timezone": "Europe/Helsinki",
+      "altitude": 7
+    },
+    {
+      "station_name": "70:ee:50:74:53:a8",
+      "latitude": 60.998848,
+      "longitude": 17.134861,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:53:a8",
+      "timezone": "Europe/Stockholm",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:b9:2f:1c",
+      "latitude": 60.995174407959,
+      "longitude": 12.8687925338745,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:2f:1c",
+      "timezone": "Europe/Stockholm",
+      "altitude": 432
+    },
+    {
+      "station_name": "70:ee:50:74:43:92",
+      "latitude": 60.989253,
+      "longitude": 24.13382,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:43:92",
+      "timezone": "Europe/Helsinki",
+      "altitude": 126
+    },
+    {
+      "station_name": "70:ee:50:58:fd:08",
+      "latitude": 60.987603,
+      "longitude": 13.322944,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:fd:08",
+      "timezone": "Europe/Stockholm",
+      "altitude": 370
+    },
+    {
+      "station_name": "70:ee:50:84:3d:ce",
+      "latitude": 60.980865,
+      "longitude": 28.270754,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:3d:ce",
+      "timezone": "Europe/Helsinki",
+      "altitude": 65
+    },
+    {
+      "station_name": "70:ee:50:96:c5:d8",
+      "latitude": 60.979103,
+      "longitude": 17.15489,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:96:c5:d8",
+      "timezone": "Europe/Berlin",
+      "altitude": 3
+    },
+    {
+      "station_name": "70:ee:50:58:ce:ce",
+      "latitude": 60.977352,
+      "longitude": 5.723775,
+      "rain_1h": 0,
+      "rain_today": 5.656000000000001,
+      "device_id": "70:ee:50:58:ce:ce",
+      "timezone": "Europe/Oslo",
+      "altitude": 603
+    },
+    {
+      "station_name": "70:ee:50:1c:80:48",
+      "latitude": 60.967412,
+      "longitude": 21.4107944,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1c:80:48",
+      "timezone": "Europe/Helsinki",
+      "altitude": 11
+    },
+    {
+      "station_name": "70:ee:50:b8:ee:50",
+      "latitude": 60.9483337402344,
+      "longitude": 24.1167297363281,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b8:ee:50",
+      "timezone": "Europe/Helsinki",
+      "altitude": 129
+    },
+    {
+      "station_name": "70:ee:50:a4:6f:d0",
+      "latitude": 60.9333648681641,
+      "longitude": 14.5179433822632,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a4:6f:d0",
+      "timezone": "Europe/Stockholm",
+      "altitude": 162
+    },
+    {
+      "station_name": "70:ee:50:5f:43:ac",
+      "latitude": 60.9288967,
+      "longitude": 24.123477,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:5f:43:ac",
+      "timezone": "Europe/Helsinki",
+      "altitude": 128
+    },
+    {
+      "station_name": "70:ee:50:2c:e8:34",
+      "latitude": 60.9164619445801,
+      "longitude": 14.4504842758179,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2c:e8:34",
+      "timezone": "Europe/Stockholm",
+      "altitude": 205
+    },
+    {
+      "station_name": "70:ee:50:a2:1a:a4",
+      "latitude": 60.9093055725098,
+      "longitude": 21.2681655883789,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a2:1a:a4",
+      "timezone": "Europe/Helsinki",
+      "altitude": 8
+    },
+    {
+      "station_name": "70:ee:50:1d:f0:b4",
+      "latitude": 60.9008681,
+      "longitude": 25.3959042,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1d:f0:b4",
+      "timezone": "Europe/Helsinki",
+      "altitude": 116
+    },
+    {
+      "station_name": "70:ee:50:3f:4b:76",
+      "latitude": 60.889627,
+      "longitude": 14.558094,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3f:4b:76",
+      "timezone": "Europe/Stockholm",
+      "altitude": 164
+    },
+    {
+      "station_name": "70:ee:50:a9:77:9c",
+      "latitude": 60.8758152,
+      "longitude": 8.4886515,
+      "rain_1h": 0,
+      "rain_today": 1.5150000000000001,
+      "device_id": "70:ee:50:a9:77:9c",
+      "timezone": "Europe/Oslo",
+      "altitude": 660
+    },
+    {
+      "station_name": "70:ee:50:58:f1:e8",
+      "latitude": 60.874461,
+      "longitude": 22.678014,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:f1:e8",
+      "timezone": "Europe/Helsinki",
+      "altitude": 84
+    },
+    {
+      "station_name": "70:ee:50:3f:6c:6a",
+      "latitude": 60.8736287,
+      "longitude": 26.7290690000001,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:3f:6c:6a",
+      "timezone": "Europe/Helsinki",
+      "altitude": 85
+    },
+    {
+      "station_name": "70:ee:50:a9:e4:fc",
+      "latitude": 60.868366,
+      "longitude": 25.435095,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:e4:fc",
+      "timezone": "Europe/Helsinki",
+      "altitude": 107
+    },
+    {
+      "station_name": "70:ee:50:c3:96:dc",
+      "latitude": 60.857377,
+      "longitude": 7.108896,
+      "rain_1h": 0,
+      "rain_today": 2.9290000000000003,
+      "device_id": "70:ee:50:c3:96:dc",
+      "timezone": "Europe/Oslo",
+      "altitude": 26
+    },
+    {
+      "station_name": "70:ee:50:14:7a:14",
+      "latitude": 60.8572243,
+      "longitude": 26.7366925,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:14:7a:14",
+      "timezone": "Europe/Helsinki",
+      "altitude": 62
+    },
+    {
+      "station_name": "70:ee:50:03:c2:60",
+      "latitude": 60.8560270094039,
+      "longitude": 22.6972379684448,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:03:c2:60",
+      "timezone": "Europe/Helsinki",
+      "altitude": 76
+    },
+    {
+      "station_name": "70:ee:50:64:35:02",
+      "latitude": 60.854892,
+      "longitude": 15.749522,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:64:35:02",
+      "timezone": "Europe/Stockholm",
+      "altitude": 179
+    },
+    {
+      "station_name": "70:ee:50:af:a1:6e",
+      "latitude": 60.8519172668457,
+      "longitude": 7.11003923416138,
+      "rain_1h": 0,
+      "rain_today": 2.9290000000000003,
+      "device_id": "70:ee:50:af:a1:6e",
+      "timezone": "Europe/Oslo",
+      "altitude": 27
+    },
+    {
+      "station_name": "70:ee:50:83:ae:80",
+      "latitude": 60.843987,
+      "longitude": 26.724634,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:83:ae:80",
+      "timezone": "Europe/Helsinki",
+      "altitude": 63
+    },
+    {
+      "station_name": "70:ee:50:7a:f9:ae",
+      "latitude": 60.839007,
+      "longitude": 12.690232,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7a:f9:ae",
+      "timezone": "Europe/Stockholm",
+      "altitude": 285
+    },
+    {
+      "station_name": "70:ee:50:2c:e8:8e",
+      "latitude": 60.835198,
+      "longitude": 15.667958,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2c:e8:8e",
+      "timezone": "Europe/Stockholm",
+      "altitude": 146
+    },
+    {
+      "station_name": "70:ee:50:58:db:f2",
+      "latitude": 60.818359,
+      "longitude": 10.110146,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:db:f2",
+      "timezone": "Europe/Oslo",
+      "altitude": 155
+    },
+    {
+      "station_name": "70:ee:50:b9:02:e8",
+      "latitude": 60.8125311891703,
+      "longitude": 7.12458948190123,
+      "rain_1h": 0,
+      "rain_today": 3.333,
+      "device_id": "70:ee:50:b9:02:e8",
+      "timezone": "Europe/Oslo",
+      "altitude": 219
+    },
+    {
+      "station_name": "70:ee:50:7a:fd:ac",
+      "latitude": 60.81215,
+      "longitude": 17.213934,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7a:fd:ac",
+      "timezone": "Europe/Stockholm",
+      "altitude": 11
+    },
+    {
+      "station_name": "70:ee:50:2e:ce:08",
+      "latitude": 60.802793,
+      "longitude": 10.117591,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2e:ce:08",
+      "timezone": "Europe/Oslo",
+      "altitude": 140
+    },
+    {
+      "station_name": "70:ee:50:3b:eb:ee",
+      "latitude": 60.796041,
+      "longitude": 15.821648,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3b:eb:ee",
+      "timezone": "Europe/Stockholm",
+      "altitude": 157
+    },
+    {
+      "station_name": "70:ee:50:b9:1c:f8",
+      "latitude": 60.7931594848633,
+      "longitude": 10.1291360855103,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:1c:f8",
+      "timezone": "Europe/Oslo",
+      "altitude": 170
+    },
+    {
+      "station_name": "70:ee:50:a9:5e:64",
+      "latitude": 60.789428,
+      "longitude": 4.842,
+      "rain_1h": 0,
+      "rain_today": 7.575,
+      "device_id": "70:ee:50:a9:5e:64",
+      "timezone": "Europe/Oslo",
+      "altitude": 8
+    },
+    {
+      "station_name": "70:ee:50:ab:c9:9c",
+      "latitude": 60.78884,
+      "longitude": 4.843244,
+      "rain_1h": 0,
+      "rain_today": 5.9590000000000005,
+      "device_id": "70:ee:50:ab:c9:9c",
+      "timezone": "Europe/Oslo",
+      "altitude": 7
+    },
+    {
+      "station_name": "70:ee:50:1f:7d:f0",
+      "latitude": 60.7788639939129,
+      "longitude": 8.76037778332829,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1f:7d:f0",
+      "timezone": "Europe/Oslo",
+      "altitude": 551
+    },
+    {
+      "station_name": "70:ee:50:83:95:88",
+      "latitude": 60.777625,
+      "longitude": 4.733868,
+      "rain_1h": 0,
+      "rain_today": 5.050000000000001,
+      "device_id": "70:ee:50:83:95:88",
+      "timezone": "Europe/Oslo",
+      "altitude": 12
+    },
+    {
+      "station_name": "70:ee:50:05:65:f0",
+      "latitude": 60.765905,
+      "longitude": 11.266477,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:05:65:f0",
+      "timezone": "Europe/Oslo",
+      "altitude": 164
+    },
+    {
+      "station_name": "70:ee:50:74:58:fc",
+      "latitude": 60.764076,
+      "longitude": 11.286324,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:58:fc",
+      "timezone": "Europe/Oslo",
+      "altitude": 175
+    },
+    {
+      "station_name": "70:ee:50:52:e5:ee",
+      "latitude": 60.7568392514225,
+      "longitude": 8.77460266092836,
+      "rain_1h": 0,
+      "rain_today": 3.434,
+      "device_id": "70:ee:50:52:e5:ee",
+      "timezone": "Europe/Oslo",
+      "altitude": 833
+    },
+    {
+      "station_name": "70:ee:50:3e:f4:5a",
+      "latitude": 60.7547884883693,
+      "longitude": 11.2846285429319,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3e:f4:5a",
+      "timezone": "Europe/Oslo",
+      "altitude": 173
+    },
+    {
+      "station_name": "70:ee:50:3c:fe:c2",
+      "latitude": 60.5768941704817,
+      "longitude": 26.8012064695358,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3c:fe:c2",
+      "timezone": "Europe/Helsinki",
+      "altitude": 21
+    },
+    {
+      "station_name": "70:ee:50:1f:53:ca",
+      "latitude": 60.5046348571777,
+      "longitude": 26.8721618652344,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1f:53:ca",
+      "timezone": "Europe/Helsinki",
+      "altitude": 1
+    },
+    {
+      "station_name": "70:ee:50:33:48:42",
+      "latitude": 60.4880411746064,
+      "longitude": 26.8724316581975,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:33:48:42",
+      "timezone": "Europe/Helsinki",
+      "altitude": 14
+    },
+    {
+      "station_name": "70:ee:50:af:9e:44",
+      "latitude": 60.4644584655762,
+      "longitude": 7.07050657272339,
+      "rain_1h": 0.101,
+      "rain_today": 4.646,
+      "device_id": "70:ee:50:af:9e:44",
+      "timezone": "Europe/Oslo",
+      "altitude": 21
+    },
+    {
+      "station_name": "70:ee:50:83:f2:c6",
+      "latitude": 60.4602347558931,
+      "longitude": 15.5545453294508,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:83:f2:c6",
+      "timezone": "Europe/Stockholm",
+      "altitude": 100
+    },
+    {
+      "station_name": "70:ee:50:a9:bb:fc",
+      "latitude": 60.459073,
+      "longitude": 7.076267,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:bb:fc",
+      "timezone": "Europe/Oslo",
+      "altitude": 42
+    },
+    {
+      "station_name": "70:ee:50:3a:08:88",
+      "latitude": 60.4481623,
+      "longitude": 4.90970140000006,
+      "rain_1h": 0,
+      "rain_today": 5.454000000000001,
+      "device_id": "70:ee:50:3a:08:88",
+      "timezone": "Europe/Oslo",
+      "altitude": 11
+    },
+    {
+      "station_name": "70:ee:50:2c:a0:12",
+      "latitude": 60.4446296691895,
+      "longitude": 14.7689161300659,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2c:a0:12",
+      "timezone": "Europe/Stockholm",
+      "altitude": 223
+    },
+    {
+      "station_name": "70:ee:50:96:de:16",
+      "latitude": 60.415473,
+      "longitude": 7.125884,
+      "rain_1h": 0,
+      "rain_today": 0.505,
+      "device_id": "70:ee:50:96:de:16",
+      "timezone": "Europe/Berlin",
+      "altitude": 54
+    },
+    {
+      "station_name": "70:ee:50:5e:ef:86",
+      "latitude": 60.413537,
+      "longitude": 21.419687,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:5e:ef:86",
+      "timezone": "Europe/Helsinki",
+      "altitude": 8
+    },
+    {
+      "station_name": "70:ee:50:7f:a6:76",
+      "latitude": 60.39968,
+      "longitude": 15.591663,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7f:a6:76",
+      "timezone": "Europe/Stockholm",
+      "altitude": 156
+    },
+    {
+      "station_name": "70:ee:50:7a:e8:88",
+      "latitude": 60.39641,
+      "longitude": 16.98485,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7a:e8:88",
+      "timezone": "Europe/Stockholm",
+      "altitude": 51
+    },
+    {
+      "station_name": "70:ee:50:2e:a8:08",
+      "latitude": 60.377739,
+      "longitude": 25.3308051,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2e:a8:08",
+      "timezone": "Europe/Helsinki",
+      "altitude": 45
+    },
+    {
+      "station_name": "70:ee:50:83:dd:56",
+      "latitude": 60.36675,
+      "longitude": 15.49994,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:83:dd:56",
+      "timezone": "Europe/Stockholm",
+      "altitude": 155
+    },
+    {
+      "station_name": "70:ee:50:2e:af:6e",
+      "latitude": 60.3358482867593,
+      "longitude": 8.50101470947266,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2e:af:6e",
+      "timezone": "Europe/Berlin",
+      "altitude": 1081
+    },
+    {
+      "station_name": "70:ee:50:a2:18:44",
+      "latitude": 60.3352813720703,
+      "longitude": 22.5705680847168,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a2:18:44",
+      "timezone": "Europe/Helsinki",
+      "altitude": 11
+    },
+    {
+      "station_name": "70:ee:50:74:6d:22",
+      "latitude": 60.299522,
+      "longitude": 8.521702,
+      "rain_1h": 0.101,
+      "rain_today": 0.30300000000000005,
+      "device_id": "70:ee:50:74:6d:22",
+      "timezone": "Europe/Oslo",
+      "altitude": 771
+    },
+    {
+      "station_name": "70:ee:50:7a:83:62",
+      "latitude": 60.2932041562248,
+      "longitude": 8.5161972235388,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7a:83:62",
+      "timezone": "Europe/Oslo",
+      "altitude": 1009
+    },
+    {
+      "station_name": "70:ee:50:96:b1:26",
+      "latitude": 60.289556,
+      "longitude": 5.66587,
+      "rain_1h": 0,
+      "rain_today": 8.686,
+      "device_id": "70:ee:50:96:b1:26",
+      "timezone": "Europe/Berlin",
+      "altitude": 54
+    },
+    {
+      "station_name": "70:ee:50:b9:79:76",
+      "latitude": 60.2808837890625,
+      "longitude": 22.5746822357178,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:79:76",
+      "timezone": "Europe/Helsinki",
+      "altitude": 7
+    },
+    {
+      "station_name": "70:ee:50:b9:10:ae",
+      "latitude": 60.279412,
+      "longitude": 18.359445,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:10:ae",
+      "timezone": "Europe/Stockholm",
+      "altitude": 2
+    },
+    {
+      "station_name": "70:ee:50:53:32:6a",
+      "latitude": 60.2638802771087,
+      "longitude": 18.3601209428332,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:53:32:6a",
+      "timezone": "Europe/Stockholm",
+      "altitude": 13
+    },
+    {
+      "station_name": "70:ee:50:ab:c0:1c",
+      "latitude": 60.261653,
+      "longitude": 14.109703,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:ab:c0:1c",
+      "timezone": "Europe/Stockholm",
+      "altitude": 334
+    },
+    {
+      "station_name": "70:ee:50:1e:2d:7a",
+      "latitude": 60.2570618,
+      "longitude": 25.3787392,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1e:2d:7a",
+      "timezone": "Europe/Stockholm",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:83:e0:7a",
+      "latitude": 60.25404,
+      "longitude": 22.630014,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:83:e0:7a",
+      "timezone": "Europe/Helsinki",
+      "altitude": 16
+    },
+    {
+      "station_name": "70:ee:50:c5:48:ee",
+      "latitude": 60.2521016858083,
+      "longitude": 25.4867643571156,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:c5:48:ee",
+      "timezone": "Europe/Helsinki",
+      "altitude": 7
+    },
+    {
+      "station_name": "70:ee:50:53:3d:24",
+      "latitude": 60.2511749267578,
+      "longitude": 4.98633193969727,
+      "rain_1h": 0,
+      "rain_today": 4.646,
+      "device_id": "70:ee:50:53:3d:24",
+      "timezone": "Europe/Oslo",
+      "altitude": 26
+    },
+    {
+      "station_name": "70:ee:50:3f:1c:34",
+      "latitude": 60.2503781658764,
+      "longitude": 18.3863356468342,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3f:1c:34",
+      "timezone": "Europe/Stockholm",
+      "altitude": 17
+    },
+    {
+      "station_name": "70:ee:50:b0:a9:82",
+      "latitude": 60.2472915649414,
+      "longitude": 24.0760364532471,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b0:a9:82",
+      "timezone": "Europe/Helsinki",
+      "altitude": 73
+    },
+    {
+      "station_name": "70:ee:50:9d:0c:2a",
+      "latitude": 60.24402,
+      "longitude": 9.925662,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:9d:0c:2a",
+      "timezone": "Europe/Oslo",
+      "altitude": 156
+    },
+    {
+      "station_name": "70:ee:50:29:37:72",
+      "latitude": 60.24365,
+      "longitude": 24.041535,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:29:37:72",
+      "timezone": "Europe/Helsinki",
+      "altitude": 41
+    },
+    {
+      "station_name": "70:ee:50:03:0a:4e",
+      "latitude": 60.233635,
+      "longitude": 21.562927,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:03:0a:4e",
+      "timezone": "Europe/Helsinki",
+      "altitude": 8
+    },
+    {
+      "station_name": "70:ee:50:af:7b:fa",
+      "latitude": 60.231343,
+      "longitude": 9.916289,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:af:7b:fa",
+      "timezone": "Europe/Oslo",
+      "altitude": 180
+    },
+    {
+      "station_name": "70:ee:50:2d:05:6e",
+      "latitude": 60.2301676389936,
+      "longitude": 24.0160389234131,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2d:05:6e",
+      "timezone": "Europe/Helsinki",
+      "altitude": 74
+    },
+    {
+      "station_name": "70:ee:50:71:5e:36",
+      "latitude": 60.227689,
+      "longitude": 14.936376,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:71:5e:36",
+      "timezone": "Europe/Stockholm",
+      "altitude": 169
+    },
+    {
+      "station_name": "70:ee:50:84:1f:26",
+      "latitude": 60.218808,
+      "longitude": 19.730321,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:1f:26",
+      "timezone": "Europe/Mariehamn",
+      "altitude": 9
+    },
+    {
+      "station_name": "70:ee:50:28:8a:f2",
+      "latitude": 60.2174503412574,
+      "longitude": 19.7124956615554,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:28:8a:f2",
+      "timezone": "Europe/Helsinki",
+      "altitude": 19
+    },
+    {
+      "station_name": "70:ee:50:36:f0:44",
+      "latitude": 60.2064058589923,
+      "longitude": 11.3309326262579,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:36:f0:44",
+      "timezone": "Europe/Oslo",
+      "altitude": 194
+    },
+    {
+      "station_name": "70:ee:50:63:f9:c0",
+      "latitude": 60.204793,
+      "longitude": 9.972697,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:63:f9:c0",
+      "timezone": "Europe/Oslo",
+      "altitude": 165
+    },
+    {
+      "station_name": "70:ee:50:bc:a2:5a",
+      "latitude": 60.204231262207,
+      "longitude": 12.6689033508301,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:bc:a2:5a",
+      "timezone": "Europe/Stockholm",
+      "altitude": 222
+    },
+    {
+      "station_name": "70:ee:50:3c:02:da",
+      "latitude": 60.1989,
+      "longitude": 21.609904,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3c:02:da",
+      "timezone": "Europe/Helsinki",
+      "altitude": 5
+    },
+    {
+      "station_name": "70:ee:50:2e:ee:56",
+      "latitude": 60.1900390220627,
+      "longitude": 11.2669572023963,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2e:ee:56",
+      "timezone": "Europe/Oslo",
+      "altitude": 204
+    },
+    {
+      "station_name": "70:ee:50:20:f8:4a",
+      "latitude": 60.181993,
+      "longitude": 19.699096,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:20:f8:4a",
+      "timezone": "Europe/Mariehamn",
+      "altitude": 5
+    },
+    {
+      "station_name": "70:ee:50:04:77:e8",
+      "latitude": 60.175738,
+      "longitude": 12.900259,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:04:77:e8",
+      "timezone": "Europe/Stockholm",
+      "altitude": 90
+    },
+    {
+      "station_name": "70:ee:50:20:e1:8e",
+      "latitude": 60.173743,
+      "longitude": 5.036839,
+      "rain_1h": 0,
+      "rain_today": 2.8280000000000003,
+      "device_id": "70:ee:50:20:e1:8e",
+      "timezone": "Europe/Oslo",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:74:5d:8c",
+      "latitude": 60.164191,
+      "longitude": 17.107639,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:5d:8c",
+      "timezone": "Europe/Stockholm",
+      "altitude": 41
+    },
+    {
+      "station_name": "70:ee:50:1b:06:c4",
+      "latitude": 60.1637161256926,
+      "longitude": 12.8039735794659,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1b:06:c4",
+      "timezone": "Europe/Stockholm",
+      "altitude": 162
+    },
+    {
+      "station_name": "70:ee:50:84:7e:50",
+      "latitude": 60.153295,
+      "longitude": 16.890664,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:7e:50",
+      "timezone": "Europe/Stockholm",
+      "altitude": 56
+    },
+    {
+      "station_name": "70:ee:50:bc:b7:e4",
+      "latitude": 60.1529312133789,
+      "longitude": 5.65021324157715,
+      "rain_1h": 0,
+      "rain_today": 8.181000000000001,
+      "device_id": "70:ee:50:bc:b7:e4",
+      "timezone": "Europe/Oslo",
+      "altitude": 41
+    },
+    {
+      "station_name": "70:ee:50:b0:9e:64",
+      "latitude": 60.1525993347168,
+      "longitude": 5.64594125747681,
+      "rain_1h": 0,
+      "rain_today": 11.413,
+      "device_id": "70:ee:50:b0:9e:64",
+      "timezone": "Europe/Oslo",
+      "altitude": 34
+    },
+    {
+      "station_name": "70:ee:50:21:07:2a",
+      "latitude": 60.147762298584,
+      "longitude": 11.300726890564,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:21:07:2a",
+      "timezone": "Europe/Oslo",
+      "altitude": 163
+    },
+    {
+      "station_name": "70:ee:50:21:0c:de",
+      "latitude": 60.1155436327897,
+      "longitude": 30.4709881543931,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:21:0c:de",
+      "timezone": "Europe/Moscow",
+      "altitude": 41
+    },
+    {
+      "station_name": "70:ee:50:6b:24:84",
+      "latitude": 60.11372,
+      "longitude": 21.604906,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:6b:24:84",
+      "timezone": "Europe/Helsinki",
+      "altitude": 13
+    },
+    {
+      "station_name": "70:ee:50:bc:c2:7a",
+      "latitude": 60.111287,
+      "longitude": 19.855407,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:bc:c2:7a",
+      "timezone": "Europe/Mariehamn",
+      "altitude": 3
+    },
+    {
+      "station_name": "70:ee:50:02:8b:8c",
+      "latitude": 60.1105439645898,
+      "longitude": 22.5926432514136,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:02:8b:8c",
+      "timezone": "Europe/Helsinki",
+      "altitude": 25
+    },
+    {
+      "station_name": "70:ee:50:74:65:58",
+      "latitude": 60.103991,
+      "longitude": 19.891824,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:65:58",
+      "timezone": "Europe/Helsinki",
+      "altitude": 4
+    },
+    {
+      "station_name": "70:ee:50:83:be:e2",
+      "latitude": 60.0994192247424,
+      "longitude": 19.9290007352829,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:83:be:e2",
+      "timezone": "Europe/Helsinki",
+      "altitude": 16
+    },
+    {
+      "station_name": "70:ee:50:29:1e:7e",
+      "latitude": 60.09428,
+      "longitude": 22.642713,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:29:1e:7e",
+      "timezone": "Europe/Helsinki",
+      "altitude": 19
+    },
+    {
+      "station_name": "70:ee:50:03:e2:06",
+      "latitude": 60.057246,
+      "longitude": 24.024501,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:03:e2:06",
+      "timezone": "Europe/Helsinki",
+      "altitude": 39
+    },
+    {
+      "station_name": "70:ee:50:1d:ef:72",
+      "latitude": 60.0414195486005,
+      "longitude": 23.9779990911484,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1d:ef:72",
+      "timezone": "Europe/Helsinki",
+      "altitude": 38
+    },
+    {
+      "station_name": "70:ee:50:3e:e3:da",
+      "latitude": 60.041324,
+      "longitude": 24.001813,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3e:e3:da",
+      "timezone": "Europe/Helsinki",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:58:92:cc",
+      "latitude": 60.0342851427136,
+      "longitude": 22.3835926067631,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:92:cc",
+      "timezone": "Europe/Helsinki",
+      "altitude": 9
+    },
+    {
+      "station_name": "70:ee:50:7a:e1:b8",
+      "latitude": 60.0282,
+      "longitude": 22.6982,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7a:e1:b8",
+      "timezone": "Europe/Helsinki",
+      "altitude": 35
+    },
+    {
+      "station_name": "70:ee:50:2b:20:e0",
+      "latitude": 60.021009,
+      "longitude": 22.483348,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2b:20:e0",
+      "timezone": "Europe/Helsinki",
+      "altitude": 38
+    },
+    {
+      "station_name": "70:ee:50:28:b7:6e",
+      "latitude": 59.97628,
+      "longitude": 14.184061,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:28:b7:6e",
+      "timezone": "Europe/Berlin",
+      "altitude": 243
+    },
+    {
+      "station_name": "70:ee:50:02:f4:6e",
+      "latitude": 59.8394257723916,
+      "longitude": 30.4152979580795,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:02:f4:6e",
+      "timezone": "Europe/Moscow",
+      "altitude": 20
+    },
+    {
+      "station_name": "70:ee:50:96:de:46",
+      "latitude": 59.763528,
+      "longitude": 5.231193,
+      "rain_1h": 0.101,
+      "rain_today": 3.535,
+      "device_id": "70:ee:50:96:de:46",
+      "timezone": "Europe/Berlin",
+      "altitude": 36
+    },
+    {
+      "station_name": "70:ee:50:83:c0:9a",
+      "latitude": 59.761887,
+      "longitude": 7.326628,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:83:c0:9a",
+      "timezone": "Europe/Oslo",
+      "altitude": 853
+    },
+    {
+      "station_name": "70:ee:50:74:1b:e0",
+      "latitude": 59.7526,
+      "longitude": 18.3651,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:1b:e0",
+      "timezone": "Europe/Stockholm",
+      "altitude": 36
+    },
+    {
+      "station_name": "70:ee:50:3f:52:00",
+      "latitude": 59.7486358636852,
+      "longitude": 15.5014305396711,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3f:52:00",
+      "timezone": "Europe/Stockholm",
+      "altitude": 126
+    },
+    {
+      "station_name": "70:ee:50:01:7b:aa",
+      "latitude": 59.741853,
+      "longitude": 18.352722,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:01:7b:aa",
+      "timezone": "Europe/Stockholm",
+      "altitude": 25
+    },
+    {
+      "station_name": "70:ee:50:af:8e:b8",
+      "latitude": 59.7339477539062,
+      "longitude": 15.8035974502563,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:af:8e:b8",
+      "timezone": "Europe/Stockholm",
+      "altitude": 84
+    },
+    {
+      "station_name": "70:ee:50:80:24:5e",
+      "latitude": 59.722828,
+      "longitude": 5.18372,
+      "rain_1h": 0.101,
+      "rain_today": 5.252000000000001,
+      "device_id": "70:ee:50:80:24:5e",
+      "timezone": "Europe/Oslo",
+      "altitude": 28
+    },
+    {
+      "station_name": "70:ee:50:32:ed:c2",
+      "latitude": 59.716531,
+      "longitude": 14.178139,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:32:ed:c2",
+      "timezone": "Europe/Stockholm",
+      "altitude": 159
+    },
+    {
+      "station_name": "70:ee:50:9d:08:a2",
+      "latitude": 59.7164688110352,
+      "longitude": 15.6950302124023,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:9d:08:a2",
+      "timezone": "Europe/Stockholm",
+      "altitude": 99
+    },
+    {
+      "station_name": "70:ee:50:33:2a:6c",
+      "latitude": 59.712663,
+      "longitude": 14.184898,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:33:2a:6c",
+      "timezone": "Europe/Stockholm",
+      "altitude": 162
+    },
+    {
+      "station_name": "70:ee:50:b4:e9:e8",
+      "latitude": 59.7081108093262,
+      "longitude": 16.9009208679199,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b4:e9:e8",
+      "timezone": "Europe/Stockholm",
+      "altitude": 37
+    },
+    {
+      "station_name": "70:ee:50:36:d0:f8",
+      "latitude": 59.665651,
+      "longitude": 5.685993,
+      "rain_1h": 0,
+      "rain_today": 3.636,
+      "device_id": "70:ee:50:36:d0:f8",
+      "timezone": "Europe/Oslo",
+      "altitude": 17
+    },
+    {
+      "station_name": "70:ee:50:6b:68:0c",
+      "latitude": 59.664189,
+      "longitude": 5.684364,
+      "rain_1h": 0.101,
+      "rain_today": 4.242,
+      "device_id": "70:ee:50:6b:68:0c",
+      "timezone": "Europe/Berlin",
+      "altitude": 38
+    },
+    {
+      "station_name": "70:ee:50:20:e5:52",
+      "latitude": 59.628258,
+      "longitude": 16.939688,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:20:e5:52",
+      "timezone": "Europe/Stockholm",
+      "altitude": 34
+    },
+    {
+      "station_name": "70:ee:50:74:4a:8e",
+      "latitude": 59.613827,
+      "longitude": 16.962633,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:4a:8e",
+      "timezone": "Europe/Stockholm",
+      "altitude": 23
+    },
+    {
+      "station_name": "70:ee:50:b9:2b:46",
+      "latitude": 59.613322,
+      "longitude": 18.426443,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:2b:46",
+      "timezone": "Europe/Stockholm",
+      "altitude": 58
+    },
+    {
+      "station_name": "70:ee:50:64:3e:0e",
+      "latitude": 59.6012109998593,
+      "longitude": 8.52773499999995,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:64:3e:0e",
+      "timezone": "Europe/Oslo",
+      "altitude": 543
+    },
+    {
+      "station_name": "70:ee:50:84:72:12",
+      "latitude": 59.5969601857087,
+      "longitude": 12.7132877343005,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:72:12",
+      "timezone": "Europe/Berlin",
+      "altitude": 110
+    },
+    {
+      "station_name": "70:ee:50:b9:10:72",
+      "latitude": 59.5878863030069,
+      "longitude": 12.7247589327963,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:10:72",
+      "timezone": "Europe/Stockholm",
+      "altitude": 105
+    },
+    {
+      "station_name": "70:ee:50:2b:25:96",
+      "latitude": 59.587833404541,
+      "longitude": 8.47836112976074,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2b:25:96",
+      "timezone": "Europe/Oslo",
+      "altitude": 333
+    },
+    {
+      "station_name": "70:ee:50:33:28:64",
+      "latitude": 59.584537,
+      "longitude": 12.686925,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:33:28:64",
+      "timezone": "Europe/Stockholm",
+      "altitude": 62
+    },
+    {
+      "station_name": "70:ee:50:28:c8:c8",
+      "latitude": 59.5839093,
+      "longitude": 25.5137757,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:28:c8:c8",
+      "timezone": "Europe/Tallinn",
+      "altitude": 11
+    },
+    {
+      "station_name": "70:ee:50:19:cb:a8",
+      "latitude": 59.582062,
+      "longitude": 11.2630100000001,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:19:cb:a8",
+      "timezone": "Europe/Oslo",
+      "altitude": 171
+    },
+    {
+      "station_name": "70:ee:50:29:60:c8",
+      "latitude": 59.573796,
+      "longitude": 7.395493,
+      "rain_1h": 0,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:29:60:c8",
+      "timezone": "Europe/Oslo",
+      "altitude": 864
+    },
+    {
+      "station_name": "70:ee:50:96:f6:4c",
+      "latitude": 59.57309,
+      "longitude": 25.955302,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:96:f6:4c",
+      "timezone": "Europe/Tallinn",
+      "altitude": 15
+    },
+    {
+      "station_name": "70:ee:50:7f:f5:c8",
+      "latitude": 59.5637451156651,
+      "longitude": 9.87836122512817,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7f:f5:c8",
+      "timezone": "Europe/Berlin",
+      "altitude": 503
+    },
+    {
+      "station_name": "70:ee:50:1f:6d:88",
+      "latitude": 59.557948,
+      "longitude": 7.364619,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:1f:6d:88",
+      "timezone": "Europe/Oslo",
+      "altitude": 802
+    },
+    {
+      "station_name": "70:ee:50:33:0a:2c",
+      "latitude": 59.555065,
+      "longitude": 8.587662,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:33:0a:2c",
+      "timezone": "Europe/Oslo",
+      "altitude": 200
+    },
+    {
+      "station_name": "70:ee:50:b9:3b:1e",
+      "latitude": 59.5512361,
+      "longitude": 5.6965466,
+      "rain_1h": 0,
+      "rain_today": 6.969,
+      "device_id": "70:ee:50:b9:3b:1e",
+      "timezone": "Europe/Oslo",
+      "altitude": 50
+    },
+    {
+      "station_name": "70:ee:50:74:39:f6",
+      "latitude": 59.54995,
+      "longitude": 11.332962,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:39:f6",
+      "timezone": "Europe/Oslo",
+      "altitude": 110
+    },
+    {
+      "station_name": "70:ee:50:3f:23:c2",
+      "latitude": 59.5487,
+      "longitude": 11.3352,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3f:23:c2",
+      "timezone": "Europe/Oslo",
+      "altitude": 103
+    },
+    {
+      "station_name": "70:ee:50:b5:34:9e",
+      "latitude": 59.548125,
+      "longitude": 5.275211,
+      "rain_1h": 0,
+      "rain_today": 2.121,
+      "device_id": "70:ee:50:b5:34:9e",
+      "timezone": "Europe/Oslo",
+      "altitude": 6
+    },
+    {
+      "station_name": "70:ee:50:05:fd:48",
+      "latitude": 59.5475149892403,
+      "longitude": 9.94561493396759,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:05:fd:48",
+      "timezone": "Europe/Oslo",
+      "altitude": 482
+    },
+    {
+      "station_name": "70:ee:50:a5:9f:e6",
+      "latitude": 59.543171,
+      "longitude": 9.95789,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a5:9f:e6",
+      "timezone": "Europe/Oslo",
+      "altitude": 447
+    },
+    {
+      "station_name": "70:ee:50:90:e1:1e",
+      "latitude": 59.5146836521666,
+      "longitude": 25.4636618935546,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:90:e1:1e",
+      "timezone": "Europe/Tallinn",
+      "altitude": 21
+    },
+    {
+      "station_name": "70:ee:50:28:fc:20",
+      "latitude": 59.5044531148108,
+      "longitude": 25.5190291796539,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:28:fc:20",
+      "timezone": "Europe/Tallinn",
+      "altitude": 45
+    },
+    {
+      "station_name": "70:ee:50:1c:72:e8",
+      "latitude": 59.3656321993745,
+      "longitude": 5.66408514976501,
+      "rain_1h": 0.30300000000000005,
+      "rain_today": 4.141,
+      "device_id": "70:ee:50:1c:72:e8",
+      "timezone": "Europe/Oslo",
+      "altitude": 75
+    },
+    {
+      "station_name": "70:ee:50:c5:96:16",
+      "latitude": 59.341911,
+      "longitude": 27.014311,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:c5:96:16",
+      "timezone": "Europe/Tallinn",
+      "altitude": 48
+    },
+    {
+      "station_name": "70:ee:50:53:5a:ee",
+      "latitude": 59.3382230395137,
+      "longitude": 26.367771240462,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:53:5a:ee",
+      "timezone": "Europe/Tallinn",
+      "altitude": 84
+    },
+    {
+      "station_name": "70:ee:50:20:83:1a",
+      "latitude": 59.1908653447365,
+      "longitude": 27.5480872392927,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:20:83:1a",
+      "timezone": "Europe/Tallinn",
+      "altitude": 62
+    },
+    {
+      "station_name": "70:ee:50:80:10:68",
+      "latitude": 59.060049,
+      "longitude": 8.469241,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:80:10:68",
+      "timezone": "Europe/Oslo",
+      "altitude": 270
+    },
+    {
+      "station_name": "70:ee:50:84:6d:34",
+      "latitude": 59.058005,
+      "longitude": 12.697101,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:6d:34",
+      "timezone": "Europe/Berlin",
+      "altitude": 61
+    },
+    {
+      "station_name": "70:ee:50:a9:75:46",
+      "latitude": 59.054096,
+      "longitude": 18.344967,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:75:46",
+      "timezone": "Europe/Stockholm",
+      "altitude": 19
+    },
+    {
+      "station_name": "70:ee:50:7f:92:ac",
+      "latitude": 59.052406,
+      "longitude": 12.69178,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7f:92:ac",
+      "timezone": "Europe/Stockholm",
+      "altitude": 66
+    },
+    {
+      "station_name": "70:ee:50:b5:03:36",
+      "latitude": 59.032702,
+      "longitude": 18.428043,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b5:03:36",
+      "timezone": "Europe/Stockholm",
+      "altitude": null
+    },
+    {
+      "station_name": "70:ee:50:64:42:3e",
+      "latitude": 59.0262203144031,
+      "longitude": 6.05840466851452,
+      "rain_1h": 0.404,
+      "rain_today": 4.848000000000001,
+      "device_id": "70:ee:50:64:42:3e",
+      "timezone": "Europe/Oslo",
+      "altitude": 91
+    },
+    {
+      "station_name": "70:ee:50:b5:1b:44",
+      "latitude": 59.0138092041016,
+      "longitude": 12.70934009552,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b5:1b:44",
+      "timezone": "Europe/Stockholm",
+      "altitude": 57
+    },
+    {
+      "station_name": "70:ee:50:c2:46:dc",
+      "latitude": 59.0135976009874,
+      "longitude": 25.0565341804156,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:c2:46:dc",
+      "timezone": "Europe/Tallinn",
+      "altitude": 82
+    },
+    {
+      "station_name": "70:ee:50:53:19:16",
+      "latitude": 59.007025379711,
+      "longitude": 24.8194340600958,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:53:19:16",
+      "timezone": "Europe/Tallinn",
+      "altitude": 63
+    },
+    {
+      "station_name": "70:ee:50:52:f2:cc",
+      "latitude": 58.9900446538766,
+      "longitude": 23.1831374363117,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:52:f2:cc",
+      "timezone": "Europe/Tallinn",
+      "altitude": 7
+    },
+    {
+      "station_name": "70:ee:50:9c:f7:3a",
+      "latitude": 58.97845,
+      "longitude": 9.855057,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:9c:f7:3a",
+      "timezone": "Europe/Oslo",
+      "altitude": 32
+    },
+    {
+      "station_name": "70:ee:50:84:5b:8c",
+      "latitude": 58.971264,
+      "longitude": 9.86404,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:5b:8c",
+      "timezone": "Europe/Oslo",
+      "altitude": 9
+    },
+    {
+      "station_name": "70:ee:50:65:01:8a",
+      "latitude": 58.969296,
+      "longitude": 9.861805,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:65:01:8a",
+      "timezone": "Europe/Oslo",
+      "altitude": 18
+    },
+    {
+      "station_name": "70:ee:50:20:9f:e0",
+      "latitude": 58.95606,
+      "longitude": 18.283808,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:20:9f:e0",
+      "timezone": "Europe/Stockholm",
+      "altitude": 22
+    },
+    {
+      "station_name": "70:ee:50:3f:08:9c",
+      "latitude": 58.9183372,
+      "longitude": 11.2821802,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3f:08:9c",
+      "timezone": "Europe/Stockholm",
+      "altitude": 24
+    },
+    {
+      "station_name": "70:ee:50:2c:c1:74",
+      "latitude": 58.8912214,
+      "longitude": 23.5360189,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2c:c1:74",
+      "timezone": "Europe/Tallinn",
+      "altitude": 8
+    },
+    {
+      "station_name": "70:ee:50:a9:b9:68",
+      "latitude": 58.8381538391113,
+      "longitude": 5.71081161499023,
+      "rain_1h": 0.101,
+      "rain_today": 1.616,
+      "device_id": "70:ee:50:a9:b9:68",
+      "timezone": "Europe/Oslo",
+      "altitude": 72
+    },
+    {
+      "station_name": "70:ee:50:73:e5:06",
+      "latitude": 58.8352193609433,
+      "longitude": 22.6953104138374,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:73:e5:06",
+      "timezone": "Europe/Tallinn",
+      "altitude": 14
+    },
+    {
+      "station_name": "70:ee:50:b9:11:d0",
+      "latitude": 58.831184,
+      "longitude": 16.88817,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b9:11:d0",
+      "timezone": "Europe/Stockholm",
+      "altitude": 44
+    },
+    {
+      "station_name": "70:ee:50:58:6d:62",
+      "latitude": 58.807078,
+      "longitude": 7.491978,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:6d:62",
+      "timezone": "Europe/Oslo",
+      "altitude": 632
+    },
+    {
+      "station_name": "70:ee:50:7f:c9:e6",
+      "latitude": 58.797897,
+      "longitude": 7.4909983,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7f:c9:e6",
+      "timezone": "Europe/Oslo",
+      "altitude": 610
+    },
+    {
+      "station_name": "70:ee:50:58:d8:6e",
+      "latitude": 58.78693,
+      "longitude": 11.348908,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:d8:6e",
+      "timezone": "Europe/Stockholm",
+      "altitude": 55
+    },
+    {
+      "station_name": "70:ee:50:29:1f:8a",
+      "latitude": 58.780296,
+      "longitude": 7.353495,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:29:1f:8a",
+      "timezone": "Europe/Oslo",
+      "altitude": 535
+    },
+    {
+      "station_name": "70:ee:50:84:4a:74",
+      "latitude": 58.77233,
+      "longitude": 8.490814,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:4a:74",
+      "timezone": "Europe/Oslo",
+      "altitude": 182
+    },
+    {
+      "station_name": "70:ee:50:84:21:bc",
+      "latitude": 58.763058,
+      "longitude": 8.530139,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:21:bc",
+      "timezone": "Europe/Oslo",
+      "altitude": 205
+    },
+    {
+      "station_name": "70:ee:50:5e:f9:22",
+      "latitude": 58.756491,
+      "longitude": 24.196372,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:5e:f9:22",
+      "timezone": "Europe/Tallinn",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:2e:be:b6",
+      "latitude": 58.7533378601074,
+      "longitude": 5.51196813583374,
+      "rain_1h": 0,
+      "rain_today": 1.111,
+      "device_id": "70:ee:50:2e:be:b6",
+      "timezone": "Europe/Oslo",
+      "altitude": 8
+    },
+    {
+      "station_name": "70:ee:50:5f:21:04",
+      "latitude": 58.7456172550583,
+      "longitude": 5.52845751471068,
+      "rain_1h": 0,
+      "rain_today": 1.5150000000000001,
+      "device_id": "70:ee:50:5f:21:04",
+      "timezone": "Europe/Oslo",
+      "altitude": 8
+    },
+    {
+      "station_name": "70:ee:50:b5:21:b6",
+      "latitude": 58.739378,
+      "longitude": 11.251353,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b5:21:b6",
+      "timezone": "Europe/Stockholm",
+      "altitude": 29
+    },
+    {
+      "station_name": "70:ee:50:b4:db:88",
+      "latitude": 58.739195,
+      "longitude": 16.905404,
+      "rain_1h": 0.101,
+      "rain_today": 0.101,
+      "device_id": "70:ee:50:b4:db:88",
+      "timezone": "Europe/Stockholm",
+      "altitude": 18
+    },
+    {
+      "station_name": "70:ee:50:58:e3:66",
+      "latitude": 58.7348861694336,
+      "longitude": 14.0686082839966,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:e3:66",
+      "timezone": "Europe/Stockholm",
+      "altitude": 81
+    },
+    {
+      "station_name": "70:ee:50:b4:e9:ba",
+      "latitude": 58.7116737365723,
+      "longitude": 5.52888298034668,
+      "rain_1h": 0,
+      "rain_today": 0.7070000000000001,
+      "device_id": "70:ee:50:b4:e9:ba",
+      "timezone": "Europe/Oslo",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:28:ee:e4",
+      "latitude": 58.7099172,
+      "longitude": 15.7473617,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:28:ee:e4",
+      "timezone": "Europe/Stockholm",
+      "altitude": 65
+    },
+    {
+      "station_name": "70:ee:50:5f:42:86",
+      "latitude": 58.707683,
+      "longitude": 16.979735,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:5f:42:86",
+      "timezone": "Europe/Stockholm",
+      "altitude": 39
+    },
+    {
+      "station_name": "70:ee:50:3e:f8:9c",
+      "latitude": 58.707088470459,
+      "longitude": 14.1416616439819,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3e:f8:9c",
+      "timezone": "Europe/Stockholm",
+      "altitude": 99
+    },
+    {
+      "station_name": "70:ee:50:b8:fd:22",
+      "latitude": 58.7070808410645,
+      "longitude": 14.1430492401123,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b8:fd:22",
+      "timezone": "Europe/Stockholm",
+      "altitude": 99
+    },
+    {
+      "station_name": "70:ee:50:04:79:e8",
+      "latitude": 58.7052759999491,
+      "longitude": 15.7495980000001,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:04:79:e8",
+      "timezone": "Europe/Stockholm",
+      "altitude": 59
+    },
+    {
+      "station_name": "70:ee:50:14:60:1e",
+      "latitude": 58.703238,
+      "longitude": 15.751844,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:14:60:1e",
+      "timezone": "Europe/Stockholm",
+      "altitude": 53
+    },
+    {
+      "station_name": "70:ee:50:a9:87:5e",
+      "latitude": 58.700399,
+      "longitude": 5.565888,
+      "rain_1h": 0,
+      "rain_today": 1.01,
+      "device_id": "70:ee:50:a9:87:5e",
+      "timezone": "Europe/Berlin",
+      "altitude": 10
+    },
+    {
+      "station_name": "70:ee:50:a9:bb:4a",
+      "latitude": 58.6782188415527,
+      "longitude": 5.56788635253906,
+      "rain_1h": 0,
+      "rain_today": 1.5150000000000001,
+      "device_id": "70:ee:50:a9:bb:4a",
+      "timezone": "Europe/Oslo",
+      "altitude": 15
+    },
+    {
+      "station_name": "70:ee:50:bc:ad:de",
+      "latitude": 58.6761783565679,
+      "longitude": 5.56439347645231,
+      "rain_1h": 0,
+      "rain_today": 1.5150000000000001,
+      "device_id": "70:ee:50:bc:ad:de",
+      "timezone": "Europe/Oslo",
+      "altitude": 23
+    },
+    {
+      "station_name": "70:ee:50:7a:a5:8c",
+      "latitude": 58.6619197424508,
+      "longitude": 25.9718942642212,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:7a:a5:8c",
+      "timezone": "Europe/Tallinn",
+      "altitude": 64
+    },
+    {
+      "station_name": "70:ee:50:17:5f:10",
+      "latitude": 58.609093,
+      "longitude": 29.990654,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:17:5f:10",
+      "timezone": "Europe/Moscow",
+      "altitude": 60
+    },
+    {
+      "station_name": "70:ee:50:84:3e:90",
+      "latitude": 58.6024185,
+      "longitude": 22.7809143,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:3e:90",
+      "timezone": "Europe/Tallinn",
+      "altitude": 9
+    },
+    {
+      "station_name": "70:ee:50:36:ed:ec",
+      "latitude": 58.543682,
+      "longitude": 11.24961,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:36:ed:ec",
+      "timezone": "Europe/Stockholm",
+      "altitude": 11
+    },
+    {
+      "station_name": "70:ee:50:71:65:54",
+      "latitude": 58.4765232271875,
+      "longitude": 21.9664068444908,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:71:65:54",
+      "timezone": "Europe/Tallinn",
+      "altitude": 13
+    },
+    {
+      "station_name": "70:ee:50:96:d0:a4",
+      "latitude": 58.422663,
+      "longitude": 16.947196,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:96:d0:a4",
+      "timezone": "Europe/Stockholm",
+      "altitude": 3
+    },
+    {
+      "station_name": "70:ee:50:64:fd:a4",
+      "latitude": 58.3982887086205,
+      "longitude": 24.4282148123507,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:64:fd:a4",
+      "timezone": "Europe/Tallinn",
+      "altitude": 3
+    },
+    {
+      "station_name": "70:ee:50:33:14:58",
+      "latitude": 58.377909369021,
+      "longitude": 24.507132125364,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:33:14:58",
+      "timezone": "Europe/Tallinn",
+      "altitude": 6
+    },
+    {
+      "station_name": "70:ee:50:33:3c:36",
+      "latitude": 58.3646926879883,
+      "longitude": 11.2390098571777,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:33:3c:36",
+      "timezone": "Europe/Stockholm",
+      "altitude": 13
+    },
+    {
+      "station_name": "70:ee:50:58:cb:38",
+      "latitude": 58.359818,
+      "longitude": 11.232542,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:cb:38",
+      "timezone": "Europe/Stockholm",
+      "altitude": 6
+    },
+    {
+      "station_name": "70:ee:50:83:db:6c",
+      "latitude": 58.356612,
+      "longitude": 6.154792,
+      "rain_1h": 0.101,
+      "rain_today": 1.5150000000000001,
+      "device_id": "70:ee:50:83:db:6c",
+      "timezone": "Europe/Oslo",
+      "altitude": 141
+    },
+    {
+      "station_name": "70:ee:50:bd:28:d2",
+      "latitude": 58.3545532226562,
+      "longitude": 6.15446996688843,
+      "rain_1h": 0.101,
+      "rain_today": 1.616,
+      "device_id": "70:ee:50:bd:28:d2",
+      "timezone": "Europe/Oslo",
+      "altitude": 137
+    },
+    {
+      "station_name": "70:ee:50:58:ac:72",
+      "latitude": 58.338275,
+      "longitude": 26.727291,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:ac:72",
+      "timezone": "Europe/Tallinn",
+      "altitude": 45
+    },
+    {
+      "station_name": "70:ee:50:74:0b:2e",
+      "latitude": 58.33704,
+      "longitude": 6.199057,
+      "rain_1h": 0,
+      "rain_today": 1.4140000000000001,
+      "device_id": "70:ee:50:74:0b:2e",
+      "timezone": "Europe/Oslo",
+      "altitude": 41
+    },
+    {
+      "station_name": "70:ee:50:a9:82:a4",
+      "latitude": 58.331531,
+      "longitude": 26.601009,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:82:a4",
+      "timezone": "Europe/Tallinn",
+      "altitude": 62
+    },
+    {
+      "station_name": "70:ee:50:74:3c:1c",
+      "latitude": 58.326515,
+      "longitude": 22.648527,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:74:3c:1c",
+      "timezone": "Europe/Tallinn",
+      "altitude": 19
+    },
+    {
+      "station_name": "70:ee:50:3f:32:36",
+      "latitude": 58.3185163337298,
+      "longitude": 16.955382138695,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3f:32:36",
+      "timezone": "Europe/Stockholm",
+      "altitude": 9
+    },
+    {
+      "station_name": "70:ee:50:58:9f:46",
+      "latitude": 58.271188,
+      "longitude": 8.510345,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:58:9f:46",
+      "timezone": "Europe/Oslo",
+      "altitude": 22
+    },
+    {
+      "station_name": "70:ee:50:b4:ed:34",
+      "latitude": 58.2710762023926,
+      "longitude": 8.5036153793335,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b4:ed:34",
+      "timezone": "Europe/Oslo",
+      "altitude": 25
+    },
+    {
+      "station_name": "70:ee:50:2e:fc:f2",
+      "latitude": 58.270035851914,
+      "longitude": 8.47245910571676,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:2e:fc:f2",
+      "timezone": "Europe/Oslo",
+      "altitude": 28
+    },
+    {
+      "station_name": "70:ee:50:20:98:16",
+      "latitude": 58.265234,
+      "longitude": 22.598104,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:20:98:16",
+      "timezone": "Europe/Tallinn",
+      "altitude": 13
+    },
+    {
+      "station_name": "70:ee:50:3f:72:c0",
+      "latitude": 58.2568978969046,
+      "longitude": 22.489264284603,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3f:72:c0",
+      "timezone": "Europe/Tallinn",
+      "altitude": 9
+    },
+    {
+      "station_name": "70:ee:50:a9:68:16",
+      "latitude": 58.252823,
+      "longitude": 17.007728,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:68:16",
+      "timezone": "Europe/Stockholm",
+      "altitude": 6
+    },
+    {
+      "station_name": "70:ee:50:a9:e3:74",
+      "latitude": 58.1375389099121,
+      "longitude": 24.0056571960449,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:a9:e3:74",
+      "timezone": "Europe/Tallinn",
+      "altitude": 4
+    },
+    {
+      "station_name": "70:ee:50:9c:fd:d6",
+      "latitude": 58.126011,
+      "longitude": 25.411745,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:9c:fd:d6",
+      "timezone": "Europe/Tallinn",
+      "altitude": 75
+    },
+    {
+      "station_name": "70:ee:50:b8:f8:5a",
+      "latitude": 58.024832,
+      "longitude": 7.098839,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b8:f8:5a",
+      "timezone": "Europe/Berlin",
+      "altitude": 113
+    },
+    {
+      "station_name": "70:ee:50:13:88:34",
+      "latitude": 58.0081186073693,
+      "longitude": 7.10532319268825,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:13:88:34",
+      "timezone": "Europe/Oslo",
+      "altitude": 38
+    },
+    {
+      "station_name": "70:ee:50:bd:04:e4",
+      "latitude": 58.000072479248,
+      "longitude": 7.09161758422852,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:bd:04:e4",
+      "timezone": "Europe/Oslo",
+      "altitude": 42
+    },
+    {
+      "station_name": "70:ee:50:b8:f8:64",
+      "latitude": 57.993395,
+      "longitude": 15.621695,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:b8:f8:64",
+      "timezone": "Europe/Stockholm",
+      "altitude": 135
+    },
+    {
+      "station_name": "70:ee:50:84:62:8e",
+      "latitude": 57.992977,
+      "longitude": 15.630786,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:84:62:8e",
+      "timezone": "Europe/Stockholm",
+      "altitude": 122
+    },
+    {
+      "station_name": "70:ee:50:3e:e6:10",
+      "latitude": 57.984569,
+      "longitude": 15.606764,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:3e:e6:10",
+      "timezone": "Europe/Berlin",
+      "altitude": 119
+    },
+    {
+      "station_name": "70:ee:50:02:fb:54",
+      "latitude": 57.963921,
+      "longitude": 11.554913,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:02:fb:54",
+      "timezone": "Europe/Stockholm",
+      "altitude": 9
+    },
+    {
+      "station_name": "70:ee:50:5f:54:28",
+      "latitude": 57.950466,
+      "longitude": 19.10836,
+      "rain_1h": 0,
+      "rain_today": 0,
+      "device_id": "70:ee:50:5f:54:28",
+      "timezone": "Europe/Stockholm",
+      "altitude": 11
+    }
+  ]
+}

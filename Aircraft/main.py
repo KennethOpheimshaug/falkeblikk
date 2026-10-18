@@ -1,5 +1,4 @@
 #!/home/kenneth/Desktop/prosjekt/geosint/bin/python
-import threading
 import time
 import os
 import sys
@@ -11,11 +10,17 @@ ROOT_DIR = os.path.abspath(os.path.join(CURRENT_DIR, os.pardir))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
+from Utils.utils import enable_utf8_console
+
+# Must happen before any worker thread starts: the tracking loop logs emoji, and a
+# UnicodeEncodeError on the cp1252 console used to kill the thread outright.
+enable_utf8_console()
+
 from database.insert import insert_or_update_many_flights
 from Aircraft.script import (
-    collect_aircraft_coordinates,
     generate_summary_and_write_files,
     snap_flight_info,
+    start_continuous_save_to_db,
     stop_collecting,
 )
 
@@ -23,26 +28,31 @@ def main():
     print('Starting Geosint application...')
     start_time = time.time()
 
-    aircraft_type = input("\nPlease insert aircraft type (jet, helikopter, propeller, all): ").strip().lower()
-    if aircraft_type not in ["jet", "helikopter", "propeller", "all"]:
-        print("Invalid input. Please try again.")
-        return
-
-    collecting_thread = threading.Thread(target=collect_aircraft_coordinates)
-    collecting_thread.start()
+    # Tracking runs continuously from the moment the app starts, independent of the
+    # prompt below -- it keeps polling and saving to the `tracking` table while the
+    # user is still deciding what to type. There is exactly one collector: earlier
+    # this also started collect_aircraft_coordinates() directly in its own thread,
+    # which duplicated the polling this loop already does and raced on the same
+    # unlocked tracking_data/ufos globals.
+    tracking_thread = start_continuous_save_to_db()
 
     try:
+        aircraft_type = input("\nPlease insert aircraft type (jet, helikopter, propeller, all): ").strip().lower()
+        if aircraft_type not in ["jet", "helikopter", "propeller", "all"]:
+            print("Invalid input. Please try again.")
+            return
+
         print("Tracking flights for:", aircraft_type)
 
         spinner = Spinner("Processing... ")  # Ensure the message is a properly formatted string
         for _ in range(30):
             spinner.next()
             time.sleep(0.1)
-        snap_flight_info(aircraft_type)
-        collecting_thread.join()  # Ensure snap_flight_info is done before proceeding
+        snap_flight_info(aircraft_type)  # stops continuous tracking, then saves this category
+        tracking_thread.join()  # wait for the tracking loop to actually exit before proceeding
         insert_or_update_many_flights()
         generate_summary_and_write_files()
-        
+
         print("Done processing flights!")
 
     except KeyboardInterrupt:
@@ -50,7 +60,7 @@ def main():
 
     finally:
         stop_collecting.set()
-        collecting_thread.join()
+        tracking_thread.join()
         generate_summary_and_write_files()
         print('Geosint application finished!')
         end_time = time.time()

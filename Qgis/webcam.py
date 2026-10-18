@@ -22,6 +22,7 @@ from typing import List, Dict, Tuple
 from dotenv import load_dotenv
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from Utils import paths
 from Utils.gis_tools import (
     initialize_qgis_application,
     load_project,
@@ -227,7 +228,7 @@ def get_script_directory():
     else:
         # Fallback when __file__ is not available (e.g., when running through QGIS)
         # Use explicit path to the Qgis folder
-        script_dir = r"c:\Users\KennethOpheimshaug\Dev\geosint\Qgis"
+        script_dir = r"c:\Users\Kenne\Dev\geosint\Qgis"
     
     print(f"🔍 Script directory detected as: {script_dir}")
     return script_dir
@@ -354,7 +355,7 @@ def create_permanent_layer_from_csv(csv_path, layer_name="webcams"):
     """Create a permanent GeoPackage layer from CSV data."""
     try:
         from qgis.core import QgsVectorLayer, QgsField, QgsFeature, QgsPointXY, QgsGeometry, QgsVectorFileWriter, QgsCoordinateReferenceSystem
-        from PyQt5.QtCore import QVariant
+        from qgis.PyQt.QtCore import QVariant
         import csv
         
         # Create output path for permanent layer
@@ -533,7 +534,7 @@ def setup_raster_marker_symbology(layer):
         required_properties = {
             2: {  # ANGLE property - using for dynamic image path
                 'name': 'ANGLE',
-                'expression': "'C:/Users/KennethOpheimshaug/Dev/geosint/Qgis/preview_folder/' || \"filename\"",
+                'expression': "'C:/Users/Kenne/Dev/geosint/Qgis/preview_folder/' || \"filename\"",
                 'description': 'Dynamic image path expression'
             },
             9: {  # SIZE_SCALE property 
@@ -682,7 +683,7 @@ def main():
             return
         
         # Configuration
-        project_path = r"C:\Users\KennethOpheimshaug\Dev\geosint\geosint.qgz"
+        project_path = paths.QGIS_PROJECT_FILE
         group_name = "Windy Webcams"
         layer_name = "webcams"
         
@@ -694,7 +695,7 @@ def main():
         
         # Set up layer group
         group = setup_layer_group(project, group_name)
-        if not group:
+        if group is None:  # empty QgsLayerTreeGroup is falsy
             print("❌ Cannot proceed without valid group")
             return
         

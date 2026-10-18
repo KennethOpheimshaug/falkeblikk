@@ -194,7 +194,7 @@ If `sunmaskV2.py` fails to find GRASS/PROJ, update the install-specific paths in
 
 ### 7) Data paths you may need to adjust
 
-- `Qgis/sunmaskV2.py` expects Norwegian DTM10 DEM files under `C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32` by default.
+- `Qgis/sunmaskV2.py` expects Norwegian DTM10 DEM files under `C:\Users\Kenne\Downloads\DTM10 UTM32` by default.
   - On a new machine, either place the DEMs there or update the path in the script.
 
 ---
@@ -262,7 +262,7 @@ Notes:
 
 ### Qgis/sunmaskV2.py
 
-- Interactive selection of DTM10 UTM32 DEM sets (expects files under `C:\Users\KennethOpheimshaug\Downloads\DTM10 UTM32`)
+- Interactive selection of DTM10 UTM32 DEM sets (expects files under `C:\Users\Kenne\Downloads\DTM10 UTM32`)
 - For each DEM: creates a temporary GRASS location/mapset, sets region to DEM extent (50–100m res)
 - Runs `r.sunmask` for a fixed date/time (2024‑05‑07 05:45:00, timezone +2)
 - Exports scaled Byte GeoTIFFs to `Qgis/sunmaskRes\` and prevents duplicates
@@ -664,7 +664,8 @@ sunmaskRes/
 **Performance Metrics:**
 
 - Vestland (24 files): ~50 minutes total processing
-- Rogaland (12 files): ~35 minutes total processing
+    NEW PC: ~14.64 minutes
+- Rogaland (12 files): ~35 minutes total processing 
 - Individual DEM: 2-6 minutes depending on terrain complexity
 - Memory usage: ~2-4GB during GRASS operations
 

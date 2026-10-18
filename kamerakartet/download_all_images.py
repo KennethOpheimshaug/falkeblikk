@@ -540,7 +540,30 @@ def fetch_and_save(session: requests.Session, url: str, coord_map: Dict[str, Tup
 		except Exception as e:
 			errors.append(f"{img_url}: {e}")
 
-	# --- 4. Plain <img> tags ---
+	# --- 4. Kamerakartet data-url lazy-load elements ---
+	# Pages use <div class="js-cache-image-info" data-url="https://...jpg?"> which JS
+	# rewrites to <img> at runtime. We extract the data-url directly and strip any
+	# cache-busting placeholder (trailing '?' or '=').
+	data_url_candidates = re.findall(r'data-url=["\']([^"\']+)["\']', html, re.I)
+	for raw_img_url in set(data_url_candidates):
+		img_url = urljoin(url, raw_img_url).rstrip('?')
+		# Strip dangling query separator left as cache-bust placeholder
+		if img_url.endswith('='):
+			img_url = img_url.rsplit('=', 1)[0].rstrip('?&')
+		try:
+			img_resp = session.get(img_url, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+			if img_resp.status_code == 200 and len(img_resp.content) > 500:
+				saved_count += 1
+				out_name = coord_base_name(saved_count) or safe_filename(img_url, "dataurl")
+				try:
+					(KAMERAKARTET_IMAGES_DIR / out_name).write_bytes(img_resp.content)
+					downloaded += 1
+				except Exception as io_err:
+					errors.append(f"{img_url}: write error: {io_err}")
+		except Exception as e:
+			errors.append(f"{img_url}: {e}")
+
+	# --- 5. Plain <img> tags ---
 	candidates = re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', html, re.I)
 	for img_url in set(candidates):
 		if img_url.startswith("//"):

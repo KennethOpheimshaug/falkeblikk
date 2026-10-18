@@ -2,8 +2,10 @@ import psycopg2
 from psycopg2 import sql
 import sys
 import os
-sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'database'))
-from config import load_config
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from database.config import load_config
 
 # # Notes and data:
 #     # Turruter

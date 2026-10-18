@@ -1,0 +1,15 @@
+{
+  "run_id": "20260526T141341505103Z",
+  "generated_at": "2026-05-26T14:13:41.505127+00:00",
+  "selected_area": "rogaland",
+  "selected_area_label": "Rogaland",
+  "selected_counties": [
+    "Rogaland"
+  ],
+  "subgroup_name": "Rogaland-airbnb",
+  "search_results_path": "c:\\Users\\Kenne\\dev\\oggeosint\\Cabins\\search_results_check_in_homes_not_available.json",
+  "all_ids_path": "",
+  "room_id_count": 51,
+  "feature_count": 51,
+  "layer_name": "check_in_homes_not_available"
+}

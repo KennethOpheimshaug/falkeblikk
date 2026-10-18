@@ -1,5 +1,12 @@
+import contextlib
+import os
+import sys
+
 import psycopg2
-from config import load_config
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from database.config import load_config
 
 def create_tables():
     """Create tables and triggers in the PostgreSQL database"""
@@ -123,7 +130,8 @@ def create_tables():
     )
 
     config = load_config()
-    with psycopg2.connect(**config) as conn:
+    config['sslmode'] = 'disable'
+    with contextlib.closing(psycopg2.connect(**config)) as conn, conn:
         cur = conn.cursor()
         for command in commands:
             cur.execute(command)
