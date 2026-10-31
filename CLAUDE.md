@@ -182,6 +182,8 @@ when the summary above isn't enough — keep this list to one line per file, top
   covers (Cabins/DATEX/kamerakartet/Stars/Turruter/database), config file formats read from
   `.env`/`database.ini`, and discrepancies found between docs and actual source, each claim
   cited file:line
+- [hordekassen.md](docs/research/hordekassen.md) — Hordejakten 2026: beregnede mål på
+  pengeboksen (ca. 28×28×28 cm) og glasskassen, med metode og kilder
 
 ## Committing
 
